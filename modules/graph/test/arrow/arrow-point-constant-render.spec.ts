@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 import {prepareArrowPointInput} from '../../../../examples/arrow/arrow-points/arrow-point-renderer';

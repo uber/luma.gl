@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, Texture} from '@luma.gl/core';
+import {Buffer, type Device, Texture} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {GroupNode} from '../group-node';
 import type {ModelNode} from '../model-node';
-import {updateSkinJointMatrices} from '../../animation/skin';
+import {updateSkinJointMatrices} from '../../api/animation/skin';
 
 /** Resolved mesh, joint nodes, and owned GPU palette storage. */
 export type SkinBinding = {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {CommandEncoder, CommandEncoderProps} from '@luma.gl/core';
+import {CommandEncoder, CommandEncoderProps} from '@luma.gl/core/api';
 import type {
   RenderPassProps,
   ComputePass,
@@ -12,7 +12,7 @@ import type {
   CopyBufferToTextureOptions,
   CopyTextureToBufferOptions,
   CopyTextureToTextureOptions
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {NullDevice} from '../null-device';
 import {NullBuffer} from './null-buffer';
 import {NullCommandBuffer} from './null-command-buffer';

@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Matrix4} from '@math.gl/core/matrix';
-import {deformPositions, type ScenegraphNode} from '@luma.gl/engine';
+import {deformPositions} from '@luma.gl/engine/api';
+import {type ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import type {
   GLTF,
   GLTFAccessor,

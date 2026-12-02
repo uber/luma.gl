@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {NumberArray3} from '@math.gl/core/types';
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 import {floatColors} from '../../color/float-colors';
 import {lighting} from '../lights/lighting';
 import {PHONG_WGSL} from './phong-shaders-wgsl';

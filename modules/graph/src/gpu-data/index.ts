@@ -63,7 +63,7 @@ export {
   getDataTypeByteLength,
   getDataTypeFromTypedArray,
   getTypedArrayFromDataType
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 export {getGPUVectorChunks, type GPUVectorChunk} from './gpu-vector-chunks';
 

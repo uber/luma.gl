@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Buffer} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import type {Device, Buffer} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 
 const SHADER = `struct Frame{viewProjection:mat4x4<f32>,heightScale:f32,resolution:u32,interior:u32,pad:u32};

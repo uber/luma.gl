@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder, QuerySet} from '@luma.gl/core';
+import type {CommandEncoder, QuerySet} from '@luma.gl/core/api';
 import {
   GPUCommandGraphInspector,
   type GPUCommandGraphInspectorGraph

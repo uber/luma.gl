@@ -17,10 +17,10 @@ import {
 const DOCUMENTATION_DIRECTORY = path.join(process.cwd(), 'docs');
 const OVERVIEW_SECTION_ORDER = [
   'Overview',
+  'Feature card',
   'When to use it',
   'Live example',
   'Core concepts',
-  'Feature card',
   'Workflows',
   'API index',
   'Limits and compatibility',
@@ -77,15 +77,19 @@ describe('foundation documentation contract', () => {
       'utf8'
     );
     for (const moduleName of ['core', 'engine', 'shaders']) {
-      const source = readFileSync(
-        path.join(process.cwd(), `modules/${moduleName}/src/index.ts`),
-        'utf8'
-      );
+      const entryPoint = {core: 'api/index.ts', engine: 'api/index.ts', shaders: 'index.ts'}[
+        moduleName
+      ];
+      const sourcePath = `modules/${moduleName}/src/${entryPoint}`;
+      const source = readFileSync(path.join(process.cwd(), sourcePath), 'utf8');
       const exportCount = [...source.matchAll(/\bexport\b/g)].length;
       expect(exportCount, `${moduleName} should have a meaningful public surface`).toBeGreaterThan(
         20
       );
-      expect(configuration).toContain(`entryPoints: ['../modules/${moduleName}/src/index.ts']`);
+      expect(configuration).toContain(`'../${sourcePath}'`);
+      if (moduleName === 'engine') {
+        expect(configuration).toContain("'../modules/engine/src/scenegraph/index.ts'");
+      }
       expect(configuration).toContain(`out: '../docs/api-reference/generated/${moduleName}'`);
     }
   });
@@ -153,11 +157,7 @@ describe('foundation documentation contract', () => {
   });
 
   test('keeps foundational cookbooks task-oriented and copyable', () => {
-    const cookbooks = [
-      'api-guide/gpu/cookbook.md',
-      'api-guide/engine/cookbook.md',
-      'api-guide/shaders/cookbook.md'
-    ];
+    const cookbooks = ['api-guide/engine/cookbook.md', 'api-guide/shaders/cookbook.md'];
 
     for (const relativeFilename of cookbooks) {
       const source = readFileSync(path.join(DOCUMENTATION_DIRECTORY, relativeFilename), 'utf8');
@@ -173,42 +173,22 @@ describe('foundation documentation contract', () => {
   test('keeps Core and Engine guides conclusion-driven', () => {
     const guideContracts = {
       'api-guide/gpu/README.md': [
-        'Outcome',
-        'Mental model',
-        'Complete workflow',
-        'Choose the next page',
-        'Decisions and tradeoffs',
-        'Common mistakes',
-        'Next steps'
+        'Create a device',
+        'Record and submit a frame',
+        'Release owned resources',
+        'Continue by task'
       ],
-      'api-guide/gpu/gpu-initialization.md': [
-        'Outcome',
-        'Mental model',
-        'Create a WebGPU device',
-        'Create the best available portable device',
-        'Select a capability-dependent path',
-        'Common mistakes',
-        'Next steps'
-      ],
-      'api-guide/gpu/gpu-resources.md': [
-        'Outcome',
-        'Resource families',
-        'Complete lifecycle',
-        'Creation map',
-        'Ownership questions to answer',
-        'Common mistakes',
-        'Next steps'
+      'api-guide/gpu/resource-ownership.md': [
+        'Create a resource',
+        'Resource and DeviceResource',
+        'Owned and borrowed references',
+        'Transferring ownership'
       ],
       'api-guide/gpu/gpu-memory.md': [
-        'Outcome',
-        'Mental model',
         'Allocate for the durable contract',
-        'Upload without stalling the frame',
-        'Keep intermediate results GPU-resident',
-        'Read back deliberately',
-        'Decisions and tradeoffs',
-        'Common mistakes',
-        'Next steps'
+        'Upload data',
+        'Storage and copies',
+        'Read back deliberately'
       ],
       'api-guide/engine/engine.md': [
         'Outcome',

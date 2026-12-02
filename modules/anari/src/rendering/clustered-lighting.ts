@@ -14,13 +14,13 @@ export type {
   ClusteredLightGridBindings,
   ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
-import type {EffectDefinition} from '@luma.gl/engine';
+import type {EffectDefinition} from '@luma.gl/engine/api';
 import {DEFAULT_CLUSTER_DIMENSIONS, DEFAULT_MAX_LIGHTS_PER_CLUSTER} from '@luma.gl/engine/lighting';
 import type {
   ClusteredLightGridBindings,
   ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
-import type {Buffer} from '@luma.gl/core';
+import type {Buffer} from '@luma.gl/core/api';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 import {clusteredLightGrid} from '@luma.gl/shaders';
 import type {ShaderModule} from '@luma.gl/shaders';
@@ -36,10 +36,10 @@ type ClusteredDeferredLightingUniforms = ClusteredLightGridUniforms & {
 };
 
 type ClusteredDeferredLightingBindings = ClusteredLightGridBindings & {
-  depthTexture?: import('@luma.gl/core').Texture;
-  normalTexture?: import('@luma.gl/core').Texture;
-  baseColorMetallicTexture?: import('@luma.gl/core').Texture;
-  emissiveOcclusionTexture?: import('@luma.gl/core').Texture;
+  depthTexture?: import('@luma.gl/core/api').Texture;
+  normalTexture?: import('@luma.gl/core/api').Texture;
+  baseColorMetallicTexture?: import('@luma.gl/core/api').Texture;
+  emissiveOcclusionTexture?: import('@luma.gl/core/api').Texture;
   pointLights?: Buffer;
 };
 

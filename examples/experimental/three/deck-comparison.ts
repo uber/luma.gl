@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Deck, OrbitView, type OrbitViewState} from '@deck.gl/core';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {synchronizeThreeCamera} from '@luma.gl/three/deck';
 import {
   HalfFloatType,

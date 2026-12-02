@@ -10,7 +10,7 @@ It is used by higher-level engine utilities such as [`EffectRenderer`](/docs/api
 ## Usage
 
 ```typescript
-import {SwapBuffers} from '@luma.gl/engine';
+import {SwapBuffers} from '@luma.gl/engine/api';
 
 const swapBuffers = new SwapBuffers(device, {byteLength: 1024});
 swapBuffers.swap();

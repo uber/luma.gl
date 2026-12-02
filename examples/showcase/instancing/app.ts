@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Device, log} from '@luma.gl/core';
-import type {AnimationProps, ModelProps} from '@luma.gl/engine';
+import {Buffer, Device, log} from '@luma.gl/core/api';
+import type {AnimationProps, ModelProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,
   CubeGeometry,
@@ -16,8 +16,9 @@ import {
   picking,
   colorPicking,
   indexPicking
-} from '@luma.gl/engine';
-import {dirlight, ShaderModule} from '@luma.gl/shaders';
+} from '@luma.gl/engine/api';
+import {ShaderModule} from '@luma.gl/shaders/api';
+import {dirlight} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   ColumnPanel,

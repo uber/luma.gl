@@ -38,6 +38,11 @@ async function writeCommonJSModules(directory) {
 
 const require = createRequire(import.meta.url);
 const coreApi = require(fileURLToPath(new URL('index.cjs', distributionDirectory)));
+const publicCoreApi = require('@luma.gl/core/api');
+assert.deepEqual(Object.keys(coreApi).sort(), Object.keys(publicCoreApi).sort());
+for (const name of Object.keys(coreApi)) {
+  assert.equal(coreApi[name], publicCoreApi[name], name);
+}
 for (const backend of ['webgl', 'webgpu']) {
   const deviceClassName = backend === 'webgl' ? 'WebGLDevice' : 'WebGPUDevice';
   const implementation = await import(
@@ -118,7 +123,19 @@ for (const name of ['models', 'simulation']) {
 }
 
 // Dynamic resource facades preserve identity; engine owns shader-module convenience APIs.
-const engineApi = require('../modules/engine/dist/index.cjs');
+const engineApi = require('@luma.gl/engine/api');
+for (const [rootExports, apiExports] of [
+  [require('@luma.gl/engine'), {...engineApi, ...require('@luma.gl/engine/scenegraph')}],
+  [await import('@luma.gl/engine'), {...await import('@luma.gl/engine/api'), ...await import('@luma.gl/engine/scenegraph')}]
+]) {
+  // The deprecated root forwards legacy names. New APIs belong on the canonical subpaths.
+  const newScenegraphExports = ['Scenegraph', 'ScenegraphAsset', 'ScenegraphBatch'];
+  const legacyNames = Object.keys(apiExports).filter(name => !newScenegraphExports.includes(name));
+  assert.deepEqual(Object.keys(rootExports).sort(), legacyNames.sort());
+  for (const name of legacyNames) {
+    assert.equal(rootExports[name], apiExports[name], name);
+  }
+}
 const executionApi = graphApi;
 const dataApi = require('../modules/graph/dist/gpu-data/index.cjs');
 for (const name of ['Computation', 'ShaderInputs', 'BufferTransform', 'TextureTransform', 'GPUVectorModel', 'GPUVectorGeometry', 'getGPUVectorModelBatches', 'validateGPUVectorBatchStructure']) {
@@ -194,6 +211,16 @@ assert.equal(typeof splatApi.GPUSplatData, 'function');
 assert.equal(typeof splatEsm.SplatRenderer, 'function');
 assert(!('SplatRenderer' in engineApi));
 
+// Training is available only through its dedicated entry point in both module systems.
+const trainingApi = require('@luma.gl/engine/splat-training');
+const trainingEsm = await import('@luma.gl/engine/splat-training');
+for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferentiableSplatTiles', 'binDifferentiableSplatTiles']) {
+  assert.equal(typeof trainingApi[name], 'function');
+  assert.equal(typeof trainingEsm[name], 'function');
+  for (const renderingApi of [engineApi, engineEsm, splatApi, splatEsm]) assert(!(name in renderingApi));
+}
+
+
 // Optional text subpaths share engine constructors without widening the root API.
 const textApi = require('@luma.gl/engine/text');
 const textFontsApi = require('@luma.gl/engine/text-fonts');
@@ -226,8 +253,20 @@ process.stdout.write('Verified optional effects subpath and shader-pass identity
 
 // Language entry points must share assembler constructors with the package root.
 const shadersApi = require('../modules/shaders/dist/index.cjs');
-const glslShadersApi = require('../modules/shaders/dist/glsl.cjs');
-const wgslShadersApi = require('../modules/shaders/dist/wgsl.cjs');
+assert.equal(require('@luma.gl/shaders/api').ShaderAssembler, shadersApi.ShaderAssembler);
+assert.equal((await import('@luma.gl/shaders/api')).ShaderAssembler, (await import('@luma.gl/shaders')).ShaderAssembler);
+for (const subpath of ['modules', 'plugins']) {
+  const commonJsCatalog = require(`@luma.gl/shaders/${subpath}`);
+  const esmCatalog = await import(`@luma.gl/shaders/${subpath}`);
+  const esmRoot = await import('@luma.gl/shaders');
+  assert.deepEqual(Object.keys(commonJsCatalog).sort(), Object.keys(esmCatalog).sort());
+  for (const name of Object.keys(esmCatalog)) {
+    assert.equal(commonJsCatalog[name], shadersApi[name]);
+    assert.equal(esmCatalog[name], esmRoot[name]);
+  }
+}
+const glslShadersApi = require('../modules/shaders/dist/glsl/index.cjs');
+const wgslShadersApi = require('../modules/shaders/dist/wgsl/index.cjs');
 assert.equal(shadersApi.GLSLShaderAssembler, glslShadersApi.GLSLShaderAssembler);
 assert.equal(shadersApi.WGSLShaderAssembler, wgslShadersApi.WGSLShaderAssembler);
 assert(new glslShadersApi.GLSLShaderAssembler() instanceof shadersApi.ShaderAssembler);

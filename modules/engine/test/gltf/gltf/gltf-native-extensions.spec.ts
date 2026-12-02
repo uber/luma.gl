@@ -5,8 +5,8 @@
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF, createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
-import {Texture} from '@luma.gl/core';
-import {ModelNode} from '@luma.gl/engine';
+import {Texture} from '@luma.gl/core/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

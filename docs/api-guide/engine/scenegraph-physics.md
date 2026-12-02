@@ -72,7 +72,7 @@ attachment nodes, with optional limits, drives, collision policy and enabled sta
 These are physical constraints, distinct from the joint-node list used for skinning.
 
 ```ts
-import {GroupNode, JointController} from '@luma.gl/engine';
+import {GroupNode, JointController} from '@luma.gl/engine/scenegraph';
 
 const fixedAnchor = new GroupNode({id: 'fixed-anchor'});
 const movingAnchor = new GroupNode({id: 'moving-anchor'});

@@ -1,4 +1,4 @@
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {Buffer, Texture2D} from '@luma.gl/webgl-legacy';
 import {Transform} from '@luma.gl/webgl-legacy';

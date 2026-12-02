@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, CanvasContextProps, DeviceProps} from '@luma.gl/core';
-import {luma, log} from '@luma.gl/core';
+import type {Device, CanvasContextProps, DeviceProps} from '@luma.gl/core/api';
+import {luma, log} from '@luma.gl/core/api';
 import {webgl2Adapter, WebGLDevice} from '@luma.gl/core/webgl';
 import {webgpuAdapter, WebGPUDevice} from '@luma.gl/core/webgpu';
 import {nullAdapter} from './null-device/null-adapter';

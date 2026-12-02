@@ -40,10 +40,10 @@
 
 <p align="center"><small>WebGPU logo by <a href="https://www.w3.org/">W3C</a>, licensed under CC BY 4.0. Khronos marks belong to The Khronos Group.</small></p>
 
-## References and credits
+## Attribution
 
 We gratefully acknowledge the people, projects, research, and assets behind luma.gl.
-See [References and credits](docs/references-and-credits.md) and each package’s
+See [Attribution](docs/references-and-credits.md) and each package’s
 shipped third-party notices for implementation provenance and full terms.
 
 ## Overview
@@ -78,5 +78,3 @@ While generic enough to be used for general 3D rendering, luma.gl's mandate is p
 # Installation, Running Examples etc
 
 For details, please refer to the extensive [online website](https://luma.gl).
-
-See [Attributions and Credits](https://luma.gl/docs/credits) for upstream sources, research citations, and example asset credits.

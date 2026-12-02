@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Effect, EffectContext} from '@deck.gl/core';
-import {Buffer, type Device, type CommandEncoder} from '@luma.gl/core';
+import {Buffer, type Device, type CommandEncoder} from '@luma.gl/core/api';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,

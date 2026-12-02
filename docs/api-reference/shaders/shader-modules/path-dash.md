@@ -3,7 +3,7 @@
 `pathDash` computes filtered dash coverage from cumulative path distance. It provides matching GLSL and WGSL fragment-stage implementations, with no textures or vertex-buffer allocation.
 
 ```typescript
-import {pathDash} from '@luma.gl/shaders';
+import {pathDash} from '@luma.gl/shaders/modules';
 
 const model = new Model(device, {
   // ...shaders, geometry, and buffer bindings

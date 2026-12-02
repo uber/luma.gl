@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {DeviceFeatures, _getTextureFormatTable, type TextureFormat} from '@luma.gl/core';
+import {DeviceFeatures, _getTextureFormatTable, type TextureFormat} from '@luma.gl/core/api';
 import {getWebGPUTextureFormatCapabilities} from '../../../src/webgpu/adapter/helpers/webgpu-texture-capabilities';
 
 it('WebGPU texture capabilities require the matching optional features', () => {

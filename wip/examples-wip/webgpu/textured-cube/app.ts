@@ -1,12 +1,12 @@
-import {Buffer} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
+import {Buffer} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   Model,
   CubeGeometry,
   AnimationLoopTemplate,
   loadImageBitmap,
   DynamicTexture
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core';
 
 export const title = 'Rotating Cube';

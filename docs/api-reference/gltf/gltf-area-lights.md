@@ -8,7 +8,7 @@ Pass its current results to the `areaLighting` shader module after updating the
 scene's animations:
 
 ```ts
-import {AreaLightController} from '@luma.gl/engine';
+import {AreaLightController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAreaLights} from '@luma.gl/engine/gltf';
 const controller = new AreaLightController(parseGLTFAreaLights({gltf, ...scenegraphs}));
 model.shaderInputs.setProps({areaLighting: {lights: controller.getLights()}});
@@ -43,4 +43,4 @@ Create caller-owned lookup textures with `createAreaLightLTCTextures(device)`, c
 
 The gallery now uses continuous LTC integration for diffuse, isotropic GGX and clearcoat, including the original living room. Rectangles use exact horizon clipping of the transformed polygon. Disks use an inscribed 32-gon (geometric area deficit below 0.65%; this does not bound BRDF fitting error). Anisotropy, sheen and diffuse transmission retain the numerical reference path and its documented artifacts. Shadows and indirect illumination remain unsupported.
 
-The GGX fit tables are from Heitz, Dupuy, Hill and Neubelt's *Real-Time Polygonal-Light Shading with Linearly Transformed Cosines* (SIGGRAPH 2016). The [LTC credits](../../credits.md#area-lighting-ltc) link to the pinned upstream license. The engine package ships the complete terms alongside the tables in `src/lighting/LTC-LICENSE.txt`. LTC approximates the BRDF.
+The GGX fit tables are from Heitz, Dupuy, Hill and Neubelt's *Real-Time Polygonal-Light Shading with Linearly Transformed Cosines* (SIGGRAPH 2016). The [LTC credits](../../references-and-credits.md#area-lighting-ltc) link to the pinned upstream license. The engine package ships the complete terms alongside the tables in `src/lighting/LTC-LICENSE.txt`. LTC approximates the BRDF.

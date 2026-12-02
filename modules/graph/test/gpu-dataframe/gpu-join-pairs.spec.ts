@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUDataFrame, type GPUDataFrameJoinPairsContribution} from '@luma.gl/graph/gpu-dataframe';

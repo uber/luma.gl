@@ -2,7 +2,7 @@
 slug: /api-reference/graph/gpu-parse
 ---
 
-# GPU Parse
+# @luma.gl/graph/gpu-parse
 
 Experimental, composable WebGPU operations for turning encoded columnar page buffers into packed GPU
 data without a decode/readback/re-upload round trip.
@@ -329,7 +329,7 @@ for await (const encodedBatch of source.readPages({
 
   // Add table, filtering, rendering, or readback operations that consume decodedBatch.pages.
   const compiledGraph = graph.compile();
-  // Encode and submit the compiledGraph graph, then destroy compiledGraph and inputBuffer when finished.
+  // Encode and submit the compiled graph, then destroy compiledGraph and inputBuffer when finished.
 }
 ```
 

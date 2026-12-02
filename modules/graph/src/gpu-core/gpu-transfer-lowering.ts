@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core/api';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {GPUUploadOperation, GPUCopyOperation} from './gpu-transfer-operation';
 

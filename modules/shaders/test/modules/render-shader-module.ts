@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture, type Device} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders';
 
 export function makeShaderModuleRenderer(

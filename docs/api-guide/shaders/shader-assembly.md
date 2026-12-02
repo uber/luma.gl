@@ -31,7 +31,7 @@ textual composition around application-owned shader source.
 | `ShaderModule` | Reusable WGSL/GLSL source, uniform descriptors, bindings, and dependencies. | Importing a static shader library such as picking, lighting, projection, or a helper library. | [`ShaderModule`](/docs/api-reference/shaders/shader-module) |
 | `ShaderPlugin` | A reusable primary module, defines, shader-facing vertex inputs, varyings, injection targets, and injections resolved for one shader language. | Attaching a dynamic, optional shader extension to a `Model` or `Computation`. | [`ShaderPlugin`](/docs/api-reference/shaders/shader-plugin) |
 | Shader dependency | Module ordering. | Bringing required modules in before a module that calls them. | [`ShaderModule.dependencies`](/docs/api-reference/shaders/shader-module#fields) |
-| Define | Conditional source selection. | Backend or feature switches evaluated before assembly. | [`WGSL Support`](/docs/api-reference/shaders/wgsl-support) |
+| Define | Conditional source selection. | Backend or feature switches evaluated before assembly. | [`WGSL Support`](/docs/api-guide/shaders/wgsl-bindings) |
 | Callable injection target | A named callback emitted by the assembler and called by base shader source. | A deliberate extension point such as `OFFSET_POSITION` or `FILTER_COLOR`. | [`ShaderAssembler`](/docs/api-reference/shaders/shader-assembler#injection-targets-and-injections) |
 | Injection | Ordered source inserted at a callable or built-in target. | Adding declarations or small flow changes without copying the base shader. | [`ShaderAssembler`](/docs/api-reference/shaders/shader-assembler#injection-targets-and-injections) |
 

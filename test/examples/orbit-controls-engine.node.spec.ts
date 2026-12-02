@@ -31,9 +31,9 @@ const ORBIT_CONTROL_EXAMPLES = [
 
 describe('engine-owned orbit camera controls', () => {
   test('exports the implementation and its public types from the engine', () => {
-    const engineSource = readRepositoryFile('modules/engine/src/index.ts');
+    const engineSource = readRepositoryFile('modules/engine/src/api/index.ts');
     const implementationSource = readRepositoryFile(
-      'modules/engine/src/controls/orbit-controls.ts'
+      'modules/engine/src/api/controls/orbit-controls.ts'
     );
 
     expect(engineSource).toContain("export {OrbitControls} from './controls/orbit-controls'");
@@ -50,7 +50,7 @@ describe('engine-owned orbit camera controls', () => {
   test.each(ORBIT_CONTROL_EXAMPLES)('%s imports orbit controls from the engine', examplePath => {
     const exampleSource = readRepositoryFile(examplePath);
     const engineImport = exampleSource.match(
-      /import\s*\{([^}]*)\}\s*from\s*['"]@luma\.gl\/engine['"]/s
+      /import\s*\{([^}]*)\}\s*from\s*['"]@luma\.gl\/engine\/api['"]/s
     );
     const experimentalImport = exampleSource.match(
       /import\s*\{([^}]*)\}\s*from\s*['"]@luma\.gl\/experimental['"]/s
@@ -71,7 +71,7 @@ describe('engine-owned orbit camera controls', () => {
     const capabilities = readRepositoryFile('docs/capabilities/rendering-visualization.mdx');
 
     expect(tableOfContents).toContain('api-reference/engine/orbit-controls');
-    expect(interactionGuide).toContain("import {OrbitControls} from '@luma.gl/engine'");
+    expect(interactionGuide).toContain("import {OrbitControls} from '@luma.gl/engine/api'");
     expect(interactionGuide).toContain('/docs/api-reference/engine/orbit-controls');
     expect(capabilities).toContain('| Orbit camera controls | Available |');
   });

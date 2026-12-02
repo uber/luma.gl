@@ -7,12 +7,12 @@ import type {
   LogicalAttributeMapping,
   ShaderLayout,
   VertexFormat
-} from '../../../index';
+} from '../../../api/index';
 import {
   getLogicalBufferSlots,
   getMinimumAttributeLocation,
   resolveLogicalAttributeMappings
-} from '../../../index';
+} from '../../../api/index';
 
 /** Describes one physical WebGPU vertex-buffer slot derived from a logical buffer layout. */
 export type ResolvedVertexBufferSlot = {

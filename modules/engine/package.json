@@ -26,6 +26,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api/index.js",
+      "require": "./dist/api/index.cjs"
+    },
     "./experimental-controls": {
       "types": "./dist/experimental/controls/index.d.ts",
       "import": "./dist/experimental/controls/index.js",
@@ -57,9 +62,9 @@
       "require": "./dist/graph/tables/index.cjs"
     },
     "./models": {
-      "types": "./dist/graph/models/index.d.ts",
-      "import": "./dist/graph/models/index.js",
-      "require": "./dist/graph/models/index.cjs"
+      "types": "./dist/models/index.d.ts",
+      "import": "./dist/models/index.js",
+      "require": "./dist/models/index.cjs"
     },
     "./gltf": {
       "types": "./dist/gltf/index.d.ts",
@@ -75,6 +80,11 @@
       "types": "./dist/splats/index.d.ts",
       "import": "./dist/splats/index.js",
       "require": "./dist/splats/index.cjs"
+    },
+    "./splat-training": {
+      "types": "./dist/splat-training/index.d.ts",
+      "import": "./dist/splat-training/index.js",
+      "require": "./dist/splat-training/index.cjs"
     },
     "./text": {
       "types": "./dist/text/index.d.ts",
@@ -110,6 +120,11 @@
       "types": "./dist/lighting/index.d.ts",
       "import": "./dist/lighting/index.js",
       "require": "./dist/lighting/index.cjs"
+    },
+    "./scenegraph": {
+      "types": "./dist/scenegraph/index.d.ts",
+      "import": "./dist/scenegraph/index.js",
+      "require": "./dist/scenegraph/index.cjs"
     }
   },
   "files": [
@@ -135,8 +150,8 @@
   "dependencies": {
     "@luma.gl/graph": "10.0.0",
     "@mapbox/tiny-sdf": "^2.0.7",
-    "@math.gl/core": "^5.0.5",
-    "@math.gl/geometry": "^5.0.5",
+    "@math.gl/core": "^5.0.6",
+    "@math.gl/geometry": "^5.0.6",
     "probe.gl": "^5.0.0"
   },
   "gitHead": "c636c34b8f1581eed163e94543a8eb1f4382ba8e",

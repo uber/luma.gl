@@ -12,8 +12,8 @@ import {
   type PickingInfo,
   type UpdateParameters
 } from '@deck.gl/core';
-import {Buffer, type RenderPass} from '@luma.gl/core';
-import {GPUVectorModel} from '@luma.gl/engine';
+import {Buffer, type RenderPass} from '@luma.gl/core/api';
+import {GPUVectorModel} from '@luma.gl/engine/api';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {ProjectionCoordinates} from '@luma.gl/graph/gpu-project';
 import type {

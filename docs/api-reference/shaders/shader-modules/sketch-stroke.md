@@ -1,7 +1,7 @@
 # sketchStroke
 
 Reusable GLSL and WGSL fragment coverage for solid or pencil-like strokes. Import `sketchStroke`
-and `SketchStrokeProps` from `@luma.gl/shaders`.
+and `SketchStrokeProps` from `@luma.gl/shaders/modules`.
 
 Call `sketchStroke_getCoverage(coordinates, strokeLength, seed)` in a fragment shader. The first
 coordinate is normalized distance along the segment; the second is signed transverse distance in

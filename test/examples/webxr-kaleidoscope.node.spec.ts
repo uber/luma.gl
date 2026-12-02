@@ -367,7 +367,7 @@ describe('immersive WebGPU and WebGL2 prism portal', () => {
       dependencies: Record<string, string>;
     };
 
-    expect(standaloneSource).toContain("import {luma} from '@luma.gl/core'");
+    expect(standaloneSource).toContain("import {luma} from '@luma.gl/core/api'");
     expect(standaloneSource).toContain("import {webgpuAdapter} from '@luma.gl/core/webgpu'");
     expect(standaloneSource).toContain("import {webgl2Adapter} from '@luma.gl/core/webgl'");
     expect(standaloneSource).toContain("luma.createDevice(makeDeviceProps('webgpu', true))");

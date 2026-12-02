@@ -10,7 +10,7 @@ import {
   type ClipDepthMode,
   type CompareFunction,
   type Device
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 
 import {GL} from '@luma.gl/core/webgl-constants';

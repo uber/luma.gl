@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type BufferLayout, Device, type RenderPassProps} from '@luma.gl/core';
-import {BufferTransform, type BufferTransformProps} from '../../compute/buffer-transform';
+import {Buffer, type BufferLayout, Device, type RenderPassProps} from '@luma.gl/core/api';
+import {BufferTransform, type BufferTransformProps} from '../../api/compute/buffer-transform';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
   type GPUData,

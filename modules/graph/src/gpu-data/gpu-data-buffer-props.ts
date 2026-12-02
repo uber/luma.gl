@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type BufferProps, type Device} from '@luma.gl/core';
+import {Buffer, type BufferProps, type Device} from '@luma.gl/core/api';
 
 export const PORTABLE_GPU_DATA_USAGE =
   Buffer.STORAGE | Buffer.VERTEX | Buffer.COPY_SRC | Buffer.COPY_DST;

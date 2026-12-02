@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Buffer, Device} from '@luma.gl/core';
-import {CubeGeometry, Model, ShaderInputs} from '@luma.gl/engine';
+import type {Buffer, Device} from '@luma.gl/core/api';
+import {CubeGeometry, Model, ShaderInputs} from '@luma.gl/engine/api';
 import type {
   DirectionalShadowLight,
   PointShadowFace,
@@ -11,7 +11,7 @@ import type {
   ShadowRenderView,
   SpotShadowLight
 } from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {Matrix4} from '@math.gl/core/matrix';
 import type {NumberArray3} from '@math.gl/core/types';
 

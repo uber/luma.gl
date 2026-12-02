@@ -8,8 +8,8 @@ import type {
   ShaderLayout,
   SignedDataType,
   VertexFormat
-} from '@luma.gl/core';
-import {shaderTypeDecoder, vertexFormatDecoder} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {shaderTypeDecoder, vertexFormatDecoder} from '@luma.gl/core/api';
 import {Table, Vector} from 'apache-arrow';
 import {getArrowPaths, getArrowVectorByPath} from '../arrow-utils/arrow-paths';
 import {getArrowColumnInfo, getInstanceColumnInfo} from '../arrow-utils/arrow-column-info';

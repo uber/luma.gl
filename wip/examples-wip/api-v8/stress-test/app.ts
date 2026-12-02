@@ -1,7 +1,7 @@
-import {Device, getRandomNumberGenerator,glsl} from '@luma.gl/core';
-import {makeAnimationLoop, AnimationLoopTemplate, AnimationProps, CubeGeometry} from '@luma.gl/engine';
+import {Device, getRandomNumberGenerator,glsl} from '@luma.gl/core/api';
+import {makeAnimationLoop, AnimationLoopTemplate, AnimationProps, CubeGeometry} from '@luma.gl/engine/api';
 import {dirlight} from '@luma.gl/shadertools';
-import {Model, ModelProps} from '@luma.gl/engine';
+import {Model, ModelProps} from '@luma.gl/engine/api';
 import {clear, withParameters} from '@luma.gl/core/webgl';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {radians} from '@math.gl/core';

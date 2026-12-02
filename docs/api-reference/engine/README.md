@@ -1,5 +1,5 @@
 ---
-title: Engine
+title: "@luma.gl/engine"
 description: Render models with geometry and shader inputs, manage redraw and interaction, and compose animation, scenes, compute, and passes.
 ---
 
@@ -9,7 +9,7 @@ import {DocumentationExampleCard} from '@site/src/components/docs/documentation-
 import {EngineDocsTabs} from '@site/src/components/docs/engine-docs-tabs';
 import {EngineCoreMapping, FoundationAdjacency, FoundationAPIIndex, FoundationFeatureCard, FoundationReadingPath, FoundationTerminology} from '@site/src/components/docs/foundation-docs';
 
-# Engine
+# @luma.gl/engine
 
 <EngineDocsTabs group="starting" active="engine-reference" />
 
@@ -18,8 +18,14 @@ import {EngineCoreMapping, FoundationAdjacency, FoundationAPIIndex, FoundationFe
 `@luma.gl/engine` turns common rendering patterns into reusable classes. `Geometry` describes
 CPU-side attributes, `ShaderInputs` manages shader-module values, and `Model` connects them to
 Core resources, pipelines, bindings, and draw calls while tracking redraw needs.
-The generated Engine API index at `/docs/api-reference/generated/engine` contains every public
-value and TypeScript type with source links.
+Import the rendering API from [`@luma.gl/engine/api`](./entry-points/api.md) and scene nodes and controllers from [`@luma.gl/engine/scenegraph`](./entry-points/scenegraph.md).
+The [generated Engine reference](/docs/api-reference/generated/engine) lists the exports from both entry points with links to their source.
+
+## Feature card
+
+<FoundationFeatureCard module="engine" />
+
+[Compare backend support](/docs/capabilities/rendering-visualization).
 
 ## When to use it
 
@@ -60,10 +66,6 @@ resources, interaction and picking, scenegraphs, animation, compute helpers, and
 postprocessing. Engine objects wrap Core resources but do not make ownership disappear.
 
 <EngineCoreMapping />
-
-## Feature card
-
-<FoundationFeatureCard module="engine" />
 
 ## Workflows
 

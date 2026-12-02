@@ -260,7 +260,7 @@ For backend-specific constraints and combined ordering, see
 A representative WebGPU stack is:
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {
   hdrBloom,
   gtao,
@@ -317,7 +317,7 @@ The application still owns geometry, light updates, cluster encoding, shadow-map
 camera matrices, and presentation. `GBuffer` standardizes surface attachments, while
 `EffectRenderer` manages ordered color routing, intermediate targets, and temporal history.
 
-For the underlying execution model, see [Shader Passes](/docs/api-guide/shaders/shader-passes).
+For the underlying execution model, see [Shader Passes](/docs/api-guide/engine/shader-passes).
 For complete live stacks, compare
 [Effects: Visualization City](/examples/experimental/advanced-effects) and
 [Deferred Rendering: Illumination Lab](/examples/experimental/deferred-rendering).

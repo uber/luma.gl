@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import {textureFormatDecoder, type TextureMemoryLayout} from '@luma.gl/core';
+import {textureFormatDecoder, type TextureMemoryLayout} from '@luma.gl/core/api';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
 
 it('overwrites every layout field when reusing output across formats and alignments', () => {

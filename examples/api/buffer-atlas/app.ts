@@ -7,7 +7,7 @@ import {
   type Device,
   type RenderPass,
   type RenderPipelineParameters
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import * as wgsl from './shaders.wgsl';
 import {triangle, river, canyon, relief, capturedColor} from './shaders';
 

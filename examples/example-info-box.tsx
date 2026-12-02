@@ -45,7 +45,8 @@ export type InfoBoxAppearance = Extract<ExamplePanelAppearance, 'cinematic' | 'l
 export type InfoBoxProps = React.PropsWithChildren<
   ExampleInfoProps & {
     html?: string;
-    extraTabs?: {id: string; label: string}[];
+    headerControlsHostId?: string;
+    extraTabs?: {id: string; label: string; hostId?: string}[];
     /** Visual treatment shared by the InfoBox chrome and its panel content. */
     appearance?: InfoBoxAppearance;
     /** Override the initial desktop expansion state for examples with live controls. */
@@ -377,6 +378,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
+          flexWrap: props.headerControlsHostId ? 'wrap' : undefined,
           gap: 12
         }}
       >
@@ -503,6 +505,9 @@ export function InfoBoxView(props: InfoBoxViewProps) {
             {isCollapsed ? 'Info' : 'Hide'}
           </button>
         </div>
+        {props.headerControlsHostId && (
+          <div id={props.headerControlsHostId} style={{flexBasis: '100%', minWidth: 0}} />
+        )}
       </div>
       <div
         id={contentId}
@@ -570,6 +575,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
         {props.extraTabs?.map(tab => (
           <div
             key={tab.id}
+            id={tab.hostId}
             data-luma-example-extra-tab={tab.id}
             hidden={activeTab !== tab.id}
             aria-hidden={activeTab !== tab.id}

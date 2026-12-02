@@ -54,7 +54,7 @@ try {
             import(`${root}/node_modules/@loaders.gl/scene/dist/gltf/index.js`),
             import(`${root}/modules/engine/src/gltf/physics/index.ts`),
             import(`${root}/examples/gltf/physics/legacy-mesh-positions.ts`),
-            import(`${root}/modules/core/src/index.ts`),
+            import(`${root}/modules/core/src/api/index.ts`),
             import(`${root}/modules/core/src/webgpu/index.ts`),
             import(`${root}/modules/graph/src/gpu-core/gpu-command-graph.ts`)
           ]);

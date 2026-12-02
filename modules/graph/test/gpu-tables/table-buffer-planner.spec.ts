@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {GPUTableBufferPlanner, type GPUTableColumnDescriptor} from '@luma.gl/graph/gpu-data';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 
 it('GPUTableBufferPlanner builds shared-geometry allocation groups deterministically', () => {

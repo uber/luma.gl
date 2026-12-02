@@ -2,333 +2,89 @@
 slug: /api-reference/experimental/gpu-core/gpu-graph
 ---
 
-import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-contract';
-
 # GPUGraph
 
-For portable fullscreen image processing on WebGPU, use
-[`gpuDrawFullscreen`](gpu-fullscreen-draw-operation.md) with named texture inputs
-and scalar parameters. The same operation description also runs on WebGPU GPUSimpleGraph.
-
-## Overview
-
-`GPUGraph` describes operations and logical values without requiring a device during authoring.
-Its execution implementation currently requires WebGPU. `GPUCommandGraph` is the lower-level
-pass and resource graph produced by lowering. Start with the
-[graph tutorial](/docs/api-reference/graph/getting-started) for reusable compilation and runtime inputs;
-this reference also covers the advanced, concrete-dimension compiler interface.
-
-Built-in reusable operations include
-[gpuUpload and gpuCopy](/docs/api-reference/graph/gpu-transfer-operations),
-which also work in reusable SimpleGraph, and WebGPU
-[gpuCompact](/docs/api-reference/graph/gpu-compaction-operation), which produces
-capacity and a GPU logical count.
-
-Add a compaction with `graph.add(gpuCompact, props)`. The same call works on a child scope.
+A `GPUGraph` describes a computation as a sequence of GPU operations. Results of
+operations are available to be used as input for later operations.
 
 ```ts
-const filter = graph.createScope({id: 'filter'}).add(gpuCompact, props);
-graph.add(filter);
-```
-
-A scope is an ordered group of operations in its graph. `add(scope)` captures the current
-steps and preserves the group in the operation tree. You can also pass it as an
-[`if()` or `loop()` body](gpu-control-flow-operation.md#build-a-body-separately).
-
-<GPUOperationContract operation="gpu-graph" />
-
-```text
-GPUGraph                       semantic / portable
-  GPUGraphOperationInstance
-  named scopes
-  if
-  loop
-        |
-        | GPUGraphCompiler
-        v
-GPUCommandGraph                  execution / WebGPU
-  compute pass
-  render pass
-  copy pass
-  resources / hazards
-  dispatch / indirect dispatch
-        |
-        v
-CompiledGPUCommandGraph
-```
-
-## Why two graphs?
-
-A mathematical operation and an executable GPU command are different abstractions. `SpMV` describes sparse matrix-vector multiplication; it does not prescribe a workgroup size, shader, dispatch count, storage binding layout, or even a GPU backend.
-
-`GPUGraph` therefore owns **what** the application asks the GPU to do. `GPUCommandGraph` owns **how WebGPU work is organized and executed**.
-
-This separation is also compatible with native execution systems such as CUDA Graphs. A semantic loop may lower on WebGPU to a bounded sequence of GPU-gated indirect dispatches, while a CUDA backend could lower the same semantic loop to a native CUDA conditional WHILE graph node.
-
-## External inputs and operation-defined results
-
-Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor for
-external inputs, and `addState()` for mutable vector state. Operations declare
-their results through contracts; expressions infer theirs automatically. Applications select
-returned outputs at compilation and supply `{inputs, state, outputTargets}` at execution.
-See [Graph inputs, results, and state](/docs/api-reference/graph/gpu-graph-values) for examples,
-ownership, dynamic dimension support, and current boundaries.
-
-## API
-
-```ts
-const graph = new GPUGraph({id: 'pcg'});
-graph
-  .add(initialize)
-  .loop(
-    {id: 'iterations', predicate: residualAboveTolerance, maximumIterations: 256},
-    scope => scope.add(iteration)
-  );
-
-const compilation = new GPUGraphCompiler(device).compile(graph);
-const commandGraph = compilation.graph;
-```
-
-Use `graph.if()` and `graph.loop()` to capture nested steps in a `GPUGraphScope`. See
-[GPU Graph control flow](./gpu-control-flow-operation.md) for predicates and iteration bounds.
-Use `composite` to preserve named groups of steps.
-
-Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureViewRef`,
-`gpuScalarLiteral`, `gpuScalarArithmetic`, `gpuScalarCompare`, `gpuMultiplyAdd`,
-`gpuDotProduct`, `GPUGraphCSRMatrix`, and `gpuSparseMatVec`. The WebGPU
-`GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom
-semantic operation types can supply an equally explicit backend lowering.
-
-## Hard boundary
-
-A semantic `GPUGraphOperationInstance` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
-
-`GPUGraph` also accepts `GPUGraphCommandProducer` objects that construct explicit command nodes against the compiler-supplied graph. There is no graph-mutation compatibility fallback. Semantic operations require an explicit backend lowerer.
-
-The intended end state is:
-
-```text
-operation -> compiler lowering -> command graph
-```
-
-not:
-
-```text
-operation -> mutates command graph
-```
-
-## Compilation owns provenance
-
-Semantic-to-command provenance belongs to the compilation result:
-
-```ts
-compilation.lowering
-```
-
-rather than to `GPUCommandGraph`. The same execution graph could in principle be produced from different semantic programs or by direct low-level construction.
-
-The lowering report links command nodes back to root-to-leaf operation paths, enabling semantic timing, memory attribution, strategy explanations, WGSL navigation, control-flow lowering, and future planning layers.
-
-## Backend direction
-
-`GPUGraph` should remain constructible without a WebGPU `Device`. This keeps open a future architecture where the same semantic program targets multiple execution backends:
-
-```text
-                 GPUGraph
-                     |
-                planning
-              /              \
-     GPUGraphCompiler    CUDA compiler
-              |               |
-     GPUCommandGraph       CUDA Graph
-              |               |
-           WebGPU             CUDA
-```
-
-Backend portability is a design constraint, not a promise of an immediate CUDA implementation.
-
-## Explicit compiler declarations
-
-Use the compiler declaration methods `graph.compiler.scalar(name, format)`, `graph.compiler.vector(name, format, ...)`,
-and `graph.compiler.texture(name, props)` when constructing a program with explicit compiler
-bindings. Each method adds a named declaration to this graph and returns a reference
-for operations. `graph.compiler.textureView(texture, props)` selects a subresource of a declared
-texture. The conjugate-gradient program uses explicit declarations for its solver vectors
-and iteration scalars.
-
-For reusable application graphs, declare external inputs with `addInput` and mutable
-vectors with `addState`. An operation's contract declares its results. See
-[Graph inputs, results, and state](/docs/api-reference/graph/gpu-graph-values).
-
-### Vector bindings and chunk topology
-
-A `GPUData` describes one physical chunk. A `GPUVector` is an ordered logical sequence of chunks.
-`GPUGraphVector` declares its logical format and length, plus optional `chunkLengths` when the
-application needs a particular partition. A single chunk follows the same compilation path.
-
-```ts
-const input = graph.compiler.vector('input', 'float32', batch0.length + batch1.length, {external: true});
-const output = graph.compiler.vector('output', 'float32', input.length, {
-  chunkLengths: [batch0.length, batch1.length]
-});
-const compilation = new GPUGraphCompiler(device).compile(graph, {
-  vectors: {input: [batch0, batch1]} // Existing GPUData chunks; no upload or concatenation.
-});
-const chunks = compilation.vectors.get(input.id).chunks;
-// Each descriptor has offset (logical rows), length, and data (a physical GPUGraphDataView).
-```
-
-Bindings accept a `GPUVectorLike` (including `GPUVector`), a single `GPUData`, or a readonly
-`GPUData[]`. Raw `Buffer` bindings
-must be wrapped in `GPUData` with explicit format and layout. Import preserves physical buffers,
-byte offsets, row strides, empty chunks, and source order. Shared physical buffers share graph
-hazard tracking. Imports borrow storage; destroying a compiled program does not destroy the source.
-
-Both `GPUVector.chunks` and `GPUGraphVectorView.chunks` use the same metadata definition. A descriptor's
-`data` holds canonical physical format, byte offset, byte stride and row payload size. Compiler
-bindings snapshot the current source chunks; later appends require recompilation to participate.
-
-`resolveVector()` and `compilation.vectors` always return `GPUGraphVectorView`. Explicit transient
-`chunkLengths` are retained; otherwise the compiler partitions transients to fit the device's
-storage-buffer binding capacity. External bindings must match logical format and length, and must
-match explicit chunk lengths when supplied. They are never repacked to satisfy a declaration.
-
-MADD intersects source and destination chunk boundaries through borrowed views. Dot product sums
-chunk partials into one scalar, resetting the result on every invocation. These lowerings retain
-per-node dispatch geometry for GPU predicates. Neither requires matching source batches or a
-contiguous copy. Current numeric kernels require packed float32 rows; strided layout can be bound
-and inspected but is rejected by kernels that do not support it.
-
-CSR SpMV resolves all operands as graph vectors. Row offsets, nonzero columns/values, the dense
-input, and output may have independent chunk boundaries. Cross-chunk rows use global indices;
-source buffers remain borrowed, long-row scratch is bounded, and GPU predicates retain each
-node's exact dispatch geometry. See the individual operation contracts for specialized domain
-constraints and performance costs.
-
-
-### Shared vector shape
-
-`GPUVectorLike<Format, Data>` is the structural, read-only contract for an ordered vector. Its
-required fields are `length` and `data`; `format` can be inferred from nonempty chunks. Optional
-aggregate metadata is inferred during graph import. `GPUVector` and `GPUGraphVectorView` implement
-this contract using their respective physical and graph-managed chunk types. It carries no
-allocation or destruction methods, so other implementations do not need to subclass `GPUVector`.
-
-WebGPU graph bindings accept structural vectors whose chunks are `GPUData`, without creating
-an intermediate `GPUVector` wrapper:
-
-```ts
-compiler.compile(graph, {
-  vectors: {input: {format: 'float32', length: 5, data: inputChunks}}
-});
-```
-
-`GPUVectorInput` names the shared storage input union in `gpu-data`; there is no program-specific
-vector-binding type. `GPUGraphBindings` is only a TypeScript object type for the named bindings,
-not a runtime wrapper. `GPUGraphVector` remains a symbolic declaration: it can describe transient
-storage before a device or buffer exists. Keeping this declaration separate avoids adding program
-identity, external-binding flags, or compiler allocation state to ordinary `GPUVector` instances.
-
-## Buffer and texture management
-
-See [Buffers and textures](/docs/api-reference/experimental/gpu-core/resources) for logical values,
-views, imported and transient ownership, hazard tracking, history, resizing, and encoding contracts.
-
-`graph.compiler.texture(id, props)` declares logical texture storage using the graph texture descriptor
-fields plus `external`. `graph.compiler.textureView(texture, props)` selects subresources without allocating
-storage. `GPUGraphCompiler.compile()` accepts optional `textures` defaults; imported textures may
-also be supplied when encoding. `compilation.textures` exposes logical graph texture handles.
-Custom lowerers resolve storage with `resolveTexture()` and views with `resolveTextureView()`.
-
-`CompiledGPUGraph.createState()` creates a `GPUGraphState` with explicit borrowing or copying,
-reset, and destruction. See [Mutable graph state](/docs/api-reference/graph/gpu-graph-state).
-
-Reusable `compile(device)` programs also support named texture inputs and operation-produced
-texture results. See [texture values and execution bindings](/docs/api-reference/graph/gpu-graph-textures).
-
-## Grouped aggregation and scalar reduction
-
-`gpuGroupAggregate` and `gpuReduce` are built-in semantic operations.
-They lower to the existing [GPUGroupAggregation](../gpu-primitives/gpu-group-aggregation.md) and
-[GPUReduction](../gpu-primitives/gpu-reduction.md) kernels without custom compiler registration:
-
-```ts
-import {
-  GPUGraph, gpuGroupAggregate, gpuReduce
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
-graph.addInput('keys', {type: 'vector', format: 'uint32'});
-graph.addInput('weights', {type: 'vector', format: 'float32'});
-graph.addInput('selection', {type: 'vector', format: 'uint32'});
-graph
-  .add(gpuGroupAggregate, {
-    keys: 'keys', values: 'weights', mask: 'selection',
-    output: 'groups', groupCount: 100, operation: 'sum'
-  })
-  .add(gpuReduce, {input: 'groups', output: 'domain', operation: 'extent'});
-const compiledGraph = graph.compile(device, {outputs: ['groups', 'domain']});
-const result = await compiledGraph.run({inputs: {keys, weights, selection}});
-// Both outputs are GPUVectors. Readback is explicit.
-result.groups.destroy();
-result.domain.destroy();
-compiledGraph.destroy();
+graph.addInput('values', {type: 'vector', format: 'float32'});
+graph.add(gpuExpression, {output: 'doubled', expression: 'values * 2'});
+graph.add(gpuExpression, {output: 'result', expression: 'doubled + 1'});
 ```
 
-### Inputs and outputs
+Here the named output `doubled` connects the two operations. The
+[getting started guide](/docs/api-reference/graph/getting-started)
+shows how to compile the graph, supply a vector, and read back the result.
 
-- `gpuGroupAggregate` accepts dense `uint32` keys and an optional `uint32` mask.
-  Nonzero mask values select rows; keys outside `[0, groupCount)` are ignored.
-  `count` returns `uint32`; `sum`, `min`, `max`, and `mean` accept finite `float32`
-  contributions and return `float32`. `groupCount` infers a packed result length.
-  It can be omitted with the concrete compiler API when output dimensions are
-  declared explicitly using `graph.compiler.vector(...)`.
-- `gpuReduce` accepts scalar `uint32`, `sint32`, or `float32` inputs and an
-  optional `uint32` mask. `sum`, `min`, and `max` return one row; `extent` returns
-  two rows containing minimum and maximum. Output format matches input format.
-- Logical references may be names or typed `GPUGraphVector` objects. Inputs retain
-  their supported chunk/stride layouts and masks may have independent partitions.
-  Destinations must be one packed chunk. Use `outputTargets` for caller-owned
-  result storage; operation-defined results cannot overwrite inputs or `addState()`.
+## Inputs
 
-### Execution and ownership
+Declare a named input with `graph.addInput(name, descriptor)`. In the example above, `graph.addInput('values', {type: 'vector', format: 'float32'})` tells the graph to expect a vector of 32-bit floats. Operations can then refer to it by the name `values`.
 
-The compiler uses existing kernels and graph-owned scratch storage. Operations
-encode no CPU readback. Inputs and caller-provided targets remain borrowed; returned
-results belong to the caller. Repeated executions reset grouped statistics, including
-empty groups. Empty counts and sums are zero; empty min/max/mean groups are NaN.
-Scalar reductions retain the underlying kernel's masking and nonfinite-value rules.
-
-## Adapting command node producers
-
-`gpuCommand` gives a command-node producer a logical value contract and named ports.
-The contract declares reads, writes, output types, and shapes for planning. The factory receives
-resources resolved for each execution, including the chunk boundaries produced by preceding CPU
-operations.
+Supply the actual data when you run the compiled graph. Here `samples` is a `GPUVector` supplied by the application.
 
 ```ts
-import {gpuCommand} from '@luma.gl/graph/gpu-graph';
-import {GPUScan} from '@luma.gl/graph/gpu-primitives';
-
-program.add(gpuCommand, {
-  id: 'prefixes',
-  ports: {input: 'values', output: 'prefixes'},
-  contract: {
-    outputs: {prefixes: {type: 'vector', format: 'uint32'}},
-    values: [
-      {value: 'values', access: 'read'},
-      {value: 'prefixes', access: 'write', shape: {like: 'values'}}
-    ]
-  },
-  createNodes: ({resolveVector}) => new GPUScan({
-    input: resolveVector<'uint32'>('input'),
-    output: resolveVector<'uint32'>('output')
-  })
-});
+const compiledGraph = graph.compile(device, {outputs: ['result']});
+const {result} = await compiledGraph.run({inputs: {values: samples}});
 ```
 
-Factories can return a producer, concrete nodes, or nested groups accepted by `GPUCommandGraph.add`.
-Port names are local to the operation. Every port maps to a value declared in the contract.
-Use `resolveScalar`, `resolveVector`, `resolveTexture`, or `resolveTextureView` with a port name.
-The resolved format must match the producer's input contract. The normal command graph checks
-resource ownership and hazards, and preserves vector chunk boundaries.
+To process another vector, run the same compiled graph again with a different value for `inputs.values`. See [graph inputs, results, and state](./gpu-graph-values.md) for the supported input types.
+
+## GPU Graph operations
+
+Add an operation with `graph.add(operation, props)`. The operation defines the work and its properties identify the inputs, outputs, and settings for that step.
+
+- [`gpuExpression`](./gpu-expression-operation.md) evaluates an expression for each row of a vector.
+- [`gpuCompact`](./gpu-compaction-operation.md) selects rows and produces a GPU-resident count of the selected rows.
+- [`gpuDrawFullscreen`](./gpu-fullscreen-draw-operation.md) draws a fullscreen pass with named texture inputs.
+
+You can [define a custom operation](./gpu-operation.md) with its own input and output ports. Add it to a graph the same way you add a built-in operation.
+
+## Data flow
+
+In the example above, `values` comes from the caller, `doubled` passes from one operation to the next, and `result` is the output the caller wants to keep. Declare external inputs with `addInput()`, add each producer before its consumers, and select the outputs when you compile. The graph manages storage for intermediate results.
+
+Use [mutable state](./gpu-graph-state.md) when a step needs to update a value that a later iteration or execution will read. See [graph inputs, results, and state](./gpu-graph-values.md) for binding and ownership, and [data flow](./data-flow.md) for how values move between CPU and GPU operations.
+
+## The graph is designed to keep data on the GPU and eliminate CPU readbacks
+
+In the example above, the second operation reads `doubled` directly on the GPU. The same applies when a render pass consumes a texture produced by an earlier operation. Read a result back when JavaScript needs its contents.
+
+## Scalar GPU values
+
+The graph supports scalar values on the GPU. A scalar holds one GPU-resident number. GPU operations can take scalars as inputs and produce them as outputs. Scalars can also control graph execution through `graph.if()` and `graph.loop()`.
+
+Applications can declare scalar inputs with `graph.addInput()`.
+
+```ts
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
+```
+
+This declaration lets you supply `scale` as a JavaScript number when you run the graph.
+
+For example, a `float32` scalar named `scale` can multiply every row of a vector in the expression `values * scale`.
+
+GPU operations can also write GPU-resident scalars. For example, a solver can write a `uint32` flag after each iteration and let the GPU use it to decide whether to continue, without reading the flag back to JavaScript.
+
+## Reusable scopes
+
+Use `graph.createScope()` to build a named group of operations. Pass the scope to `graph.add(scope)` to capture its current steps, or use it as the body of `graph.if()` or `graph.loop()`.
+
+## Control flow
+
+GPU Graph provides support for basic conditional and repeated execution using GPU-resident predicates.
+
+Use `graph.if(predicate, body)` to run a group of operations when a GPU scalar is nonzero. Use `graph.loop(options, body)` to repeat a group up to a specified iteration limit. A loop can use a GPU predicate to stop doing work once a solver has converged.
+
+```ts
+graph.loop({maximumIterations: 20, predicate: keepGoing}, scope =>
+  scope.add(updateEstimate, props)
+);
+```
+
+The callback describes the body once. During execution the GPU evaluates `keepGoing` for each iteration. See [GPU Graph control flow](./gpu-control-flow-operation.md) for predicates, bounds, and nested scopes.
+
+For practical examples, see the [GPU Graph Cookbook](./gpu-graph-cookbook.md). For execution and resource bindings, see [Compiling GPU Graphs](./gpu-graph-compilation.md).

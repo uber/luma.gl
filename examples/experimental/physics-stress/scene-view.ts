@@ -2,16 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
+import {CubeGeometry, Geometry, SphereGeometry, TruncatedConeGeometry} from '@luma.gl/engine/api';
 import {
-  CubeGeometry,
-  Geometry,
   GroupNode,
-  SphereGeometry,
-  TruncatedConeGeometry,
   type ScenegraphNode,
   type ScenegraphTransformBinding
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari';
 import type {
   GPURigidBodyShape,

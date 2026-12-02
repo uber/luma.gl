@@ -8,7 +8,7 @@ import {
   gpuGraphOperationConfiguration
 } from '../gpu-core/gpu-operation-definition';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
-import {assert, type Buffer} from '@luma.gl/core';
+import {assert, type Buffer} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';

@@ -11,7 +11,7 @@ test('null test devices remain compatible with pipeline factories after a module
   // module graph creates pipelines whose base class differs from the reloaded factory's class.
   vi.resetModules();
   const reloaded = await import('../../src/test-utils/create-test-device');
-  const {PipelineFactory} = await import('@luma.gl/core');
+  const {PipelineFactory} = await import('@luma.gl/core/api');
   const device = await reloaded.getNullTestDevice();
   expect(await reloaded.getNullTestDevice()).toBe(device);
   const factory = new PipelineFactory(device);

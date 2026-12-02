@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {SignedDataType, Buffer, BufferLayout} from '@luma.gl/core';
+import {SignedDataType, Buffer, BufferLayout} from '@luma.gl/core/api';
 import {runTransformKernel} from './transform-kernel';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {type ShaderModule} from '@luma.gl/shaders';

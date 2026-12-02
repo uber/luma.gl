@@ -4,8 +4,8 @@ import {expect, it, vi} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, Texture} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, type Device, Texture} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
   createTransientView,

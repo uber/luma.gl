@@ -3,35 +3,35 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 // utils
-import './utils/deep-equal.spec';
-import './utils/split-uniforms-and-bindings.spec';
-import './utils/buffer-layout-order.spec';
+import './api/utils/deep-equal.spec';
+import './api/utils/split-uniforms-and-bindings.spec';
+import './api/utils/buffer-layout-order.spec';
 
 // model etc
-import './lib/model.spec';
-import './lib/model-indirect.spec';
-import './lib/animation-loop.spec';
-import './lib/picking-manager.spec';
-import './lib/picking-modules.node.spec';
+import './api/model/model.spec';
+import './api/model/model-indirect.spec';
+import './api/animation-loop/animation-loop.spec';
+import './api/modules/picking/picking-manager.spec';
+import './api/modules/picking/picking-modules.node.spec';
 
-import './dynamic-texture/dynamic-texture.spec';
-import './dynamic-texture/mip-levels.spec';
-import './dynamic-texture/texture-data.spec';
+import './api/dynamic-texture/dynamic-texture.spec';
+import './api/dynamic-texture/mip-levels.spec';
+import './api/dynamic-texture/texture-data.spec';
 
-import './geometry/geometries.spec';
-import './geometry/geometry.spec';
-import './geometry/geometry-utils.spec';
+import './api/geometry/geometries.spec';
+import './api/geometry/geometry.spec';
+import './api/geometry/geometry-utils.spec';
 
-import './geometry/gpu-geometry.spec';
+import './api/geometry/gpu-geometry.spec';
 
-import './animation/timeline.spec';
-import './animation/key-frames.spec';
-import './animation/animator.spec';
-import './animation/animation-mixer.spec';
-import './animation/morph-targets.spec';
+import './api/animation/timeline.spec';
+import './api/animation/key-frames.spec';
+import './api/animation/animator.spec';
+import './api/animation/animation-mixer.spec';
+import './api/animation/morph-targets.spec';
 
 // Camera controls
-import './controls/orbit-controls.spec';
+import './api/controls/orbit-controls.spec';
 
 // Scenegraph
 import './scenegraph/group-node.spec';
@@ -39,16 +39,16 @@ import './scenegraph/scenegraph-node.spec';
 import './scenegraph/model-node.spec';
 
 // debug
-import './debug/get-debug-table-from-shader-layout.spec';
+import './api/debug/get-debug-table-from-shader-layout.spec';
 
 // Experimental
-import './shader-inputs.spec';
-import './shader-inputs-types.spec';
-import './compute/swap.spec';
-import './compute/buffer-transform.spec';
-import './compute/texture-transform.spec';
-import './compute/computation.spec';
-import './passes/fullscreen-effect-executor.spec';
-import './models/clip-space.spec';
-import './models/background-texture-model.spec';
-import './models/light-models.spec';
+import './api/shader-inputs.spec';
+import './api/shader-inputs-types.spec';
+import './api/compute/swap.spec';
+import './api/compute/buffer-transform.spec';
+import './api/compute/texture-transform.spec';
+import './api/compute/computation.spec';
+import './api/passes/fullscreen-effect-executor.spec';
+import './api/models/clip-space.spec';
+import './api/models/background-texture-model.spec';
+import './api/models/light-models.spec';

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ModelDrawOptions} from '../../../model/gpu-vector-model';
-import {type Device, type RenderPass} from '@luma.gl/core';
-import {Model, type ModelProps} from '@luma.gl/engine';
+import type {ModelDrawOptions} from '../../../api/model/gpu-vector-model';
+import {type Device, type RenderPass} from '@luma.gl/core/api';
+import {Model, type ModelProps} from '@luma.gl/engine/api';
 import {
   getFirstTextDictionaryBatch,
   getFirstTextDictionaryRenderBatch,

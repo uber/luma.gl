@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUBatchHashIndex, GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPU_HASH_INDEX_STATISTICS_LENGTH} from '@luma.gl/graph/gpu-primitives';

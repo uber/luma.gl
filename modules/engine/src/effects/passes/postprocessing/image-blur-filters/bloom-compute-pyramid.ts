@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {TextureFormatColor} from '@luma.gl/core';
-import type {FullscreenEffectComputeStage} from '../../../../passes/fullscreen-effect-plan';
+import type {TextureFormatColor} from '@luma.gl/core/api';
+import type {FullscreenEffectComputeStage} from '../../../../api/passes/fullscreen-effect-plan';
 
 const BLOOM_COMPUTE_WORKGROUP_SIZE = 16;
 

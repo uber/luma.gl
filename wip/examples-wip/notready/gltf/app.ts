@@ -1,7 +1,7 @@
 // eslint-disable-next-line import/no-unresolved
 // import '@loaders.gl/polyfills'; // text-encoding polyfill for older MS browsers
-import {Device, log, luma} from '@luma.gl/core';
-import {AnimationLoopTemplate, AnimationProps, Timeline} from '@luma.gl/engine';
+import {Device, log, luma} from '@luma.gl/core/api';
+import {AnimationLoopTemplate, AnimationProps, Timeline} from '@luma.gl/engine/api';
 import {createGLTFObjects, GLTFEnvironment} from '@luma.gl/experimental';
 import {GL} from '@luma.gl/core/webgl-constants';
 

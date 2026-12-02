@@ -1,11 +1,11 @@
 <!doctype html>
 <script type="module">
-  import {luma} from '@luma.gl/core';
+  import {luma} from '@luma.gl/core/api';
   import {WebGLDevice} from '@luma.gl/core/webgl';
   // import {WebGPUDevice} from '@luma.gl/core/webgpu';
   luma.registerDevices([WebGLDevice]);
 
-  import {makeAnimationLoop} from '@luma.gl/engine';
+  import {makeAnimationLoop} from '@luma.gl/engine/api';
   import AnimationLoopTemplate from './app.ts';
   makeAnimationLoop(AnimationLoopTemplate).start();
 </script>

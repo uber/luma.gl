@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture, type Device} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, OrbitControls} from '@luma.gl/engine';
+import {Texture, type Device} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate, OrbitControls} from '@luma.gl/engine/api';
 import {VolumetricFireSimulation} from '@luma.gl/graph/gpu-simulation';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

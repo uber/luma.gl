@@ -3,7 +3,7 @@ import {BlendingExample} from '@site/src/examples';
 # GPU parameters
 
 Pipeline parameters are fixed state; pass parameters describe a target and its mutable draw state.
-See [Using GPU parameters](/docs/api-guide/gpu/gpu-parameters) for examples.
+See [Using GPU parameters](/docs/api-guide/gpu/gpu-commands#change-a-viewport-between-draws) for examples.
 
 ## Parameter ownership
 

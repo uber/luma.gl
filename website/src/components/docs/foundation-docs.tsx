@@ -19,7 +19,7 @@ const MODULE_DETAILS = {
     purpose: 'Portable GPU resources, commands, passes, submission, presentation, and readback.',
     apiHref: '/docs/api-reference/generated/core',
     guideHref: '/docs/api-guide/gpu',
-    cookbookHref: '/docs/api-guide/gpu/cookbook',
+    cookbookHref: '/docs/api-guide/gpu/gpu-commands',
     concepts: ['Device and adapters', 'Resources and ownership', 'Layouts and bindings', 'Pipelines', 'Encoding and submission', 'Presentation and readback'],
     features: [
       {name: 'Portable adapters', outcome: 'Choose WebGPU or WebGL 2 without changing the application-facing device model.'},
@@ -48,17 +48,16 @@ const MODULE_DETAILS = {
   },
   shaders: {
     label: 'Shaders',
-    purpose: 'Composable shader modules, dependencies, hooks, injections, plugins, passes, and portable assembly.',
+    purpose: 'Composable shader modules, dependencies, hooks, injections, plugins, and portable assembly.',
     apiHref: '/docs/api-reference/generated/shaders',
     guideHref: '/docs/api-guide/shaders',
     cookbookHref: '/docs/api-guide/shaders/cookbook',
-    concepts: ['Modules and dependencies', 'Props and bindings', 'Hooks and injections', 'Assembly', 'Plugins and passes', 'Portability and catalogs'],
+    concepts: ['Modules and dependencies', 'Props and bindings', 'Hooks and injections', 'Assembly', 'Plugins', 'Portability and catalogs'],
     features: [
       {name: 'Modules and dependencies', outcome: 'Package shader behavior once and assemble dependencies in deterministic order.'},
       {name: 'Typed props and bindings', outcome: 'Describe CPU-facing configuration and shader-visible resources together.'},
       {name: 'Hooks and injections', outcome: 'Extend stable shader contracts without copying whole shader programs.'},
       {name: 'Plugins', outcome: 'Bundle modules, bindings, and source changes into configurable rendering features.'},
-      {name: 'Shader passes', outcome: 'Describe reusable fullscreen image operations for postprocessing workflows.'},
       {name: 'WGSL and GLSL paths', outcome: 'Share one feature model while supplying source for WebGPU and WebGL 2.'}
     ]
   }
@@ -84,12 +83,18 @@ export function FoundationTerminology({module}: {module: FoundationModuleId}): R
 }
 
 export function FoundationFeatureCard({module}: {module: FoundationModuleId}): ReactNode {
-  const details = MODULE_DETAILS[module];
+  return <ModuleFeatureCard features={MODULE_DETAILS[module].features} />;
+}
+
+/** Displays a package's capabilities, optionally linking each one to a guide. */
+export function ModuleFeatureCard({features}: {
+  features: readonly {name: string; outcome: string; href?: string}[];
+}): ReactNode {
   return (
     <div className="foundation-feature-card">
-      {details.features.map(feature => (
+      {features.map(feature => (
         <div key={feature.name}>
-          <strong>{feature.name}</strong>
+          <strong>{feature.href ? <Link to={feature.href}>{feature.name}</Link> : feature.name}</strong>
           <span>{feature.outcome}</span>
         </div>
       ))}
@@ -137,7 +142,7 @@ export function FoundationReadingPath({module}: {module: FoundationModuleId}): R
   return (
     <ol className="foundation-reading-path">
       <li><Link to={details.guideHref}>Learn the workflow</Link><span>Build the mental model before choosing classes.</span></li>
-      <li><Link to={details.cookbookHref}>Copy a focused recipe</Link><span>Start from a complete, small task.</span></li>
+      <li><Link to={details.cookbookHref}>{module === 'core' ? 'Record and submit commands' : 'Copy a focused recipe'}</Link><span>Start from a complete, small task.</span></li>
       <li><Link to={details.apiHref}>Check the complete API</Link><span>Confirm exact types, defaults, and ownership.</span></li>
     </ol>
   );

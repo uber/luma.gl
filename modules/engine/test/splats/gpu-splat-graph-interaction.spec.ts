@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import {Buffer, Texture, type Device} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {
   GPUSplatGraphRenderer,
   makeGPUSplatData,

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Device, type Texture} from '@luma.gl/core';
+import {assert, type Device, type Texture} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray16} from '@math.gl/core/types';
 import {
   EffectRenderer,
   type ConfigurableEffectDefinition,
   type EffectDefinition
-} from '../passes/effect-renderer';
+} from '../api/passes/effect-renderer';
 import {ssaoEvaluate} from '../effects/passes/screen-space/ssao';
 import {gtaoEvaluate} from '../effects/passes/screen-space/gtao';
 import {depthAwareBlur} from '../effects/passes/screen-space/depth-aware-blur';

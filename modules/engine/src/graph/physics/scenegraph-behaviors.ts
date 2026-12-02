@@ -2,12 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {
-  GroupNode,
-  type ScenegraphNode,
-  type Interactivity,
-  type InteractivityPhysics
-} from '../../index';
+import {type Interactivity, type InteractivityPhysics} from '../../api/index';
+import {GroupNode, type ScenegraphNode} from '../../scenegraph/index';
 import type {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 
 export type ScenegraphPhysicsBehaviorProps = {

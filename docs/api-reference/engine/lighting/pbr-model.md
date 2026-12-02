@@ -5,7 +5,7 @@ PBR shaders. It accepts ordinary CPU or GPU geometry and a borrowed material, wi
 scene graph, scene identifiers, picking buffers, or GPU world-matrix storage.
 
 ```typescript
-import {SphereGeometry} from '@luma.gl/engine';
+import {SphereGeometry} from '@luma.gl/engine/api';
 import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
 
 const material = createPBRMaterial(device, {

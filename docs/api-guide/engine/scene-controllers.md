@@ -22,10 +22,8 @@ The engine provides bindings for node transforms, morph weights, visibility, mat
 uniforms, texture transforms, and resolved camera or light properties.
 
 ```ts
-import {
-  AnimationClip, AnimationMixer, AnimationTrack, GroupNode,
-  makeNodeAnimationBinding
-} from '@luma.gl/engine';
+import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine/api';
+import {GroupNode, makeNodeAnimationBinding} from '@luma.gl/engine/scenegraph';
 
 const carriage = new GroupNode({id: 'carriage'});
 const track = new AnimationTrack({
@@ -142,7 +140,7 @@ explicit completion handling before their continuation results are consumed.
 A rectangle light uses width and height directly. It does not need a source document or extension object:
 
 ```ts
-import {AreaLightController, GroupNode} from '@luma.gl/engine';
+import {AreaLightController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 const lightNode = new GroupNode({position: [0, 3, 0]});
 const scene = new GroupNode({children: [lightNode]});
@@ -171,7 +169,7 @@ The audio context must be resumed from a user gesture before realtime playback. 
 `createScenegraphsFromGLTF()` returns engine `skins` and `variants` controllers automatically. Optional features use parsers that return engine construction props:
 
 ```ts
-import {AreaLightController, AudioController, BillboardController} from '@luma.gl/engine';
+import {AreaLightController, AudioController, BillboardController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAreaLights, parseGLTFAudio, parseGLTFBillboards} from '@luma.gl/engine/gltf';
 
 const areaLights = new AreaLightController(parseGLTFAreaLights(scenegraphs));

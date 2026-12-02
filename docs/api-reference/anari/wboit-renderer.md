@@ -12,7 +12,7 @@ resolves the captured transparency over an application-owned opaque color textur
 ## Usage
 
 ```ts
-import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine';
+import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine/api';
 import {WBOITRenderer, wboitResolveEffect, wboit, wboitPlugin} from '@luma.gl/anari';
 
 const shaderInputs = new ShaderInputs({wboit});
@@ -43,6 +43,8 @@ const outputTexture = renderer.render({
 });
 ```
 
+`wboitPlugin` installs the shader module. The renderer supplies the accumulation and revealage targets, blend parameters, and resolve pass. Models can share the plugin when they participate in that capture pass.
+
 The final fragment color must pass through one of the portable WGSL/GLSL helpers:
 
 ```wgsl
@@ -60,7 +62,7 @@ stack, call `capture()` and pass its bindings to a `EffectRenderer` containing
 `wboitResolveEffect`:
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {multiscaleBloomEffect} from '@luma.gl/engine/effects';
 import {wboitResolveEffect} from '@luma.gl/anari';
 

@@ -3,15 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {load} from '@loaders.gl/core';
-import {log} from '@luma.gl/core';
+import {log} from '@luma.gl/core/api';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
-import {
-  AnimationLoopTemplate,
-  ModelNode,
-  OrbitControls,
-  type ScenegraphNode,
-  type AnimationProps
-} from '@luma.gl/engine';
+import {AnimationLoopTemplate, OrbitControls, type AnimationProps} from '@luma.gl/engine/api';
+import {ModelNode, type ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {
   createComposedScenegraphsFromGLTF,
   type GLTFSceneComposition,
@@ -20,7 +15,7 @@ import {
 import {makeGLTFPhysicsScene, parseGLTFPhysics} from '@luma.gl/engine/gltf-physics';
 import {ScenegraphPhysicsSession, ScenegraphRagdoll} from '@luma.gl/engine/physics';
 import {Matrix4} from '@math.gl/core/matrix';
-import type {LightingProps} from '@luma.gl/shaders';
+import type {LightingProps} from '@luma.gl/shaders/modules';
 
 /** Fixed simulation rate with one animated sample per accepted step. */
 const TIMESTEP = 1 / 60;
@@ -46,7 +41,7 @@ type Puppet = {
   session: ScenegraphPhysicsSession;
   ragdoll: ScenegraphRagdoll;
   animatedNodes: ReadonlySet<ScenegraphNode>;
-  skin: import('@luma.gl/engine').SkinBinding;
+  skin: import('@luma.gl/engine/scenegraph').SkinBinding;
   /** The string geometry follows the authored rig until release. */
   strings: {
     node: ScenegraphNode;

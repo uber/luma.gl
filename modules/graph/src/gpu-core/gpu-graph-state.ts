@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
+import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core/api';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphVector} from './gpu-graph-value';
 import {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {TextureViewProps} from '@luma.gl/core';
-import {TextureView, Texture} from '@luma.gl/core';
+import type {TextureViewProps} from '@luma.gl/core/api';
+import {TextureView, Texture} from '@luma.gl/core/api';
 
 import type {NullDevice} from '../null-device';
 import type {NullTexture} from './null-texture';

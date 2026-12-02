@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderBinding as Binding} from '../../../types';
+import type {ShaderBinding as Binding} from '../../../types/index';
 
-import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../../api/shader-module/shader-module';
 
 const source = /* wgsl */ `
 #ifdef HAS_GPU_CROWD_ANIMATION

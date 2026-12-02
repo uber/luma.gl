@@ -40,8 +40,8 @@ limit.
 ## Usage
 
 ```ts
-import {Buffer} from '@luma.gl/core';
-import {EffectRenderer} from '@luma.gl/engine';
+import {Buffer} from '@luma.gl/core/api';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {deferredLightingEffect, GBuffer, makeDeferredPointLightBufferData, MAX_DEFERRED_POINT_LIGHTS} from '@luma.gl/anari';
 
 const gBuffer = new GBuffer(device, {
@@ -128,7 +128,7 @@ across frames. `MAX_DEFERRED_POINT_LIGHTS` is 64 and matches the shader loop bou
   depth, normal, and velocity bindings.
 - [Clustered Lighting](/docs/api-reference/anari/clustered-lighting) reuses the same
   material attachments with compute-built light lists for hundreds of local lights.
-- [Shader Passes](/docs/api-guide/shaders/shader-passes) explains the ordered composable render
+- [Shader Passes](/docs/api-guide/engine/shader-passes) explains the ordered composable render
   stack.
 - [Advanced Effects](/examples/experimental/advanced-effects) shows the broader scene-aware and
   temporal effect chain after opaque rendering.

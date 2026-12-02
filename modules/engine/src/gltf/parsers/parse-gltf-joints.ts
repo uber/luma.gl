@@ -7,7 +7,7 @@ import type {
   ScenegraphJoint,
   ScenegraphJointLimit,
   ScenegraphJointDrive
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 const EXTENSION = 'KHR_physics_rigid_bodies';
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))

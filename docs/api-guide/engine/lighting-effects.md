@@ -148,7 +148,7 @@ visibility passes intentionally contain no stale history.
 - [Camera surface prepass](../../api-reference/engine/lighting/pbr-surface-pass.md).
 - [PBR shadow receiving](../../api-reference/engine/lighting/pbr-shadows.md) and [contact shadows](../../api-reference/engine/lighting/contact-shadows.md).
 - [Ambient visibility](../../api-reference/engine/lighting/ambient-occlusion.md).
-- [SSAO composite](../../api-reference/shaders/shader-passes/ssao.mdx) and [GTAO composite](../../api-reference/shaders/shader-passes/gtao.mdx).
+- [SSAO composite](../../api-reference/effects/passes/ssao.mdx) and [GTAO composite](../../api-reference/effects/passes/gtao.mdx).
 
 ## Baked diffuse lighting
 

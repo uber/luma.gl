@@ -7,7 +7,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 import {gpuMultiplyAdd, gpuDotProduct} from '../../src/gpu-core/gpu-semantic-vector-operation';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {gpuAdvanceSpheres, gpuStepSphereWorld, GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
 import {GPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 

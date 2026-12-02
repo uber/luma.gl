@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Framebuffer, Texture, TextureFormat} from '@luma.gl/core';
-import {ClipSpace} from '../../models/clip-space';
+import type {Device, Framebuffer, Texture, TextureFormat} from '@luma.gl/core/api';
+import {ClipSpace} from '../../api/models/clip-space';
 import {createOccluderLookupTable} from './cortao-occluder-lookup-table';
 import {
   getCORTAOFilterPassUniforms,

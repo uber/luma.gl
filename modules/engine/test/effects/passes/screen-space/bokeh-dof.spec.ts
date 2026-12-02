@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
-import {EffectRenderer} from '@luma.gl/engine';
+import {Buffer, Texture} from '@luma.gl/core/api';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {bokehDofEffect} from '@luma.gl/engine/effects';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 

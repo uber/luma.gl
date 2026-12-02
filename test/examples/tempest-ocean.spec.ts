@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Texture} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
+import {Buffer, type Texture} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {fromHalfFloat} from '@luma.gl/shaders';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';

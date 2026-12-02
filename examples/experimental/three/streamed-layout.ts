@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {ThreeBufferBridge} from '@luma.gl/three/interop';
 import {BufferGeometry, Points, PointsMaterial, Scene, type WebGPURenderer} from 'three/webgpu';
 

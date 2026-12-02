@@ -7,9 +7,9 @@ import {
   type AreaLightDefinition,
   type AreaLightBinding,
   type GroupNode
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 
 export type ParseGLTFAreaLightsProps = {
   gltf: GLTFPostprocessed;

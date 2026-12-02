@@ -309,8 +309,8 @@ comes from shader layout and shader-module metadata rather than a separate model
 API.
 
 ```ts
-import {Model, ShaderInputs} from '@luma.gl/engine';
-import {lighting, pbrMaterial} from '@luma.gl/shaders';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
+import {lighting, pbrMaterial} from '@luma.gl/shaders/modules';
 
 const shaderInputs = new ShaderInputs({lighting, pbrMaterial});
 

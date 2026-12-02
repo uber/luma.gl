@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import type {GLTFScenegraphs} from './create-scenegraph-from-gltf';
 
 /** CPU-only hierarchy used during baking and independent actor playback. */

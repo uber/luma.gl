@@ -7,7 +7,7 @@ import {
   GPUProjectedPointLayer,
   type GPUProjectedPointPickingInfo
 } from '@deck.gl-community/gpu-layers';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {

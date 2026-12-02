@@ -2,7 +2,7 @@
 slug: /api-reference/experimental/gpu-timeseries
 ---
 
-# GPU time series
+# @luma.gl/graph/gpu-timeseries
 
 `@luma.gl/graph/gpu-timeseries` provides WebGPU chart reduction over uniformly sampled,
 GPU-resident scalar values. It preserves source chunks and produces exact spike envelopes with

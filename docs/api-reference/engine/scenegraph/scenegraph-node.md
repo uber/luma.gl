@@ -10,7 +10,7 @@ It stores an id, transform state, a model matrix, and utility methods for updati
 ## Usage
 
 ```typescript
-import {ScenegraphNode} from '@luma.gl/engine';
+import {ScenegraphNode} from '@luma.gl/engine/scenegraph';
 
 const node = new ScenegraphNode({position: [0, 1, 2]});
 node.updateMatrix();

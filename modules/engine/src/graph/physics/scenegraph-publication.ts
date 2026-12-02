@@ -8,7 +8,7 @@ import {
   decomposePhysicsTransform,
   type ScenegraphNode,
   type ScenegraphBounds
-} from '../../index';
+} from '../../scenegraph/index';
 import type {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import type {GPURigidBodyBounds} from '@luma.gl/graph/gpu-physics';
 

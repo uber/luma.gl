@@ -1,5 +1,5 @@
 import React, {type CSSProperties, type FC, useEffect, useRef} from 'react';
-import {Device, luma} from '@luma.gl/core';
+import {Device, luma} from '@luma.gl/core/api';
 import {Stats, type Stat} from 'probe.gl/stats';
 import {StatsWidget} from 'probe.gl/stats-widget';
 import {applyExampleTheme, type ExampleThemeAppearance} from '../../../../examples/example-theme';

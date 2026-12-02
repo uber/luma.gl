@@ -6,7 +6,7 @@ import {CoreDocsTabs} from '@site/src/components/docs/core-docs-tabs';
 
 A `Framebuffer` groups color and optional depth/stencil texture views for a
 [RenderPass](/docs/api-reference/core/resources/render-pass). Clear values and draw state
-belong to the pass. See the [rendering guide](/docs/api-guide/gpu/gpu-rendering) for the workflow.
+belong to the pass. See the [rendering guide](/docs/api-guide/gpu/gpu-commands#draw-to-a-canvas) for the workflow.
 
 ## Usage
 

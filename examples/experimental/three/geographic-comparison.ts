@@ -9,9 +9,9 @@ import {
   type MapViewState,
   type PickingInfo
 } from '@deck.gl/core';
-import {Timeline} from '@luma.gl/engine';
+import {Timeline} from '@luma.gl/engine/api';
 import {EventManager, Pan, Pinch} from 'mjolnir.js';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {synchronizeThreeCamera} from '@luma.gl/three/deck';
 import {ThreeSceneAdapter} from '@luma.gl/three/objects';
 import {HalfFloatType, WebGPURenderer, WebGPUCoordinateSystem} from 'three/webgpu';

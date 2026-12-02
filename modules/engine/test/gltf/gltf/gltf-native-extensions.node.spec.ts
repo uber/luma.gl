@@ -16,7 +16,7 @@ import {
   parseGLTFAnimations,
   parseGLTFLights
 } from '@luma.gl/engine/gltf';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test} from 'vitest';

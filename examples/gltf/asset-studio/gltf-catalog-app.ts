@@ -5,15 +5,15 @@
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {type GLTFPostprocessed, postProcessGLTF} from '@luma.gl/engine/gltf';
-import {Device, log, RenderPass} from '@luma.gl/core';
+import {Device, log, RenderPass} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,
   type Model,
-  ModelNode,
   OrbitControls
-} from '@luma.gl/engine';
-import {Light, LightingProps, type PBRMaterialUniforms} from '@luma.gl/shaders';
+} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
+import {Light, LightingProps, type PBRMaterialUniforms} from '@luma.gl/shaders/modules';
 import {
   createGLTFAnimatedCrowd,
   createScenegraphsFromGLTF,

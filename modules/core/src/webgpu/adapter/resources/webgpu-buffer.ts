@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {log, Buffer, type BufferProps, type BufferMapCallback} from '../../../index';
+import {log, Buffer, type BufferProps, type BufferMapCallback} from '../../../api/index';
 import {type WebGPUDevice} from '../webgpu-device';
 
 /**

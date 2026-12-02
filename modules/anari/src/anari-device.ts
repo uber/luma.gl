@@ -6,7 +6,7 @@ import type {
   RayTracingImageExportOptions,
   RayTracingImageTile
 } from './engine/ray-tracing-image-export';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {
   ANARIArray,
   ANARICamera,

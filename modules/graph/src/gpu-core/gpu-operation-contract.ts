@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {DeviceFeature} from '@luma.gl/core';
+import type {DeviceFeature} from '@luma.gl/core/api';
 import type {GPUGraphTextureUsage} from './gpu-command-graph';
 import {GPUGraphScalar, GPUGraphVector, GPUGraphTexture} from './gpu-graph-value';
 import type {GPUGraphValueDescriptor} from './gpu-graph-value';

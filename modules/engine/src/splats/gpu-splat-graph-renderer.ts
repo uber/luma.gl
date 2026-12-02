@@ -11,8 +11,8 @@ import {
   type RenderPipeline,
   type RenderPipelineParameters,
   type ShaderLayout
-} from '@luma.gl/core';
-import {Computation, Model} from '@luma.gl/engine';
+} from '@luma.gl/core/api';
+import {Computation, Model} from '@luma.gl/engine/api';
 import {
   DrawCommandBuffer,
   getViewBindingRange,

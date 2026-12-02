@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Bindings, BindingsByGroup, RenderPass, VertexArray} from '../../../index';
+import type {Bindings, BindingsByGroup, RenderPass, VertexArray} from '../../../api/index';
 import {
   RenderPipeline,
   RenderPipelineProps,
   assert,
   log,
   normalizeBindingsByGroup
-} from '../../../index';
+} from '../../../api/index';
 import {applyParametersToRenderPipelineDescriptor} from '../helpers/webgpu-parameters';
 import {getPipelineDepthStencilFormat} from '../../../api/adapter/resources/render-pipeline';
 import {getWebGPUTextureFormat} from '../helpers/convert-texture-format';

@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {type TypedArray} from '@math.gl/core/types';
-import {vertexFormatDecoder, VertexFormat} from '@luma.gl/core';
+import {vertexFormatDecoder, VertexFormat} from '@luma.gl/core/api';
 
 // biome-ignore format: preserve layout
 const TEST_CASES: {format: VertexFormat, result: any}[] = [

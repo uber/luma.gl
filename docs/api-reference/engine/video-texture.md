@@ -19,12 +19,12 @@ storage usage. Use `VideoTexture` when a `Model` or `Material` should follow a l
 across draws.
 
 For the copied-versus-external texture tradeoff, see
-[Working With Video Textures](/docs/api-guide/gpu/video-textures).
+[Working With Video Textures](/docs/api-guide/gpu/gpu-textures#video-frames).
 
 ## Usage
 
 ```typescript
-import {Model, VideoTexture} from '@luma.gl/engine';
+import {Model, VideoTexture} from '@luma.gl/engine/api';
 
 const videoTexture = new VideoTexture(device, {source: video});
 

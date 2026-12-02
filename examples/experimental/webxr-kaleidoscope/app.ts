@@ -9,10 +9,10 @@ import type {
   NumberArray,
   Texture,
   VariableShaderType
-} from '@luma.gl/core';
-import {UniformStore} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, Geometry, Model, OrbitControls} from '@luma.gl/engine';
+} from '@luma.gl/core/api';
+import {UniformStore} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate, Geometry, Model, OrbitControls} from '@luma.gl/engine/api';
 import {
   WebXRAnimationFrameProvider,
   WebXRCameraTexture,

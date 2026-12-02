@@ -37,7 +37,7 @@ export default defineConfig(({mode}) => ({
         new URL('../../../modules/graph/src/arrow/adapters.ts', import.meta.url)
       ),
       '@luma.gl/engine/models': fileURLToPath(
-        new URL('../../../modules/engine/src/graph/models', import.meta.url)
+        new URL('../../../modules/engine/src/models', import.meta.url)
       ),
       '@luma.gl/engine/physics': fileURLToPath(
         new URL('../../../modules/engine/src/graph/physics', import.meta.url)

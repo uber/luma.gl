@@ -6,7 +6,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 import {DeferredGPUCrossfilterExample} from '@site/src/components/docs/deferred-gpu-crossfilter-example';
 import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 
-# GPU Crossfilter
+# @luma.gl/graph/gpu-crossfilter
 
 <ExperimentalDocsTabs active="gpu-crossfilter" />
 

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import type {Device} from '@luma.gl/core/api';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {DGGS_PATH_SOURCE, dggsViewport} from './dggs-polygon-model-shaders';
 
 export type DggsPolygonShaderInputs = ShaderInputs<{

@@ -7,7 +7,7 @@ import {
   type GLTFAccessorPostprocessed,
   type GLTFPostprocessed
 } from '../types/gltf-postprocessed-schema';
-import {log} from '@luma.gl/core';
+import {log} from '@luma.gl/core/api';
 import {
   type GLTFAnimation,
   type GLTFAnimationChannel,

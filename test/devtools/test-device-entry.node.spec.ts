@@ -60,8 +60,8 @@ test.each([
   },
   {eventName: 'pull_request', changedPath: 'yarn.lock', physics: true},
   {eventName: 'pull_request', changedPath: 'modules/graph/src/gpu-sql/gpu-sql.ts', physics: false},
-  {eventName: 'pull_request', changedPath: 'docs/developer-guide/testing.md', physics: false},
-  {eventName: 'push', changedPath: 'docs/developer-guide/testing.md', physics: true},
+  {eventName: 'pull_request', changedPath: 'docs/developer-guide/contributing.md', physics: false},
+  {eventName: 'push', changedPath: 'docs/developer-guide/contributing.md', physics: true},
   {eventName: 'merge_group', changedPath: 'vitest.config.ts', physics: false}
 ])('CI shards cover the matrix range for $eventName touching $changedPath', ({
   eventName,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationSampler} from '@luma.gl/engine';
+import type {AnimationSampler} from '@luma.gl/engine/api';
 
 /** Parsed glTF animation definition. */
 export type GLTFAnimation = {

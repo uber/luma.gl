@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {extrudeShapes, type ExtrudeOptions, type ExtrudedAttributes} from './extrude';
 import {Font, type TextLayoutOptions} from './font';
 

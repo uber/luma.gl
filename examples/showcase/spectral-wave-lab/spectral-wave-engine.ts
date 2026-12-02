@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
-import {Computation} from '@luma.gl/engine';
+import {Buffer, type Device} from '@luma.gl/core/api';
+import {Computation} from '@luma.gl/engine/api';
 import {GPUFFT2D, makeGPUFFT2DStats} from '@luma.gl/graph/gpu-primitives';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 

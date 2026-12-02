@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {TorusGeometry} from '@luma.gl/engine';
+import {TorusGeometry} from '@luma.gl/engine/api';
 import {ANARIDevice} from '@luma.gl/anari';
 import {ANARISceneSchema} from '@luma.gl/anari/schemas';
 import {NullDevice} from '@luma.gl/core/test-utils';

@@ -5,6 +5,7 @@
 import {expect, test} from 'vitest';
 import {Matrix4} from '@math.gl/core/matrix';
 import {NullDevice} from '@luma.gl/core/test-utils';
+import {MaterialFactory, Model} from '../../src/api/index';
 import {
   AreaLightController,
   BillboardController,
@@ -12,10 +13,8 @@ import {
   ScenegraphNode,
   SkinController,
   MaterialVariants,
-  MaterialFactory,
-  Model,
   ModelNode
-} from '../../src';
+} from '../../src/scenegraph/index';
 
 test('engine skin controllers update resolved joints without asset metadata', () => {
   const mesh = new GroupNode({position: [2, 0, 0]});

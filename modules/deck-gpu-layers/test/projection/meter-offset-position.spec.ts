@@ -4,8 +4,8 @@
 
 import {expect, it} from 'vitest';
 import {WebMercatorViewport, _GlobeViewport, project32} from '@deck.gl/core';
-import {Buffer, Texture} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, Texture} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 import {getMeterOffsetPosition} from '../../src/projection/meter-offset-position';
 import type {ShaderModule} from '@luma.gl/shaders';

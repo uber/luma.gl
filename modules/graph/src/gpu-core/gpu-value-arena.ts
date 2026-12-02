@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GPUCommandGraph, GPUGraphDataView, type GPUGraphBufferHandle} from './gpu-command-graph';
 
 export type GPUValueFormat = 'float32' | 'uint32' | 'sint32';

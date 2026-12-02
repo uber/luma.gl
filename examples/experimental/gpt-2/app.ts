@@ -1,5 +1,5 @@
-import {Buffer} from '@luma.gl/core';
-import {AnimationLoopTemplate, AnimationProps, Computation, Model} from '@luma.gl/engine';
+import {Buffer} from '@luma.gl/core/api';
+import {AnimationLoopTemplate, AnimationProps, Computation, Model} from '@luma.gl/engine/api';
 import {makeGPT2InfoHtml} from './app-ui';
 
 // These assets come from Karpathy's MIT-licensed llm.c starter pack, which packages

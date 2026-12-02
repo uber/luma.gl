@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core/api';
 import {GPUData} from '../../gpu-data/gpu-data';
 import type {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
 import type {GPUGraphDataView} from '../../gpu-core/gpu-command-graph-types';

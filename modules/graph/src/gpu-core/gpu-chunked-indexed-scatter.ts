@@ -4,7 +4,7 @@
 
 import {lowerDispatchCommand} from './gpu-declarative-command';
 import type {GPUCommandGraphNode} from './gpu-command-node';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {
   GPUCommandGraph,
   type GPUGraphBufferHandle,

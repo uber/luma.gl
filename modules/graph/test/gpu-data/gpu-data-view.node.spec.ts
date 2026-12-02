@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferLayout} from '@luma.gl/core';
+import type {BufferLayout} from '@luma.gl/core/api';
 import {GPUDataView, makeGPUDataViewFromAttribute} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 

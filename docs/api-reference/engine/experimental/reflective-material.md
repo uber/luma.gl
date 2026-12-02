@@ -46,7 +46,7 @@ arguments match `reflectiveMaterial_getColor(...)`, and the original helper reta
 behavior when dynamic local lighting is unnecessary.
 
 ```ts
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {reflectiveMaterial, reflectiveMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 
 const shaderInputs = new ShaderInputs({reflectiveMaterial});

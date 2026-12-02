@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {VEHICLE_STRIDE} from './rigid-body-vehicle';
 
 /** One template-sized GPU reset image; no per-instance snapshots or pose readback. */

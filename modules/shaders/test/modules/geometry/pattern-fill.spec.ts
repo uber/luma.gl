@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, Texture} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {patternFill, type PatternFillProps} from '@luma.gl/shaders';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 

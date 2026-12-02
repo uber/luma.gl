@@ -3,7 +3,7 @@
 
 import {expect, test} from 'vitest';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {
   createPBRMaterial,
   createPBRSurfaceModel,

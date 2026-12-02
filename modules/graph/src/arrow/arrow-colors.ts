@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type VertexFormat} from '@luma.gl/core';
+import {Buffer, type Device, type VertexFormat} from '@luma.gl/core/api';
 import {
   convertColorData,
   type ColorInputFormat

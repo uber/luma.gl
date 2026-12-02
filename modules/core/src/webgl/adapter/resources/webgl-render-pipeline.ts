@@ -12,14 +12,14 @@ import type {
   BindingsByGroup,
   RenderPass,
   VertexArray
-} from '../../../index';
+} from '../../../api/index';
 import {
   RenderPipeline,
   flattenBindingsByGroup,
   log,
   normalizeBindingsByGroup
-} from '../../../index';
-// import {getAttributeInfosFromLayouts} from '../../../index';
+} from '../../../api/index';
+// import {getAttributeInfosFromLayouts} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 
 import {setUniform} from '../helpers/set-uniform';

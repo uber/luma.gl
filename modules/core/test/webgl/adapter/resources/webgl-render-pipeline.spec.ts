@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {WEBGLRenderPass} from '@luma.gl/core/webgl';

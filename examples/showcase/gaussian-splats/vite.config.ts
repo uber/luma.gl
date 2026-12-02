@@ -9,7 +9,7 @@ const alias = {
   '@luma.gl/graph/arrow': `${workspaceRoot}/modules/graph/src/arrow`,
   '@luma.gl/engine/arrow': `${workspaceRoot}/modules/engine/src/arrow`,
   '@luma.gl/core': `${__dirname}/../../../modules/core/src`,
-  '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/graph/models`,
+  '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/models`,
   '@luma.gl/engine/physics': `${__dirname}/../../../modules/engine/src/graph/physics`,
   '@luma.gl/engine/tables': `${__dirname}/../../../modules/engine/src/graph/tables`,
   '@luma.gl/engine/text-fonts': `${__dirname}/../../../modules/engine/src/text/fonts`,

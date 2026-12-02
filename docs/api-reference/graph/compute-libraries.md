@@ -1,4 +1,4 @@
-# Compute libraries
+# GPU Graph Modules
 
 Use [`/gpu-primitives`](gpu-primitives/README.md) for building blocks such as scans and reductions. Choose a domain library when your input already has a structure the library understands.
 

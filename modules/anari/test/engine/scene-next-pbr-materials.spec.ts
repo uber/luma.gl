@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
-import {ClipSpace, Geometry} from '@luma.gl/engine';
+import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
+import {ClipSpace, Geometry} from '@luma.gl/engine/api';
 import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
 import {pbrMaterial, pbrScene, type ShaderModule} from '@luma.gl/shaders';
 import {PBREnvironmentGenerator} from '@luma.gl/anari';

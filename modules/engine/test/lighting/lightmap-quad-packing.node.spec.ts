@@ -3,7 +3,7 @@
 
 import {parseCornellScene} from '../../../../examples/api/lightmap-baking/cornell-scene';
 import {makeReceiverData} from '../../../../examples/api/lightmap-baking/indirect-lightmap';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 
 import {createLightmapAtlas, validateLightmapAtlas} from '@luma.gl/engine/lighting';
 import {expect, test} from 'vitest';

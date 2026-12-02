@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Matrix4} from '@math.gl/core/matrix';
-import {decomposePhysicsTransform, readPhysicsRotation, type ScenegraphNode} from '@luma.gl/engine';
+import {
+  decomposePhysicsTransform,
+  readPhysicsRotation,
+  type ScenegraphNode
+} from '@luma.gl/engine/scenegraph';
 import {ScenegraphPhysicsProperties} from '@luma.gl/engine/physics';
 import {type GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import type {GLTFPhysicsDescription, GLTFPhysicsDocument} from './physics-types';

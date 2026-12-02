@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {FramebufferProps} from '@luma.gl/core';
-import {Framebuffer} from '@luma.gl/core';
+import type {FramebufferProps} from '@luma.gl/core/api';
+import {Framebuffer} from '@luma.gl/core/api';
 import type {NullDevice} from '../null-device';
 import type {NullTextureView} from './null-texture-view';
 

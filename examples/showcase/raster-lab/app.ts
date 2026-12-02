@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
-import {AnimationLoopTemplate, type AnimationProps} from '@luma.gl/engine';
+import type {Device} from '@luma.gl/core/api';
+import {AnimationLoopTemplate, type AnimationProps} from '@luma.gl/engine/api';
 import {
   GPURasterTileHaloAssembler,
   GPURasterTileCache,

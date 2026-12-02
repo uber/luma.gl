@@ -68,7 +68,7 @@ logs alongside the diagnosis.
 ## Primary documentation
 
 - `https://luma.gl/docs/developer-guide/debugging.md`
-- `https://luma.gl/docs/api-guide/gpu/gpu-rendering.md`
+- `https://luma.gl/docs/api-guide/gpu/gpu-commands.md`
 - `https://luma.gl/docs/api-guide/gpu/gpu-bindings.md`
 - `https://luma.gl/docs/api-reference/core/shader-logs.md`
-- `https://luma.gl/docs/developer-guide/profiling.md`
+- `https://luma.gl/docs/developer-guide/debugging.md`

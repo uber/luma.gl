@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import type {Device, Texture, TextureFormat} from '@luma.gl/core';
+import type {Device, Texture, TextureFormat} from '@luma.gl/core/api';
 import type {GPUGraphTextureAllocationDescriptor} from './gpu-command-graph-types';
 
 /** Descriptor for two retained, descriptor-identical history textures. */

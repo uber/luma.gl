@@ -4,7 +4,7 @@
 
 import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
 
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 
 /** Translate persistent world-space points; local anchors and directions are unchanged. */
 export function shiftRigidBodyBuffers(

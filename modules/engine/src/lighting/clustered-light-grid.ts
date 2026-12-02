@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {encodeComputePipeline, type ComputePipelineDefinition} from '@luma.gl/graph/gpu-effects';
-import type {CommandEncoder, Device} from '@luma.gl/core';
-import {assert, Buffer} from '@luma.gl/core';
-import {Computation} from '../compute/computation';
+import type {CommandEncoder, Device} from '@luma.gl/core/api';
+import {assert, Buffer} from '@luma.gl/core/api';
+import {Computation} from '../api/compute/computation';
 import type {Matrix4Like} from '@math.gl/core/matrix';
 
 /** Byte layout of each point-light record. The grid ignores the consumer payload. */

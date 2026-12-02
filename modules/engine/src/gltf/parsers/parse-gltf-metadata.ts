@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {SceneMetadata} from '@luma.gl/engine';
+import {SceneMetadata} from '@luma.gl/engine/scenegraph';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 
 /** Populates shared scene metadata from glTF XMP packet references. */

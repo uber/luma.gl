@@ -8,8 +8,8 @@ import type {
   PrimitiveDataType,
   SignedDataType,
   VertexFormat
-} from '@luma.gl/core';
-import {shaderTypeDecoder, vertexFormatDecoder} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {shaderTypeDecoder, vertexFormatDecoder} from '@luma.gl/core/api';
 
 /**
  * Variable-length rows of vertex-aligned element values.

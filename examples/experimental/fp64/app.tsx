@@ -5,9 +5,10 @@
 import React from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 
-import {luma, type Device, type PresentationContext} from '@luma.gl/core';
-import {Model, ShaderInputs} from '@luma.gl/engine';
-import {fp64arithmetic, type ShaderModule} from '@luma.gl/shaders';
+import {luma, type Device, type PresentationContext} from '@luma.gl/core/api';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
+import {type ShaderModule} from '@luma.gl/shaders/api';
+import {fp64arithmetic} from '@luma.gl/shaders/modules';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import type {SettingsChangeDescriptor, SettingsSchema} from '@deck.gl-community/panels';
@@ -20,6 +21,9 @@ import {runFP64ComputeBenchmark, type FP64ComputeBenchmarkResult} from './fp64-c
 import {makeFP64ExampleLayout} from './app-ui';
 
 type AppProps = {
+  settingsHostId?: string;
+  benchmarkHostId?: string;
+  headerControlsHostId?: string;
   device?: Device | null;
   presentationDevice?: Device | null;
 };
@@ -27,7 +31,7 @@ type AppProps = {
 type AppState = {
   benchmarkError: string | null;
   benchmarkResults: FP64ComputeBenchmarkResult[] | null;
-  fp64RenderTiming: FP64RenderTiming | null;
+  renderTimings: Partial<Record<VisualizationSpec['kind'], RenderTiming>>;
   initializationError: string | null;
   isAutoZooming: boolean;
   isBenchmarkRunning: boolean;
@@ -41,11 +45,11 @@ type AppState = {
 
 type RenderingBackend = 'auto' | 'webgl' | 'webgpu';
 type FP64ArithmeticMode = 'classic' | 'hybrid' | 'integer';
-type FP64RenderTimingSource = 'CPU encode' | 'GPU completion';
+type RenderTimingSource = 'CPU encode' | 'GPU completion';
 
-type FP64RenderTiming = {
+type RenderTiming = {
   milliseconds: number;
-  source: FP64RenderTimingSource;
+  source: RenderTimingSource;
 };
 
 type ZoomPresetId = 'seahorse' | 'elephant';
@@ -95,7 +99,7 @@ type VisualizationTiming = {
   destroyed: boolean;
   readPending: boolean;
   smoothedMilliseconds: number | null;
-  source: FP64RenderTimingSource | null;
+  source: RenderTimingSource | null;
 };
 
 const CANVAS_WIDTH = 420;
@@ -110,6 +114,7 @@ const BASE_ITERATION_LIMIT = 160;
 const ITERATION_GROWTH_PER_ZOOM = 18;
 const RENDER_INTERVAL_MILLISECONDS = 50;
 const AUTO_ZOOM_SPEED = 2.5;
+const END_PAUSE_MILLISECONDS = 4000;
 const FULLSCREEN_POSITIONS = new Float32Array([-1, -1, -1, 1, 1, -1, 1, 1]);
 const INITIAL_PIXEL_SCALE = 1.35;
 // Stop just before fp64 precision and the selected landmark begin to break down.
@@ -141,11 +146,14 @@ export default class App extends React.PureComponent<AppProps, AppState> {
 
   device: Device | null = null;
   renderer: MultiCanvasRenderer | null = null;
+  private headerControlsHost: HTMLElement | null = null;
+  private benchmarkHost: HTMLElement | null = null;
   private ownsDevice = false;
   private initializationGeneration = 0;
   private isComponentMounted = false;
   private autoZoomAnimationFrame: number | null = null;
   private autoZoomLastTime = 0;
+  private autoZoomResumeTime = 0;
   private autoZoomPanelRefreshCount = 0;
   readonly settingsPanel: ExampleSettingsPanelManager;
   readonly panels: ExamplePanelManager;
@@ -156,7 +164,7 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     this.state = {
       benchmarkError: null,
       benchmarkResults: null,
-      fp64RenderTiming: null,
+      renderTimings: {},
       initializationError: null,
       isAutoZooming: true,
       isBenchmarkRunning: false,
@@ -181,13 +189,19 @@ export default class App extends React.PureComponent<AppProps, AppState> {
       onSettingsChange: this.handleSettingsChange
     });
     this.panels = new ExamplePanelManager({
-      hostId: FP64_SETTINGS_HOST_ID,
+      hostId: props.settingsHostId ?? FP64_SETTINGS_HOST_ID,
       panel: this.settingsPanel.makePanel()
     });
   }
 
   override async componentDidMount(): Promise<void> {
     this.isComponentMounted = true;
+    this.headerControlsHost = this.props.headerControlsHostId
+      ? document.getElementById(this.props.headerControlsHostId)
+      : null;
+    this.benchmarkHost = this.props.benchmarkHostId
+      ? document.getElementById(this.props.benchmarkHostId)
+      : null;
     this.panels.mount();
     await this.initialize();
   }
@@ -229,14 +243,6 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     if (previousState.renderWidth !== this.state.renderWidth) {
       this.renderer?.setRenderWidth(this.state.renderWidth);
     }
-
-    if (
-      this.state.fp64RenderTiming &&
-      (previousState.zoomDepth !== this.state.zoomDepth ||
-        previousState.renderWidth !== this.state.renderWidth)
-    ) {
-      this.setState({fp64RenderTiming: null});
-    }
   }
 
   override componentWillUnmount(): void {
@@ -252,9 +258,9 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     const initializationGeneration = ++this.initializationGeneration;
     this.destroyResources();
     this.setState({
+      renderTimings: {},
       benchmarkError: null,
       benchmarkResults: null,
-      fp64RenderTiming: null,
       initializationError: null,
       isBenchmarkRunning: false,
       isReady: false
@@ -275,7 +281,11 @@ export default class App extends React.PureComponent<AppProps, AppState> {
         this.state.selectedArithmeticMode,
         this.state.zoomDepth,
         this.state.renderWidth,
-        this.handleFP64RenderTiming
+        (kind, timing) => {
+          if (this.isReadyForInitialization(initializationGeneration)) {
+            this.handleRenderTiming(kind, timing);
+          }
+        }
       );
 
       if (!this.isReadyForInitialization(initializationGeneration)) {
@@ -315,7 +325,7 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     const {
       benchmarkError,
       benchmarkResults,
-      fp64RenderTiming,
+      renderTimings,
       initializationError,
       isAutoZooming,
       isBenchmarkRunning,
@@ -326,7 +336,13 @@ export default class App extends React.PureComponent<AppProps, AppState> {
       zoomDepth
     } = this.state;
     const selectedPreset = ZOOM_PRESETS[selectedPresetId];
-    const currentZoomLabel = formatZoomScale(getPixelScale(zoomDepth));
+    const scale = getPixelScale(zoomDepth);
+    // The fragment shader maps the render buffer height to the interval [-scale, scale].
+    const pixelStep = (2 * scale) / getRenderHeight(renderWidth);
+    const ulpsPerPixel = (coordinate: number) => {
+      const exponent = Math.floor(Math.log2(Math.abs(Math.fround(coordinate))));
+      return pixelStep / 2 ** (Math.max(-126, exponent) - 23);
+    };
     const visualizationSpecs = getVisualizationSpecs();
 
     return makeFP64ExampleLayout({
@@ -342,18 +358,24 @@ export default class App extends React.PureComponent<AppProps, AppState> {
       onRunBenchmark: this.handleRunBenchmark,
       isAutoZooming,
       onToggleAutoZoom: this.handleToggleAutoZoom,
-      settingsHostId: FP64_SETTINGS_HOST_ID,
+      settingsHostId: this.props.settingsHostId ? undefined : FP64_SETTINGS_HOST_ID,
+      benchmarkHost: this.benchmarkHost,
+      magnification: INITIAL_PIXEL_SCALE / scale,
+      headerControlsHost: this.headerControlsHost,
+      fp32Ulps: Math.min(
+        ulpsPerPixel(selectedPreset.centerX),
+        ulpsPerPixel(selectedPreset.centerY)
+      ),
       visualizations: visualizationSpecs.map((visualization, index) => ({
         canvasRef: this.canvasRefs[index],
         description: visualization.description,
         kind: visualization.kind,
         overlayLines: getOverlayLines(
           selectedPreset,
-          currentZoomLabel,
           visualization.kind,
           this.device,
           selectedArithmeticMode,
-          fp64RenderTiming,
+          renderTimings[visualization.kind],
           renderWidth
         ),
         title: visualization.title
@@ -429,9 +451,9 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     }
   };
 
-  private handleFP64RenderTiming = (fp64RenderTiming: FP64RenderTiming): void => {
+  private handleRenderTiming = (kind: VisualizationSpec['kind'], timing: RenderTiming): void => {
     if (this.isComponentMounted) {
-      this.setState({fp64RenderTiming});
+      this.setState(({renderTimings}) => ({renderTimings: {...renderTimings, [kind]: timing}}));
     }
   };
 
@@ -447,6 +469,7 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     if (this.autoZoomAnimationFrame !== null) {
       return;
     }
+    this.autoZoomResumeTime = 0;
     this.autoZoomLastTime = performance.now();
     this.autoZoomPanelRefreshCount = 0;
     this.setState({isAutoZooming: true});
@@ -470,13 +493,21 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     }
     const elapsedSeconds = Math.min((time - this.autoZoomLastTime) / 1000, 0.1);
     this.autoZoomLastTime = time;
-    const nextZoomDepth =
-      (this.state.zoomDepth + elapsedSeconds * AUTO_ZOOM_SPEED) % (MAX_ZOOM_DEPTH + 0.01);
-    this.settingsPanel.setSettingValue('zoomDepth', nextZoomDepth);
-    if (this.autoZoomPanelRefreshCount++ % 4 === 0) {
-      // Recreate the settings panel so its controlled range input follows the
-      // animated value instead of only updating the renderer and overlay.
-      this.panels.setPanel(this.settingsPanel.makePanel());
+    let nextZoomDepth = Math.min(
+      MAX_ZOOM_DEPTH,
+      this.state.zoomDepth + elapsedSeconds * AUTO_ZOOM_SPEED
+    );
+    if (this.state.zoomDepth < MAX_ZOOM_DEPTH || this.autoZoomResumeTime === 0) {
+      this.autoZoomResumeTime = time + END_PAUSE_MILLISECONDS;
+    } else if (time >= this.autoZoomResumeTime) {
+      nextZoomDepth = 0;
+    }
+
+    if (nextZoomDepth !== this.state.zoomDepth) {
+      this.settingsPanel.setSettingValue('zoomDepth', nextZoomDepth);
+      if (this.autoZoomPanelRefreshCount++ % 4 === 0 || nextZoomDepth === MAX_ZOOM_DEPTH) {
+        this.panels.setPanel(this.settingsPanel.makePanel());
+      }
     }
     this.autoZoomAnimationFrame = requestAnimationFrame(this.animateAutoZoom);
   };
@@ -625,8 +656,7 @@ export function renderToDOM(
 class MultiCanvasRenderer {
   readonly device: Device;
   readonly fullscreenBuffer: ReturnType<Device['createBuffer']>;
-  readonly onFP64RenderTiming?: (timing: FP64RenderTiming) => void;
-  readonly renderingOrder: VisualizationRenderer[];
+  readonly onRenderTiming: (kind: VisualizationSpec['kind'], timing: RenderTiming) => void;
   readonly visualizations: VisualizationRenderer[];
 
   animationFrame: number | null = null;
@@ -643,10 +673,10 @@ class MultiCanvasRenderer {
     arithmeticMode: FP64ArithmeticMode,
     zoomDepth: number,
     renderWidth: number,
-    onFP64RenderTiming?: (timing: FP64RenderTiming) => void
+    onRenderTiming: (kind: VisualizationSpec['kind'], timing: RenderTiming) => void
   ) {
     this.device = device;
-    this.onFP64RenderTiming = onFP64RenderTiming;
+    this.onRenderTiming = onRenderTiming;
     this.zoomDepth = zoomDepth;
     this.zoomPreset = zoomPreset;
     this.fullscreenBuffer = device.createBuffer({data: FULLSCREEN_POSITIONS});
@@ -671,10 +701,6 @@ class MultiCanvasRenderer {
         };
       }
     });
-    this.renderingOrder = [
-      ...this.visualizations.filter(visualization => visualization.spec.kind === 'fp64'),
-      ...this.visualizations.filter(visualization => visualization.spec.kind === 'fp32')
-    ];
   }
 
   start(): void {
@@ -697,7 +723,7 @@ class MultiCanvasRenderer {
   destroy(): void {
     this.pause();
 
-    for (const visualization of this.renderingOrder) {
+    for (const visualization of this.visualizations) {
       destroyVisualizationTiming(visualization.timing);
       visualization.model?.destroy();
       visualization.presentationContext?.destroy();
@@ -712,7 +738,6 @@ class MultiCanvasRenderer {
 
   setZoomDepth(zoomDepth: number): void {
     this.zoomDepth = zoomDepth;
-    this.resetRenderTiming();
   }
 
   setRenderWidth(renderWidth: number): void {
@@ -721,7 +746,6 @@ class MultiCanvasRenderer {
     for (const visualization of this.visualizations) {
       visualization.presentationContext?.setDrawingBufferSize(boundedRenderWidth, renderHeight);
     }
-    this.resetRenderTiming();
   }
 
   hasActiveVisualizations(): boolean {
@@ -739,15 +763,6 @@ class MultiCanvasRenderer {
       );
   }
 
-  private resetRenderTiming(): void {
-    for (const visualization of this.visualizations) {
-      if (visualization.timing) {
-        visualization.timing.smoothedMilliseconds = null;
-        visualization.timing.source = null;
-      }
-    }
-  }
-
   private animate = (time: number): void => {
     this.animationFrame = null;
     if (time < this.nextRenderTime) {
@@ -758,13 +773,19 @@ class MultiCanvasRenderer {
     const pixelScale = getPixelScale(this.zoomDepth);
     const sampleTiming = this.frameIndex % RENDER_TIMING_SAMPLE_INTERVAL === 0;
 
-    for (const visualization of this.renderingOrder) {
+    // Sample one pane first so its queue completion excludes the other pane's draw.
+    const firstIndex =
+      Math.floor(this.frameIndex / RENDER_TIMING_SAMPLE_INTERVAL) % this.visualizations.length;
+    for (let index = 0; index < this.visualizations.length; index++) {
+      const visualization = this.visualizations[(firstIndex + index) % this.visualizations.length];
       renderVisualization(
         this.device,
         visualization,
         pixelScale,
         this.zoomPreset,
-        sampleTiming ? this.onFP64RenderTiming : undefined
+        sampleTiming && index === 0
+          ? timing => this.onRenderTiming(visualization.spec.kind, timing)
+          : undefined
       );
     }
 
@@ -834,7 +855,7 @@ function createVisualizationRenderer(
     presentationContext,
     shaderInputs,
     spec,
-    timing: spec.kind === 'fp64' ? createVisualizationTiming() : null
+    timing: createVisualizationTiming()
   };
 }
 
@@ -870,7 +891,7 @@ function renderVisualization(
   visualization: VisualizationRenderer,
   pixelScale: number,
   zoomPreset: ZoomPreset,
-  onFP64RenderTiming?: (timing: FP64RenderTiming) => void
+  onRenderTiming?: (timing: RenderTiming) => void
 ): void {
   if (!visualization.model || !visualization.presentationContext || !visualization.shaderInputs) {
     return;
@@ -915,7 +936,7 @@ function renderVisualization(
   visualization.model.updateShaderInputs();
 
   const timing = visualization.timing;
-  const measureTiming = Boolean(onFP64RenderTiming && timing && !timing.readPending);
+  const measureTiming = Boolean(onRenderTiming && timing && !timing.readPending);
   const cpuStartTime = measureTiming ? performance.now() : 0;
   const renderPass = device.beginRenderPass({
     framebuffer,
@@ -926,13 +947,13 @@ function renderVisualization(
   renderPass.end();
   visualization.presentationContext.present();
 
-  if (measureTiming && timing && onFP64RenderTiming) {
+  if (measureTiming && timing && onRenderTiming) {
     const cpuMilliseconds = performance.now() - cpuStartTime;
     const submittedWork = waitForSubmittedWork(device);
     if (submittedWork) {
-      readFP64CompletionTiming(timing, submittedWork, cpuStartTime, onFP64RenderTiming);
+      readCompletionTiming(timing, submittedWork, cpuStartTime, onRenderTiming);
     } else {
-      updateFP64RenderTiming(timing, cpuMilliseconds, 'CPU encode', onFP64RenderTiming);
+      updateRenderTiming(timing, cpuMilliseconds, 'CPU encode', onRenderTiming);
     }
   }
 }
@@ -953,21 +974,16 @@ function destroyVisualizationTiming(timing: VisualizationTiming | null): void {
   timing.destroyed = true;
 }
 
-function readFP64CompletionTiming(
+function readCompletionTiming(
   timing: VisualizationTiming,
   submittedWork: Promise<void>,
   startTime: number,
-  onFP64RenderTiming: (timing: FP64RenderTiming) => void
+  onRenderTiming: (timing: RenderTiming) => void
 ): void {
   timing.readPending = true;
   void submittedWork
     .then(() => {
-      updateFP64RenderTiming(
-        timing,
-        performance.now() - startTime,
-        'GPU completion',
-        onFP64RenderTiming
-      );
+      updateRenderTiming(timing, performance.now() - startTime, 'GPU completion', onRenderTiming);
     })
     .catch(() => {})
     .finally(() => {
@@ -975,11 +991,11 @@ function readFP64CompletionTiming(
     });
 }
 
-function updateFP64RenderTiming(
+function updateRenderTiming(
   timing: VisualizationTiming,
   milliseconds: number,
-  source: FP64RenderTimingSource,
-  onFP64RenderTiming: (timing: FP64RenderTiming) => void
+  source: RenderTimingSource,
+  onRenderTiming: (timing: RenderTiming) => void
 ): void {
   if (timing.destroyed || !Number.isFinite(milliseconds) || milliseconds <= 0) {
     return;
@@ -990,7 +1006,7 @@ function updateFP64RenderTiming(
       : timing.smoothedMilliseconds * (1 - RENDER_TIMING_SMOOTHING) +
         milliseconds * RENDER_TIMING_SMOOTHING;
   timing.source = source;
-  onFP64RenderTiming({milliseconds: timing.smoothedMilliseconds, source});
+  onRenderTiming({milliseconds: timing.smoothedMilliseconds, source});
 }
 
 function split64(value: number): [number, number] {
@@ -1028,41 +1044,28 @@ function waitForSubmittedWork(device: Device): Promise<void> | null {
   return queue?.onSubmittedWorkDone?.() || null;
 }
 
-function formatZoomScale(pixelScale: number): string {
-  return pixelScale.toExponential(3);
-}
-
 function getOverlayLines(
   zoomPreset: ZoomPreset,
-  currentZoomLabel: string,
   kind: 'fp32' | 'fp64',
   device: Device | null,
   arithmeticMode: FP64ArithmeticMode,
-  fp64RenderTiming: FP64RenderTiming | null,
+  timing: RenderTiming | undefined,
   renderWidth: number
 ): string[] {
   const precisionLabel =
     device?.type === 'webgpu' ? `fp64 ${arithmeticMode}` : 'fp64 classic (WebGL2)';
 
-  const overlayLines = [
-    `${zoomPreset.label} · scale ${currentZoomLabel}`,
-    `center ${zoomPreset.centerX.toFixed(6)}, ${zoomPreset.centerY.toFixed(6)}`,
-    `${renderWidth}×${getRenderHeight(renderWidth)} · ${kind === 'fp32' ? 'native fp32' : precisionLabel}`,
-    'adaptive iterations'
+  return [
+    `${zoomPreset.label.toLowerCase()} · [${zoomPreset.centerX.toFixed(6)}, ${zoomPreset.centerY.toFixed(6)}]`,
+    `${kind === 'fp32' ? 'native fp32' : precisionLabel} · ${renderWidth}×${getRenderHeight(renderWidth)}`,
+    timing ? formatRenderTiming(timing) : `${device?.type === 'webgl' ? 'CPU' : 'GPU'} timing`
   ];
-  if (kind === 'fp64') {
-    overlayLines.push(
-      fp64RenderTiming ? formatFP64RenderTiming(fp64RenderTiming) : 'GPU timing: sampling…'
-    );
-  }
-  return overlayLines;
 }
 
-export function formatFP64RenderTiming(timing: FP64RenderTiming): string {
-  const framesPerSecondEquivalent = 1000 / timing.milliseconds;
+export function formatRenderTiming(timing: RenderTiming): string {
   const milliseconds =
     timing.milliseconds < 1 ? timing.milliseconds.toFixed(3) : timing.milliseconds.toFixed(2);
-  return `fp64 ${timing.source} = ${milliseconds} ms · ${framesPerSecondEquivalent.toFixed(1)} FPS-equivalent`;
+  return `${timing.source === 'GPU completion' ? 'GPU' : 'CPU'} timing: ${milliseconds} ms · ≈${(1000 / timing.milliseconds).toFixed(1)} FPS`;
 }
 
 const mandelbrot32: ShaderModule<Mandelbrot32Uniforms> = {
@@ -1107,16 +1110,16 @@ function getVisualizationSpecs(): VisualizationSpec[] {
       fragmentShaderGLSL: MANDELBROT32_FRAGMENT_SHADER,
       fragmentShaderWGSL: MANDELBROT32_FRAGMENT_WGSL,
       kind: 'fp32',
-      title: 'Mandelbrot FP32'
+      title: 'Mandelbrot fp32'
     },
     {
       clearColor: [0.01, 0.015, 0.03, 1],
       description:
-        'Mandelbrot rendered with luma.gl double-single fp64 emulation (WebGPU exposes f32 here, not native hardware fp64). The compute benchmark below separately measures dependent fp64 add, multiply, divide, and square-root operations.',
+        'Mandelbrot rendered with luma.gl double-single fp64 emulation (WebGPU exposes f32 here, not native hardware fp64).',
       fragmentShaderGLSL: MANDELBROT64_FRAGMENT_SHADER,
       fragmentShaderWGSL: MANDELBROT64_FRAGMENT_WGSL,
       kind: 'fp64',
-      title: 'Mandelbrot FP64 (fp64arithmetic)'
+      title: 'Mandelbrot fp64'
     }
   ];
 }

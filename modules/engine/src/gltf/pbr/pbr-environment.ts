@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device, SamplerProps} from '@luma.gl/core';
+import {Device, SamplerProps} from '@luma.gl/core/api';
 import {
   getPBREnvironmentBindings,
   type PBRLightingEnvironment,

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {ShaderLayout} from '@luma.gl/core';
+import type {ShaderLayout} from '@luma.gl/core/api';
 import {packSlangUniforms, transpileSlang, transpileSlangWGSL} from '@luma.gl/slang';
 import {
   getSlangBindingNames,

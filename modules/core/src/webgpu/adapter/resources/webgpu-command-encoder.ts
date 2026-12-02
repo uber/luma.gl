@@ -9,8 +9,8 @@ import type {
   CopyTextureToTextureOptions,
   CopyTextureToBufferOptions,
   QuerySet
-} from '../../../index';
-import {CommandEncoder, CommandEncoderProps, Buffer} from '../../../index';
+} from '../../../api/index';
+import {CommandEncoder, CommandEncoderProps, Buffer} from '../../../api/index';
 import {WebGPUDevice} from '../webgpu-device';
 import {WebGPUCommandBuffer} from './webgpu-command-buffer';
 import {WebGPUBuffer} from './webgpu-buffer';

@@ -11,7 +11,7 @@ import {
   type ComputePassProps,
   type ComputePipeline,
   type QuerySet
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {GPUCommandGraph, GPUCommandGraphEncoding} from '../../src/gpu-core/gpu-command-graph';
 import {gpuCommandGraphContribution} from '../../src/gpu-core/gpu-command-node';
 import {NullDevice} from '@luma.gl/core/test-utils';

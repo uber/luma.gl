@@ -4,7 +4,7 @@
 // Spark-compatible RAD opacity and support behavior is adapted from Spark:
 // https://github.com/sparkjsdev/spark (MIT, Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.)
 
-import type {ShaderLayout} from '@luma.gl/core';
+import type {ShaderLayout} from '@luma.gl/core/api';
 import {
   GPU_SPLAT_UNMASKED_FEATURE_SHADER,
   GPU_SPLAT_PROJECTION_SHADER,

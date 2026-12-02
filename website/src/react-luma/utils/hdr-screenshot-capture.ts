@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type CanvasContext, type Device} from '@luma.gl/core';
-import type {AnimationLoop, AnimationProps} from '@luma.gl/engine';
-import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
+import {Buffer, type CanvasContext, type Device} from '@luma.gl/core/api';
+import type {AnimationLoop, AnimationProps} from '@luma.gl/engine/api';
+import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders/modules';
 
 const HIGH_DYNAMIC_RANGE_BYTES_PER_PIXEL = 8;
 const STANDARD_DYNAMIC_RANGE_BYTES_PER_PIXEL = 4;

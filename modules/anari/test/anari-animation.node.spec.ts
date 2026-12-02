@@ -6,7 +6,7 @@ import {
   makeANARIAnimationDataFromGLTF,
   makeANARIAnimationScene
 } from '@luma.gl/anari/gltf';
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import type {
   GLTFAnimation,
   GLTFMaterialAnimationProperty,

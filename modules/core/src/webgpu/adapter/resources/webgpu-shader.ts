@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderProps, CompilerMessage} from '../../../index';
-import {Shader} from '../../../index';
+import type {ShaderProps, CompilerMessage} from '../../../api/index';
+import {Shader} from '../../../api/index';
 import type {WebGPUDevice} from '../webgpu-device';
 
 /**

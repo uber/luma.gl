@@ -11,7 +11,7 @@ It is useful for fullscreen background imagery, texture previews, and screen-spa
 ## Usage
 
 ```typescript
-import {BackgroundTextureModel} from '@luma.gl/engine';
+import {BackgroundTextureModel} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 
 const backgroundTexture = new DynamicTexture(device, {data: loadImageBitmap('/background.png')});

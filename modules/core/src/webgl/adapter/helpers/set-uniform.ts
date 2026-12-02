@@ -5,7 +5,7 @@
 /* eslint-disable */
 
 // Uniforms
-import type {UniformValue} from '../../../index';
+import type {UniformValue} from '../../../api/index';
 import {GL, GLUniformType, GLSamplerType} from '../../../webgl-constants/index';
 
 /** Set a raw uniform (without type conversion and caching) */

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {WebMercatorViewport, type LayerContext, type PickingInfo} from '@deck.gl/core';
-import type {RenderPass} from '@luma.gl/core';
+import type {RenderPass} from '@luma.gl/core/api';
 import type {MaterializedMapPointSource} from '../projection/materialized-map-frame';
 import {GPULineLayer, type GPULineLayerProps} from './gpu-line-layer';
 import type {GPUVectorLayerPickingInfo} from './gpu-vector-layer-utils';

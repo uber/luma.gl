@@ -57,7 +57,7 @@ color from adjacent metallic server surfaces.
 ## Attach a Glass Material
 
 ```ts
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 
 const shaderInputs = new ShaderInputs({glassMaterial});

@@ -6,7 +6,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 import {GPUDataAnalysisExample} from '@site/src/examples';
 
-# GPU Dataframe
+# @luma.gl/graph/gpu-dataframe
 
 <ExperimentalDocsTabs active="gpu-dataframe" />
 

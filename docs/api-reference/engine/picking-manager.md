@@ -26,7 +26,7 @@ Do not render and read the picking target on every animation frame when the curs
 ## Usage
 
 ```ts
-import {Model, PickingManager, ShaderInputs, picking} from '@luma.gl/engine';
+import {Model, PickingManager, ShaderInputs, picking} from '@luma.gl/engine/api';
 
 const shaderInputs = new ShaderInputs({picking});
 const pickingManager = new PickingManager(device, {
@@ -46,7 +46,7 @@ const pickInfo = await pickingManager.updatePickInfo(mousePosition);
 ```
 
 For a complete WebGL color-picking example, including model shaders and visible highlighting,
-see [GPU picking](/docs/api-reference/shaders/shader-modules/gpu-picking#usage).
+see [GPU picking](/docs/api-guide/engine/gpu-picking#usage).
 
 ## Types
 

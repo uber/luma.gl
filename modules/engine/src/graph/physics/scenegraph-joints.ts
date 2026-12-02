@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ResolvedScenegraphJoint, ScenegraphNode} from '../../index';
+import type {ResolvedScenegraphJoint, ScenegraphNode} from '../../scenegraph/index';
 import type {GPURigidBodyJoint} from '@luma.gl/graph/gpu-physics';
 
 /** Compile shared scene attachments into backend rows; no glTF dependency or parsing. */

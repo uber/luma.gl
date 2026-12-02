@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture, type CommandEncoder, type Device} from '@luma.gl/core';
+import {Texture, type CommandEncoder, type Device} from '@luma.gl/core/api';
 import {
   getGPUConvolutionBloomSupport,
   GPUConvolutionBloom,

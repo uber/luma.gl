@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding, type Device} from '@luma.gl/core';
+import {Buffer, type Binding, type Device} from '@luma.gl/core/api';
 import {Kernel} from '../execution/compute/kernel';
 import {
   getGPUExpressionFormat,
@@ -121,7 +121,7 @@ export class GPUExpressionKernel {
       group: 0,
       location: index
     }));
-    const shaderBindings: import('@luma.gl/core').ShaderLayout['bindings'] = [...bindings];
+    const shaderBindings: import('@luma.gl/core/api').ShaderLayout['bindings'] = [...bindings];
     const declarations = bindings.map(
       (binding, index) =>
         `@group(0) @binding(${binding.location}) var<storage, read> ${binding.name}: array<${GPU_EXPRESSION_SHADER_TYPES[getGPUExpressionRowInfo(plan.formats.get(this.vectorNames[index])!).componentType]}>;`

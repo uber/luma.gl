@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer} from '@luma.gl/core';
-import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine';
-import type {ClipShaderPluginProps} from '@luma.gl/shaders';
-import {clipShaderPlugin, GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
+import {Buffer} from '@luma.gl/core/api';
+import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine/api';
+import type {ClipPluginProps} from '@luma.gl/shaders/plugins';
+import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/api';
+import {clipPlugin} from '@luma.gl/shaders/plugins';
 import type {SettingsChangeDescriptor, SettingsSchema} from '@deck.gl-community/panels';
 import {
   ExamplePanelManager,
@@ -29,7 +30,7 @@ type PatternTriangle = {
 
 type ClipControlState = {
   enabled: boolean;
-  mode: NonNullable<ClipShaderPluginProps['mode']>;
+  mode: NonNullable<ClipPluginProps['mode']>;
   left: number;
   bottom: number;
   right: number;
@@ -112,7 +113,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       vs,
       fs,
       shaderAssembler,
-      plugins: [fillPatternShaderPlugin, clipShaderPlugin],
+      plugins: [fillPatternShaderPlugin, clipPlugin],
       bufferLayout: [
         {name: 'position', format: 'float32x2'},
         {name: 'fillPatternType', format: 'float32'},

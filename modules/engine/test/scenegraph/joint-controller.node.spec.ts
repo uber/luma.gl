@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {GroupNode, JointController, type ScenegraphJoint} from '../../src';
+import {GroupNode, JointController, type ScenegraphJoint} from '../../src/scenegraph/index';
 
 it('resolves joint attachment identity independently of node names', () => {
   const first = new GroupNode({id: 'duplicate', position: [1, 0, 0], scale: [2, 2, 2]});

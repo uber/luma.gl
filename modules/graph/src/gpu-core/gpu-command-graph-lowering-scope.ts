@@ -8,7 +8,7 @@ import type {
   GPUCommandGraphCopyNode
 } from './gpu-command-node';
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {GPUCommandGraph, type GPUCommandGraphComputeNode} from './gpu-command-graph';
 import type {GPUCommandGraphAutotuner} from './gpu-command-graph-autotuner';
 

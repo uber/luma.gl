@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import {graphDispose} from '../utils/graph-dispose';
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 import {type GPUVector, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
 import {
   gpuCommandGraphContribution,

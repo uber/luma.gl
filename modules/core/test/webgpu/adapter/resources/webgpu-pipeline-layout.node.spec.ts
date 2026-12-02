@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {BindingDeclaration} from '@luma.gl/core';
+import type {BindingDeclaration} from '@luma.gl/core/api';
 import {getWebGPUBindingVisibility} from '../../../../src/webgpu/adapter/resources/webgpu-pipeline-layout';
 
 it('WebGPUPipelineLayout uses valid default visibility for writable storage buffers', () => {

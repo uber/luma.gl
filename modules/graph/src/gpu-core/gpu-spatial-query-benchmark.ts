@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder, Device} from '@luma.gl/core';
+import type {CommandEncoder, Device} from '@luma.gl/core/api';
 import type {
   GPUCommandGraphEncoding,
   GPUCommandGraphNodeTiming,

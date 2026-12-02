@@ -35,6 +35,10 @@ export function makeGaussianSplatInfoHtml(): string {
     <span>Gaussian splat scene</span>
     <div data-gaussian-splats-scene></div>
   </label>
+  <div data-gaussian-splats-harmonics-control hidden style="display:none;gap:5px;font-size:12px">
+    <span>Spherical harmonics</span>
+    <div data-gaussian-splats-harmonics></div>
+  </div>
   <div data-gaussian-splats-progress hidden aria-live="polite" style="gap:5px;font-size:12px">
     <strong data-gaussian-splats-progress-status>Preparing scene…</strong>
     <div style="display:flex;align-items:center;gap:7px">

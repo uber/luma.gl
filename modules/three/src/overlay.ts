@@ -3,7 +3,7 @@
 
 import {type DeckProps, Viewport} from '@deck.gl/core';
 import {HostDrivenDeck, ThreeCameraView, type ThreeCameraViewState} from './host-driven-deck';
-import {luma, log, type Device} from '@luma.gl/core';
+import {luma, log, type Device} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {Matrix4, Vector3, WebGPUCoordinateSystem, type Camera, type Vector3Like} from 'three';
 

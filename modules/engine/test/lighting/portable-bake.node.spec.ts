@@ -3,7 +3,7 @@
 
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {createLightmapAtlas, type LightmapData} from '@luma.gl/engine/lighting';
 import {expect, test} from 'vitest';

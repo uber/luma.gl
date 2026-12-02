@@ -1,4 +1,5 @@
 ---
+sidebar_label: Grouping and aggregation
 slug: /api-reference/experimental/gpu-dataframe-aggregation
 title: GPU Dataframe grouping and aggregation
 description: Group categorical values and compute reductions and histograms on GPU-resident tables.

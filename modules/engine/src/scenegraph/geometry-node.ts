@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Geometry} from '../geometry/geometry';
+import type {Geometry} from '../api/geometry/geometry';
 import {ScenegraphNode, type ScenegraphNodeProps} from './scenegraph-node';
 import type {ScenegraphBounds} from './scenegraph-bounds';
 

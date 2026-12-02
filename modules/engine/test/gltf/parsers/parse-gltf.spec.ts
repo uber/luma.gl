@@ -14,7 +14,7 @@ import {
 import {type PBRLightingEnvironment} from '@luma.gl/engine/lighting';
 import {pbrScene} from '@luma.gl/shaders';
 
-import {GroupNode, ModelNode} from '@luma.gl/engine';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {NullDevice, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
 import {parseGLTF} from '@luma.gl/engine/gltf/parsers/parse-gltf';

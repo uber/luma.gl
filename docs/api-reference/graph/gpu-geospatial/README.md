@@ -5,7 +5,7 @@ slug: /api-reference/experimental/geospatial
 import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-tabs';
 import {SpatialBenchmark} from '@site/src/components/docs/spatial-benchmark';
 
-# WebGPU Geospatial Kernels
+# @luma.gl/graph/gpu-geospatial
 
 <ExperimentalDocsTabs active="geospatial" />
 

@@ -32,20 +32,35 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api/index.js",
+      "require": "./dist/api/index.cjs"
+    },
+    "./modules": {
+      "types": "./dist/modules/index.d.ts",
+      "import": "./dist/modules/index.js",
+      "require": "./dist/modules/index.cjs"
+    },
+    "./plugins": {
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js",
+      "require": "./dist/plugins/index.cjs"
+    },
     "./wgsl": {
-      "types": "./dist/wgsl.d.ts",
-      "import": "./dist/wgsl.js",
-      "require": "./dist/wgsl.cjs"
+      "types": "./dist/wgsl/index.d.ts",
+      "import": "./dist/wgsl/index.js",
+      "require": "./dist/wgsl/index.cjs"
     },
     "./glsl": {
-      "types": "./dist/glsl.d.ts",
-      "import": "./dist/glsl.js",
-      "require": "./dist/glsl.cjs"
+      "types": "./dist/glsl/index.d.ts",
+      "import": "./dist/glsl/index.js",
+      "require": "./dist/glsl/index.cjs"
     },
     "./types": {
-      "types": "./dist/types.d.ts",
-      "import": "./dist/types.js",
-      "require": "./dist/types.cjs"
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js",
+      "require": "./dist/types/index.cjs"
     }
   },
   "files": [
@@ -64,7 +79,7 @@
     "prepublishOnly": "npm run build-minified-bundle && npm run build-dev-bundle"
   },
   "dependencies": {
-    "@math.gl/core": "^5.0.5"
+    "@math.gl/core": "^5.0.6"
   },
   "gitHead": "c636c34b8f1581eed163e94543a8eb1f4382ba8e"
 }

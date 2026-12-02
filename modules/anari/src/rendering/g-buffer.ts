@@ -8,8 +8,8 @@ import type {
   SamplerProps,
   TextureFormatColor,
   TextureFormatDepthStencil
-} from '@luma.gl/core';
-import {Texture} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Texture} from '@luma.gl/core/api';
 
 const DEFAULT_COLOR_SAMPLER = {
   minFilter: 'linear',

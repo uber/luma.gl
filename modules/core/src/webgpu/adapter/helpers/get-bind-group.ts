@@ -8,7 +8,7 @@ import type {
   Bindings,
   ComputeShaderLayout,
   ShaderLayout
-} from '../../../index';
+} from '../../../api/index';
 import {
   Buffer,
   ExternalTexture,
@@ -17,7 +17,7 @@ import {
   TextureView,
   getShaderLayoutBinding,
   log
-} from '../../../index';
+} from '../../../api/index';
 import type {WebGPUDevice} from '../webgpu-device';
 import type {WebGPUBuffer} from '../resources/webgpu-buffer';
 import type {WebGPUSampler} from '../resources/webgpu-sampler';

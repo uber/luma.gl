@@ -65,7 +65,7 @@ copy, call `markEncoded()` so the ticket can enforce its lifecycle:
 ```ts
 const ticket = ring.tryAcquire();
 if (ticket) {
-  compiled.encode(commandEncoder, {
+  compiledGraph.encode(commandEncoder, {
     parameters,
     buffers: {[readbackHandle.id]: ticket.buffer}
   });

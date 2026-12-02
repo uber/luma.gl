@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Texture, type Device, type Framebuffer, type RenderPass} from '@luma.gl/core';
+import {assert, Texture, type Device, type Framebuffer, type RenderPass} from '@luma.gl/core/api';
 
 export type PBRSurfacePassProps = {width: number; height: number};
 

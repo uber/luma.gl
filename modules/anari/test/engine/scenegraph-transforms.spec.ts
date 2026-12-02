@@ -2,15 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  CubeGeometry,
-  Geometry,
-  GroupNode,
-  Model,
-  type ScenegraphTransformFrame
-} from '@luma.gl/engine';
+import {CubeGeometry, Geometry, Model} from '@luma.gl/engine/api';
+import {GroupNode, type ScenegraphTransformFrame} from '@luma.gl/engine/scenegraph';
 import {PhysicsController} from '@luma.gl/engine/physics';
 import {
   SceneRenderer,

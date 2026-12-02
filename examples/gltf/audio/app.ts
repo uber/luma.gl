@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {AudioController} from '@luma.gl/engine';
+import {AudioController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAudio} from '@luma.gl/engine/gltf';
-import {AnimationLoopTemplate, AnimationProps, ModelNode, OrbitControls} from '@luma.gl/engine';
-import {Device, log} from '@luma.gl/core';
+import {AnimationLoopTemplate, AnimationProps, OrbitControls} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
+import {Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
-import {Light, LightingProps} from '@luma.gl/shaders';
+import {Light, LightingProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {INFO_HTML, GRAPH_INFO_HTML, ENVIRONMENT_INFO_HTML} from './app-ui';
 import {BoxPanelContainer, PanelManager} from '@deck.gl-community/panels';

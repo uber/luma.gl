@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferMapCallback, BufferProps} from '../../../index';
-import {Buffer} from '../../../index';
+import type {BufferMapCallback, BufferProps} from '../../../api/index';
+import {Buffer} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 import {WebGLDevice} from '../webgl-device';
 

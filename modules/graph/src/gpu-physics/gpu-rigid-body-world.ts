@@ -22,7 +22,7 @@ import {
   type Device,
   type CommandEncoder,
   type ShaderLayout
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 import {
   GPUCommandGraph,

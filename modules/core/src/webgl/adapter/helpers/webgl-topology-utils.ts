@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GL, GLPrimitiveTopology, GLPrimitive} from '../../../webgl-constants/index';
-import {PrimitiveTopology} from '../../../index';
+import {PrimitiveTopology} from '../../../api/index';
 
 // Counts the number of complete primitives given a number of vertices and a drawMode
 export function getPrimitiveDrawMode(drawMode: GLPrimitiveTopology): GLPrimitive {

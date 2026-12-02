@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Texture} from '@luma.gl/core';
+import type {Texture} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   SphereGeometry,
   OrbitControls,
   type Model,
   type AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   createPBRMaterial,
@@ -20,7 +20,7 @@ import {
   type PBRMaterial,
   type PrefilteredEnvironment
 } from '@luma.gl/engine/lighting';
-import {toHalfFloat} from '@luma.gl/shaders';
+import {toHalfFloat} from '@luma.gl/shaders/modules';
 import {ExamplePanelManager, makeExamplePanelHostHtml} from '../../example-panels';
 import {makeEnvironmentPanel} from './app-ui';
 

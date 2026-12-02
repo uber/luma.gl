@@ -160,8 +160,8 @@ Additional non-ambient lights beyond `5` are truncated and logged as a warning.
 ## Usage
 
 ```ts
-import {ShaderInputs} from '@luma.gl/engine';
-import {lighting, phongMaterial} from '@luma.gl/shaders';
+import {ShaderInputs} from '@luma.gl/engine/api';
+import {lighting, phongMaterial} from '@luma.gl/shaders/modules';
 
 const shaderInputs = new ShaderInputs({lighting, phongMaterial});
 
@@ -231,8 +231,8 @@ Returns the attenuation factor for a spot light, including cone falloff.
 ### `AreaLight` and LTC PBR shading
 
 ```ts
-import {createAreaLightLTCTextures} from '@luma.gl/engine';
-import {type Light} from '@luma.gl/shaders';
+import {createAreaLightLTCTextures} from '@luma.gl/engine/api';
+import {type Light} from '@luma.gl/shaders/modules';
 
 const lights: Light[] = [{
   type: 'rect',
@@ -259,4 +259,4 @@ LTC supports diffuse, isotropic GGX and clearcoat. Disk emitters use an inscribe
 Area lights are not evaluated by Lambert, Phong or Gouraud. Neither LTC nor the numerical fallback provides shadows or indirect illumination.
 
 For the LTC paper citation, fitted-table provenance and retained license notice, see
-[Attributions and Credits](/docs/credits#area-lighting-ltc).
+[Attribution](/docs/references-and-credits#area-lighting-ltc).

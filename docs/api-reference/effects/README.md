@@ -21,7 +21,7 @@ object's material shader rather than a post-processing stage.
 
 ```ts
 import {brightnessContrastEffect, toneMappingEffect} from '@luma.gl/engine/effects';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 const renderer = new EffectRenderer(device, {
   effects: [brightnessContrastEffect, toneMappingEffect]
@@ -51,9 +51,9 @@ renderer.destroy();
 
 ## Public API index
 
-The [Shader Pass Catalog](/docs/api-reference/shaders/shader-passes/image-processing) lists
+The [Shader Pass Catalog](/docs/api-reference/effects/passes/image-processing) lists
 every effect, its inputs, compatibility, and cost. The
-[Shader Passes guide](/docs/api-guide/shaders/shader-passes) explains scene integration and
+[Shader Passes guide](/docs/api-guide/engine/shader-passes) explains scene integration and
 multi-pass composition.
 
 ## Limits and compatibility
@@ -61,6 +61,16 @@ multi-pass composition.
 Simple fullscreen passes support WebGPU and WebGL 2 when both shader variants are provided.
 Storage-heavy, temporal, or clustered pipelines may require WebGPU and additional attachments.
 Check the compatibility section on the individual pass page.
+
+## Effect categories
+
+- [Color and Tone](sections/color-and-tone.md)
+- [Blur, Bloom and Focus](sections/blur-bloom-and-focus.md)
+- [Temporal and Antialiasing](sections/temporal-and-antialiasing.md)
+- [Lighting and Visibility](sections/lighting-and-visibility.md)
+- [Stylization](sections/stylization.md)
+- [Detail and finishing](sections/detail-and-finishing.md)
+- [Warp and Lens](sections/warp-and-lens.md)
 
 ## Related modules
 
@@ -77,7 +87,7 @@ depth when the outline should respect occlusion.
 
 ```ts
 import {selectionOutlineEffect} from '@luma.gl/engine/effects';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 const renderer = new EffectRenderer(device, {effects: [selectionOutlineEffect]});
 renderer.resize([width, height]);

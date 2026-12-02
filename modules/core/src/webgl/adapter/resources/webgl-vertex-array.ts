@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {TypedArray, NumericArray} from '@math.gl/core/types';
-import type {AttributeInfo, Device, Buffer, VertexArrayProps} from '../../../index';
-import {VertexArray, getAttributeInfosFromLayouts, getScratchArray} from '../../../index';
+import type {AttributeInfo, Device, Buffer, VertexArrayProps} from '../../../api/index';
+import {VertexArray, getAttributeInfosFromLayouts, getScratchArray} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 import {getBrowser} from 'probe.gl/env';
 

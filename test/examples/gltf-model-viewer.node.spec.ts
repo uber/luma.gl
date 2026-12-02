@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';
@@ -32,7 +32,10 @@ test('glTF viewer teardown releases the registered scenegraphs and notifies cont
 
   // Exercise teardown without starting browser input handlers or an asset fetch.
   const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  const canvas = {style: {opacity: '0.2'}};
   Object.assign(viewer, {
+    device: {getDefaultCanvasContext: () => ({canvas})},
+    originalCanvasOpacity: '',
     orbitControls: {destroy() {}},
     scenegraphsFromGLTF: scenegraphs,
     modelLights: [],
@@ -41,6 +44,7 @@ test('glTF viewer teardown releases the registered scenegraphs and notifies cont
 
   try {
     viewer.onFinalize();
+    expect(canvas.style.opacity).toBe('');
     expect(viewer.scenegraphsFromGLTF).toBeUndefined();
     expect(onUnload).toHaveBeenCalledTimes(1);
     expect(onUnload).toHaveBeenCalledWith(scenegraphs);

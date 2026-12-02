@@ -4,7 +4,7 @@
 
 import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test, vi} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCopy, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';

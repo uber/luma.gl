@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderLayout} from '../../index';
+import type {ShaderLayout} from '../../api/index';
 import {
   scanWGSLInterface,
   type ScanWGSLInterfaceOptions

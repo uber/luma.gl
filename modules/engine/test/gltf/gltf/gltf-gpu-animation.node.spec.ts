@@ -11,8 +11,8 @@ import {
   postProcessGLTF,
   createGLTFAnimatedCrowd
 } from '@luma.gl/engine/gltf';
-import {Texture} from '@luma.gl/core';
-import {AnimationAction} from '@luma.gl/engine';
+import {Texture} from '@luma.gl/core/api';
+import {AnimationAction} from '@luma.gl/engine/api';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

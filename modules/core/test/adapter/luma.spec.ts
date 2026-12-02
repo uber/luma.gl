@@ -6,7 +6,7 @@ import {expect, it, vi} from 'vitest';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {nullAdapter} from '@luma.gl/core/test-utils';
-import {luma, type Adapter} from '@luma.gl/core';
+import {luma, type Adapter} from '@luma.gl/core/api';
 
 it('luma#attachDevice', async () => {
   const device = await luma.attachDevice(null, {adapters: [nullAdapter]});

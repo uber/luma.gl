@@ -9,8 +9,8 @@ import {
   type LayerProps,
   type UpdateParameters
 } from '@deck.gl/core';
-import {Buffer, type RenderPass} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, type RenderPass} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 
 /** One original aligned source/target GPU chunk and its shared resident graph state. */
 export type GPUGraphEdgeLayerProps = LayerProps & {

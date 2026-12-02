@@ -4,7 +4,7 @@
 
 import {expect, expectTypeOf, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import type {Device, Texture, TextureView} from '@luma.gl/core';
+import type {Device, Texture, TextureView} from '@luma.gl/core/api';
 import {
   GPUGraph,
   defineGPUGraphOperation,

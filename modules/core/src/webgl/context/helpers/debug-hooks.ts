@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {DeviceProps} from '../../../index';
-import {log} from '../../../index';
+import type {DeviceProps} from '../../../api/index';
+import {log} from '../../../api/index';
 import type {Spector} from '../../../webgl-debug/spector-types';
 
 type DebugContextProps = {

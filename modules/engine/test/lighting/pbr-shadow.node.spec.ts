@@ -8,7 +8,7 @@ import {
   createPBRMaterial,
   createPBRShadowModel
 } from '@luma.gl/engine/lighting';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
 
 const platformInfo = {

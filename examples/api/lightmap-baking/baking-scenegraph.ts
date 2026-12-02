@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {assert} from '@luma.gl/core';
-import {Geometry, GroupNode} from '@luma.gl/engine';
+import {assert} from '@luma.gl/core/api';
+import {Geometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode} from '@luma.gl/anari';
 
 /** The example authors one constant color per face; express those colors as ray materials. */

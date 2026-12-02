@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Device, type Texture, type TextureFormat} from '@luma.gl/core';
-import {EffectRenderer} from '@luma.gl/engine';
+import {type Device, type Texture, type TextureFormat} from '@luma.gl/core/api';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {bokehDofEffect} from '@luma.gl/engine/effects';
 import {ExternalTexture, type Texture as ThreeTexture, type WebGPURenderer} from 'three/webgpu';
 

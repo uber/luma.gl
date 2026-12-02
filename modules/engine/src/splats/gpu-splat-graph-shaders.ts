@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderLayout} from '@luma.gl/core';
+import type {ShaderLayout} from '@luma.gl/core/api';
 import {SPLAT_SPHERICAL_HARMONIC_BASIS_WGSL} from './splat-spherical-harmonics';
 
 /** Byte stride of one camera-dependent Gaussian projection owned by its renderer. */

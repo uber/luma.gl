@@ -1,5 +1,5 @@
 // TODO: move to gpgpu module.
-import {glsl} from '@luma.gl/core';
+import {glsl} from '@luma.gl/core/api';
 
 // Following shaders implement Histopyramid operations as described in 'High‐speed marching cubes using histopyramids' by Dyken C, Ziegler G, Theobalt C and Seidel H
 // Link to the paper: http://olmozavala.com/Custom/OpenGL/Tutorials/OpenGL4_Examples/MarchingCubes_Dyken/Dyken_et_al-2008-Computer_Graphics_Forum.pdf

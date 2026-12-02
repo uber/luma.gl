@@ -14,7 +14,7 @@ import {
   type SamplerProps,
   Buffer,
   Texture
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {NullDevice} from '../null-device';
 import {NullSampler} from './null-sampler';
 import {NullTextureView} from './null-texture-view';

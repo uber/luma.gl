@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {Buffer, type Texture} from '@luma.gl/core';
+import {Buffer, type Texture} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {toHalfFloat, fromHalfFloat} from '@luma.gl/shaders';
 import {PrefilteredEnvironmentGenerator, ReflectionProbe} from '@luma.gl/engine/lighting';

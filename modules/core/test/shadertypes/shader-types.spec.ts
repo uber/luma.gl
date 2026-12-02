@@ -7,7 +7,7 @@ import {
   type AttributeShaderType,
   type VariableShaderTypeT,
   type VariableShaderType
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 /**
  * Helper type to check if two types are equal

@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 const alias = {
   '@luma.gl/core': `${__dirname}/../../../modules/core/src`,
-  '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/graph/models`,
+  '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/models`,
   '@luma.gl/engine/physics': `${__dirname}/../../../modules/engine/src/graph/physics`,
   '@luma.gl/engine/tables': `${__dirname}/../../../modules/engine/src/graph/tables`,
   '@luma.gl/engine/text-fonts': `${__dirname}/../../../modules/engine/src/text/fonts`,

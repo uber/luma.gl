@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {TypedArray} from '../../../index';
+import {TypedArray} from '../../../api/index';
 
 /** deeply compare two arrays */
 export function deepArrayEqual(

@@ -25,6 +25,8 @@ Import splat data, renderers, picking, residency, and hierarchy helpers from `@l
 This optional subpath is not re-exported by the engine root. Graph-backed renderers remain here
 for now; extraction of reusable graph operations is a separate migration.
 
+Import `trainSplatScene()` from `@luma.gl/engine/splat-training` to fit Gaussian splats to calibrated photos. See the [training API](../../docs/api-reference/engine/splat-training.md).
+
 ## Text
 
 Text APIs are available through optional flat subpaths:

@@ -2,22 +2,20 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
+import {CubeGeometry, SphereGeometry, type Geometry} from '@luma.gl/engine/api';
 import {
-  CubeGeometry,
-  SphereGeometry,
   GroupNode,
-  type Geometry,
   type ScenegraphTransformBinding,
   type ScenegraphNode
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {
   SceneRenderer,
   SceneMeshNode,
   type SceneMaterial,
   PBREnvironmentGenerator
 } from '@luma.gl/anari';
-import type {SpotLight} from '@luma.gl/shaders';
+import type {SpotLight} from '@luma.gl/shaders/modules';
 import type {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import {Matrix4} from '@math.gl/core/matrix';
 import {CradleGeometryNode} from './cradle-geometry';

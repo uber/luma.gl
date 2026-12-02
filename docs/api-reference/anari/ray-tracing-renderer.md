@@ -80,7 +80,7 @@ require a compatible raster renderer.
 
 Render into a framebuffer whose color texture supports both `Texture.RENDER` and
 `Texture.SAMPLE`. Bind that texture as the input of a compiled
-[effect graph](../../api-guide/shaders/declarative-effects.md#run-effects-in-a-gpu-graph).
+[effect graph](../../api-guide/engine/declarative-effects.md#run-effects-in-a-gpu-graph).
 Record the scene and effects on the same encoder. The effect graph can reuse temporary
 textures across separately supplied effects when their lifetimes do not overlap.
 

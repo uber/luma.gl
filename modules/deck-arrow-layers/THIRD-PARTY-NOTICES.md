@@ -3,6 +3,6 @@
 Interoperability built on deck.gl and Apache Arrow.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 This workspace is private; these notices also accompany local distributions.
 Separately installed dependencies retain their own licenses.

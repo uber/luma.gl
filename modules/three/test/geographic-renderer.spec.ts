@@ -3,7 +3,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {Deck, MapView, type MapViewState} from '@deck.gl/core';
-import {Buffer, Texture, luma} from '@luma.gl/core';
+import {Buffer, Texture, luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {ThreeSceneAdapter} from '../src/objects';
 import {ThreeSceneLayer, synchronizeThreeCamera, pickThreeObject} from '../src/deck';

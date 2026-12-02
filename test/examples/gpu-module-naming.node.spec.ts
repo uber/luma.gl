@@ -201,19 +201,35 @@ describe('experimental GPU module naming', () => {
       const manifest = JSON.parse(
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
       ) as {exports: Record<string, unknown>};
-      const compatibilityImports = new Set([
+      const importsWithoutSidebarEntries = new Set([
+        '@luma.gl/engine/models',
         '@luma.gl/core/test-utils-legacy',
+        '@luma.gl/core/webgl-constants',
+        '@luma.gl/core/webgl-debug',
+        '@luma.gl/core/wgsl',
+        '@luma.gl/core/wgsl-binding-scan',
         '@luma.gl/graph/experimental-simulation',
         '@luma.gl/graph/gpu-simple-graph-webgpu'
       ]);
       const sections =
         moduleName === 'graph'
-          ? packageSection?.items.flatMap(group => (typeof group === 'string' ? [] : group.items))
+          ? packageSection?.items.flatMap(group =>
+              typeof group !== 'string' && group.label === 'GPU Graph Modules'
+                ? group.items
+                : [group]
+            )
           : packageSection?.items;
       if (moduleName === 'graph') {
         expect(
           packageSection?.items.map(group => (typeof group === 'string' ? group : group.label))
-        ).toEqual(['Foundations', 'Compute libraries']);
+        ).toEqual([
+          'Guide',
+          '/gpu-data',
+          '/gpu-graph',
+          '/gpu-simple-graph',
+          '/arrow',
+          'GPU Graph Modules'
+        ]);
       }
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
         const [parent, nested] = subpath.slice(2).split('/');
@@ -221,7 +237,13 @@ describe('experimental GPU module naming', () => {
           (item): item is DocumentationCategory =>
             typeof item !== 'string' && item.label.replace(/ 🧪$/, '') === '/' + parent
         );
-        if (compatibilityImports.has(packageName + subpath.slice(1))) {
+        if (moduleName === 'shaders' && ['./glsl', './wgsl', './types'].includes(subpath)) {
+          const overview = readFileSync('docs/api-reference/shaders/README.md', 'utf8');
+          expect(overview).toContain(packageName + subpath.slice(1));
+          expect(section, subpath).toBeUndefined();
+          continue;
+        }
+        if (importsWithoutSidebarEntries.has(packageName + subpath.slice(1))) {
           expect(section, subpath).toBeUndefined();
           continue;
         }

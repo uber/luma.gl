@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {BillboardController} from '@luma.gl/engine';
+import {BillboardController} from '@luma.gl/engine/scenegraph';
 import {
   parseGLTFBillboards,
   type GLTFBillboardDefinition,
   type GLTFPostprocessed
 } from '@luma.gl/engine/gltf';
 import {describe, expect, test} from 'vitest';
-import {GroupNode, ScenegraphNode} from '@luma.gl/engine';
+import {GroupNode, ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4, Vector3} from '@math.gl/core/matrix';
 
 function makeController(definition: GLTFBillboardDefinition = {}, allowLegacyYAxis = false) {

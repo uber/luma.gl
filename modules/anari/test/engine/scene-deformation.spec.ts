@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {SceneRenderer, type SceneSurface} from '@luma.gl/anari';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

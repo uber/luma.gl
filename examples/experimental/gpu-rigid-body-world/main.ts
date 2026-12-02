@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {luma, Buffer} from '@luma.gl/core';
+import {luma, Buffer} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {createPBRModel, shadow} from '@luma.gl/anari';
 import {RigidBodyShadows, LAB_SPOTLIGHT} from './rigid-body-shadows';
 import {makeRigidBodyVertexShader, rigidBodyPose} from './rigid-body-shaders';

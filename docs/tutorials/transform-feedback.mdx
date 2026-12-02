@@ -27,7 +27,7 @@ The complete source for this example is shown below:
 // SPDX-License-Identifier: MIT
 // Copyright (c) vis.gl contributors
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,
@@ -35,7 +35,7 @@ import {
   Swap,
   BufferTransform,
   makeAnimationLoop
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 const transformVs = /* glsl */ `\
 #version 300 es

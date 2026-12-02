@@ -1,12 +1,12 @@
 ---
 slug: /api-reference/graph/gpu-physics
-title: GPU physics
+title: "@luma.gl/graph/gpu-physics"
 description: Choose a WebGPU physics world and integrate its simulation, rendering and diagnostics.
 ---
 
 import {GPUPhysicsExample} from '@site/src/components/docs/gpu-physics-example';
 
-# GPU physics
+# @luma.gl/graph/gpu-physics
 
 <GPUPhysicsExample />
 
@@ -101,7 +101,7 @@ import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 {
   using frame = new GPUGraphFrame(device.createCommandEncoder());
-  compiled.encode(frame.commandEncoder, {parameters: undefined});
+  compiledGraph.encode(frame.commandEncoder, {parameters: undefined});
   if (shouldPresent) frame.submit();
 }
 ```

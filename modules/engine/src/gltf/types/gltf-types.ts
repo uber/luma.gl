@@ -5,7 +5,7 @@
 /// <reference lib="es2025.float16" preserve="true" />
 
 import type {GLTF, GLTFAccessor} from './gltf-json-schema';
-import type {ExternalImage, TextureFormat, TypedArray} from '@luma.gl/core';
+import type {ExternalImage, TextureFormat, TypedArray} from '@luma.gl/core/api';
 
 /** Numeric storage accepted by resolved glTF accessors, including loader extensions. */
 export type GLTFTypedArray =

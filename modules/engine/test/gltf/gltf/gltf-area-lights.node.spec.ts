@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {AreaLightController} from '@luma.gl/engine';
+import {AreaLightController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAreaLights, type GLTFPostprocessed} from '@luma.gl/engine/gltf';
 import {expect, test} from 'vitest';
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 function makeController(type: 'rect' | 'disk' = 'rect') {
   const light = new GroupNode({position: [1, 0, 0], scale: [-2, 3, 1]});

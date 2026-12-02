@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 import {
   planScenegraphGPUAnimation,
   type ScenegraphGPUAnimationOptions,
   type ScenegraphGPUAnimationLayout,
   type ScenegraphGPUAnimationPlan
-} from '../../animation/scenegraph-gpu-animation-layout';
+} from '../../api/animation/scenegraph-gpu-animation-layout';
 
 export type {
   ScenegraphGPUAnimationClip as GLTFCrowdGPUAnimationClip,
@@ -19,8 +19,8 @@ export type {
   ScenegraphGPUAnimationStats as GLTFGPUAnimationStats,
   ScenegraphGPUAnimationFallbackReason as GLTFGPUAnimationFallbackReason,
   ScenegraphGPUAnimationFallbackReason as GLTFCrowdGPUAnimationFallbackReason
-} from '../../animation/scenegraph-gpu-animation-layout';
-export {getScenegraphGPUAnimationFrames as getGLTFCrowdGPUAnimationFrames} from '../../animation/scenegraph-gpu-animation-layout';
+} from '../../api/animation/scenegraph-gpu-animation-layout';
+export {getScenegraphGPUAnimationFrames as getGLTFCrowdGPUAnimationFrames} from '../../api/animation/scenegraph-gpu-animation-layout';
 
 /** Adapts source accessors and mesh layouts to the scenegraph atlas planner. */
 export function planGLTFCrowdGPUAnimation(
