@@ -94,7 +94,7 @@ export function estimateRegisteredCamera(
       [...sample].map(index => measurements[index])
     );
     if (!pose) continue;
-    const camera = {...input, worldToCamera: pose};
+    const camera = {imageId: input.imageId, intrinsics: input.intrinsics, worldToCamera: pose};
     const support: PoseMeasurement[] = [];
     let total = 0;
     for (const measurement of measurements) {
@@ -114,7 +114,7 @@ export function estimateRegisteredCamera(
   if (!bestCamera || best.length < 6) return null;
   const pose = fitPose(input.intrinsics, best);
   if (!pose) return bestCamera;
-  const refined = {...input, worldToCamera: pose};
+  const refined = {imageId: input.imageId, intrinsics: input.intrinsics, worldToCamera: pose};
   const inliers = measurements.filter(m => measurementError(refined, m) <= pixelTolerance ** 2);
   return inliers.length > best.length ||
     (inliers.length === best.length &&

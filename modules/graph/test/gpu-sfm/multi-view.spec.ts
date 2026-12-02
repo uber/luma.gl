@@ -80,7 +80,9 @@ it('registers five calibrated views, extends tracks and reports a disconnected c
     estimateMultiViewReconstruction(cameras.slice(0, 3), [pairs[0], ...indirectPairs], 0.5)
       .unregisteredImageIds
   ).toEqual([]);
-  const result = estimateMultiViewReconstruction(cameras, pairs, 0.5);
+  const views = cameras.map(camera => ({...camera, gray: new Float32Array(1)}));
+  const result = estimateMultiViewReconstruction(views, pairs, 0.5);
+  for (const camera of result.cameras) expect(camera).not.toHaveProperty('gray');
   expect(result.unregisteredImageIds).toEqual(['5']);
   expect(result.cameras.map(camera => camera.imageId)).toEqual(['0', '1', '2', '3', '4']);
   expect(result.points.length).toBeGreaterThan(90);
