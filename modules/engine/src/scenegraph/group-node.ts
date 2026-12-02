@@ -68,7 +68,8 @@ export class GroupNode extends ScenegraphNode {
   }
 
   override destroy(): void {
-    this.children.forEach(child => child.destroy());
+    // A child can detach itself during destruction. Visit the original children.
+    for (const child of [...this.children]) child.destroy();
     this.removeAll();
     super.destroy();
   }
