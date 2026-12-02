@@ -292,10 +292,35 @@ draw ordering are outside this rendering path.
 
 Submit draws before destroying the resources they reference. The prototype reuses the
 instance and camera buffers on each draw. Submit the previous draw before drawing the
-same graph with different transforms or a different camera.
+same unnamed view with different transforms or a different camera.
 
-Each graph allocates its own batch on the first placement. Placing the asset
+Each graph allocates its own batch on the first draw. Placing the asset
 again after its last placement was destroyed creates a fresh batch. For a viewer
 that directly calls `createScenegraphsFromGLTF()`, keep the returned object and
 call its `destroy()` when switching assets. Its cleanup includes shared materials
 and textures that a traversal of model nodes alone would miss.
+
+### Rendering multiple views in one pass
+
+Give each simultaneously rendered camera a stable view ID. The glTF renderer
+keeps separate camera and instance buffers for each slot. Set the viewport on the
+host render pass, then draw both views before submitting:
+
+```ts
+for (const {id, viewport, viewProjectionMatrix, cameraPosition} of views) {
+  renderPass.setParameters({viewport});
+  graph.draw(renderPass, {id, viewProjectionMatrix, cameraPosition});
+}
+renderPass.end();
+device.submit();
+```
+
+For compatible single-sample WebGPU passes the prototype records a bundle per
+asset and view slot. Moving the camera updates buffer contents. Changing the
+visible instance count or the attachment formats records new commands. Other
+passes use direct draws. Reusing one ID with different uniforms in the same
+submission can overwrite the earlier draw's data.
+
+Call `graph.releaseView(id)` after submitting a removed view's last draw.
+Destroying the final placement or the graph also releases its slots. This POC
+allocates a complete glTF batch per active view, including geometry and materials.

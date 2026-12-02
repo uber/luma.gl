@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Device, type RenderPass} from '@luma.gl/core/api';
+import {
+  assert,
+  type Device,
+  type RenderPass,
+  type RenderBundle,
+  type RenderBundleEncoderProps,
+  type Framebuffer
+} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {ScenegraphAsset, ScenegraphBatch, type ScenegraphView} from '../../scenegraph/scenegraph';
 import {GLTFAnimatedCrowd, type GLTFCrowdActor} from './gltf-animated-crowd';
@@ -40,6 +47,9 @@ class GLTFPlacementAsset extends ScenegraphAsset {
 class GLTFPlacementBatch extends ScenegraphBatch {
   private readonly actors: GLTFCrowdActor[] = [];
 
+  private bundle: RenderBundle | null = null;
+  private bundleKey = '';
+
   constructor(private readonly crowd: GLTFAnimatedCrowd) {
     super();
   }
@@ -67,10 +77,57 @@ class GLTFPlacementBatch extends ScenegraphBatch {
         }
       });
     }
-    return this.crowd.draw(pass);
+    // The slot's buffers remain stable across camera and transform updates.
+    const framebuffer =
+      pass.props.framebuffer ?? (pass as RenderPass & {framebuffer?: Framebuffer}).framebuffer;
+    if (
+      view.id === undefined ||
+      pass.device.type !== 'webgpu' ||
+      !framebuffer ||
+      framebuffer.props.samples === 4
+    ) {
+      return this.crowd.draw(pass);
+    }
+    const depth = framebuffer.depthStencilAttachment;
+    const descriptor: RenderBundleEncoderProps = {
+      colorAttachmentFormats: framebuffer.colorAttachments.map(
+        attachment => attachment && (attachment.props.format ?? attachment.texture.format)
+      ) as RenderBundleEncoderProps['colorAttachmentFormats'],
+      depthStencilAttachmentFormat: ((depth && (depth.props.format ?? depth.texture.format)) ||
+        false) as RenderBundleEncoderProps['depthStencilAttachmentFormat'],
+      depthReadOnly: pass.props.depthReadOnly,
+      stencilReadOnly: pass.props.stencilReadOnly
+    };
+    const counts = this.crowd.models.map(model => model.instanceCount);
+    const drawCount = counts.filter(count => count > 0).length;
+    const key = JSON.stringify([descriptor, counts]);
+    if (!this.bundle || this.bundleKey !== key) {
+      this.bundle?.destroy();
+      this.bundle = null;
+      const encoder = pass.device.createRenderBundleEncoder(descriptor);
+      try {
+        const recorded = this.crowd.draw(encoder);
+        const bundle = encoder.finish();
+        if (recorded !== drawCount) {
+          // Retry pending model bindings on the next draw.
+          pass.executeBundles([bundle]);
+          bundle.destroy();
+          return recorded;
+        }
+        this.bundle = bundle;
+        this.bundleKey = key;
+      } finally {
+        encoder.destroy();
+      }
+    } else {
+      for (const model of this.crowd.models) model.updateShaderInputs();
+    }
+    pass.executeBundles([this.bundle]);
+    return drawCount;
   }
 
   protected override onDestroy(): void {
+    this.bundle?.destroy();
     this.crowd.destroy();
     this.actors.length = 0;
   }
