@@ -81,7 +81,10 @@ const SPLAT_EXECUTION_OPTIONS: readonly PanelSelectOption[] = [
 
 const SPLAT_HARMONICS_DEGREES = [0, 1, 2, 3, 4] as const;
 const SPLAT_HARMONICS_OPTIONS: readonly PanelSelectOption[] = SPLAT_HARMONICS_DEGREES.map(
-  degree => ({value: degree, label: degree === 0 ? 'Degree 0 (base color)' : `Degree ${degree}`})
+  degree => ({
+    value: String(degree),
+    label: degree === 0 ? 'Degree 0 (base color)' : `Degree ${degree}`
+  })
 );
 
 /** Execution path resolved from the current backend and optional comparison override. */
@@ -1157,10 +1160,12 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
         render(
           h(PanelSelect, {
             ariaLabel: 'Spherical harmonics degree',
-            value: degree,
+            value: String(degree),
             options: SPLAT_HARMONICS_OPTIONS,
             onChange: value => {
-              const nextDegree = SPLAT_HARMONICS_DEGREES.find(degree => degree === value);
+              const nextDegree = SPLAT_HARMONICS_DEGREES.find(
+                degree => String(degree) === String(value)
+              );
               if (nextDegree !== undefined) {
                 this.renderer.setProps({sphericalHarmonicsDegree: nextDegree});
                 this.requestRedraw();

@@ -7,6 +7,7 @@ import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {
   GPUSplatGraphMixedRenderer,
   GPUSplatGraphRenderer,
+  evaluateSplatSphericalHarmonics,
   makeGPUSplatData,
   type SplatSource
 } from '@luma.gl/engine/splats';
@@ -366,6 +367,61 @@ it('GPUSplatGraphRenderer grows unknown stream capacity geometrically', async ()
   }
 
   void 0;
+});
+
+it('evaluates all fourth-band terms against an independent off-axis reference', async () => {
+  // Real normalized SH from associated Legendre polynomials at (2, 3, 6) / 7,
+  // in order m = -4 through +4 with the Condon–Shortley phase.
+  const expectedBasis = [
+    -0.0312787539583, -0.0398113542558, 0.4799836649033, -0.5266547135874, -0.0157290463343,
+    -0.3511031423916, -0.1999931937097, 0.2034802550851, -0.0310180976753
+  ];
+  const coefficientCount = 72;
+  const firstFourthBandCoefficient = 45;
+  const baseColor = [1, 0, 0, 1] as const;
+  const source = makeBrowserGraphSplatSource(
+    expectedBasis.map(() => 0.5),
+    0
+  );
+  source.colors = Float32Array.from(expectedBasis.flatMap(() => baseColor));
+  const coefficients = new Float32Array(expectedBasis.length * coefficientCount);
+  source.sphericalHarmonics = coefficients;
+  source.sphericalHarmonicsDegree = 4;
+  for (const [index, expected] of expectedBasis.entries()) {
+    const start = index * coefficientCount;
+    coefficients[start + firstFourthBandCoefficient + index * 3] = 1;
+    const [red] = evaluateSplatSphericalHarmonics(
+      baseColor,
+      coefficients.subarray(start, start + coefficientCount),
+      [2, 3, 6]
+    );
+    expect(red - 1, `CPU basis m = ${index - 4}`).toBeCloseTo(expected, 6);
+  }
+
+  const device = await getWebGPUTestDevice();
+  expect(device).toBeTruthy();
+  if (!device) return;
+  const batch = makeGPUSplatData(device, source);
+  const renderer = new GPUSplatGraphRenderer(device, {
+    data: batch,
+    cameraPosition: [-2, -3, -5.5],
+    viewportSize: [16, 16]
+  });
+  try {
+    renderer.encode(device.commandEncoder);
+    device.submit();
+    const bytes = await renderer.projectedRecordBuffer!.readAsync();
+    const projectedRecords = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+    for (const [index, expected] of expectedBasis.entries()) {
+      expect(projectedRecords[index * 12 + 8] - 1, `WGSL basis m = ${index - 4}`).toBeCloseTo(
+        expected,
+        5
+      );
+    }
+  } finally {
+    renderer.destroy();
+    batch.destroy();
+  }
 });
 
 it('GPUSplatGraphRenderer evaluates higher-order spherical harmonics on real WebGPU buffers', async () => {
