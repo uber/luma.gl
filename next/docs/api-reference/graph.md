@@ -70,6 +70,7 @@ Optional processing modules use explicit subpaths. Their individual references i
 | `gpu-primitives`                                                                             | Standalone buffer algorithms, including scan, sort, and reduction                   |
 | `gpu-graph-algorithms`                                                                       | Graph topology, analytics, and layouts                                              |
 | `gpu-parse`                                                                                  | Encoded columnar page decoding                                                      |
+| [`gpu-sfm`](https://luma.gl/next/docs/api-reference/graph/gpu-sfm.md)                   | Calibrated two-view structure from motion                                           |
 | `gpu-vector-search`                                                                          | Similarity search and clustering                                                    |
 | `gpu-dggs`, `gpu-h3`, `gpu-a5`, `gpu-geospatial`, `gpu-project`                              | Spatial indexing and coordinate processing                                          |
 | `gpu-physics`, `gpu-geometry`, `gpu-pointcloud`, `gpu-timeseries`                            | Physics and domain computations                                                     |
