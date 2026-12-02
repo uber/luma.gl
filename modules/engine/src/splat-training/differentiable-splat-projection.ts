@@ -89,11 +89,16 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   }
   ${setup}
   var covariance = vec3<f32>(0.);
+  var screenAxes: array<vec2f, 3>;
   for (var component = 0u; component < 3u; component++) {
     ${projectAxis}
+    screenAxes[component] = screenAxis;
     covariance += vec3<f32>(screenAxis.x * screenAxis.x, screenAxis.x * screenAxis.y, screenAxis.y * screenAxis.y);
   }
-  let determinant = covariance.x * covariance.z - covariance.y * covariance.y;
+  // Cauchy-Binet: sum squared projected areas to avoid subtracting nearly equal variances.
+  let areas = cross(vec3f(screenAxes[0].x, screenAxes[1].x, screenAxes[2].x),
+                    vec3f(screenAxes[0].y, screenAxes[1].y, screenAxes[2].y));
+  let determinant = dot(areas, areas);
   let inverseCovariance = vec3<f32>(covariance.z, -covariance.y, covariance.x) / determinant;
   let pixel = camera[3].xy * normalizedCenter + camera[3].zw;
   projected[screenOffset] = pixel.x;

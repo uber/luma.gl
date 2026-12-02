@@ -300,6 +300,57 @@ for (const front of [0, 1]) {
   });
 }
 
+it('keeps a thin rotated Gaussian and its derivatives finite', async () => {
+  const {device, graph, buffers, importBuffer} = await makeTestGraph('thin-perspective-splat');
+  try {
+    const camera = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 8, 8, 4.5, 4.5]);
+    const world = new Float32Array([
+      0,
+      0,
+      4,
+      1,
+      0.0001,
+      0.0001,
+      Math.cos(Math.PI / 8),
+      0,
+      0,
+      Math.sin(Math.PI / 8),
+      0.5,
+      1,
+      0.5,
+      0.25
+    ]);
+    const image = importBuffer('image', new Float32Array(8 * 8 * 4));
+    const gradients = importBuffer('gradients', new Float32Array(14));
+    addPerspectiveSplatTiles(graph, {
+      width: 8,
+      height: 8,
+      splatCount: 1,
+      entryCount: 1,
+      camera: importBuffer('camera', camera).handle,
+      worldParameters: importBuffer('world', world).handle,
+      tileOffsets: importBuffer('tile-offsets', new Uint32Array([0, 1])).handle,
+      splatIndices: importBuffer('indices', new Uint32Array([0])).handle,
+      image: image.handle,
+      imageGradient: importBuffer('image-gradient', new Float32Array(8 * 8 * 4).fill(1)).handle,
+      worldGradients: gradients.handle
+    });
+    const compiled = graph.compile();
+    try {
+      compiled.encode(device.commandEncoder, {parameters: undefined});
+      device.submit();
+      const pixels = await readFloats(image.buffer);
+      expect(pixels.every(Number.isFinite)).toBe(true);
+      expect(pixels[(4 * 8 + 4) * 4]).toBeCloseTo(0.5, 5);
+      expect((await readFloats(gradients.buffer)).every(Number.isFinite)).toBe(true);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    for (const buffer of buffers) buffer.destroy();
+  }
+});
+
 it('fits calibrated images and improves a reserved camera view', async ({annotate}) => {
   const device = await getWebGPUTestDevice('core');
   if (!device) throw new Error('WebGPU device required');
