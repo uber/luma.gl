@@ -25,3 +25,9 @@ The report includes mutual match and triangulated landmark counts, rotation and 
 The CPU solver seeds the scene from the verified pair with the most triangulated points, joins consistent observations into tracks, and registers additional cameras with calibrated six-point RANSAC. New registered views triangulate landmarks for later cameras. The seed baseline defines the world unit. `unregisteredImageIds` identifies images outside the recovered component or lacking sufficient noncoplanar support. Supply five or more registered IDs to the capture benchmark to report trajectory errors after alignment to the first seed camera and its baseline.
 
 The sequence benchmark expects every supplied view to register. Set `minimumRegistered` for a capture with deliberately disconnected views.
+
+### Local bundle adjustment
+
+Pass a connected reconstruction window to `refineSparseReconstruction(scene, options)` to refine camera poses and landmarks jointly using a Huber pixel loss. The first pose and the distance between the first two camera centers fix the reconstruction frame and scale. Intrinsics and measured observations stay fixed. The result contains the refined reconstruction, initial and final robust costs, and the number of accepted steps.
+
+`await refineSparseReconstructionOnGPU(device, scene, options)` evaluates per-observation projections and Jacobians in parallel with a WebGPU command graph. Each iteration reads those derivatives back to solve the reduced camera system on the CPU. Supply a local window because the reduced matrix grows quadratically with the camera count. The capture benchmark reports costs, camera errors, and elapsed refinement time on the same input tracks.
