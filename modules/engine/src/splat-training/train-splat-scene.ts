@@ -10,9 +10,13 @@ import type {SplatSource} from '../splats/splat-data';
 
 /** Pixel coordinates and intrinsics must refer to this exact resolution. RGB is linear, alpha unused. */
 export type SplatTrainingPhoto = {
+  /** Image identifier matching a registered camera. */
   imageId: string;
+  /** Image width in pixels. */
   width: number;
+  /** Image height in pixels. */
   height: number;
+  /** Pixel-major linear RGBA samples. */
   rgba: Float32Array;
 };
 
@@ -43,9 +47,9 @@ export async function trainSplatScene(
     throw new Error('Invalid splat training options');
   const {width, height} = photos[0];
   const pixelCount = width * height;
-  const cameraById = new Map(reconstruction.cameras.map(c => [c.imageId, c]));
-  const photoById = new Map(photos.map(p => [p.imageId, p]));
-  const training = options.trainingImageIds ?? photos.map(p => p.imageId);
+  const cameraById = new Map(reconstruction.cameras.map(camera => [camera.imageId, camera]));
+  const photoById = new Map(photos.map(photo => [photo.imageId, photo]));
+  const training = options.trainingImageIds ?? photos.map(photo => photo.imageId);
   if (
     !Number.isSafeInteger(width) ||
     !Number.isSafeInteger(height) ||
@@ -55,17 +59,17 @@ export async function trainSplatScene(
     training.some(id => !photoById.has(id)) ||
     photoById.size !== photos.length ||
     photos.some(
-      p =>
-        !cameraById.has(p.imageId) ||
-        p.width !== width ||
-        p.height !== height ||
-        p.rgba.length !== pixelCount * 4
+      photo =>
+        !cameraById.has(photo.imageId) ||
+        photo.width !== width ||
+        photo.height !== height ||
+        photo.rgba.length !== pixelCount * 4
     )
   )
     throw new Error('Incompatible calibrated training photos');
   const trainingIds = new Set(training);
-  const seeds = reconstruction.points.filter(p =>
-    p.observations.some(o => trainingIds.has(o.imageId))
+  const seeds = reconstruction.points.filter(point =>
+    point.observations.some(observation => trainingIds.has(observation.imageId))
   );
   const count = Math.min(maxSplats, seeds.length);
   if (!count) throw new Error('No observed splat seeds');
@@ -84,7 +88,10 @@ export async function trainSplatScene(
       if (x < 0 || y < 0 || x >= width || y >= height) continue;
       const depth = camera.worldToCamera
         .slice(8, 11)
-        .reduce((sum, v, k) => sum + v * seed.position[k], camera.worldToCamera[11]);
+        .reduce(
+          (sum, value, componentIndex) => sum + value * seed.position[componentIndex],
+          camera.worldToCamera[11]
+        );
       if (!(depth > 0)) continue;
       for (let channel = 0; channel < 3; channel++)
         colors[channel] += photo.rgba[4 * (width * y + x) + channel];
@@ -94,7 +101,18 @@ export async function trainSplatScene(
     if (!observed) throw new Error('Seed has no visible training observation');
     const scale = (projectedScale / observed) * 1.5;
     parameters.set(
-      [...seed.position, scale, scale, scale, 1, 0, 0, 0, 0.6, ...colors.map(v => v / observed)],
+      [
+        ...seed.position,
+        scale,
+        scale,
+        scale,
+        1,
+        0,
+        0,
+        0,
+        0.6,
+        ...colors.map(value => value / observed)
+      ],
       index * 14
     );
   }
@@ -130,7 +148,7 @@ export async function trainSplatScene(
     const moments = storage('adam-moments', new Float32Array(parameters.length * 2));
     const tileOffsets = storage(
       'tile-offsets',
-      Uint32Array.from({length: tileCount + 1}, (_, i) => i * count)
+      Uint32Array.from({length: tileCount + 1}, (_, index) => index * count)
     ).handle;
     const splatIndices = scratch('sorted-tile-indices', entryCount * 4),
       imageGradient = scratch('image-gradient', pixelCount * 16);
@@ -148,11 +166,11 @@ export async function trainSplatScene(
 @group(0) @binding(0) var<storage,read> world:array<f32>;
 @group(0) @binding(1) var<storage,read> camera:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> indices:array<u32>;
-fn depth(i:u32)->f32 {let k=i*14u;return dot(camera[2],vec4f(world[k],world[k+1],world[k+2],1.));}
+fn depth(index:u32)->f32 {let componentIndex=index*14u;return dot(camera[2],vec4f(world[componentIndex],world[componentIndex+1],world[componentIndex+2],1.));}
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u) {
- let i=invocation.x;if(i>=${count}u){return;}let z=depth(i);var rank=0u;
- for(var j=0u;j<${count}u;j++){let other=depth(j);if(other<z || (other==z && j<i)){rank++;}}
- for(var tile=0u;tile<${tileCount}u;tile++){indices[tile*${count}u+rank]=i;}
+ let index=invocation.x;if(index>=${count}u){return;}let splatDepth=depth(index);var rank=0u;
+ for(var candidateIndex=0u;candidateIndex<${count}u;candidateIndex++){let other=depth(candidateIndex);if(other<splatDepth || (other==splatDepth && candidateIndex<index)){rank++;}}
+ for(var tile=0u;tile<${tileCount}u;tile++){indices[tile*${count}u+rank]=index;}
 }`
     });
     addPerspectiveSplatTiles(graph, {
@@ -182,7 +200,7 @@ fn depth(i:u32)->f32 {let k=i*14u;return dot(camera[2],vec4f(world[k],world[k+1]
 @group(0) @binding(1) var<storage,read> truth:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> gradient:array<vec4f>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
- let i=invocation.x;if(i<${pixelCount}u){gradient[i]=vec4f((image[i].rgb-truth[i].rgb)*(2./${pixelCount * 3}.),0.);}
+ let index=invocation.x;if(index<${pixelCount}u){gradient[index]=vec4f((image[index].rgb-truth[index].rgb)*(2./${pixelCount * 3}.),0.);}
 }`
         })
     });
@@ -202,20 +220,22 @@ fn depth(i:u32)->f32 {let k=i*14u;return dot(camera[2],vec4f(world[k],world[k+1]
 @group(0) @binding(2) var<storage,read_write> moments:array<vec2f>;
 @group(0) @binding(3) var<storage,read> control:array<f32>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
- let i=invocation.x;if(i>=${parameters.length}u || control[0]==0.){return;}
- let g=gradients[i];let m=moments[i]*vec2f(.9,.999)+vec2f(.1*g,.001*g*g);moments[i]=m;
- let delta=control[0]*(m.x/control[1])/(sqrt(m.y/control[2])+1e-8);
- let component=i%14u;var value=world[i]-delta;
+ let parameterIndex=invocation.x;if(parameterIndex>=${parameters.length}u || control[0]==0.){return;}
+ let gradient=gradients[parameterIndex];let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
+ let delta=control[0]*(updatedMoments.x/control[1])/(sqrt(updatedMoments.y/control[2])+1e-8);
+ let component=parameterIndex%14u;var value=world[parameterIndex]-delta;
  if(component>=3u && component<6u){value=max(0.0001,value);}
  if(component>=10u){value=clamp(value,0.,1.);}
- world[i]=value;
+ world[parameterIndex]=value;
 }`
     });
     const compiled = graph.compile();
     try {
       function step(id: string, iteration: number) {
-        const c = cameraById.get(id)!;
-        camera.buffer.write(new Float32Array([...c.worldToCamera, ...c.intrinsics]));
+        const calibratedCamera = cameraById.get(id)!;
+        camera.buffer.write(
+          new Float32Array([...calibratedCamera.worldToCamera, ...calibratedCamera.intrinsics])
+        );
         target.buffer.write(photoById.get(id)!.rgba);
         control.buffer.write(
           new Float32Array([
@@ -229,14 +249,14 @@ fn depth(i:u32)->f32 {let k=i*14u;return dot(camera[2],vec4f(world[k],world[k+1]
       }
       async function evaluate() {
         const errors: Record<string, number> = Object.create(null);
-        for (const p of photos) {
-          step(p.imageId, 0);
+        for (const photo of photos) {
+          step(photo.imageId, 0);
           const bytes = await image.buffer.readAsync();
           const prediction = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
           let sum = 0;
-          for (let i = 0; i < prediction.length; i++)
-            if (i % 4 !== 3) sum += (prediction[i] - p.rgba[i]) ** 2;
-          errors[p.imageId] = sum / (3 * pixelCount);
+          for (let index = 0; index < prediction.length; index++)
+            if (index % 4 !== 3) sum += (prediction[index] - photo.rgba[index]) ** 2;
+          errors[photo.imageId] = sum / (3 * pixelCount);
         }
         return errors;
       }
@@ -253,17 +273,17 @@ fn depth(i:u32)->f32 {let k=i*14u;return dot(camera[2],vec4f(world[k],world[k+1]
         opacities: new Float32Array(count),
         colors: new Float32Array(count * 4)
       };
-      for (let i = 0; i < count; i++) {
-        const row = trained.subarray(i * 14, (i + 1) * 14);
-        splats.positions.set(row.subarray(0, 3), i * 3);
-        splats.scales.set(row.subarray(3, 6), i * 3);
+      for (let index = 0; index < count; index++) {
+        const row = trained.subarray(index * 14, (index + 1) * 14);
+        splats.positions.set(row.subarray(0, 3), index * 3);
+        splats.scales.set(row.subarray(3, 6), index * 3);
         const quaternion = row.slice(6, 10);
         splats.rotations.set(
-          quaternion.map(v => v / Math.hypot(...quaternion)),
-          i * 4
+          quaternion.map(value => value / Math.hypot(...quaternion)),
+          index * 4
         );
-        splats.opacities[i] = row[10];
-        splats.colors.set([...row.subarray(11, 14), 1], i * 4);
+        splats.opacities[index] = row[10];
+        splats.colors.set([...row.subarray(11, 14), 1], index * 4);
       }
       return {splats, initialMeanSquaredError, finalMeanSquaredError};
     } finally {

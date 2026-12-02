@@ -6,7 +6,9 @@ import {Buffer} from '@luma.gl/core/api';
 import {addSplatComputePass} from './splat-compute-pass';
 import {type GPUCommandGraph, type GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
 
+/** Pixel width and height per tile. */
 const TILE_SIZE = 8;
+/** Scalar components in one projected Gaussian record. */
 const PARAMETER_COUNT = 9;
 
 /** Build conservative four-sigma tile lists for small captures. Depth increases away from the camera. */
@@ -50,17 +52,25 @@ export function binDifferentiableSplatTiles(
   return {tileOffsets, splatIndices: Uint32Array.from(bins.flat())};
 }
 
+/** Buffer and image layout shared by the forward compositor and its backward pass. */
 export type DifferentiableSplatTileOptions = {
+  /** Image width in pixels. */
   width: number;
+  /** Image height in pixels. */
   height: number;
+  /** Number of projected Gaussian records. */
   splatCount: number;
+  /** Total number of tile/splat pairs. */
   entryCount: number;
+  /** Packed projected Gaussian parameters. */
   parameters: GPUGraphBufferHandle;
   /** CSR offsets (one per tile, plus a sentinel), then splat indices in a separate buffer. */
   tileOffsets: GPUGraphBufferHandle;
+  /** Front-to-back splat indices grouped by tile. */
   splatIndices: GPUGraphBufferHandle;
   /** Pixel-major vec4 buffers. RGB channels carry radiance and upstream derivatives; W is unused. */
   image: GPUGraphBufferHandle;
+  /** Upstream derivatives for each pixel. */
   imageGradient: GPUGraphBufferHandle;
   /** Optionally record a loss pass that produces imageGradient from the forward image. */
   addImageLoss?: () => void;
