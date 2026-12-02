@@ -12,7 +12,7 @@
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0",
     "@luma.gl/shaders": "10.0.0",
-    "@math.gl/core": "^5.0.5"
+    "@math.gl/core": "^5.0.6"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

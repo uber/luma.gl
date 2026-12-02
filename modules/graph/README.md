@@ -14,6 +14,7 @@ Import graph authoring, scheduling, and inspection from `/gpu-graph`. This entry
 - `gpu-graph-algorithms`
 - `gpu-parse`
 - `gpu-vector-search`
+- `gpu-sfm`
 - `gpu-dggs`
 - `gpu-h3`
 - `gpu-a5`
