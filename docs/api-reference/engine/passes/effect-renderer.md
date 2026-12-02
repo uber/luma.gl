@@ -71,6 +71,7 @@ pass.end();
 
 For an inset with independent depth or postprocessing, first draw the scene
 using the inset camera into a 240 × 160 framebuffer with its own attachments.
+Create its color texture with both `Texture.RENDER` and `Texture.SAMPLE` usage.
 Then present its processed color over the initialized destination:
 
 ```ts

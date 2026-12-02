@@ -27,7 +27,13 @@ for (const backend of ['webgpu', 'webgl'] as const) {
       height: 4,
       colorAttachments: [targetTexture]
     });
-    const local = device.createFramebuffer({width: 2, height: 1, colorAttachments: ['rgba8unorm']});
+    const localColor = device.createTexture({
+      width: 2,
+      height: 1,
+      format: 'rgba8unorm',
+      usage: Texture.RENDER | Texture.SAMPLE
+    });
+    const local = device.createFramebuffer({width: 2, height: 1, colorAttachments: [localColor]});
     const sceneModel = new BackgroundTextureModel(device, {
       backgroundTexture: local.colorAttachments[0].texture
     });
@@ -82,6 +88,7 @@ for (const backend of ['webgpu', 'webgl'] as const) {
       buffer.destroy();
       renderer.destroy();
       local.destroy();
+      localColor.destroy();
       target.destroy();
       targetTexture.destroy();
     }
