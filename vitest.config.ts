@@ -147,6 +147,7 @@ const nodeCoveragePatterns = [
 // out of every pull request's instrumented browser run and expose them through an opt-in project.
 const browserBenchmarkTestPatterns = [
   'modules/graph/test/gpu-sfm/capture-benchmark.spec.ts',
+  'modules/engine/test/splat-training/capture-benchmark.spec.ts',
   'modules/deck-gpu-layers/test/gpu-projected-point-performance.spec.ts',
   'modules/engine/test/lighting/ambient-occlusion-benchmark.spec.ts',
   'modules/engine/test/effects/screen-space-effects-benchmark.spec.ts',

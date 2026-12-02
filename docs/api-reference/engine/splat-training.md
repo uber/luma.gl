@@ -54,3 +54,13 @@ Feature descriptors compare fixed-size upright patches. The two-view solver requ
 Using Mip-NeRF 360 Bonsai photographs DSCF5565 and DSCF5567 at 640 × 426, the GPU matcher found 260 mutual matches. The solver retained 219 points. Against the original calibration the relative rotation differed by 0.113° and the translation direction by 0.218°. Only intrinsics and image pixels entered pose recovery.
 
 For the training check, the two recovered views were reduced to 48 × 32 in linear RGB. A 48-splat scene trained for 100 alternating updates at learning rate 0.035. DSCF5566 was reserved for evaluation using its COLMAP pose aligned to the first camera and the recovered unit baseline. Its RGB MSE decreased from 0.036995 to 0.002858. These results measure a small two-view reconstruction at thumbnail resolution. [Bonsai source images and calibration](https://huggingface.co/datasets/nvs-bench/mipnerf360/tree/2e0758f7f5d2bf82d5a29c795d3cbfb64af35474/bonsai)
+
+## Reproducible optimization and held-out evaluation
+
+Specify `seed` to shuffle the selected training image IDs once per epoch. Without a seed, training retains its cyclic order. `learningRates` overrides the scalar learning rate for `position`, `scale`, `rotation`, `opacity` and `color`. Zero freezes that group. Linear-RGB PSNR assumes unit peak radiance and is reported for each held-out view in `heldOutPSNR`. Identical inputs and seed give repeatable order; floating-point results may vary by device.
+
+`peakBufferBytes` counts owned training buffers and physical transient graph buffers. It excludes driver allocations and CPU staging memory. To accumulate GPU milliseconds per graph stage over optimizer updates, enable `profile` on a device with timestamp queries. Timestamp readback synchronizes the device. The optional capture benchmark reports this time separately from end-to-end elapsed time.
+
+```sh
+VITE_SPLAT_CAPTURE='{"camerasUrl":"http://localhost:8000/sparse/0/cameras.bin","imageBaseUrl":"http://localhost:8000/images","imageIds":[1,2,3],"trainingImageIds":[1,3],"width":48,"height":32,"iterations":100,"maxSplats":48,"seed":73}' LUMA_TEST_BROWSER_BENCHMARKS=true yarn test-headless --reporter=verbose modules/engine/test/splat-training/capture-benchmark.spec.ts
+```
