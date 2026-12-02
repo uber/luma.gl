@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type Device, type RenderPass} from '@luma.gl/core/api';
-import type {Matrix4} from '@math.gl/core/matrix';
-import {ScenegraphAsset, ScenegraphBatch} from '../../scenegraph/scenegraph';
+import {Matrix4} from '@math.gl/core/matrix';
+import {ScenegraphAsset, ScenegraphBatch, type ScenegraphView} from '../../scenegraph/scenegraph';
 import {GLTFAnimatedCrowd, type GLTFCrowdActor} from './gltf-animated-crowd';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 
@@ -30,7 +30,7 @@ class GLTFPlacementBatch extends ScenegraphBatch {
     super();
   }
 
-  draw(pass: RenderPass, transforms: readonly Matrix4[]): number {
+  draw(pass: RenderPass, transforms: readonly Matrix4[], view: ScenegraphView): number {
     assert(transforms.length <= this.crowd.capacity);
     if (transforms.length > this.actors.length) {
       const additions = transforms
@@ -42,6 +42,17 @@ class GLTFPlacementBatch extends ScenegraphBatch {
     }
     for (const [index, matrix] of transforms.entries()) this.actors[index].root.setMatrix(matrix);
     this.crowd.refresh();
+    const identity = new Matrix4();
+    for (const model of this.crowd.models) {
+      model.shaderInputs.setProps({
+        pbrProjection: {
+          camera: view.cameraPosition,
+          modelViewProjectionMatrix: view.viewProjectionMatrix,
+          modelMatrix: identity,
+          normalMatrix: identity
+        }
+      });
+    }
     return this.crowd.draw(pass);
   }
 

@@ -27,7 +27,9 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       const render = () => {
         const pass = device.beginRenderPass();
         try {
-          expect(graph.draw(pass)).toBe(1);
+          expect(
+            graph.draw(pass, {viewProjectionMatrix: new Matrix4(), cameraPosition: [0, 0, 4]})
+          ).toBe(1);
         } finally {
           pass.end();
           device.submit();
