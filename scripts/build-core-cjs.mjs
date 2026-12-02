@@ -128,8 +128,11 @@ for (const [rootExports, apiExports] of [
   [require('@luma.gl/engine'), {...engineApi, ...require('@luma.gl/engine/scenegraph')}],
   [await import('@luma.gl/engine'), {...await import('@luma.gl/engine/api'), ...await import('@luma.gl/engine/scenegraph')}]
 ]) {
-  assert.deepEqual(Object.keys(rootExports).sort(), Object.keys(apiExports).sort());
-  for (const name of Object.keys(apiExports)) {
+  // The deprecated root forwards legacy names. New APIs belong on the canonical subpaths.
+  const newScenegraphExports = ['Scenegraph', 'ScenegraphAsset', 'ScenegraphBatch'];
+  const legacyNames = Object.keys(apiExports).filter(name => !newScenegraphExports.includes(name));
+  assert.deepEqual(Object.keys(rootExports).sort(), legacyNames.sort());
+  for (const name of legacyNames) {
     assert.equal(rootExports[name], apiExports[name], name);
   }
 }
