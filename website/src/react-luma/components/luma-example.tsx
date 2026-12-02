@@ -91,7 +91,12 @@ export type ExampleDisplayProps = {
 
 export type ExampleRuntimeState = 'loading' | 'running' | 'unsupported' | 'failed';
 
-export type LumaExampleTemplate = new (animationProps: AnimationProps) => AnimationLoopTemplate;
+type WebsiteAnimationLoopTemplate = AnimationLoopTemplate & {
+  /** Embedded examples can keep the first-frame indicator active while their content loads. */
+  readonly firstFrameStatus?: 'loading' | 'ready' | Error;
+};
+
+export type LumaExampleTemplate = new (animationProps: AnimationProps) => WebsiteAnimationLoopTemplate;
 export type LumaExampleTemplateModule = {default: LumaExampleTemplate};
 export type LumaExampleTemplateLoader = () => Promise<LumaExampleTemplateModule>;
 
@@ -765,8 +770,11 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
           ),
           autoResizeViewport: true,
           autoResizeDrawingBuffer: true,
-          onAfterRender: animationProps => {
-            if (!isCancelled) {
+          onAfterRender: (animationProps, template: WebsiteAnimationLoopTemplate | null) => {
+            if (!isCancelled && props.embedded && template?.firstFrameStatus instanceof Error) {
+              throw template.firstFrameStatus;
+            }
+            if (!isCancelled && (!props.embedded || template?.firstFrameStatus !== 'loading')) {
               setHasRendered(true);
             }
             return captureController?.onAfterRender(animationProps);
@@ -862,6 +870,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
     props.directory,
     props.id,
     props.canvasContextProfile,
+    props.embedded,
     websiteBaseUrl,
     requestedDeviceTypesKey
   ]);

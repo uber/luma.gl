@@ -62,6 +62,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   cameraHeight = 0;
   sceneRadius = 1;
   isFinalized = false;
+  /** Status of the first frame containing a glTF draw, observed by embedded previews. */
+  firstFrameStatus: 'loading' | 'ready' | Error = 'loading';
 
   constructor({device}: AnimationProps, viewerOptions: GLTFViewerOptions = {}) {
     super();
@@ -156,6 +158,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         return;
       }
 
+      this.firstFrameStatus = error instanceof Error ? error : new Error(String(error));
       log.error('Failed to load tutorial glTF model', error)();
       canvas.style.opacity = '1';
       showError(error);
@@ -167,6 +170,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
     if (!this.scenegraphsFromGLTF?.scenes?.length) {
       renderPass.end();
+      if (this.scenegraphsFromGLTF && this.firstFrameStatus === 'loading') {
+        this.firstFrameStatus = new Error('The glTF asset contains no scene to render.');
+      }
       return;
     }
 
@@ -185,6 +191,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const viewMatrix = new Matrix4().lookAt({eye: cameraPos, center: this.center});
     const lighting = this.modelLights.length > 0 ? {lights: this.modelLights} : lightSources;
 
+    let hasModel = false;
     this.scenegraphsFromGLTF.scenes[0].traverse((node, {worldMatrix: modelMatrix}) => {
       const {model} = node as ModelNode;
       const modelViewProjectionMatrix = new Matrix4(projectionMatrix)
@@ -203,10 +210,16 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
           scenegraphsFromGLTF: this.scenegraphsFromGLTF
         }
       });
-      model.draw(renderPass);
+      hasModel = true;
+      if (model.draw(renderPass)) {
+        this.firstFrameStatus = 'ready';
+      }
     });
 
     renderPass.end();
+    if (!hasModel && this.firstFrameStatus === 'loading') {
+      this.firstFrameStatus = new Error('The glTF scene contains no model to render.');
+    }
   }
 }
 
