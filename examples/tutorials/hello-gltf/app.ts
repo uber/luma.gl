@@ -191,7 +191,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const viewMatrix = new Matrix4().lookAt({eye: cameraPos, center: this.center});
     const lighting = this.modelLights.length > 0 ? {lights: this.modelLights} : lightSources;
 
-    let hasModel = false;
+    let hasPendingModel = false;
+    let failureMessage = 'The glTF scene contains no model to render.';
     this.scenegraphsFromGLTF.scenes[0].traverse((node, {worldMatrix: modelMatrix}) => {
       const {model} = node as ModelNode;
       const modelViewProjectionMatrix = new Matrix4(projectionMatrix)
@@ -210,20 +211,23 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
           scenegraphsFromGLTF: this.scenegraphsFromGLTF
         }
       });
-      hasModel = true;
       if (model.draw(renderPass)) {
         this.firstFrameStatus = 'ready';
       } else if (this.firstFrameStatus === 'loading') {
         const failure = model.pipeline.isErrored
           ? 'The glTF render pipeline failed to initialize.'
           : model.vertexArray.getDrawValidationError();
-        if (failure) this.firstFrameStatus = new Error(failure);
+        if (failure) {
+          failureMessage = failure;
+        } else {
+          hasPendingModel = true;
+        }
       }
     });
 
     renderPass.end();
-    if (!hasModel && this.firstFrameStatus === 'loading') {
-      this.firstFrameStatus = new Error('The glTF scene contains no model to render.');
+    if (!hasPendingModel && this.firstFrameStatus === 'loading') {
+      this.firstFrameStatus = new Error(failureMessage);
     }
   }
 }
