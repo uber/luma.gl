@@ -113,3 +113,5 @@ export type {MorphTargetState, MorphWeightState} from './controllers/morph-contr
 export {makeNodeAnimationBinding} from './node-animation-binding';
 
 export type {NodeAnimationProperty} from './node-animation-binding';
+
+export {Scenegraph, ScenegraphAsset, ScenegraphBatch, type ScenegraphView} from './scenegraph';
