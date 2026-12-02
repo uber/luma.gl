@@ -117,8 +117,10 @@ export class FullscreenEffectExecutor {
   passRenderers: PassRenderer[];
   swapFramebuffers: SwapFramebuffers;
   textureModel: BackgroundTextureModel;
-  private readonly pendingEncoders = new Set<CommandEncoder>();
-  private readonly retiredTargets: DeviceResource[] = [];
+  /** Targets referenced by each unfinished encoder or command buffer. */
+  private readonly encodedTargets = new Map<CommandEncoder, Set<DeviceResource>>();
+  /** Number of unfinished command streams using a target and whether resize replaced it. */
+  private readonly targetUses = new Map<DeviceResource, {count: number; retired: boolean}>();
 
   constructor(device: Device, props: FullscreenEffectExecutorProps) {
     this.device = device;
@@ -170,9 +172,10 @@ export class FullscreenEffectExecutor {
 
   resize(size?: [width: number, height: number]): void {
     size ||= this.device.getCanvasContext().getDrawingBufferSize();
+    /** Release a replaced allocation after its last recorded use. */
     const retire = (target: DeviceResource) => {
-      // Previously encoded frames can still reference these attachments.
-      if (this.pendingEncoders.size) this.retiredTargets.push(target);
+      const use = this.targetUses.get(target);
+      if (use) use.retired = true;
       else target.destroy();
     };
     this.swapFramebuffers.resize({width: size[0], height: size[1]}, retire);
@@ -239,6 +242,50 @@ export class FullscreenEffectExecutor {
     }
   }
 
+  /** Keep the current attachments alive for every WebGPU command stream that uses them. */
+  private trackTargetUses(commandEncoder: CommandEncoder): void {
+    if (!commandEncoder.onRelease) return;
+    let targets = this.encodedTargets.get(commandEncoder);
+    if (!targets) {
+      targets = new Set();
+      this.encodedTargets.set(commandEncoder, targets);
+      commandEncoder.onRelease(() => this.releaseTargetUses(commandEncoder));
+    }
+
+    const {current, next} = this.swapFramebuffers;
+    const resources: (DeviceResource | undefined)[] = [current, next];
+    for (const passRenderer of this.passRenderers) {
+      for (const target of Object.values(passRenderer.renderTargets)) {
+        resources.push(
+          target.framebuffer,
+          target.texture,
+          target.historyFramebuffer,
+          target.historyTexture
+        );
+      }
+    }
+    for (const resource of resources) {
+      if (!resource || targets.has(resource)) continue;
+      targets.add(resource);
+      const use = this.targetUses.get(resource);
+      if (use) use.count++;
+      else this.targetUses.set(resource, {count: 1, retired: false});
+    }
+  }
+
+  /** Release only allocations that no unfinished command stream still references. */
+  private releaseTargetUses(commandEncoder: CommandEncoder): void {
+    const targets = this.encodedTargets.get(commandEncoder);
+    this.encodedTargets.delete(commandEncoder);
+    for (const target of targets ?? []) {
+      const use = this.targetUses.get(target)!;
+      if (--use.count === 0) {
+        this.targetUses.delete(target);
+        if (use.retired) target.destroy();
+      }
+    }
+  }
+
   /** Runs the shaderPasses in sequence on the sourceTexture and returns a texture with the results.
    * @returns null if the the sourceTexture has not yet been loaded
    */
@@ -275,15 +322,7 @@ export class FullscreenEffectExecutor {
       this.resetHistory();
     }
 
-    if (commandEncoder.onRelease && !this.pendingEncoders.has(commandEncoder)) {
-      this.pendingEncoders.add(commandEncoder);
-      commandEncoder.onRelease(() => {
-        this.pendingEncoders.delete(commandEncoder);
-        if (this.pendingEncoders.size === 0) {
-          for (const target of this.retiredTargets.splice(0)) target.destroy();
-        }
-      });
-    }
+    this.trackTargetUses(commandEncoder);
 
     // Seed the first shared framebuffer with the original source. This normalizes the starting
     // point for later passes so `previous` always refers to a drawing-buffer-sized texture.

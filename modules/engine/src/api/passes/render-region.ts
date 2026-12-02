@@ -4,6 +4,7 @@
 
 import type {Device, RenderPassParameters} from '@luma.gl/core/api';
 
+/** Rectangle expressed as top-left origin and size in pixels. */
 type PixelRect = readonly [left: number, top: number, width: number, height: number];
 
 /** Destination-relative rectangles in top-left integer framebuffer pixels. */

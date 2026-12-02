@@ -16,6 +16,7 @@ export class WebGPUCommandBuffer extends CommandBuffer {
   timestampSnapshots: WebGPUTimestampSnapshot[];
   transientUploadBuffers: WebGPUBuffer[];
 
+  /** Cleanup for resources referenced by this command stream. */
   private releaseCallbacks: (() => void)[];
 
   constructor(commandEncoder: WebGPUCommandEncoder, props: DeviceResourceProps) {
