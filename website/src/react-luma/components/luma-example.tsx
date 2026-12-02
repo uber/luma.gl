@@ -389,7 +389,7 @@ export const ExamplePage: FC<ExamplePageProps> = (props: ExamplePageProps) => {
         props.className || (props.embedded ? 'docs-embedded-example' : 'luma-example-page')
       }
       onWheelCapture={
-        props.embedded
+        props.embedded && !isImmersive
           ? event => {
               if (!event.ctrlKey && !event.metaKey) {
                 event.stopPropagation();
@@ -441,7 +441,7 @@ export const ExamplePage: FC<ExamplePageProps> = (props: ExamplePageProps) => {
           </svg>
         </button>
       )}
-      {props.embedded ? (
+      {props.embedded && !isImmersive ? (
         <div className="docs-embedded-example-interaction-hint" aria-hidden="true">
           Scroll page · Ctrl/⌘ + scroll to interact
         </div>
@@ -939,6 +939,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
         ) : null}
         <div
           key={effectiveDeviceType || deviceType}
+          data-luma-example-canvas-host=""
           ref={canvasContainerRef}
           style={{
             ...EXAMPLE_CANVAS_STYLE,
