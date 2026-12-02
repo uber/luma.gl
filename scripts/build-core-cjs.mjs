@@ -208,6 +208,16 @@ assert.equal(typeof splatApi.GPUSplatData, 'function');
 assert.equal(typeof splatEsm.SplatRenderer, 'function');
 assert(!('SplatRenderer' in engineApi));
 
+// Training is available only through its dedicated entry point in both module systems.
+const trainingApi = require('@luma.gl/engine/splat-training');
+const trainingEsm = await import('@luma.gl/engine/splat-training');
+for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferentiableSplatTiles', 'binDifferentiableSplatTiles']) {
+  assert.equal(typeof trainingApi[name], 'function');
+  assert.equal(typeof trainingEsm[name], 'function');
+  for (const renderingApi of [engineApi, engineEsm, splatApi, splatEsm]) assert(!(name in renderingApi));
+}
+
+
 // Optional text subpaths share engine constructors without widening the root API.
 const textApi = require('@luma.gl/engine/text');
 const textFontsApi = require('@luma.gl/engine/text-fonts');

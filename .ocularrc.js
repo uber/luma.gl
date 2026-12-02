@@ -33,6 +33,7 @@ const config = {
     '@luma.gl/engine/gltf-physics': join(packageRoot, 'modules/engine/src/gltf/physics'),
     '@luma.gl/engine/gltf': join(packageRoot, 'modules/engine/src/gltf'),
     '@luma.gl/engine/splats': join(packageRoot, 'modules/engine/src/splats'),
+    '@luma.gl/engine/splat-training': join(packageRoot, 'modules/engine/src/splat-training'),
     // Match the graph export map instead of appending _internal to the package directory.
 
     // DEV MODULES

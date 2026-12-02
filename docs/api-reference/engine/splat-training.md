@@ -1,0 +1,37 @@
+# Two-view reconstruction and splat training
+
+`@luma.gl/graph/gpu-sfm` estimates a sparse scene from two overlapping, equally sized, undistorted grayscale images with known pinhole intrinsics. WebGPU extracts one Shi–Tomasi corner per 10-pixel cell, computes binary patch descriptors, and matches them in both directions. A CPU solver estimates an essential matrix with eight-point RANSAC, refines the relative pose, and triangulates positive-depth points with measurable parallax.
+
+```ts
+import {reconstructImagePair} from '@luma.gl/graph/gpu-sfm';
+import {trainSplatScene} from '@luma.gl/engine/splat-training';
+
+const reconstruction = await reconstructImagePair(device, width, height, [
+  {imageId: 'left', intrinsics: leftIntrinsics, gray: leftGray},
+  {imageId: 'right', intrinsics: rightIntrinsics, gray: rightGray}
+]);
+const {splats, initialMeanSquaredError, finalMeanSquaredError} = await trainSplatScene(
+  device, reconstruction,
+  [
+    {imageId: 'left', width, height, rgba: leftLinearRGBA},
+    {imageId: 'right', width, height, rgba: rightLinearRGBA}
+  ],
+  {iterations: 100, maxSplats: 48}
+);
+```
+
+The interchange type is `SparseReconstruction`. Each camera has an image ID, pixel intrinsics `[fx, fy, cx, cy]` and three row-major world-to-camera affine rows. Each point has a world position and observations with image IDs and pixel coordinates. Photographs travel separately. A COLMAP importer can construct the same object by converting each registered image's quaternion and translation into affine rows and resolving its observation track. Externally reconstructed scenes can retain their original world coordinates.
+
+Two-view SfM puts the first camera at the origin and assigns unit length to the baseline. To recover physical units, multiply the points and camera translations by the measured camera separation. Intrinsics and pixel coordinates must be scaled when resizing photographs. Inputs use pixel centers at half integers and camera axes pointing right, down, and forward.
+
+The trainer initializes scale and color from observed training pixels and fits position, linear scales, rotation, opacity and RGB using GPU mean-squared-error gradients and Adam. Each iteration uses one training image. Supply `trainingImageIds` to reserve additional calibrated views for evaluation. A reserved view needs its own known pose in the reconstruction frame. The returned `splats` is a renderer-ready `SplatSource`.
+
+## Prototype limits
+
+Feature descriptors compare fixed-size upright patches. The two-view solver requires overlap, distinct camera centers, and well-distributed matches. Incremental registration, bundle adjustment, unknown intrinsics, distortion estimation and physical scale recovery are future work. The fixed-count trainer reserves every tile/splat pair, sorts by current camera depth each step, and uses black background and view-independent color. Start with small images and tens of points. Oversized gradient scratch buffers are rejected.
+
+## Real-image check
+
+Using Mip-NeRF 360 Bonsai photographs DSCF5565 and DSCF5567 at 640 × 426, the GPU matcher found 260 mutual matches. The solver retained 219 points. Against the original calibration the relative rotation differed by 0.113° and the translation direction by 0.218°. Only intrinsics and image pixels entered pose recovery.
+
+For the training check, the two recovered views were reduced to 48 × 32 in linear RGB. A 48-splat scene trained for 100 alternating updates at learning rate 0.035. DSCF5566 was reserved for evaluation using its COLMAP pose aligned to the first camera and the recovered unit baseline. Its RGB MSE decreased from 0.036995 to 0.002858. These results measure a small two-view reconstruction at thumbnail resolution. [Bonsai source images and calibration](https://huggingface.co/datasets/nvs-bench/mipnerf360/tree/2e0758f7f5d2bf82d5a29c795d3cbfb64af35474/bonsai)

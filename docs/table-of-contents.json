@@ -1558,6 +1558,11 @@
         }
       },
       {
+        "type": "doc",
+        "id": "api-reference/engine/splat-training",
+        "label": "/splat-training 🧪"
+      },
+      {
         "type": "category",
         "label": "/splats 🧪",
         "items": [
