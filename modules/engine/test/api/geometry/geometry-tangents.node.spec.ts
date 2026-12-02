@@ -56,3 +56,20 @@ it('retains authored legacy tangents without requiring generation inputs', () =>
   });
   expect(makeGeometryWithTangents(geometry)).toBe(geometry);
 });
+
+it('uses the drawn triangles when index storage includes unused primitives', () => {
+  const geometry = new Geometry({
+    topology: 'triangle-list',
+    vertexCount: 3,
+    indices: Uint16Array.of(0, 1, 2, 0, 1, 3),
+    attributes: {
+      POSITION: {size: 3, value: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1, 0)},
+      NORMAL: {size: 3, value: Float32Array.of(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1)},
+      TEXCOORD_0: {size: 2, value: Float32Array.of(0, 0, 1, 0, 0, 1, 0, 1)}
+    }
+  });
+  const result = makeGeometryWithTangents(geometry);
+  expect(result.attributes['TANGENT']!.value.slice(0, 4)).toEqual(Float32Array.of(1, 0, 0, 1));
+  expect(result.indices?.value).toBe(geometry.indices?.value);
+  expect(result.vertexCount).toBe(3);
+});

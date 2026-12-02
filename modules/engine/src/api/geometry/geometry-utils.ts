@@ -29,9 +29,16 @@ export function makeGeometryWithTangents(geometry: Geometry): Geometry {
   ) {
     throw new Error('Tangents require per-vertex positions, normals and texture coordinates');
   }
+  // A triangle-list draw ignores a trailing incomplete primitive and any unused backing storage.
+  const drawCount = geometry.vertexCount - (geometry.vertexCount % 3);
+  const indices = geometry.indices
+    ? geometry.indices.value.subarray(0, drawCount)
+    : drawCount < position.value.length / position.size
+      ? Uint32Array.from({length: drawCount}, (_, index) => index)
+      : undefined;
   const value = computeVertexTangents({
     topology: geometry.topology,
-    indices: geometry.indices,
+    indices,
     attributes: {POSITION: position, NORMAL: normal, TEXCOORD_0: coordinates}
   });
   const attributes: Record<string, GeometryAttribute> = {};
