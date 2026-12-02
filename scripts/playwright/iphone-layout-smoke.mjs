@@ -389,6 +389,22 @@ async function checkEmbeddedTouchPreview(page, browserName) {
   await page.waitForFunction(() => document.querySelector('[data-luma-example-immersive="true"]'));
   assert.equal(await canvas.evaluate(element => getComputedStyle(element).pointerEvents), 'auto');
   assert.equal(await canvas.evaluate(element => getComputedStyle(element).touchAction), 'none');
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    try {
+      const bounds = await canvas.boundingBox();
+      const x = Math.round(bounds.x + bounds.width / 2);
+      const y = Math.round(bounds.y + bounds.height / 2);
+      await session.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+      await session.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x + 40, y}]});
+      // OrbitControls sets the cursor only after accepting this pointer.
+      assert.equal(await canvas.evaluate(element => element.style.cursor), 'grabbing');
+      await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+      assert.notEqual(await canvas.evaluate(element => element.style.cursor), 'grabbing');
+    } finally {
+      await session.detach();
+    }
+  }
   await toggle.tap();
   await page.waitForFunction(() => !document.querySelector('[data-luma-example-immersive="true"]'));
   assert.equal(await canvas.evaluate(element => getComputedStyle(element).pointerEvents), 'none');
