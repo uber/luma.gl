@@ -14,7 +14,9 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
   const source = postProcessGLTF(
     await load('/examples/anari/scenes/public/gltf/SimpleSkin.gltf', GLTFLoader)
   );
-  for (const device of await getTestDevices(['webgl', 'webgpu'])) {
+  const devices = await getTestDevices(['webgl', 'webgpu']);
+  expect(devices.length).toBeGreaterThan(0);
+  for (const device of devices) {
     const graph = new Scenegraph();
     const asset = createScenegraphAssetFromGLTF(device, source, {capacity: 100});
     const draw = vi.spyOn(Model.prototype, 'draw');
