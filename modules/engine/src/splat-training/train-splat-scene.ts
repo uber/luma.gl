@@ -74,6 +74,7 @@ export async function trainSplatScene(
   const count = Math.min(maxSplats, seeds.length);
   if (!count) throw new Error('No observed splat seeds');
   const parameters = new Float32Array(count * 14);
+  let minimumScale = Infinity;
   for (let index = 0; index < count; index++) {
     const seed = seeds[Math.floor((index * seeds.length) / count)];
     const colors = [0, 0, 0];
@@ -100,6 +101,7 @@ export async function trainSplatScene(
     }
     if (!observed) throw new Error('Seed has no visible training observation');
     const scale = (projectedScale / observed) * 1.5;
+    minimumScale = Math.min(minimumScale, scale * 0.001);
     parameters.set(
       [
         ...seed.position,
@@ -224,7 +226,7 @@ fn depth(index:u32)->f32 {let componentIndex=index*14u;return dot(camera[2],vec4
  let gradient=gradients[parameterIndex];let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
  let delta=control[0]*(updatedMoments.x/control[1])/(sqrt(updatedMoments.y/control[2])+1e-8);
  let component=parameterIndex%14u;var value=world[parameterIndex]-delta;
- if(component>=3u && component<6u){value=max(0.0001,value);}
+ if(component>=3u && component<6u){value=max(${minimumScale.toExponential(9)},value);}
  if(component>=10u){value=clamp(value,0.,1.);}
  world[parameterIndex]=value;
 }`

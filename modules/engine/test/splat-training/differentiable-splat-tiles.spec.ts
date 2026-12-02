@@ -393,3 +393,32 @@ it('fits calibrated images and improves a reserved camera view', async ({annotat
     JSON.stringify({initial: result.initialMeanSquaredError, final: result.finalMeanSquaredError})
   );
 }, 60000);
+
+it('preserves small reconstruction units when the scale update is negligible', async () => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) throw new Error('WebGPU required');
+  const reconstruction = {
+    cameras: [
+      {
+        imageId: 'view',
+        intrinsics: [8, 8, 4, 4] as const,
+        worldToCamera: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+      }
+    ],
+    points: [
+      {
+        position: [0, 0, 0.00001] as [number, number, number],
+        observations: [{imageId: 'view', pixel: [4, 4] as [number, number]}]
+      }
+    ]
+  };
+  const photos = [
+    {imageId: 'view', width: 8, height: 8, rgba: new Float32Array(8 * 8 * 4).fill(0.5)}
+  ];
+  const result = await trainSplatScene(device, reconstruction, photos, {
+    iterations: 1,
+    learningRate: 1e-14
+  });
+  for (const scale of result.splats.scales)
+    expect(Math.abs(scale - 1.5e-5 / 8)).toBeLessThan(1e-10);
+});
