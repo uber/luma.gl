@@ -210,19 +210,20 @@ fn main(@builtin(global_invocation_id) pixel: vec3<u32>, @builtin(workgroup_id) 
   addSplatComputePass(
     graph,
     'splat-tile-reduce',
-    {splatIndices, contributions},
+    {splatIndices, contributions, tileOffsets},
     {gradients},
     [Math.ceil((splatCount * PARAMETER_COUNT) / 64), 1],
     /* wgsl */ `
 @group(0) @binding(0) var<storage, read> splatIndices: array<u32>;
 @group(0) @binding(1) var<storage, read> contributions: array<f32>;
-@group(0) @binding(2) var<storage, read_write> gradients: array<f32>;
+@group(0) @binding(2) var<storage, read> tileOffsets: array<u32>;
+@group(0) @binding(3) var<storage, read_write> gradients: array<f32>;
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   let index = invocation.x;
   if (index >= ${splatCount * PARAMETER_COUNT}u) { return; }
   var total = 0.;
-  for (var entry = 0u; entry < ${entryCount}u; entry++) {
+  for (var entry = 0u; entry < tileOffsets[${tileColumns * tileRows}u]; entry++) {
     if (splatIndices[entry] != index / ${PARAMETER_COUNT}u) { continue; }
     for (var lane = 0u; lane < ${samplesPerTile}u; lane++) {
       total += contributions[(entry * ${samplesPerTile}u + lane) * ${PARAMETER_COUNT}u + index % ${PARAMETER_COUNT}u];

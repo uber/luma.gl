@@ -28,7 +28,7 @@ The trainer initializes scale and color from observed training pixels and fits p
 
 ## Prototype limits
 
-Feature descriptors compare fixed-size upright patches. The two-view solver requires overlap, distinct camera centers, and well-distributed matches. Incremental registration, bundle adjustment, unknown intrinsics, distortion estimation and physical scale recovery are future work. The fixed-count trainer reserves every tile/splat pair, sorts by current camera depth each step, and uses black background and view-independent color. Start with small images and tens of points. Oversized gradient scratch buffers are rejected.
+Feature descriptors compare fixed-size upright patches. The two-view solver requires overlap, distinct camera centers, and well-distributed matches. Incremental registration, bundle adjustment, unknown intrinsics, distortion estimation and physical scale recovery are future work. The fixed-count trainer bins projected four-sigma bounds into tiles, sorts by current camera depth each step, and uses black background and view-independent color. Start with small images and tens of points. The GPU counts projected overlaps, scans tile counts into offsets, and scatters splats in depth order. Each view reads a single count before submission. Pair scratch grows to the largest visible list seen and is reused for smaller lists. The result reports `peakTileEntries` and `peakPairScratchBytes` (indices, forward transmittance and per-pixel gradient contributions). Oversized gradient scratch buffers are rejected.
 
 ## Real-image check
 

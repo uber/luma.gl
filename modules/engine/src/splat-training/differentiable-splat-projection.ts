@@ -37,40 +37,7 @@ export function addPerspectiveSplatTiles(
   });
   const dispatch: [number, number] = [Math.ceil(splatCount / 64), 1];
   const inputs = {worldParameters, camera};
-  const common = /* wgsl */ `
-@group(0) @binding(0) var<storage, read> worldParameters: array<f32>;
-@group(0) @binding(1) var<storage, read> camera: array<vec4<f32>, 4>;
-fn worldVector(offset: u32) -> vec3<f32> {
-  return vec3<f32>(worldParameters[offset], worldParameters[offset+1], worldParameters[offset+2]);
-}
-fn cameraRotation() -> mat3x3<f32> {
-  return transpose(mat3x3<f32>(camera[0].xyz, camera[1].xyz, camera[2].xyz));
-}
-fn rotateAxis(rotation: vec4<f32>, axis: vec3<f32>) -> vec3<f32> {
-  return axis + 2. * cross(rotation.yzw, cross(rotation.yzw, axis) + rotation.x * axis);
-}
-`;
-  const loadCenter = /* wgsl */ `
-  let index = invocation.x;
-  if (index >= ${splatCount}u) { return; }
-  let worldOffset = index * 14u;
-  let screenOffset = index * 9u;
-  let view = cameraRotation();
-  let center = view * worldVector(worldOffset) + vec3<f32>(camera[0].w, camera[1].w, camera[2].w);
-`;
-  const setup = /* wgsl */ `
-  let normalizedCenter = center.xy / center.z;
-  let focalOverDepth = camera[3].xy / center.z;
-  let scales = worldVector(worldOffset + 3u);
-  let quaternion = vec4<f32>(worldParameters[worldOffset+6], worldVector(worldOffset+7));
-  let rotation = normalize(quaternion);
-  let basis = mat3x3<f32>(vec3<f32>(1,0,0), vec3<f32>(0,1,0), vec3<f32>(0,0,1));`;
-  const projectAxis = /* wgsl */ `
-    let axis = basis[component];
-    let rotated = rotateAxis(rotation, axis);
-    let cameraAxis = view * (scales[component] * rotated);
-    let screenAxis = focalOverDepth * (cameraAxis.xy - normalizedCenter * cameraAxis.z);`;
-
+  const {common, loadCenter, setup, projectAxis} = getSplatProjectionShader(splatCount);
   addSplatComputePass(
     graph,
     'splat-perspective-forward',
@@ -171,4 +138,43 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   }
 }`
   );
+}
+
+/** Shared projection expressions for footprint binning and differentiation. */
+export function getSplatProjectionShader(splatCount: number) {
+  const common = /* wgsl */ `
+@group(0) @binding(0) var<storage, read> worldParameters: array<f32>;
+@group(0) @binding(1) var<storage, read> camera: array<vec4<f32>, 4>;
+fn worldVector(offset: u32) -> vec3<f32> {
+  return vec3<f32>(worldParameters[offset], worldParameters[offset+1], worldParameters[offset+2]);
+}
+fn cameraRotation() -> mat3x3<f32> {
+  return transpose(mat3x3<f32>(camera[0].xyz, camera[1].xyz, camera[2].xyz));
+}
+fn rotateAxis(rotation: vec4<f32>, axis: vec3<f32>) -> vec3<f32> {
+  return axis + 2. * cross(rotation.yzw, cross(rotation.yzw, axis) + rotation.x * axis);
+}
+`;
+  const loadCenter = /* wgsl */ `
+  let index = invocation.x;
+  if (index >= ${splatCount}u) { return; }
+  let worldOffset = index * 14u;
+  let screenOffset = index * 9u;
+  let view = cameraRotation();
+  let center = view * worldVector(worldOffset) + vec3<f32>(camera[0].w, camera[1].w, camera[2].w);
+`;
+  const setup = /* wgsl */ `
+  let normalizedCenter = center.xy / center.z;
+  let focalOverDepth = camera[3].xy / center.z;
+  let scales = worldVector(worldOffset + 3u);
+  let quaternion = vec4<f32>(worldParameters[worldOffset+6], worldVector(worldOffset+7));
+  let rotation = normalize(quaternion);
+  let basis = mat3x3<f32>(vec3<f32>(1,0,0), vec3<f32>(0,1,0), vec3<f32>(0,0,1));`;
+  const projectAxis = /* wgsl */ `
+    let axis = basis[component];
+    let rotated = rotateAxis(rotation, axis);
+    let cameraAxis = view * (scales[component] * rotated);
+    let screenAxis = focalOverDepth * (cameraAxis.xy - normalizedCenter * cameraAxis.z);`;
+
+  return {common, loadCenter, setup, projectAxis};
 }
