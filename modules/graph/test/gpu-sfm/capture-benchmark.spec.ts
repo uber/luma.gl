@@ -159,7 +159,9 @@ it.skipIf(!configuration)(
         }
       const matched = performance.now();
       const sequence = estimateMultiViewReconstruction(calibrations, pairs);
-      expect(sequence.cameras.length).toBeGreaterThanOrEqual(options.minimumRegistered ?? photos.length);
+      expect(sequence.cameras.length).toBeGreaterThanOrEqual(
+        options.minimumRegistered ?? photos.length
+      );
       const solved = performance.now();
       const truthById = new Map(reference.cameras.map(camera => [camera.imageId, camera]));
       const seed = truthById.get(sequence.cameras[0].imageId)!;
