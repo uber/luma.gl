@@ -1148,11 +1148,17 @@ export function ExampleLoadingIndicator({embedded, visualDrawn}: {embedded?: boo
       data-luma-example-status="loading"
       data-loading-visual-drawn={visualDrawn || undefined}
       role="status"
-      aria-label="Loading example"
+      aria-label={visualDrawn ? 'Loading model' : 'Loading example'}
       aria-live="off"
     >
-      <span className="luma-example-loading-spinner" aria-hidden="true" />
-      <span>{elapsedSeconds}s</span>
+      {visualDrawn ? (
+        <strong>Loading model…</strong>
+      ) : (
+        <>
+          <span className="luma-example-loading-spinner" aria-hidden="true" />
+          <span>{elapsedSeconds}s</span>
+        </>
+      )}
     </div>
   );
 }

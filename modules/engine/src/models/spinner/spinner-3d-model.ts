@@ -27,9 +27,11 @@ struct VertexOut {
 }
 @fragment fn fragmentMain(input: VertexOut) -> @location(0) vec4<f32> {
   let normal = normalize(input.normal);
-  let diffuse = max(dot(normal, vec3<f32>(-0.48, 0.64, 0.60)), 0.0);
-  let sheen = pow(max(dot(normal, vec3<f32>(-0.27, 0.36, 0.89)), 0.0), 24.0);
-  return vec4<f32>(input.color * (0.42 + 0.58 * diffuse) + vec3<f32>(0.72 * sheen), 1.0);
+  let reflected = reflect(vec3<f32>(0.0, 0.0, -1.0), normal);
+  let sky = smoothstep(-0.35, 0.72, reflected.y);
+  let strip = 1.0 - smoothstep(0.05, 0.26, abs(reflected.y + 0.32 * reflected.x + 0.48));
+  let softbox = smoothstep(0.62, 0.98, dot(reflected, vec3<f32>(-0.64, 0.48, 0.60)));
+  return vec4<f32>(input.color * (0.19 + 0.56 * sky + 0.65 * strip) + vec3<f32>(0.35 * softbox), 1.0);
 }`;
 
 const vs = /* glsl */ `#version 300 es
@@ -51,12 +53,14 @@ in vec3 surfaceColor;
 out vec4 fragColor;
 void main() {
   vec3 normal = normalize(surfaceNormal);
-  float diffuse = max(dot(normal, vec3(-0.48, 0.64, 0.60)), 0.0);
-  float sheen = pow(max(dot(normal, vec3(-0.27, 0.36, 0.89)), 0.0), 24.0);
-  fragColor = vec4(surfaceColor * (0.42 + 0.58 * diffuse) + vec3(0.72 * sheen), 1.0);
+  vec3 reflected = reflect(vec3(0.0, 0.0, -1.0), normal);
+  float sky = smoothstep(-0.35, 0.72, reflected.y);
+  float strip = 1.0 - smoothstep(0.05, 0.26, abs(reflected.y + 0.32 * reflected.x + 0.48));
+  float softbox = smoothstep(0.62, 0.98, dot(reflected, vec3(-0.64, 0.48, 0.60)));
+  fragColor = vec4(surfaceColor * (0.19 + 0.56 * sky + 0.65 * strip) + vec3(0.35 * softbox), 1.0);
 }`;
 
-/** Three interlocking enamel ribbons drawn as one indexed mesh in an existing render pass. */
+/** Three interlocking metallic ribbons drawn as one indexed mesh in an existing render pass. */
 export class Spinner3DModel extends Model {
   private readonly rotation = new Matrix4();
 

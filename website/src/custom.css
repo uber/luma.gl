@@ -4703,12 +4703,11 @@ html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-mark
   color: var(--menu-text, var(--ifm-font-color-base)) !important;
 }
 
-/* The canvas supplies the graphic; keep the loading status available to assistive technology. */
+/* Caption the canvas spinner while keeping the view visible. */
 .luma-example-loading[data-loading-visual-drawn] {
-  width: 1px;
-  height: 1px;
+  inset: calc(66.5% + 0.35rem) 0 auto;
   padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
+  color: #303744;
+  background: transparent;
   pointer-events: none;
 }

@@ -200,7 +200,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         this.loadingModel.setViewProjectionMatrix(
           new Matrix4()
             .translate([0, 0, 0.5])
-            .scale([0.48 / Math.max(1, aspect), 0.48 * Math.min(1, aspect), -0.4])
+            .scale([0.33 / Math.max(1, aspect), 0.33 * Math.min(1, aspect), -0.4])
         );
       }
       this.reducedMotion ??= window.matchMedia('(prefers-reduced-motion: reduce)');

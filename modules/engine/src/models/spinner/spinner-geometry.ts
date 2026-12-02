@@ -12,12 +12,8 @@ export function createSpinnerGeometry(): Geometry {
   const normals: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
-  const enamel = [
-    [0.04, 0.61, 0.66],
-    [0.98, 0.54, 0.19],
-    [0.3, 0.4, 0.84]
-  ];
-  for (const [ribbon, color] of enamel.entries()) {
+  const reflectances = [0.92, 0.66, 0.43];
+  for (const [ribbon, reflectance] of reflectances.entries()) {
     const start = positions.length / 3;
     for (let segment = 0; segment < segments; segment++) {
       const angle = (segment * 2 * Math.PI) / segments;
@@ -49,7 +45,7 @@ export function createSpinnerGeometry(): Geometry {
             .addScaledVector(outward, height / 0.052)
             .normalize()
         );
-        colors.push(...color);
+        colors.push(reflectance, reflectance, reflectance);
         const nextSegment = (segment + 1) % segments;
         const nextSide = (side + 1) % sides;
         const current = start + segment * sides;
