@@ -98,7 +98,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         this.viewerOptions.onUnload?.(scenegraphs);
       }
     } finally {
-      destroyScenegraphs(scenegraphs);
+      scenegraphs?.destroy();
     }
   }
 
@@ -116,6 +116,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       canvas.style.opacity = '0.2';
 
       const gltf = await load(modelUrl, GLTFLoader);
+      if (this.isFinalized) return;
       const processedGLTF = postProcessGLTF(gltf);
       const scenegraphsFromGLTF = createScenegraphsFromGLTF(this.device, processedGLTF, {
         lights: true,
@@ -124,7 +125,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       });
 
       if (this.isFinalized) {
-        destroyScenegraphs(scenegraphsFromGLTF);
+        scenegraphsFromGLTF.destroy();
         return;
       }
 
@@ -205,14 +206,5 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     });
 
     renderPass.end();
-  }
-}
-
-function destroyScenegraphs(scenegraphsFromGLTF?: ReturnType<typeof createScenegraphsFromGLTF>) {
-  for (const scene of scenegraphsFromGLTF?.scenes || []) {
-    scene.traverse(node => {
-      const model = (node as Partial<ModelNode>).model;
-      model?.destroy();
-    });
   }
 }
