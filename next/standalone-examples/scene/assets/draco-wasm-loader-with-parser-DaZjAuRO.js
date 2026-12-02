@@ -1,1 +1,0 @@
-import{n as e,t}from"./parse-draco-KQZ9RCuj.js";import{t as n}from"./library-utils-6r10wG-M.js";import{t as r}from"./draco-loader-types-BXmUKxmY.js";var{preload:i,...a}=r,o={...a,parse:async(r,i,a)=>await t(r,i,async()=>await e(n({core:i?.core,modules:i?.modules}),`wasm`,i?.draco?.decoderProfile),a)};export{o as DracoWASMLoaderWithParser};
