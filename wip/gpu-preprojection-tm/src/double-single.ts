@@ -6,6 +6,8 @@
 // for extending the available precision", Numer. Math. 18 (1971) 224-242, and
 // D. E. Knuth, TAOCP vol. 2, sec. 4.2.2 (TwoSum). The same operations appear in the WGSL
 // and GLSL shaders of this spike, so the emulator predicts GPU results on IEEE-754 f32 hardware.
+// Each `f(...)` rounding here has a `fenceFloat(...)` in the shaders, in the same order, so a
+// fast-math driver compiler cannot fuse or reassociate it.
 
 const f = Math.fround;
 

@@ -15,10 +15,11 @@ import {
   getUTMParameters,
   projectTransverseMercator
 } from './transverse-mercator-reference.ts';
+import {getSelfTestPoints, measureSelfTestErrors, SELF_TEST_TOLERANCE_METRES} from './self-test.ts';
 import {
+  getTransverseMercatorShaders,
   TRANSVERSE_MERCATOR_GLSL_FRAGMENT,
-  TRANSVERSE_MERCATOR_GLSL_VERTEX,
-  TRANSVERSE_MERCATOR_WGSL
+  type TransverseMercatorShaders
 } from './transverse-mercator-shaders.ts';
 
 /** Reference data of one case. */
@@ -101,7 +102,9 @@ function getStatistics(errors: Float64Array): {max: number; p99: number} {
 }
 
 /** Creates a WebGPU runner, or null without an adapter. */
-async function createWebGPURunner(): Promise<(Runner & {info: string}) | null> {
+async function createWebGPURunner(
+  shaders: TransverseMercatorShaders
+): Promise<(Runner & {info: string}) | null> {
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) return null;
   const device = await adapter.requestDevice({
@@ -110,7 +113,7 @@ async function createWebGPURunner(): Promise<(Runner & {info: string}) | null> {
       maxBufferSize: adapter.limits.maxBufferSize
     }
   });
-  const module = device.createShaderModule({code: TRANSVERSE_MERCATOR_WGSL});
+  const module = device.createShaderModule({code: shaders.wgsl});
   const messages = (await module.getCompilationInfo()).messages.filter(
     message => message.type === 'error'
   );
@@ -206,7 +209,7 @@ async function createWebGPURunner(): Promise<(Runner & {info: string}) | null> {
 }
 
 /** Creates a WebGL2 transform-feedback runner. */
-function createWebGL2Runner(): (Runner & {info: string}) | null {
+function createWebGL2Runner(shaders: TransverseMercatorShaders): (Runner & {info: string}) | null {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2');
   if (!gl) return null;
@@ -220,7 +223,7 @@ function createWebGL2Runner(): (Runner & {info: string}) | null {
     return shader;
   };
   const program = gl.createProgram()!;
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, TRANSVERSE_MERCATOR_GLSL_VERTEX));
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, shaders.glslVertex));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, TRANSVERSE_MERCATOR_GLSL_FRAGMENT));
   gl.transformFeedbackVaryings(program, ['offsets'], gl.SEPARATE_ATTRIBS);
   gl.bindAttribLocation(program, 0, 'position');
@@ -406,20 +409,36 @@ function measureJavaScript(reference: ReferenceData): Record<string, number> {
   return timings;
 }
 
-/** Entry point called by the Playwright driver. */
-async function runBenchmark(options: {repeats: number; backends: string[]}): Promise<unknown> {
+/** Creates the runner of one backend name, or null when the backend is not available. */
+async function createRunner(
+  backend: string,
+  shaders: TransverseMercatorShaders
+): Promise<(Runner & {info: string}) | null> {
+  return backend === 'webgpu' ? await createWebGPURunner(shaders) : createWebGL2Runner(shaders);
+}
+
+/**
+ * Entry point called by the Playwright driver. `fence: false` runs the unfenced kernel (to show
+ * the driver effect); the default is the fenced kernel. The result shape does not change.
+ */
+async function runBenchmark(options: {
+  repeats: number;
+  backends: string[];
+  fence?: boolean;
+}): Promise<unknown> {
+  const shaders = getTransverseMercatorShaders({fence: options.fence ?? true});
   const manifest = await (await fetch('/data/manifest.json')).json();
   const results: Record<string, unknown> = {userAgent: navigator.userAgent, cases: {}};
   for (const caseInfo of manifest.cases) {
     const reference = await loadReference(caseInfo);
     const caseResult: Record<string, unknown> = {javascriptBinary64: measureJavaScript(reference)};
     if (options.backends.includes('webgpu')) {
-      const runner = await createWebGPURunner();
+      const runner = await createWebGPURunner(shaders);
       results.webgpuInfo = runner ? runner.info : 'no WebGPU adapter';
       if (runner) caseResult.webgpu = await measureRunner(runner, reference, options.repeats);
     }
     if (options.backends.includes('webgl2')) {
-      const runner = createWebGL2Runner();
+      const runner = createWebGL2Runner(shaders);
       results.webgl2Info = runner ? runner.info : 'no WebGL2 context';
       if (runner) caseResult.webgl2 = await measureRunner(runner, reference, options.repeats);
     }
@@ -428,4 +447,35 @@ async function runBenchmark(options: {repeats: number; backends: string[]}): Pro
   return results;
 }
 
-(globalThis as unknown as {runBenchmark: typeof runBenchmark}).runBenchmark = runBenchmark;
+/**
+ * Projects 16 fixed points on one backend and compares them with the binary64 JS series.
+ * A failed check means the driver broke the double-single arithmetic: use the CPU path.
+ */
+async function runSelfTest(options: {backend: string; fence?: boolean}): Promise<unknown> {
+  const shaders = getTransverseMercatorShaders({fence: options.fence ?? true});
+  const runner = await createRunner(options.backend, shaders);
+  if (!runner) return {backend: options.backend, available: false};
+  const points = getSelfTestPoints();
+  try {
+    await runner.upload(points.inputs, points.origin.uniforms);
+    await runner.run();
+    const {offsets} = await runner.read();
+    return {
+      backend: options.backend,
+      available: true,
+      info: runner.info,
+      fence: options.fence ?? true,
+      pointCount: points.longitudes.length,
+      toleranceMetres: SELF_TEST_TOLERANCE_METRES,
+      ...measureSelfTestErrors(points, offsets)
+    };
+  } finally {
+    runner.destroy();
+  }
+}
+
+/** Page globals that the Playwright driver and manual runs call. */
+type BenchmarkGlobals = {runBenchmark: typeof runBenchmark; runSelfTest: typeof runSelfTest};
+
+(globalThis as unknown as BenchmarkGlobals).runBenchmark = runBenchmark;
+(globalThis as unknown as BenchmarkGlobals).runSelfTest = runSelfTest;

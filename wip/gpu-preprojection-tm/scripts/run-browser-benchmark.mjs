@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // Spike: bundles src/browser-benchmark.ts, serves it on 127.0.0.1, runs it in headless Chromium
-// (the repo's Playwright browser, no download) and writes data/browser.json.
-// Usage: node scripts/run-browser-benchmark.mjs [webgpu,webgl2] [repeats]
+// (the repo's Playwright browser, no download) and writes data/browser.json and
+// data/self-test.json. The optional third argument 'unfenced' runs the kernel without the
+// error-free-transform fences and writes data/browser-unfenced.json and data/self-test-unfenced.json.
+// Usage: node scripts/run-browser-benchmark.mjs [webgpu,webgl2] [repeats] [fenced|unfenced]
 
 import {readFile, writeFile} from 'node:fs/promises';
 import http from 'node:http';
@@ -15,6 +17,8 @@ import {chromium} from 'playwright';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const backends = (process.argv[2] ?? 'webgpu,webgl2').split(',');
 const repeats = Number(process.argv[3] ?? 5);
+const fence = process.argv[4] !== 'unfenced';
+const suffix = fence ? '' : '-unfenced';
 
 await build({
   entryPoints: [join(root, 'src/browser-benchmark.ts')],
@@ -65,11 +69,20 @@ try {
   await page.waitForFunction(() => typeof globalThis.runBenchmark === 'function');
   const results = await page.evaluate(options => globalThis.runBenchmark(options), {
     repeats,
-    backends
+    backends,
+    fence
   });
   results.chromium = browser.version();
-  await writeFile(join(root, 'data/browser.json'), JSON.stringify(results, null, 2));
+  await writeFile(join(root, `data/browser${suffix}.json`), JSON.stringify(results, null, 2));
   process.stdout.write(`${JSON.stringify(results, null, 2)}\n`);
+  const selfTests = [];
+  for (const backend of backends) {
+    selfTests.push(
+      await page.evaluate(options => globalThis.runSelfTest(options), {backend, fence})
+    );
+  }
+  await writeFile(join(root, `data/self-test${suffix}.json`), JSON.stringify(selfTests, null, 2));
+  process.stdout.write(`${JSON.stringify(selfTests, null, 2)}\n`);
 } finally {
   await browser.close();
   server.close();
