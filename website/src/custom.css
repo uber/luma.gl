@@ -4702,3 +4702,25 @@ html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-mark
 [id$='fp64-settings-host'] [data-setting-row-for] > label {
   color: var(--menu-text, var(--ifm-font-color-base)) !important;
 }
+
+/* Keep the section tree beside the article or example in compact touch landscapes. */
+body .theme-doc-sidebar-container.luma-landscape-sidebar,
+body:has(.luma-example-page) .theme-doc-sidebar-container.luma-landscape-sidebar {
+  display: block;
+  flex: 0 0 clamp(11rem, 25vw, 15rem);
+  min-width: 0;
+  border-inline-end: 1px solid var(--ifm-toc-border-color);
+}
+
+.luma-landscape-sidebar > .menu {
+  position: sticky;
+  top: var(--ifm-navbar-height);
+  max-height: calc(100dvh - var(--ifm-navbar-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.theme-doc-sidebar-container.luma-landscape-sidebar + main {
+  flex: 1 1 0;
+  min-width: 0;
+}
