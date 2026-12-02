@@ -1061,6 +1061,9 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: MaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/MaterialVariants.md): Defined in31
 - [Class: ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ModelNode.md): Defined in28
 - [Class: PunctualLightController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/PunctualLightController.md): Defined in31
+- [Class: Scenegraph](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/Scenegraph.md): Defined in43
+- [Abstract Class: ScenegraphAsset](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphAsset.md): Defined in15
+- [Abstract Class: ScenegraphBatch](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphBatch.md): Defined in21
 - [Class: ScenegraphInteractionManager](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphInteractionManager.md): Defined in54
 - [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md): Defined in32
 - [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SceneMetadata.md): Defined in6
@@ -1114,6 +1117,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: ScenegraphJointLimit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphJointLimit.md): ScenegraphJointLimit = object
 - [Type Alias: ScenegraphTransformBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphTransformBinding.md): ScenegraphTransformBinding = object
 - [Type Alias: ScenegraphTransformFrame](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphTransformFrame.md): ScenegraphTransformFrame = object
+- [Type Alias: ScenegraphView](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphView.md): ScenegraphView = object
 - [Type Alias: SkinBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SkinBinding.md): SkinBinding = object
 - [Type Alias: SkinControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SkinControllerProps.md): SkinControllerProps = object
 - [Variable: publishedTransforms](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/variables/publishedTransforms.md): const publishedTransforms: object

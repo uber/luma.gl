@@ -250,7 +250,7 @@ Destroys the node when leaving a using scope.
 
 > **add**(...`children`): `this`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:77](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L77)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:78](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L78)
 
 #### Parameters[​](#parameters-3 "Direct link to Parameters")
 
@@ -304,7 +304,7 @@ Defined in: [modules/engine/src/scenegraph/group-node.ts:70](https://github.com/
 
 > **findNode**(`path`): [`ScenegraphNode`](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md) | `undefined`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:103](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L103)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:104](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L104)
 
 Resolve one exact ID or path. Missing nodes return undefined; ambiguous paths throw.
 
@@ -324,7 +324,7 @@ Resolve one exact ID or path. Missing nodes return undefined; ambiguous paths th
 
 > **findNodes**(`path`): [`ScenegraphNode`](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md)\[]
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:112](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L112)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:113](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L113)
 
 Find structural matches in preorder, including hidden nodes and the search root.
 
@@ -410,7 +410,7 @@ Defined in: [modules/engine/src/scenegraph/scenegraph-node.ts:160](https://githu
 
 > **preorderTraversal**(`visitor`, `__namedParameters?`): `void`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:209](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L209)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:210](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L210)
 
 #### Parameters[​](#parameters-7 "Direct link to Parameters")
 
@@ -434,7 +434,7 @@ Defined in: [modules/engine/src/scenegraph/group-node.ts:209](https://github.com
 
 > **remove**(`child`): `this`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:88](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L88)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:89](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L89)
 
 #### Parameters[​](#parameters-8 "Direct link to Parameters")
 
@@ -452,7 +452,7 @@ Defined in: [modules/engine/src/scenegraph/group-node.ts:88](https://github.com/
 
 > **removeAll**(): `this`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:97](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L97)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:98](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L98)
 
 #### Returns[​](#returns-13 "Direct link to Returns")
 
@@ -630,7 +630,7 @@ Defined in: [modules/engine/src/scenegraph/scenegraph-node.ts:78](https://github
 
 > **traverse**(`visitor`, `__namedParameters?`): `void`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:150](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L150)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:151](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L151)
 
 #### Parameters[​](#parameters-15 "Direct link to Parameters")
 
@@ -654,7 +654,7 @@ Defined in: [modules/engine/src/scenegraph/group-node.ts:150](https://github.com
 
 > **traverseDepthSorted**(`visitor`, `__namedParameters`): `void`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:173](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L173)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:174](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L174)
 
 Visits leaf nodes ordered by the camera-space centers of their aggregate bounds.
 

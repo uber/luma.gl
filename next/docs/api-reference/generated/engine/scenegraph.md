@@ -11,6 +11,9 @@
 * [MaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/MaterialVariants.md)
 * [ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ModelNode.md)
 * [PunctualLightController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/PunctualLightController.md)
+* [Scenegraph](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/Scenegraph.md)
+* [ScenegraphAsset](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphAsset.md)
+* [ScenegraphBatch](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphBatch.md)
 * [ScenegraphInteractionManager](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphInteractionManager.md)
 * [ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md)
 * [SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SceneMetadata.md)
@@ -61,6 +64,7 @@
 * [ScenegraphJointLimit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphJointLimit.md)
 * [ScenegraphTransformBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphTransformBinding.md)
 * [ScenegraphTransformFrame](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphTransformFrame.md)
+* [ScenegraphView](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphView.md)
 * [SkinBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SkinBinding.md)
 * [SkinControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SkinControllerProps.md)
 
