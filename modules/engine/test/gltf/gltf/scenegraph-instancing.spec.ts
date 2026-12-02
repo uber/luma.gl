@@ -147,6 +147,22 @@ it('replays independent WebGPU camera slots in either order within one render pa
       expect(covered[reverse ? 0 : 1]).toBe(0);
       expect(recordings).toHaveBeenCalledTimes(2);
     }
+    graph.instantiate(asset);
+    const resizedPass = device.beginRenderPass({framebuffer});
+    try {
+      expect(
+        graph.draw(resizedPass, {
+          id: '0',
+          viewProjectionMatrix: new Matrix4(),
+          cameraPosition: [0, 0, 4]
+        })
+      ).toBe(1);
+    } finally {
+      resizedPass.end();
+      device.submit();
+    }
+    // A count change invalidates only the slot being drawn.
+    expect(recordings).toHaveBeenCalledTimes(3);
     graph.releaseView('0');
     expect(graph.ownedResources).toHaveLength(1);
   } finally {
