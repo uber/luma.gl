@@ -70,3 +70,9 @@ VITE_SPLAT_CAPTURE='{"camerasUrl":"http://localhost:8000/sparse/0/cameras.bin","
 Set `adaptation: {initialSplats, interval, pruneOpacity, splitGradient}` and an explicit `maxSplats` to change the training population. At each interval the trainer compacts survivors, preserves their Adam moments, and splits the highest-gradient candidates along their largest rotated scale axis. Both children inherit their parent's optimizer history and share its opacity. One seed survives even if all fall below the pruning threshold. Decisions use optimizer history from training images. The result includes split and prune counts, and its exported arrays contain only active splats.
 
 The GPU allocates parameter and optimizer buffers up to the population cap. The tile planner excludes inactive slots from visible-pair storage. Each topology decision reads parameters and moments back to the CPU, so larger intervals reduce synchronization frequency.
+
+### View-dependent appearance
+
+Pass `sphericalHarmonicsDegree: 1` to fit the first non-DC band along with the base linear RGB. Training evaluates the normalized world-space camera-to-splat direction and differentiates both its direction and the nine coefficients. The color-group learning rate applies to both. The resulting `SplatSource` carries `sphericalHarmonicsDegree: 1` and three basis-major RGB triplets per active Gaussian. Pass it directly to `makeGPUSplatData`. Splitting and pruning move each row's coefficient and optimizer state together.
+
+Degree zero uses constant RGB. Higher bands remain available to the renderer for externally produced sources.
