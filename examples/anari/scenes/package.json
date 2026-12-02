@@ -9,14 +9,14 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@loaders.gl/core": "^5.0.3",
-    "@loaders.gl/scene": "^5.0.3",
+    "@loaders.gl/core": "^5.0.4",
+    "@loaders.gl/scene": "^5.0.4",
     "@luma.gl/anari": "workspace:*",
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0",
     "@luma.gl/graph": "workspace:*",
     "@luma.gl/shaders": "10.0.0",
-    "@math.gl/core": "^5.0.5",
+    "@math.gl/core": "^5.0.6",
     "jsonc-parser": "3.2.0",
     "monaco-editor": "^0.53.0"
   },

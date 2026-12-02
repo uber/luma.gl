@@ -254,10 +254,10 @@
     }
   },
   "dependencies": {
-    "@math.gl/core": "^5.0.5",
-    "@math.gl/geometry": "^5.0.5",
-    "@math.gl/geospatial": "^5.0.5",
-    "@math.gl/sql": "^5.0.5",
+    "@math.gl/core": "^5.0.6",
+    "@math.gl/geometry": "^5.0.6",
+    "@math.gl/geospatial": "^5.0.6",
+    "@math.gl/sql": "^5.0.6",
     "ml-matrix": "^6.12.1",
     "probe.gl": "^5.0.0"
   }
