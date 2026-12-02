@@ -43,3 +43,4 @@ export {
   type PolygonShaderInputs,
   type PolygonViewportUniforms
 } from './polygon/polygon-shaders';
+export {Spinner3DModel} from './spinner/spinner-3d-model';

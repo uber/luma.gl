@@ -4702,3 +4702,13 @@ html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-mark
 [id$='fp64-settings-host'] [data-setting-row-for] > label {
   color: var(--menu-text, var(--ifm-font-color-base)) !important;
 }
+
+/* The canvas supplies the graphic; keep the loading status available to assistive technology. */
+.luma-example-loading[data-loading-visual-drawn] {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
