@@ -1,6 +1,6 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: Copyright (camera) vis.gl contributors
+// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Matrix, SingularValueDecomposition, determinant, solve} from 'ml-matrix';
 import type {Device} from '@luma.gl/core/api';
