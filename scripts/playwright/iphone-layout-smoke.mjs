@@ -59,6 +59,12 @@ try {
             await page.goto(`${baseUrl}${route}`, {waitUntil: 'domcontentloaded', timeout: 120000});
             await page.locator('html[data-has-hydrated="true"]').waitFor();
             const sidebar = page.locator('.theme-doc-sidebar-container');
+            if (route === '/docs' && orientation === 'portrait') {
+              await page.setViewportSize({width: height, height: width});
+              await sidebar.getByRole('navigation').waitFor({state: 'visible'});
+              await page.setViewportSize({width, height});
+              await sidebar.waitFor({state: 'hidden'});
+            }
             if (orientation === 'landscape') {
               await sidebar.getByRole('navigation').waitFor({state: 'visible'});
               const sidebarBounds = await sidebar.boundingBox();
