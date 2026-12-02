@@ -20,11 +20,30 @@ const {splats, initialMeanSquaredError, finalMeanSquaredError} = await trainSpla
 );
 ```
 
-The interchange type is `SparseReconstruction`. Each camera has an image ID, pixel intrinsics `[fx, fy, cx, cy]` and three row-major world-to-camera affine rows. Each point has a world position and observations with image IDs and pixel coordinates. Photographs travel separately. A COLMAP importer can construct the same object by converting each registered image's quaternion and translation into affine rows and resolving its observation track. Externally reconstructed scenes can retain their original world coordinates.
+The interchange type is `SparseReconstruction`. Each camera has an image ID, pixel intrinsics `[fx, fy, cx, cy]` and three row-major world-to-camera affine rows. Each point has a world position and observations with image IDs and pixel coordinates. Photographs travel separately. Externally reconstructed scenes can retain their original world coordinates.
 
 Two-view SfM puts the first camera at the origin and assigns unit length to the baseline. To recover physical units, multiply the points and camera translations by the measured camera separation. Intrinsics and pixel coordinates must be scaled when resizing photographs. Inputs use pixel centers at half integers and camera axes pointing right, down, and forward.
 
 The trainer initializes scale and color from observed training pixels and fits position, linear scales, rotation, opacity and RGB using GPU mean-squared-error gradients and Adam. Each iteration uses one training image. Supply `trainingImageIds` to reserve additional calibrated views for evaluation. A reserved view needs its own known pose in the reconstruction frame. The returned `splats` is a renderer-ready `SplatSource`.
+
+## Load a COLMAP capture
+
+The optional `@luma.gl/engine/splat-training/colmap` adapter uses loaders.gl 5.0.4 or later. Use IDs from `source.model.images` to select registered views. It supports undistorted `PINHOLE` and `SIMPLE_PINHOLE` models. Supply full-frame photographs corresponding to the calibration, including proportionally resized copies. Cropped or reoriented images require updated calibration. The adapter resizes the images and observations to the training resolution and converts sRGB pixels to linear RGB in a browser or worker with `OffscreenCanvas`.
+
+```ts
+import {load} from '@loaders.gl/core';
+import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
+import {trainSplatScene} from '@luma.gl/engine/splat-training';
+
+const source = await COLMAPSource.open(camerasUrl, {imageBaseUrl}, {load});
+const {reconstruction, photos} = await loadCOLMAPTrainingInputs(source, {
+  imageIds: registeredImageIds, width: 96, height: 64
+});
+const result = await trainSplatScene(device, reconstruction, photos, {iterations: 100});
+```
+
+Camera and photo IDs are decimal strings of the original numeric COLMAP IDs. Use the same strings for `trainingImageIds` to reserve evaluation views. Landmark positions and camera translations retain the capture's world coordinates.
 
 ## Prototype limits
 

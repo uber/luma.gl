@@ -6,8 +6,57 @@ import type {BufferLayout, VertexFormat} from '@luma.gl/core/api';
 import {vertexFormatDecoder} from '@luma.gl/core/api';
 import type {TypedArray} from '@math.gl/core/types';
 import type {Geometry as MathGeometry} from '@math.gl/geometry/primitives';
+import {computeVertexTangents} from '@math.gl/geometry/processing';
 export {unpackIndexedGeometry} from '@math.gl/geometry/processing';
 import {Geometry, getGeometryShaderAttributeName, type GeometryAttribute} from './geometry';
+
+/**
+ * Add a packed glTF TANGENT to CPU triangle geometry before interleaving or GPU upload.
+ * Authored tangents take precedence. Source attributes, indices and custom shader layouts are preserved.
+ */
+export function makeGeometryWithTangents(geometry: Geometry): Geometry {
+  if (geometry.attributes['TANGENT'] || geometry.attributes['tangents']) return geometry;
+  const position = geometry.attributes['POSITION'] ?? geometry.attributes['positions'];
+  const normal = geometry.attributes['NORMAL'] ?? geometry.attributes['normals'];
+  const coordinates = geometry.attributes['TEXCOORD_0'] ?? geometry.attributes['texCoords'];
+  if (
+    !position ||
+    !normal ||
+    !coordinates ||
+    position.constant ||
+    normal.constant ||
+    coordinates.constant
+  ) {
+    throw new Error('Tangents require per-vertex positions, normals and texture coordinates');
+  }
+  // A triangle-list draw ignores a trailing incomplete primitive and any unused backing storage.
+  const drawCount = geometry.vertexCount - (geometry.vertexCount % 3);
+  const indices = geometry.indices
+    ? geometry.indices.value.subarray(0, drawCount)
+    : drawCount < position.value.length / 3
+      ? Uint32Array.from({length: drawCount}, (_, index) => index)
+      : undefined;
+  const value = computeVertexTangents({
+    topology: geometry.topology,
+    indices,
+    attributes: {POSITION: position, NORMAL: normal, TEXCOORD_0: coordinates}
+  });
+  const attributes: Record<string, GeometryAttribute> = {};
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    if (attribute) attributes[name] = {...attribute};
+  }
+  attributes['TANGENT'] = {size: 4, value};
+  return new Geometry({
+    id: geometry.id,
+    topology: geometry.topology,
+    vertexCount: geometry.vertexCount,
+    indices: geometry.indices,
+    attributes,
+    bufferLayout: geometry.bufferLayout.some(layout => layout.name === 'TANGENT')
+      ? geometry.bufferLayout
+      : [...geometry.bufferLayout, {name: 'TANGENT', format: 'float32x4'}]
+  });
+}
 
 type TypedArrayConstructor = {
   new (length: number): TypedArray;
