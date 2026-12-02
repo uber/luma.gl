@@ -1009,6 +1009,11 @@
           },
           {
             "type": "doc",
+            "id": "api-reference/graph/gpu-sfm/README",
+            "label": "/gpu-sfm"
+          },
+          {
+            "type": "doc",
             "label": "/gpu-volume",
             "id": "api-reference/graph/gpu-volume/README"
           }
