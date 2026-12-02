@@ -231,3 +231,15 @@ const edges = makeEdgeGeometryFromGeometries(loadedTileGeometries, {
 Provide a nonempty batch with positions in one common coordinate frame and the same position attribute name, typed-array constructor, and normalization setting. Coordinates are copied without changing their scalar type. The result owns new position and index arrays; source geometries and their draw ranges remain unchanged. Other attributes are not copied.
 
 The caller chooses the batch and recomputes it when tiles arrive, leave, or change. Render the batch output once, not once per tile. A missing neighbor remains an open boundary. Matching edge endpoints and consistent face winding are required: this helper does not split T-junctions, reconcile mixed levels of detail, transform tile coordinates, or remove skirts. Positive weld tolerance can reconcile small coordinate differences but can also merge nearby distinct edges.
+
+## Generating tangents for normal mapping[​](#generating-tangents-for-normal-mapping "Direct link to Generating tangents for normal mapping")
+
+Use `makeGeometryWithTangents` on a packed CPU triangle list before interleaving or uploading it. It accepts indexed and non-indexed geometry with positions, per-vertex normals and the first set of UV coordinates. It adds a glTF `TANGENT` with four floats per vertex. XYZ is the tangent direction and W is the sign used to reconstruct the bitangent. Meshes with opposite handedness across a mirrored UV seam need separate vertices at that seam. Authored `TANGENT` attributes are preserved.
+
+```
+import {CubeGeometry, makeGeometryWithTangents} from '@luma.gl/engine/api';
+
+
+
+const geometry = makeGeometryWithTangents(new CubeGeometry());
+```

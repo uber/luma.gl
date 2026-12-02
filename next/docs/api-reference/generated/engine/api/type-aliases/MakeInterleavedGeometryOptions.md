@@ -2,7 +2,7 @@
 
 > **MakeInterleavedGeometryOptions** = `object`
 
-Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L19)
+Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:68](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L68)
 
 Options for [makeInterleavedGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeInterleavedGeometry.md).
 
@@ -12,7 +12,7 @@ Options for [makeInterleavedGeometry](https://luma.gl/next/docs/api-reference/ge
 
 > `optional` **attributes?**: `string`\[]
 
-Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:24](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L24)
+Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:73](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L73)
 
 Attribute names to pack. Defaults to all non-index geometry attributes.
 
@@ -22,7 +22,7 @@ Attribute names to pack. Defaults to all non-index geometry attributes.
 
 > `optional` **bufferName?**: `string`
 
-Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L21)
+Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:70](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L70)
 
 Name of the packed geometry buffer. Defaults to `geometry`.
 
@@ -32,7 +32,7 @@ Name of the packed geometry buffer. Defaults to `geometry`.
 
 > `optional` **minAttributeAlignment?**: `number`
 
-Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L31)
+Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:80](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L80)
 
 Minimum byte alignment for each packed attribute and for the final byte stride.
 

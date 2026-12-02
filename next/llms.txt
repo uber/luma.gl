@@ -906,6 +906,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Function: makeAnimationLoop()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeAnimationLoop.md): makeAnimationLoop(AnimationLoopTemplateCtor, props?): TemplateAnimationLoop
 - [Function: makeEdgeGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeEdgeGeometry.md): makeEdgeGeometry(geometry, options?): Geometry
 - [Function: makeEdgeGeometryFromGeometries()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeEdgeGeometryFromGeometries.md): makeEdgeGeometryFromGeometries(geometries, options?): Geometry
+- [Function: makeGeometryWithTangents()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeGeometryWithTangents.md): makeGeometryWithTangents(geometry): Geometry
 - [Function: makeGPUVectorGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeGPUVectorGeometry.md): makeGPUVectorGeometry(device, geometry): GPUVectorGeometry
 - [Function: makeInterleavedGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeInterleavedGeometry.md): makeInterleavedGeometry(geometry, options?): Geometry
 - [Function: makeMaterialAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeMaterialAnimationBinding.md): makeMaterialAnimationBinding(materials, target, id?): AnimationBinding

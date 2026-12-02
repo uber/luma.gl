@@ -214,6 +214,7 @@
 * [makeAnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeAnimationLoop.md)
 * [makeEdgeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeEdgeGeometry.md)
 * [makeEdgeGeometryFromGeometries](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeEdgeGeometryFromGeometries.md)
+* [makeGeometryWithTangents](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeGeometryWithTangents.md)
 * [makeGPUVectorGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeGPUVectorGeometry.md)
 * [makeInterleavedGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeInterleavedGeometry.md)
 * [makeMaterialAnimationBinding](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeMaterialAnimationBinding.md)

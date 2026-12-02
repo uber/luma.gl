@@ -2,7 +2,7 @@
 
 > **makeInterleavedGeometry**(`geometry`, `options?`): [`Geometry`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Geometry.md)
 
-Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:52](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L52)
+Defined in: [modules/engine/src/api/geometry/geometry-utils.ts:101](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/geometry/geometry-utils.ts#L101)
 
 Packs a CPU [Geometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Geometry.md) into one interleaved vertex buffer.
 
