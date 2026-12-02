@@ -1,17 +1,22 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+// SPDX-FileCopyrightText: Copyright (camera) vis.gl contributors
 
 import {Matrix, SingularValueDecomposition, determinant, solve} from 'ml-matrix';
 import type {Device} from '@luma.gl/core/api';
 import {matchImagePair} from './match-images';
 import type {FeatureMatch, PinholeIntrinsics, SparseReconstruction} from './types';
 
+/** Calibrated image identifier before pose estimation. */
 type CameraInput = {imageId: string; intrinsics: PinholeIntrinsics};
+/** Two normalized viewing rays with unit Z components. */
 type RayPair = [number[], number[]];
+/** Compute a Euclidean dot product. */
 const dot = (left: number[], right: number[]) =>
   left.reduce((sum, value, index) => sum + value * right[index], 0);
+/** Normalize a direction to unit length. */
 const unit = (vector: number[]) => vector.map(value => value / Math.hypot(...vector));
+/** Build the matrix representing a cross product with the supplied vector. */
 function crossMatrix([x, y, z]: number[]) {
   return new Matrix([
     [0, -z, y],
@@ -19,10 +24,12 @@ function crossMatrix([x, y, z]: number[]) {
     [-y, x, 0]
   ]);
 }
+/** Apply a three-row matrix to a Cartesian vector. */
 function multiply(matrix: Matrix, vector: number[]) {
   return [0, 1, 2].map(row => dot(matrix.getRow(row), vector));
 }
 
+/** Fit the linear eight-point constraint on normalized observations. */
 function fitEpipolarMatrix(pairs: RayPair[], indices: number[]): Matrix {
   const design = indices.map(index =>
     pairs[index][1].flatMap(y => pairs[index][0].map(x => x * y))
@@ -35,25 +42,43 @@ function fitEpipolarMatrix(pairs: RayPair[], indices: number[]): Matrix {
   return Matrix.from1DArray(3, 3, singular.rightSingularVectors.getColumn(8));
 }
 
-function sampsonResidual(matrix: Matrix, [first, second]: RayPair): number {
+/** Measure signed first-order geometric error in pixels for both calibrated views. */
+function sampsonResidual(
+  matrix: Matrix,
+  [first, second]: RayPair,
+  cameras: readonly [CameraInput, CameraInput]
+): number {
   const line = multiply(matrix, first);
   const reverseX = second[0] * matrix.get(0, 0) + second[1] * matrix.get(1, 0) + matrix.get(2, 0);
   const reverseY = second[0] * matrix.get(0, 1) + second[1] * matrix.get(1, 1) + matrix.get(2, 1);
-  return dot(line, second) / Math.hypot(line[0], line[1], reverseX, reverseY);
+  return (
+    dot(line, second) /
+    Math.hypot(
+      line[0] / cameras[1].intrinsics[0],
+      line[1] / cameras[1].intrinsics[1],
+      reverseX / cameras[0].intrinsics[0],
+      reverseY / cameras[0].intrinsics[1]
+    )
+  );
 }
 
+/** Relative rigid transform from the first camera to the second. */
 type Pose = {rotation: Matrix; translation: number[]};
+/** Intersect viewing rays and reject points with insufficient depth or parallax. */
 function triangulate({rotation, translation}: Pose, [first, second]: RayPair) {
   const ray = multiply(rotation, first);
-  const aa = dot(ray, ray),
-    ab = dot(ray, second),
-    bb = dot(second, second);
-  const denominator = aa * bb - ab * ab;
-  const rhs = -dot(ray, translation),
-    other = dot(second, translation);
-  const firstDepth = (rhs * bb + ab * other) / denominator;
-  const secondDepth = (aa * other + ab * rhs) / denominator;
-  const parallax = denominator / (aa * bb);
+  const firstRaySquaredLength = dot(ray, ray),
+    rayDotProduct = dot(ray, second),
+    secondRaySquaredLength = dot(second, second);
+  const denominator =
+    firstRaySquaredLength * secondRaySquaredLength - rayDotProduct * rayDotProduct;
+  const firstRayOffset = -dot(ray, translation),
+    secondRayOffset = dot(second, translation);
+  const firstDepth =
+    (firstRayOffset * secondRaySquaredLength + rayDotProduct * secondRayOffset) / denominator;
+  const secondDepth =
+    (firstRaySquaredLength * secondRayOffset + rayDotProduct * firstRayOffset) / denominator;
+  const parallax = denominator / (firstRaySquaredLength * secondRaySquaredLength);
   if (!(firstDepth > 0 && secondDepth > 0 && parallax > 0.000075)) return null;
   // Midpoint of the closest points on the two viewing rays, in the first camera frame.
   const back = multiply(
@@ -67,23 +92,32 @@ function triangulate({rotation, translation}: Pose, [first, second]: RayPair) {
   ];
 }
 
+/** Apply a local rotation and unit-baseline translation update. */
 function perturbPose(pose: Pose, step: number[]): Pose {
-  const omega = crossMatrix(step.slice(0, 3));
+  const rotationGenerator = crossMatrix(step.slice(0, 3));
   const angle = Math.hypot(...step.slice(0, 3));
   const delta = Matrix.eye(3)
-    .add(omega.clone().mul(angle ? Math.sin(angle) / angle : 1))
-    .add(omega.mmul(omega).mul(angle > 1e-6 ? (1 - Math.cos(angle)) / (angle * angle) : 0.5));
+    .add(rotationGenerator.clone().mul(angle ? Math.sin(angle) / angle : 1))
+    .add(
+      rotationGenerator
+        .mmul(rotationGenerator)
+        .mul(angle > 1e-6 ? (1 - Math.cos(angle)) / (angle * angle) : 0.5)
+    );
   return {
     rotation: delta.mmul(pose.rotation),
-    translation: unit(pose.translation.map((v, i) => v + step[i + 3]))
+    translation: unit(pose.translation.map((value, index) => value + step[index + 3]))
   };
 }
 
 /** Refine the constrained pose using damped least squares on signed Sampson residuals. */
-function refinePose(initial: Pose, pairs: RayPair[]): Pose {
+function refinePose(
+  initial: Pose,
+  pairs: RayPair[],
+  cameras: readonly [CameraInput, CameraInput]
+): Pose {
   function residuals(pose: Pose) {
     const epipolar = crossMatrix(pose.translation).mmul(pose.rotation);
-    return pairs.map(pair => sampsonResidual(epipolar, pair));
+    return pairs.map(pair => sampsonResidual(epipolar, pair, cameras));
   }
   let pose = initial,
     damping = 1e-4;
@@ -96,7 +130,7 @@ function refinePose(initial: Pose, pairs: RayPair[]): Pose {
       const shifted = residuals(perturbPose(pose, step));
       jacobian.setColumn(
         component,
-        shifted.map((value, i) => (value - current[i]) / 1e-6)
+        shifted.map((value, index) => (value - current[index]) / 1e-6)
       );
     }
     const transpose = jacobian.transpose();
@@ -124,21 +158,23 @@ export function estimateTwoViewReconstruction(
     !Number.isFinite(pixelTolerance) ||
     pixelTolerance <= 0 ||
     cameras.some(
-      c =>
-        c.intrinsics.some(v => !Number.isFinite(v)) || c.intrinsics[0] <= 0 || c.intrinsics[1] <= 0
+      camera =>
+        camera.intrinsics.some(value => !Number.isFinite(value)) ||
+        camera.intrinsics[0] <= 0 ||
+        camera.intrinsics[1] <= 0
     )
   )
     throw new Error('Invalid two-view camera inputs');
   if (matches.length < 12) throw new Error('Insufficient two-view matches');
+  if (matches.some(match => match.some(pixel => !pixel.every(Number.isFinite))))
+    throw new Error('Invalid feature coordinates');
   const pairs: RayPair[] = matches.map(
     match =>
       match.map(([x, y], index) => {
-        const [fx, fy, cx, cy] = cameras[index].intrinsics;
-        return [(x - cx) / fx, (y - cy) / fy, 1];
+        const [focalLengthX, focalLengthY, principalX, principalY] = cameras[index].intrinsics;
+        return [(x - principalX) / focalLengthX, (y - principalY) / focalLengthY, 1];
       }) as RayPair
   );
-  const tolerance =
-    pixelTolerance / Math.max(...cameras.flatMap(c => [c.intrinsics[0], c.intrinsics[1]]));
   let state = 192837,
     best: number[] = [];
   let bestCost = Infinity;
@@ -155,8 +191,8 @@ export function estimateTwoViewReconstruction(
     const supported: number[] = [];
     let cost = 0;
     for (let index = 0; index < pairs.length; index++) {
-      const residual = Math.abs(sampsonResidual(matrix, pairs[index]));
-      if (residual <= tolerance) {
+      const residual = Math.abs(sampsonResidual(matrix, pairs[index], cameras));
+      if (residual <= pixelTolerance) {
         supported.push(index);
         cost += residual * residual;
       }
@@ -193,42 +229,50 @@ export function estimateTwoViewReconstruction(
     }))
   );
   const scored = candidates
-    .map(pose => ({pose, count: best.filter(i => triangulate(pose, pairs[i])).length}))
-    .sort((a, b) => b.count - a.count);
+    .map(pose => ({pose, count: best.filter(index => triangulate(pose, pairs[index])).length}))
+    .sort((first, second) => second.count - first.count);
   let pose = refinePose(
     scored[0].pose,
-    best.map(i => pairs[i])
+    best.map(index => pairs[index]),
+    cameras
   );
   for (let iteration = 0; iteration < 2; iteration++) {
     const essential = crossMatrix(pose.translation).mmul(pose.rotation);
     const consensus = pairs.flatMap((pair, index) =>
-      Math.abs(sampsonResidual(essential, pair)) <= tolerance ? [index] : []
+      Math.abs(sampsonResidual(essential, pair, cameras)) <= pixelTolerance ? [index] : []
     );
     if (consensus.length < 12) break;
     best = consensus;
     pose = refinePose(
       pose,
-      best.map(i => pairs[i])
+      best.map(index => pairs[index]),
+      cameras
     );
   }
-  const reversed = {rotation: pose.rotation, translation: pose.translation.map(v => -v)};
+  const reversed = {rotation: pose.rotation, translation: pose.translation.map(value => -value)};
   if (
-    best.filter(i => triangulate(reversed, pairs[i])).length >
-    best.filter(i => triangulate(pose, pairs[i])).length
+    best.filter(index => triangulate(reversed, pairs[index])).length >
+    best.filter(index => triangulate(pose, pairs[index])).length
   )
     pose = reversed;
   const points: SparseReconstruction['points'] = [];
-  for (const i of best) {
-    const position = triangulate(pose, pairs[i]);
+  for (const index of best) {
+    const position = triangulate(pose, pairs[index]);
     if (!position) continue;
-    const second = multiply(pose.rotation, position).map((value, k) => value + pose.translation[k]);
-    const acceptable = [position, second].every((p, view) => {
-      const [fx, fy, cx, cy] = cameras[view].intrinsics;
+    const second = multiply(pose.rotation, position).map(
+      (value, component) => value + pose.translation[component]
+    );
+    const acceptable = [position, second].every((projectedPoint, view) => {
+      const [focalLengthX, focalLengthY, principalX, principalY] = cameras[view].intrinsics;
       return (
-        p[2] > 0 &&
+        projectedPoint[2] > 0 &&
         Math.hypot(
-          (fx * p[0]) / p[2] + cx - matches[i][view][0],
-          (fy * p[1]) / p[2] + cy - matches[i][view][1]
+          (focalLengthX * projectedPoint[0]) / projectedPoint[2] +
+            principalX -
+            matches[index][view][0],
+          (focalLengthY * projectedPoint[1]) / projectedPoint[2] +
+            principalY -
+            matches[index][view][1]
         ) <=
           2 * pixelTolerance
       );
@@ -236,7 +280,10 @@ export function estimateTwoViewReconstruction(
     if (acceptable)
       points.push({
         position,
-        observations: cameras.map((c, view) => ({imageId: c.imageId, pixel: matches[i][view]}))
+        observations: cameras.map((camera, view) => ({
+          imageId: camera.imageId,
+          pixel: matches[index][view]
+        }))
       });
   }
   if (points.length < 12 || points.length < best.length * 0.5)

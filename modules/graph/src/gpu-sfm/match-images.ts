@@ -23,6 +23,11 @@ export async function matchImagePair(
     images.some(image => image.length !== width * height)
   )
     throw new Error('Invalid SfM image dimensions');
+  if (
+    2 * width * height * Float32Array.BYTES_PER_ELEMENT >
+    device.limits.maxStorageBufferBindingSize
+  )
+    throw new Error('Resize SfM images to fit the device storage binding limit');
   const cellSize = 10;
   const columns = Math.ceil(width / cellSize);
   const count = columns * Math.ceil(height / cellSize);

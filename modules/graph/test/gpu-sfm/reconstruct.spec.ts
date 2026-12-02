@@ -91,3 +91,51 @@ it('rejects an unobservable baseline and filters inconsistent feature pairs', ()
   expect(result.cameras[1].worldToCamera[3]).toBeCloseTo(-1, 3);
   expect(result.points.length).toBeGreaterThanOrEqual(78);
 });
+
+it('recovers pose from noisy measurements with unequal focal lengths and outliers', () => {
+  const {views, matches} = makeImages();
+  const calibration = [940, 120, 160, 120] as const;
+  const cameras = [
+    {...views[0], intrinsics: calibration},
+    {...views[1], intrinsics: calibration}
+  ] as const;
+  let seed = 231;
+  function noise() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296 - 0.5;
+  }
+  const noisy = matches.map(
+    match =>
+      match.map(([x, y]) => [
+        160 + (x - 160) * 4 + noise(),
+        120 + (y - 120) / 2 + noise()
+      ]) as FeatureMatch
+  );
+  const outliers = noisy
+    .slice(0, 16)
+    .map(([first], index) => [first, noisy[index + 28][1]] as FeatureMatch);
+  const result = estimateTwoViewReconstruction(cameras, [...noisy, ...outliers], 1);
+  expect(result.points.length).toBeGreaterThan(65);
+  const pose = result.cameras[1].worldToCamera;
+  expect(Math.acos(Math.min(1, -pose[3]))).toBeLessThan(0.08);
+  const trace =
+    Math.cos(angle) * (pose[0] + pose[10]) + pose[5] + Math.sin(angle) * (pose[2] - pose[8]);
+  expect(Math.acos(Math.min(1, (trace - 1) / 2))).toBeLessThan(0.025);
+  for (const point of result.points) {
+    for (const [index, camera] of result.cameras.entries()) {
+      const projected = [0, 1, 2].map(row =>
+        point.position.reduce(
+          (sum, value, column) => sum + value * camera.worldToCamera[4 * row + column],
+          camera.worldToCamera[4 * row + 3]
+        )
+      );
+      const [x, y] = point.observations[index].pixel;
+      expect(
+        Math.hypot(
+          (940 * projected[0]) / projected[2] + 160 - x,
+          (120 * projected[1]) / projected[2] + 120 - y
+        )
+      ).toBeLessThanOrEqual(2);
+    }
+  }
+});
