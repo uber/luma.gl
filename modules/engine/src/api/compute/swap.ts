@@ -89,7 +89,10 @@ export class SwapFramebuffers extends Swap<Framebuffer> {
    * @returns true if the size changed, otherwise exiting framebuffers were preserved
    * @note any contents are not preserved!
    */
-  resize(size: {width: number; height: number}): boolean {
+  resize(
+    size: {width: number; height: number},
+    retire: (framebuffer: Framebuffer) => void = framebuffer => framebuffer.destroy()
+  ): boolean {
     if (size.width === this.current.width && size.height === this.current.height) {
       return false;
     }
@@ -97,11 +100,11 @@ export class SwapFramebuffers extends Swap<Framebuffer> {
 
     this.current = current.clone(size);
     attachFramebufferAttachments(this.current);
-    current.destroy();
+    retire(current);
 
     this.next = next.clone(size);
     attachFramebufferAttachments(this.next);
-    next.destroy();
+    retire(next);
 
     return true;
   }

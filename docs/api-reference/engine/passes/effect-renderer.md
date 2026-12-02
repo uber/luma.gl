@@ -87,3 +87,6 @@ The renderer sizes the effect chain to the viewport and replaces pixels inside
 the clip. Pass a framebuffer or `null` for the canvas. Use a separate renderer
 per view for temporal effects, and supply that view’s camera uniforms and depth
 texture when an effect requires them. The caller submits after recording.
+
+On WebGPU, one submission can include differently sized regions recorded with
+the same renderer. Resizing resets history for targets whose dimensions change.

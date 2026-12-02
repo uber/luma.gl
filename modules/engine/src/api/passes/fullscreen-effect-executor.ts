@@ -8,6 +8,7 @@ import type {
   BindingDeclaration,
   CommandEncoder,
   ComputePass,
+  DeviceResource,
   TextureFormat,
   TextureFormatColor,
   TextureView
@@ -116,6 +117,8 @@ export class FullscreenEffectExecutor {
   passRenderers: PassRenderer[];
   swapFramebuffers: SwapFramebuffers;
   textureModel: BackgroundTextureModel;
+  private readonly pendingEncoders = new Set<CommandEncoder>();
+  private readonly retiredTargets: DeviceResource[] = [];
 
   constructor(device: Device, props: FullscreenEffectExecutorProps) {
     this.device = device;
@@ -167,9 +170,14 @@ export class FullscreenEffectExecutor {
 
   resize(size?: [width: number, height: number]): void {
     size ||= this.device.getCanvasContext().getDrawingBufferSize();
-    this.swapFramebuffers.resize({width: size[0], height: size[1]});
+    const retire = (target: DeviceResource) => {
+      // Previously encoded frames can still reference these attachments.
+      if (this.pendingEncoders.size) this.retiredTargets.push(target);
+      else target.destroy();
+    };
+    this.swapFramebuffers.resize({width: size[0], height: size[1]}, retire);
     for (const passRenderer of this.passRenderers) {
-      passRenderer.resize(size);
+      passRenderer.resize(size, retire);
     }
   }
 
@@ -265,6 +273,16 @@ export class FullscreenEffectExecutor {
 
     if (options.resetHistory) {
       this.resetHistory();
+    }
+
+    if (commandEncoder.onRelease && !this.pendingEncoders.has(commandEncoder)) {
+      this.pendingEncoders.add(commandEncoder);
+      commandEncoder.onRelease(() => {
+        this.pendingEncoders.delete(commandEncoder);
+        if (this.pendingEncoders.size === 0) {
+          for (const target of this.retiredTargets.splice(0)) target.destroy();
+        }
+      });
     }
 
     // Seed the first shared framebuffer with the original source. This normalizes the starting
@@ -422,8 +440,8 @@ class PassRenderer {
     destroyManagedRenderTargets(this.renderTargets);
   }
 
-  resize(size: [width: number, height: number]) {
-    resizeManagedRenderTargets(this.device, this.renderTargets, size);
+  resize(size: [width: number, height: number], retire: (target: DeviceResource) => void) {
+    resizeManagedRenderTargets(this.device, this.renderTargets, size, retire);
   }
 
   runComputeOptimization(options: {
@@ -1060,7 +1078,8 @@ function destroyManagedRenderTargets(renderTargets: Record<string, ManagedRender
 function resizeManagedRenderTargets(
   device: Device,
   renderTargets: Record<string, ManagedRenderTarget>,
-  size: [width: number, height: number]
+  size: [width: number, height: number],
+  retire: (target: DeviceResource) => void
 ): void {
   for (const renderTarget of new Set(Object.values(renderTargets))) {
     const targetSize = getRenderTargetSize(size, renderTarget.spec.scale);
@@ -1071,10 +1090,10 @@ function resizeManagedRenderTargets(
       continue;
     }
 
-    renderTarget.framebuffer.destroy();
-    renderTarget.texture.destroy();
-    renderTarget.historyFramebuffer?.destroy();
-    renderTarget.historyTexture?.destroy();
+    retire(renderTarget.framebuffer);
+    retire(renderTarget.texture);
+    if (renderTarget.historyFramebuffer) retire(renderTarget.historyFramebuffer);
+    if (renderTarget.historyTexture) retire(renderTarget.historyTexture);
     const replacement = createManagedRenderTarget(
       device,
       renderTarget.name,
