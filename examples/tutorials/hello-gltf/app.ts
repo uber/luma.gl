@@ -213,6 +213,11 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       hasModel = true;
       if (model.draw(renderPass)) {
         this.firstFrameStatus = 'ready';
+      } else if (this.firstFrameStatus === 'loading') {
+        const failure = model.pipeline.isErrored
+          ? 'The glTF render pipeline failed to initialize.'
+          : model.vertexArray.getDrawValidationError();
+        if (failure) this.firstFrameStatus = new Error(failure);
       }
     });
 
