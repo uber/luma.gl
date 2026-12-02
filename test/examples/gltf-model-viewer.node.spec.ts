@@ -72,7 +72,7 @@ test('an inline glTF preview waits for a drawable primitive and reports terminal
   const pending = {
     shaderInputs: {setProps() {}},
     draw: vi.fn(() => false),
-    pipeline: {isErrored: false},
+    pipeline: {isErrored: false, isPending: true},
     vertexArray: {getDrawValidationError: () => null}
   };
   const primitives = [failed, pending];
@@ -96,6 +96,9 @@ test('an inline glTF preview waits for a drawable primitive and reports terminal
     viewer.onRender(frame);
     expect(viewer.firstFrameStatus).toBe('loading');
     pending.draw.mockReturnValue(true);
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toBe('loading');
+    pending.pipeline.isPending = false;
     viewer.onRender(frame);
     expect(viewer.firstFrameStatus).toBe('ready');
     viewer.firstFrameStatus = 'loading';
