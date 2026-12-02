@@ -5,6 +5,7 @@
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import type {SparseReconstruction} from '@luma.gl/graph/gpu-sfm';
+import {addSparseTileCounts, addSparseTileScatter} from './sparse-tile-layout';
 import {addPerspectiveSplatTiles} from './differentiable-splat-projection';
 import type {SplatSource} from '../splats/splat-data';
 
@@ -22,7 +23,7 @@ export type SplatTrainingPhoto = {
 
 /** Fit a fixed set of Gaussians to small calibrated multi-view images. Each iteration visits one view.
  * Image IDs omitted from trainingImageIds are evaluated without updating parameters or initializing colors.
- * This reference implementation reserves every tile/splat pair and rejects oversized scratch buffers.
+ * Pair scratch grows to the largest visible tile list encountered during optimization.
  */
 export async function trainSplatScene(
   device: Device,
@@ -118,13 +119,8 @@ export async function trainSplatScene(
       index * 14
     );
   }
-  const tileCount = Math.ceil(width / 8) * Math.ceil(height / 8),
-    entryCount = tileCount * count;
-  if (entryCount * 64 * 9 * 4 > device.limits.maxStorageBufferBindingSize)
-    throw new Error(
-      'Splat training scratch exceeds the device limit; reduce resolution or maxSplats'
-    );
-  const graph = new GPUCommandGraph(device, {id: 'splat-training'});
+  const tileCount = Math.ceil(width / 8) * Math.ceil(height / 8);
+  if (tileCount * count > 0xffffffff) throw new Error('Tile pair offsets exceed uint32');
   const buffers: Buffer[] = [];
   function storage(id: string, data: Float32Array | Uint32Array) {
     const buffer = device.createBuffer({
@@ -133,13 +129,13 @@ export async function trainSplatScene(
       usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
     });
     buffers.push(buffer);
-    return {
-      buffer,
-      handle: graph.importBuffer({id, byteLength: buffer.byteLength, usage: buffer.usage}, buffer)
-    };
+    return buffer;
   }
-  function scratch(id: string, byteLength: number) {
-    return graph.createTransientBuffer({id, byteLength, usage: Buffer.STORAGE});
+  function bind(graph: GPUCommandGraph, buffer: Buffer) {
+    return graph.importBuffer(
+      {id: buffer.id, byteLength: buffer.byteLength, usage: buffer.usage},
+      buffer
+    );
   }
   try {
     const world = storage('world', parameters),
@@ -148,75 +144,93 @@ export async function trainSplatScene(
       image = storage('image', new Float32Array(pixelCount * 4));
     const control = storage('adam-control', new Float32Array(3));
     const moments = storage('adam-moments', new Float32Array(parameters.length * 2));
-    const tileOffsets = storage(
-      'tile-offsets',
-      Uint32Array.from({length: tileCount + 1}, (_, index) => index * count)
-    ).handle;
-    const splatIndices = scratch('sorted-tile-indices', entryCount * 4),
-      imageGradient = scratch('image-gradient', pixelCount * 16);
-    const worldGradients = scratch('world-gradients', parameters.length * 4);
-    graph.add({
-      command: 'dispatch',
-      id: 'sort-training-view',
-      workgroups: [Math.ceil(count / 64), 1, 1],
-      bindings: [
-        {name: 'world', buffer: world.handle, usage: 'storage-read'},
-        {name: 'camera', buffer: camera.handle, usage: 'storage-read'},
-        {name: 'indices', buffer: splatIndices, usage: 'storage-write'}
-      ],
-      source: `
-@group(0) @binding(0) var<storage,read> world:array<f32>;
-@group(0) @binding(1) var<storage,read> camera:array<vec4f>;
-@group(0) @binding(2) var<storage,read_write> indices:array<u32>;
-fn depth(index:u32)->f32 {let componentIndex=index*14u;return dot(camera[2],vec4f(world[componentIndex],world[componentIndex+1],world[componentIndex+2],1.));}
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u) {
- let index=invocation.x;if(index>=${count}u){return;}let splatDepth=depth(index);var rank=0u;
- for(var candidateIndex=0u;candidateIndex<${count}u;candidateIndex++){let other=depth(candidateIndex);if(other<splatDepth || (other==splatDepth && candidateIndex<index)){rank++;}}
- for(var tile=0u;tile<${tileCount}u;tile++){indices[tile*${count}u+rank]=index;}
-}`
-    });
-    addPerspectiveSplatTiles(graph, {
+    const offsets = storage('tile-offsets', new Uint32Array(tileCount + 1));
+    const bounds = storage('bounds', new Uint32Array(count * 4));
+    const ordered = storage('depth-order', new Uint32Array(count));
+    const planner = new GPUCommandGraph(device, {id: 'training-tile-layout'});
+    addSparseTileCounts(
+      planner,
       width,
       height,
-      splatCount: count,
-      entryCount,
-      worldParameters: world.handle,
-      camera: camera.handle,
-      worldGradients,
-      tileOffsets,
-      splatIndices,
-      image: image.handle,
-      imageGradient,
-      addImageLoss: () =>
-        graph.add({
-          command: 'dispatch',
-          id: 'rgb-mse',
-          workgroups: [Math.ceil(pixelCount / 64), 1, 1],
-          bindings: [
-            {name: 'image', buffer: image.handle, usage: 'storage-read'},
-            {name: 'truth', buffer: target.handle, usage: 'storage-read'},
-            {name: 'gradient', buffer: imageGradient, usage: 'storage-write'}
-          ],
-          source: `
+      count,
+      bind(planner, world),
+      bind(planner, camera),
+      bind(planner, bounds),
+      bind(planner, ordered),
+      bind(planner, offsets)
+    );
+    function compileTraining(entryCount: number) {
+      const graph = new GPUCommandGraph(device, {id: 'splat-training'});
+      const tileOffsets = bind(graph, offsets);
+      const splatIndices = graph.createTransientBuffer({
+        id: 'sorted-tile-indices',
+        byteLength: entryCount * 4,
+        usage: Buffer.STORAGE
+      });
+      const imageGradient = graph.createTransientBuffer({
+        id: 'image-gradient',
+        byteLength: pixelCount * 16,
+        usage: Buffer.STORAGE
+      });
+      const worldGradients = graph.createTransientBuffer({
+        id: 'world-gradients',
+        byteLength: parameters.byteLength,
+        usage: Buffer.STORAGE
+      });
+      const worldHandle = bind(graph, world),
+        imageHandle = bind(graph, image);
+      addSparseTileScatter(
+        graph,
+        width,
+        height,
+        count,
+        bind(graph, bounds),
+        bind(graph, ordered),
+        tileOffsets,
+        splatIndices
+      );
+      addPerspectiveSplatTiles(graph, {
+        width,
+        height,
+        splatCount: count,
+        entryCount,
+        worldParameters: worldHandle,
+        camera: bind(graph, camera),
+        worldGradients,
+        tileOffsets,
+        splatIndices,
+        image: imageHandle,
+        imageGradient,
+        addImageLoss: () =>
+          graph.add({
+            command: 'dispatch',
+            id: 'rgb-mse',
+            workgroups: [Math.ceil(pixelCount / 64), 1, 1],
+            bindings: [
+              {name: 'image', buffer: imageHandle, usage: 'storage-read'},
+              {name: 'truth', buffer: bind(graph, target), usage: 'storage-read'},
+              {name: 'gradient', buffer: imageGradient, usage: 'storage-write'}
+            ],
+            source: `
 @group(0) @binding(0) var<storage,read> image:array<vec4f>;
 @group(0) @binding(1) var<storage,read> truth:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> gradient:array<vec4f>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  let index=invocation.x;if(index<${pixelCount}u){gradient[index]=vec4f((image[index].rgb-truth[index].rgb)*(2./${pixelCount * 3}.),0.);}
 }`
-        })
-    });
-    graph.add({
-      command: 'dispatch',
-      id: 'adam-update',
-      workgroups: [Math.ceil(parameters.length / 64), 1, 1],
-      bindings: [
-        {name: 'world', buffer: world.handle, usage: 'storage-read-write'},
-        {name: 'gradients', buffer: worldGradients, usage: 'storage-read'},
-        {name: 'moments', buffer: moments.handle, usage: 'storage-read-write'},
-        {name: 'control', buffer: control.handle, usage: 'storage-read'}
-      ],
-      source: `
+          })
+      });
+      graph.add({
+        command: 'dispatch',
+        id: 'adam-update',
+        workgroups: [Math.ceil(parameters.length / 64), 1, 1],
+        bindings: [
+          {name: 'world', buffer: worldHandle, usage: 'storage-read-write'},
+          {name: 'gradients', buffer: worldGradients, usage: 'storage-read'},
+          {name: 'moments', buffer: bind(graph, moments), usage: 'storage-read-write'},
+          {name: 'control', buffer: bind(graph, control), usage: 'storage-read'}
+        ],
+        source: `
 @group(0) @binding(0) var<storage,read_write> world:array<f32>;
 @group(0) @binding(1) var<storage,read> gradients:array<f32>;
 @group(0) @binding(2) var<storage,read_write> moments:array<vec2f>;
@@ -230,30 +244,48 @@ fn depth(index:u32)->f32 {let componentIndex=index*14u;return dot(camera[2],vec4
  if(component>=10u){value=clamp(value,0.,1.);}
  world[parameterIndex]=value;
 }`
-    });
-    const compiled = graph.compile();
+      });
+      return graph.compile();
+    }
+    const layout = planner.compile();
+    let compiled: ReturnType<typeof compileTraining> | undefined;
+    let peakTileEntries = 0;
+    let capacity = 0;
     try {
-      function step(id: string, iteration: number) {
+      async function step(id: string, iteration: number) {
         const calibratedCamera = cameraById.get(id)!;
-        camera.buffer.write(
+        camera.write(
           new Float32Array([...calibratedCamera.worldToCamera, ...calibratedCamera.intrinsics])
         );
-        target.buffer.write(photoById.get(id)!.rgba);
-        control.buffer.write(
+        target.write(photoById.get(id)!.rgba);
+        control.write(
           new Float32Array([
             iteration ? learningRate : 0,
             1 - 0.9 ** iteration,
             1 - 0.999 ** iteration
           ])
         );
+        layout.encode(device.commandEncoder, {parameters: undefined});
+        device.submit();
+        const total = await offsets.readAsync(tileCount * 4, 4);
+        const activeEntries = new DataView(total.buffer, total.byteOffset, 4).getUint32(0, true);
+        peakTileEntries = Math.max(peakTileEntries, activeEntries);
+        if (!compiled || activeEntries > capacity) {
+          capacity = Math.max(1, activeEntries);
+          if (capacity * 64 * 9 * 4 > device.limits.maxStorageBufferBindingSize)
+            throw new Error('Visible splat pairs exceed the device storage binding limit');
+          compiled?.destroy();
+          compiled = undefined;
+          compiled = compileTraining(capacity);
+        }
         compiled.encode(device.commandEncoder, {parameters: undefined});
         device.submit();
       }
       async function evaluate() {
         const errors: Record<string, number> = Object.create(null);
         for (const photo of photos) {
-          step(photo.imageId, 0);
-          const bytes = await image.buffer.readAsync();
+          await step(photo.imageId, 0);
+          const bytes = await image.readAsync();
           const prediction = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
           let sum = 0;
           for (let index = 0; index < prediction.length; index++)
@@ -264,9 +296,9 @@ fn depth(index:u32)->f32 {let componentIndex=index*14u;return dot(camera[2],vec4
       }
       const initialMeanSquaredError = await evaluate();
       for (let iteration = 1; iteration <= iterations; iteration++)
-        step(training[(iteration - 1) % training.length], iteration);
+        await step(training[(iteration - 1) % training.length], iteration);
       const finalMeanSquaredError = await evaluate();
-      const bytes = await world.buffer.readAsync();
+      const bytes = await world.readAsync();
       const trained = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
       const splats: SplatSource = {
         positions: new Float32Array(count * 3),
@@ -287,9 +319,16 @@ fn depth(index:u32)->f32 {let componentIndex=index*14u;return dot(camera[2],vec4
         splats.opacities[index] = row[10];
         splats.colors.set([...row.subarray(11, 14), 1], index * 4);
       }
-      return {splats, initialMeanSquaredError, finalMeanSquaredError};
+      return {
+        splats,
+        initialMeanSquaredError,
+        finalMeanSquaredError,
+        peakTileEntries,
+        peakPairScratchBytes: capacity * (4 + 64 * 10 * 4)
+      };
     } finally {
-      compiled.destroy();
+      compiled?.destroy();
+      layout.destroy();
     }
   } finally {
     for (const buffer of buffers) buffer.destroy();

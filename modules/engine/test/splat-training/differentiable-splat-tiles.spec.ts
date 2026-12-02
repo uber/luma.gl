@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {
+  addSparseTileCounts,
+  addSparseTileScatter
+} from '../../src/splat-training/sparse-tile-layout';
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -239,15 +243,42 @@ for (const front of [0, 1]) {
       );
       const image = importBuffer('image', new Float32Array(IMAGE_GRADIENT.length).fill(NaN));
       const gradients = importBuffer('world-gradients', new Float32Array(fixture.length).fill(NaN));
+      const worldBuffer = importBuffer('world', fixture);
+      const cameraBuffer = importBuffer('camera', CAMERA);
+      const offsetsBuffer = importBuffer('offsets', new Uint32Array(tileOffsets.length));
+      const indexBuffer = importBuffer('indices', new Uint32Array((tileOffsets.length - 1) * 2));
+      const boundsBuffer = importBuffer('bounds', new Uint32Array(8));
+      const orderBuffer = importBuffer('order', new Uint32Array(2));
+      addSparseTileCounts(
+        graph,
+        WIDTH,
+        HEIGHT,
+        2,
+        worldBuffer.handle,
+        cameraBuffer.handle,
+        boundsBuffer.handle,
+        orderBuffer.handle,
+        offsetsBuffer.handle
+      );
+      addSparseTileScatter(
+        graph,
+        WIDTH,
+        HEIGHT,
+        2,
+        boundsBuffer.handle,
+        orderBuffer.handle,
+        offsetsBuffer.handle,
+        indexBuffer.handle
+      );
       addPerspectiveSplatTiles(graph, {
         width: WIDTH,
         height: HEIGHT,
         splatCount: 2,
-        entryCount: splatIndices.length,
-        camera: importBuffer('camera', CAMERA).handle,
-        worldParameters: importBuffer('world', fixture).handle,
-        tileOffsets: importBuffer('tile-offsets', tileOffsets).handle,
-        splatIndices: importBuffer('splat-indices', splatIndices).handle,
+        entryCount: (tileOffsets.length - 1) * 2,
+        camera: cameraBuffer.handle,
+        worldParameters: worldBuffer.handle,
+        tileOffsets: offsetsBuffer.handle,
+        splatIndices: indexBuffer.handle,
         image: image.handle,
         imageGradient: importBuffer('image-gradient', IMAGE_GRADIENT).handle,
         worldGradients: gradients.handle
@@ -258,6 +289,18 @@ for (const front of [0, 1]) {
         device.submit();
         const actualImage = await readFloats(image.buffer);
         const actualGradients = await readFloats(gradients.buffer);
+        const actualOffsets = await offsetsBuffer.buffer.readAsync();
+        expect(
+          Array.from(
+            new Uint32Array(actualOffsets.buffer, actualOffsets.byteOffset, tileOffsets.length)
+          )
+        ).toEqual(Array.from(tileOffsets));
+        const actualIndices = await indexBuffer.buffer.readAsync();
+        expect(
+          Array.from(
+            new Uint32Array(actualIndices.buffer, actualIndices.byteOffset, splatIndices.length)
+          )
+        ).toEqual(Array.from(splatIndices));
         const reference = renderReference(screen, front);
         const imageError = Math.max(
           ...actualImage.map((value, index) => Math.abs(value - reference[index]))
@@ -421,4 +464,103 @@ it('preserves small reconstruction units when the scale update is negligible', a
   });
   for (const scale of result.splats.scales)
     expect(Math.abs(scale - 1.5e-5 / 8)).toBeLessThan(1e-10);
+});
+
+it('clips sparse tile bounds, keeps stable depth ties, and clears empty views on replay', async () => {
+  const {device, graph, buffers, importBuffer} = await makeTestGraph('sparse-tile-ties');
+  try {
+    const record = (x: number, z: number) => [x, 0, z, 0.1, 0.1, 0.1, 1, 0, 0, 0, 1, 1, 1, 1];
+    const world = importBuffer(
+      'world',
+      new Float32Array([...record(0, 4), ...record(0, 4), ...record(100, 4), ...record(0, -4)])
+    );
+    const camera = importBuffer(
+      'camera',
+      new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 8, 8, 4.5, 4.5])
+    );
+    const bounds = importBuffer('bounds', new Uint32Array(16));
+    const order = importBuffer('order', new Uint32Array(4));
+    const offsets = importBuffer('offsets', new Uint32Array(5));
+    const indices = importBuffer('indices', new Uint32Array(16).fill(99));
+    addSparseTileCounts(
+      graph,
+      9,
+      9,
+      4,
+      world.handle,
+      camera.handle,
+      bounds.handle,
+      order.handle,
+      offsets.handle
+    );
+    addSparseTileScatter(
+      graph,
+      9,
+      9,
+      4,
+      bounds.handle,
+      order.handle,
+      offsets.handle,
+      indices.handle
+    );
+    const image = importBuffer('image', new Float32Array(9 * 9 * 4));
+    const gradients = importBuffer('gradients', new Float32Array(4 * 14));
+    addPerspectiveSplatTiles(graph, {
+      width: 9,
+      height: 9,
+      splatCount: 4,
+      entryCount: 16,
+      camera: camera.handle,
+      worldParameters: world.handle,
+      tileOffsets: offsets.handle,
+      splatIndices: indices.handle,
+      image: image.handle,
+      imageGradient: importBuffer('upstream', new Float32Array(9 * 9 * 4).fill(1)).handle,
+      worldGradients: gradients.handle
+    });
+    const compiled = graph.compile();
+    try {
+      for (const visible of [2, 1, 0]) {
+        world.buffer.write(
+          new Float32Array([
+            ...record(visible >= 1 ? 0 : 100, 4),
+            ...record(visible === 2 ? 0 : 100, 4),
+            ...record(100, 4),
+            ...record(0, -4)
+          ])
+        );
+        compiled.encode(device.commandEncoder, {parameters: undefined});
+        device.submit();
+        const bytes = await offsets.buffer.readAsync();
+        expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 5))).toEqual([
+          0,
+          visible,
+          visible,
+          visible,
+          visible
+        ]);
+        if (visible === 2) {
+          const pairs = await indices.buffer.readAsync(0, 8);
+          expect(Array.from(new Uint32Array(pairs.buffer, pairs.byteOffset, 2))).toEqual([0, 1]);
+        } else {
+          // Four-sigma support is 0.8 pixel, so only the center pixel contributes.
+          const expectedImage = new Float32Array(9 * 9 * 4);
+          const expectedGradients = new Float32Array(4 * 14);
+          if (visible === 1) {
+            expectedImage.set([1, 1, 1, 0], 4 * (4 * 9 + 4));
+            expectedGradients.set([3, 1, 1, 1], 10);
+          }
+          expect(Array.from(await readFloats(image.buffer))).toEqual(Array.from(expectedImage));
+          const actual = await readFloats(gradients.buffer);
+          expect(
+            actual.every((value, index) => Math.abs(value - expectedGradients[index]) < 1e-6)
+          ).toBe(true);
+        }
+      }
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    for (const buffer of buffers) buffer.destroy();
+  }
 });
