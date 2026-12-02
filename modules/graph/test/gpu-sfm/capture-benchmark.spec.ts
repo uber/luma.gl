@@ -17,6 +17,7 @@ import {it, expect} from 'vitest';
 
 /** External capture URLs and ordered image IDs supplied by the benchmark operator. */
 type CaptureOptions = {
+  minimumRegistered?: number;
   camerasUrl: string;
   imageBaseUrl: string;
   imageIds: number[];
@@ -155,6 +156,9 @@ it.skipIf(!configuration)(
         }
       const matched = performance.now();
       const sequence = estimateMultiViewReconstruction(calibrations, pairs);
+      expect(sequence.cameras.length).toBeGreaterThanOrEqual(
+        options.minimumRegistered ?? photos.length
+      );
       const solved = performance.now();
       const truthById = new Map(reference.cameras.map(camera => [camera.imageId, camera]));
       const seed = truthById.get(sequence.cameras[0].imageId)!;
@@ -194,6 +198,15 @@ it.skipIf(!configuration)(
           })
         )
         .sort((first, second) => first - second);
+      expect(residuals.length).toBeGreaterThan(0);
+      expect(residuals.every(Number.isFinite)).toBe(true);
+      expect(
+        cameraErrors.every(
+          error =>
+            Number.isFinite(error.rotationDegrees) &&
+            Number.isFinite(error.centerErrorInSeedBaselines)
+        )
+      ).toBe(true);
       await annotate(
         JSON.stringify({
           registered: sequence.cameras.length,

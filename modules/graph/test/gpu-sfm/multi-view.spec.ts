@@ -61,6 +61,25 @@ it('registers five calibrated views, extends tracks and reports a disconnected c
     });
     pairs.push({imageIds: [first.imageId, second.imageId], matches});
   }
+  // The seed cameras share these tracks indirectly through a third image only.
+  const indirectPairs: ImagePairMatches[] = [
+    [0, 2],
+    [1, 2]
+  ].map(([left, right]) => ({
+    imageIds: [String(left), String(right)],
+    matches: points.slice(70, 100).map(point => {
+      const [firstX, firstY] = projectMeasurement(cameras[left], point);
+      const [secondX, secondY] = projectMeasurement(cameras[right], point);
+      return [
+        [firstX, firstY],
+        [secondX, secondY]
+      ];
+    })
+  }));
+  expect(
+    estimateMultiViewReconstruction(cameras.slice(0, 3), [pairs[0], ...indirectPairs], 0.5)
+      .unregisteredImageIds
+  ).toEqual([]);
   const result = estimateMultiViewReconstruction(cameras, pairs, 0.5);
   expect(result.unregisteredImageIds).toEqual(['5']);
   expect(result.cameras.map(camera => camera.imageId)).toEqual(['0', '1', '2', '3', '4']);

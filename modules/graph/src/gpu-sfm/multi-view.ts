@@ -94,6 +94,22 @@ export function estimateMultiViewReconstruction(
   const registered = new Map(seed.cameras.map(camera => [camera.imageId, camera]));
   const tolerance = 2 * pixelTolerance;
   for (;;) {
+    for (const track of tracks) {
+      if (track.position) continue;
+      const views = [...track.pixels].flatMap(([id, pixel]) => {
+        const camera = registered.get(id);
+        return camera ? [{camera, pixel}] : [];
+      });
+      if (views.length < 2) continue;
+      const position = triangulateMeasurements(views);
+      if (
+        position &&
+        views.every(
+          ({camera, pixel}) => measurementError(camera, {position, pixel}) <= tolerance ** 2
+        )
+      )
+        track.position = position;
+    }
     const candidates = cameras
       .filter(camera => !registered.has(camera.imageId))
       .map(camera => ({
@@ -111,22 +127,6 @@ export function estimateMultiViewReconstruction(
     }
     if (!next) break;
     registered.set(next.imageId, next);
-    for (const track of tracks) {
-      if (track.position) continue;
-      const views = [...track.pixels].flatMap(([id, pixel]) => {
-        const camera = registered.get(id);
-        return camera ? [{camera, pixel}] : [];
-      });
-      if (views.length < 2) continue;
-      const position = triangulateMeasurements(views);
-      if (
-        position &&
-        views.every(
-          ({camera, pixel}) => measurementError(camera, {position, pixel}) <= tolerance ** 2
-        )
-      )
-        track.position = position;
-    }
   }
   const points: SparseReconstruction['points'] = [];
   for (const {position, pixels} of tracks) {
