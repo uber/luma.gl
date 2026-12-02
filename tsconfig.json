@@ -93,6 +93,8 @@
       "@luma.gl/shaders/test/*": ["./modules/shaders/test/*"],
       "@luma.gl/engine/splats": ["./modules/engine/src/splats/index.ts"],
       "@luma.gl/engine/splats/*": ["./modules/engine/src/splats/*"],
+      "@luma.gl/engine/splat-training": ["./modules/engine/src/splat-training/index.ts"],
+      "@luma.gl/engine/splat-training/*": ["./modules/engine/src/splat-training/*"],
       "@luma.gl/engine/test/splats/*": ["./modules/engine/test/splats/*"],
       "@luma.gl/three": ["./modules/three/src/index.ts"],
       "@luma.gl/three/*": ["./modules/three/src/*"],
