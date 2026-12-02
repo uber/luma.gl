@@ -10,3 +10,5 @@ export {
   addDifferentiableSplatTiles,
   binDifferentiableSplatTiles
 } from './differentiable-splat-tiles';
+
+export type {SplatAdaptationOptions} from './splat-topology';

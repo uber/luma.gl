@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {adaptSplatTopology, type SplatAdaptationOptions} from './splat-topology';
 import {trainingViews} from './training-order';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
@@ -32,6 +33,8 @@ export async function trainSplatScene(
   photos: readonly SplatTrainingPhoto[],
   options: {
     iterations: number;
+    /** Periodically prune and split training Gaussians within maxSplats. */
+    adaptation?: SplatAdaptationOptions;
     trainingImageIds?: readonly string[];
     learningRate?: number;
     maxSplats?: number;
@@ -91,12 +94,30 @@ export async function trainSplatScene(
   const seeds = reconstruction.points.filter(point =>
     point.observations.some(observation => trainingIds.has(observation.imageId))
   );
-  const count = Math.min(maxSplats, seeds.length);
-  if (!count) throw new Error('No observed splat seeds');
+  const adaptation = options.adaptation;
+  if (
+    adaptation &&
+    (!Number.isSafeInteger(adaptation.initialSplats) ||
+      adaptation.initialSplats < 1 ||
+      adaptation.initialSplats > maxSplats ||
+      !Number.isSafeInteger(adaptation.interval) ||
+      adaptation.interval < 1 ||
+      !Number.isFinite(adaptation.pruneOpacity) ||
+      adaptation.pruneOpacity < 0 ||
+      adaptation.pruneOpacity > 1 ||
+      !Number.isFinite(adaptation.splitGradient) ||
+      adaptation.splitGradient < 0)
+  )
+    throw new Error('Invalid splat adaptation options');
+  let activeCount = Math.min(adaptation?.initialSplats ?? maxSplats, seeds.length);
+  const count = adaptation ? maxSplats : activeCount;
+  if (count * 14 * 8 > device.limits.maxStorageBufferBindingSize)
+    throw new Error('Splat population exceeds device storage limit');
+  if (!activeCount) throw new Error('No observed splat seeds');
   const parameters = new Float32Array(count * 14);
   let minimumScale = Infinity;
-  for (let index = 0; index < count; index++) {
-    const seed = seeds[Math.floor((index * seeds.length) / count)];
+  for (let index = 0; index < activeCount; index++) {
+    const seed = seeds[Math.floor((index * seeds.length) / activeCount)];
     const colors = [0, 0, 0];
     let observed = 0,
       projectedScale = 0;
@@ -138,6 +159,9 @@ export async function trainSplatScene(
       index * 14
     );
   }
+  // Unused rows still pass through the projection kernel. Keep their covariance and rotation valid.
+  for (let slot = activeCount; slot < count; slot++)
+    parameters.set(parameters.subarray(0, 14), slot * 14);
   const tileCount = Math.ceil(width / 8) * Math.ceil(height / 8);
   if (tileCount * count > 0xffffffff) throw new Error('Tile pair offsets exceed uint32');
   const buffers: Buffer[] = [];
@@ -161,7 +185,7 @@ export async function trainSplatScene(
       camera = storage('camera', new Float32Array(16));
     const target = storage('target', new Float32Array(pixelCount * 4)),
       image = storage('image', new Float32Array(pixelCount * 4));
-    const control = storage('adam-control', new Float32Array(8));
+    const control = storage('adam-control', new Float32Array(9));
     const moments = storage('adam-moments', new Float32Array(parameters.length * 2));
     const offsets = storage('tile-offsets', new Uint32Array(tileCount + 1));
     const bounds = storage('bounds', new Uint32Array(count * 4));
@@ -176,7 +200,8 @@ export async function trainSplatScene(
       bind(planner, camera),
       bind(planner, bounds),
       bind(planner, ordered),
-      bind(planner, offsets)
+      bind(planner, offsets),
+      adaptation ? bind(planner, control) : undefined
     );
     function compileTraining(entryCount: number) {
       const graph = new GPUCommandGraph(device, {id: 'splat-training'});
@@ -255,7 +280,7 @@ export async function trainSplatScene(
 @group(0) @binding(2) var<storage,read_write> moments:array<vec2f>;
 @group(0) @binding(3) var<storage,read> control:array<f32>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
- let parameterIndex=invocation.x;if(parameterIndex>=${parameters.length}u || control[0]==0.){return;}
+ let parameterIndex=invocation.x;if(parameterIndex>=${parameters.length}u || parameterIndex/14u>=u32(control[8]) || control[0]==0.){return;}
  let gradient=gradients[parameterIndex];let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
  let component=parameterIndex%14u;
  let group=select(select(0u,1u,component>=3u),select(2u,select(3u,4u,component>=11u),component>=10u),component>=6u);
@@ -309,7 +334,8 @@ export async function trainSplatScene(
             iteration ? 1 : 0,
             1 - 0.9 ** iteration,
             1 - 0.999 ** iteration,
-            ...groupRates
+            ...groupRates,
+            activeCount
           ])
         );
         await submit(layout, iteration);
@@ -347,19 +373,46 @@ export async function trainSplatScene(
       }
       const initialMeanSquaredError = await evaluate();
       const schedule = trainingViews(training, options.seed);
-      for (let iteration = 1; iteration <= iterations; iteration++)
+      let splitCount = 0,
+        prunedCount = 0;
+      for (let iteration = 1; iteration <= iterations; iteration++) {
         await step(schedule.next().value, iteration);
+        if (adaptation && iteration < iterations && iteration % adaptation.interval === 0) {
+          const [worldBytes, momentBytes] = await Promise.all([
+            world.readAsync(),
+            moments.readAsync()
+          ]);
+          const worldValues = new Float32Array(
+            worldBytes.buffer,
+            worldBytes.byteOffset,
+            worldBytes.byteLength / 4
+          );
+          const optimizerValues = new Float32Array(
+            momentBytes.buffer,
+            momentBytes.byteOffset,
+            momentBytes.byteLength / 4
+          );
+          const update = adaptSplatTopology(worldValues, optimizerValues, activeCount, adaptation);
+          activeCount = update.activeCount;
+          splitCount += update.split;
+          prunedCount += update.pruned;
+          if (update.split || update.pruned) {
+            world.write(worldValues);
+            moments.write(optimizerValues);
+          }
+        }
+      }
       const finalMeanSquaredError = await evaluate();
       const bytes = await world.readAsync();
       const trained = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
       const splats: SplatSource = {
-        positions: new Float32Array(count * 3),
-        scales: new Float32Array(count * 3),
-        rotations: new Float32Array(count * 4),
-        opacities: new Float32Array(count),
-        colors: new Float32Array(count * 4)
+        positions: new Float32Array(activeCount * 3),
+        scales: new Float32Array(activeCount * 3),
+        rotations: new Float32Array(activeCount * 4),
+        opacities: new Float32Array(activeCount),
+        colors: new Float32Array(activeCount * 4)
       };
-      for (let index = 0; index < count; index++) {
+      for (let index = 0; index < activeCount; index++) {
         const row = trained.subarray(index * 14, (index + 1) * 14);
         splats.positions.set(row.subarray(0, 3), index * 3);
         splats.scales.set(row.subarray(3, 6), index * 3);
@@ -373,6 +426,8 @@ export async function trainSplatScene(
       }
       return {
         splats,
+        splitCount,
+        prunedCount,
         initialMeanSquaredError,
         finalMeanSquaredError,
         peakTileEntries,
