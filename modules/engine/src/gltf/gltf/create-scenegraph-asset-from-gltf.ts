@@ -16,11 +16,25 @@ export function createScenegraphAssetFromGLTF(
   assert(
     source.scenes.length === 1 && Number.isSafeInteger(options.capacity) && options.capacity > 0
   );
-  return new (class extends ScenegraphAsset {
-    createBatch(): ScenegraphBatch {
-      return new GLTFPlacementBatch(new GLTFAnimatedCrowd(device, source, options));
-    }
-  })();
+  return new GLTFPlacementAsset({device, source, capacity: options.capacity});
+}
+
+class GLTFPlacementAsset extends ScenegraphAsset {
+  constructor(private data: {device: Device; source: GLTFPostprocessed; capacity: number} | null) {
+    super();
+  }
+
+  createBatch(): ScenegraphBatch {
+    const data = this.data;
+    assert(data);
+    return new GLTFPlacementBatch(
+      new GLTFAnimatedCrowd(data.device, data.source, {capacity: data.capacity})
+    );
+  }
+
+  protected override onDestroy(): void {
+    this.data = null;
+  }
 }
 
 class GLTFPlacementBatch extends ScenegraphBatch {

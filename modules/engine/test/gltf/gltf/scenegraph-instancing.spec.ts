@@ -20,6 +20,7 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
     const graph = new Scenegraph();
     const asset = createScenegraphAssetFromGLTF(device, source, {capacity: 100});
     const draw = vi.spyOn(Model.prototype, 'draw');
+    const buffers = vi.spyOn(device, 'createBuffer');
     try {
       const placements = Array.from({length: 100}, (_, index) => {
         const placement = graph.instantiate(asset);
@@ -45,9 +46,29 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       render();
       expect(draw.mock.contexts[1]).toBe(model);
       expect(model.instanceCount).toBe(50);
+      const transformBuffers = () =>
+        buffers.mock.results.flatMap(result =>
+          result.type === 'return' && result.value.id.includes('instanceModelMatrixCol')
+            ? [result.value]
+            : []
+        );
+      const originalBuffers = transformBuffers();
+      expect(originalBuffers).toHaveLength(4);
+      for (const placement of placements.slice(50)) placement.destroy();
+      placements[99].destroy();
+      expect(originalBuffers.every(buffer => buffer.destroyed)).toBe(true);
+      expect(graph.ownedResources).toHaveLength(0);
+      const replacement = graph.instantiate(asset);
+      render();
+      expect(draw.mock.contexts[2].instanceCount).toBe(1);
+      graph.root.remove(replacement);
       graph.destroy();
+      graph.destroy();
+      expect(transformBuffers()).toHaveLength(8);
+      expect(transformBuffers().every(buffer => buffer.destroyed)).toBe(true);
       expect(asset.destroyed).toBe(false);
     } finally {
+      buffers.mockRestore();
       draw.mockRestore();
       graph.destroy();
       asset.destroy();

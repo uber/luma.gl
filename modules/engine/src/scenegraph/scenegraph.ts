@@ -24,16 +24,18 @@ export abstract class ScenegraphBatch extends Resource {
 }
 
 class Placement extends GroupNode {
-  constructor(
-    readonly asset: ScenegraphAsset,
-    private release: () => void
-  ) {
+  constructor(private release: (() => void) | null) {
     super();
   }
 
   override destroy(): void {
-    this.release();
-    super.destroy();
+    const release = this.release;
+    this.release = null;
+    try {
+      release?.();
+    } finally {
+      super.destroy();
+    }
   }
 }
 
@@ -41,15 +43,20 @@ class Placement extends GroupNode {
 export class Scenegraph extends Resource {
   /** Transform parent of the scene's placements. */
   readonly root = new GroupNode();
-  private readonly batches = new Map<ScenegraphAsset, ScenegraphBatch>();
+  private readonly batches = new Map<ScenegraphAsset, {batch: ScenegraphBatch; count: number}>();
+  private readonly placementAssets = new Map<GroupNode, ScenegraphAsset>();
 
   /** Place a borrowed asset under the scene root. Destroy the returned group to remove it. */
   instantiate(asset: ScenegraphAsset): GroupNode {
     assert(!this.destroyed && !asset.destroyed);
-    if (!this.batches.has(asset)) {
-      this.batches.set(asset, asset.createBatch().transferOwnershipTo(this));
+    let entry = this.batches.get(asset);
+    if (!entry) {
+      entry = {batch: asset.createBatch().transferOwnershipTo(this), count: 0};
+      this.batches.set(asset, entry);
     }
-    const placement = new Placement(asset, () => this.root.remove(placement));
+    entry.count++;
+    const placement = new Placement(() => this.releasePlacement(placement));
+    this.placementAssets.set(placement, asset);
     this.root.add(placement);
     return placement;
   }
@@ -60,20 +67,35 @@ export class Scenegraph extends Resource {
     if (!this.root.display) return 0;
     for (const node of this.root.children) {
       if (!(node instanceof Placement) || !node.display) continue;
-      const matrices = transforms.get(node.asset) ?? [];
+      const asset = this.placementAssets.get(node);
+      if (!asset) continue;
+      const matrices = transforms.get(asset) ?? [];
       matrices.push(new Matrix4(this.root.matrix).multiplyRight(node.matrix));
-      transforms.set(node.asset, matrices);
+      transforms.set(asset, matrices);
     }
     let draws = 0;
     for (const [asset, matrices] of transforms) {
       assert(!asset.destroyed);
-      draws += this.batches.get(asset)!.draw(pass, matrices, view);
+      draws += this.batches.get(asset)!.batch.draw(pass, matrices, view);
     }
     return draws;
   }
 
+  private releasePlacement(placement: GroupNode): void {
+    const asset = this.placementAssets.get(placement);
+    if (!asset) return;
+    this.placementAssets.delete(placement);
+    this.root.remove(placement);
+    const entry = this.batches.get(asset)!;
+    if (--entry.count === 0) {
+      this.batches.delete(asset);
+      entry.batch.destroy();
+    }
+  }
+
   protected override onBeforeDestroy(): void {
-    for (const child of [...this.root.children]) child.destroy();
+    // A detached placement still belongs to this graph until explicitly destroyed.
+    for (const placement of this.placementAssets.keys()) placement.destroy();
     this.root.removeAll();
     this.batches.clear();
   }
