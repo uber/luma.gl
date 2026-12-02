@@ -4711,3 +4711,9 @@ html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-mark
   background: transparent;
   pointer-events: none;
 }
+
+.luma-example-loading[data-loading-visual-drawn] > span {
+  color: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

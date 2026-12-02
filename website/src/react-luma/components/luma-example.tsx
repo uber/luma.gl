@@ -1139,7 +1139,7 @@ export function ExampleLoadingIndicator({embedded, visualDrawn}: {embedded?: boo
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   useEffect(() => {
     const start = performance.now();
-    const timer = window.setInterval(() => setElapsedSeconds(Math.floor((performance.now() - start) / 1000)), 250);
+    const timer = window.setInterval(() => setElapsedSeconds((performance.now() - start) / 1000), 100);
     return () => window.clearInterval(timer);
   }, []);
   return (
@@ -1151,14 +1151,8 @@ export function ExampleLoadingIndicator({embedded, visualDrawn}: {embedded?: boo
       aria-label={visualDrawn ? 'Loading model' : 'Loading example'}
       aria-live="off"
     >
-      {visualDrawn ? (
-        <strong>Loading model…</strong>
-      ) : (
-        <>
-          <span className="luma-example-loading-spinner" aria-hidden="true" />
-          <span>{elapsedSeconds}s</span>
-        </>
-      )}
+      {!visualDrawn && <span className="luma-example-loading-spinner" aria-hidden="true" />}
+      <span>{elapsedSeconds.toFixed(1)}s</span>
     </div>
   );
 }
