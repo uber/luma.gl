@@ -19,6 +19,14 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
   for (const device of devices) {
     const graph = new Scenegraph();
     const asset = createScenegraphAssetFromGLTF(device, source, {capacity: 100});
+    // Allocate the render target before tracking resources owned by the imported batch.
+    const framebuffer = device.createFramebuffer({
+      width: 32,
+      height: 32,
+      colorAttachments: [device.preferredColorFormat],
+      depthStencilAttachment: 'depth24plus'
+    });
+    const textures = vi.spyOn(device, 'createTexture');
     const draw = vi.spyOn(Model.prototype, 'draw');
     const buffers = vi.spyOn(device, 'createBuffer');
     try {
@@ -28,7 +36,7 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
         return placement;
       });
       const render = () => {
-        const pass = device.beginRenderPass();
+        const pass = device.beginRenderPass({framebuffer});
         try {
           expect(
             graph.draw(pass, {viewProjectionMatrix: new Matrix4(), cameraPosition: [0, 0, 4]})
@@ -66,12 +74,20 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       graph.destroy();
       expect(transformBuffers()).toHaveLength(8);
       expect(transformBuffers().every(buffer => buffer.destroyed)).toBe(true);
+      expect(
+        buffers.mock.results.every(result => result.type === 'return' && result.value.destroyed)
+      ).toBe(true);
+      expect(
+        textures.mock.results.every(result => result.type === 'return' && result.value.destroyed)
+      ).toBe(true);
       expect(asset.destroyed).toBe(false);
     } finally {
+      textures.mockRestore();
       buffers.mockRestore();
       draw.mockRestore();
       graph.destroy();
       asset.destroy();
+      framebuffer.destroy();
     }
   }
 });
