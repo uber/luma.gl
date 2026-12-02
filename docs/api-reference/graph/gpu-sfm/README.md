@@ -17,3 +17,11 @@ VITE_SFM_CAPTURE='{"camerasUrl":"http://localhost:8000/sparse/0/cameras.bin","im
 ```
 
 The report includes mutual match and triangulated landmark counts, rotation and baseline-direction error against the calibrated poses, median reprojection error in resized pixels, and elapsed matching and solving times. Matching time includes GPU submission and readback. Only pixels and intrinsics enter the estimator. The benchmark also exercises the unobservable same-view case. Keep external capture data outside the repository.
+
+## Registering more cameras
+
+`reconstructImages(device, width, height, views, options)` matches candidate pairs on the GPU. Each view supplies a unique image ID, pinhole intrinsics and a row-major grayscale raster. By default it tries every pair. Pass `imagePairs` as pairs of indices into `views` to restrict matching to overlapping photographs. `estimateMultiViewReconstruction(cameras, pairs, pixelTolerance)` accepts precomputed correspondences in original pixel coordinates. A detector must identify a feature at the same coordinates in every pair involving its image.
+
+The CPU solver seeds the scene from the verified pair with the most triangulated points, joins consistent observations into tracks, and registers additional cameras with calibrated six-point RANSAC. New registered views triangulate landmarks for later cameras. The seed baseline defines the world unit. `unregisteredImageIds` identifies images outside the recovered component or lacking sufficient noncoplanar support. Supply five or more registered IDs to the capture benchmark to report trajectory errors after alignment to the first seed camera and its baseline.
+
+The sequence benchmark expects every supplied view to register. Set `minimumRegistered` for a capture with deliberately disconnected views.

@@ -5,3 +5,8 @@
 export * from './types';
 export {matchImagePair, type ImageMatchingOptions} from './match-images';
 export {estimateTwoViewReconstruction, reconstructImagePair} from './reconstruct';
+export {
+  estimateMultiViewReconstruction,
+  reconstructImages,
+  type ImagePairMatches
+} from './multi-view';

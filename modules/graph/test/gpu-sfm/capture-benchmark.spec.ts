@@ -7,6 +7,8 @@ import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   estimateTwoViewReconstruction,
+  estimateMultiViewReconstruction,
+  type ImagePairMatches,
   matchImagePair,
   type SparseCamera
 } from '@luma.gl/graph/gpu-sfm';
@@ -15,9 +17,10 @@ import {it, expect} from 'vitest';
 
 /** External capture URLs and ordered image IDs supplied by the benchmark operator. */
 type CaptureOptions = {
+  minimumRegistered?: number;
   camerasUrl: string;
   imageBaseUrl: string;
-  imageIds: [number, number];
+  imageIds: number[];
   width: number;
   height: number;
 };
@@ -82,61 +85,140 @@ it.skipIf(!configuration)(
       })
     );
     const calibrations = reference.cameras.map(({imageId, intrinsics}) => ({imageId, intrinsics}));
-    const started = performance.now();
-    const matches = await matchImagePair(device, options.width, options.height, [
-      grayscale[0],
-      grayscale[1]
-    ]);
-    const matched = performance.now();
-    const estimate = estimateTwoViewReconstruction([calibrations[0], calibrations[1]], matches);
-    const solved = performance.now();
-    const expected = relativePose(
-      reference.cameras[0].worldToCamera,
-      reference.cameras[1].worldToCamera
-    );
-    const actual = relativePose(
-      estimate.cameras[0].worldToCamera,
-      estimate.cameras[1].worldToCamera
-    );
     const dot = (first: number[], second: number[]) =>
       first.reduce((sum, value, index) => sum + value * second[index], 0);
-    const cameras = new Map(estimate.cameras.map(camera => [camera.imageId, camera]));
-    const residuals = estimate.points
-      .flatMap(point =>
-        point.observations.map(observation => {
-          const pixel = project(cameras.get(observation.imageId)!, point.position);
-          return Math.hypot(pixel[0] - observation.pixel[0], pixel[1] - observation.pixel[1]);
+    if (options.imageIds.length === 2) {
+      const started = performance.now();
+      const matches = await matchImagePair(device, options.width, options.height, [
+        grayscale[0],
+        grayscale[1]
+      ]);
+      const matched = performance.now();
+      const estimate = estimateTwoViewReconstruction([calibrations[0], calibrations[1]], matches);
+      const solved = performance.now();
+      const expected = relativePose(
+        reference.cameras[0].worldToCamera,
+        reference.cameras[1].worldToCamera
+      );
+      const actual = relativePose(
+        estimate.cameras[0].worldToCamera,
+        estimate.cameras[1].worldToCamera
+      );
+      const cameras = new Map(estimate.cameras.map(camera => [camera.imageId, camera]));
+      const residuals = estimate.points
+        .flatMap(point =>
+          point.observations.map(observation => {
+            const pixel = project(cameras.get(observation.imageId)!, point.position);
+            return Math.hypot(pixel[0] - observation.pixel[0], pixel[1] - observation.pixel[1]);
+          })
+        )
+        .sort((a, b) => a - b);
+      const result = {
+        imageIds: options.imageIds,
+        width: options.width,
+        height: options.height,
+        mutualMatches: matches.length,
+        landmarks: estimate.points.length,
+        rotationErrorDegrees: angle((dot(expected.rotation, actual.rotation) - 1) / 2),
+        translationDirectionErrorDegrees: angle(
+          dot(expected.translation, actual.translation) /
+            (Math.hypot(...expected.translation) * Math.hypot(...actual.translation))
+        ),
+        medianReprojectionPixels: residuals[Math.floor(residuals.length / 2)],
+        matchingElapsedMs: matched - started,
+        solveElapsedMs: solved - matched
+      };
+      await annotate(JSON.stringify(result));
+      expect(
+        Object.values(result)
+          .filter(value => typeof value === 'number')
+          .every(Number.isFinite)
+      ).toBe(true);
+      expect(() =>
+        estimateTwoViewReconstruction(
+          [calibrations[0], {...calibrations[0], imageId: 'same-view'}],
+          matches.map(([first]) => [first, first]),
+          1
+        )
+      ).toThrow();
+    } else {
+      const pairs: ImagePairMatches[] = [];
+      const startedSequence = performance.now();
+      for (let first = 0; first < photos.length; first++)
+        for (let second = first + 1; second < photos.length; second++) {
+          pairs.push({
+            imageIds: [photos[first].imageId, photos[second].imageId],
+            matches: await matchImagePair(device, options.width, options.height, [
+              grayscale[first],
+              grayscale[second]
+            ])
+          });
+        }
+      const matched = performance.now();
+      const sequence = estimateMultiViewReconstruction(calibrations, pairs);
+      expect(sequence.cameras.length).toBeGreaterThanOrEqual(
+        options.minimumRegistered ?? photos.length
+      );
+      const solved = performance.now();
+      const truthById = new Map(reference.cameras.map(camera => [camera.imageId, camera]));
+      const seed = truthById.get(sequence.cameras[0].imageId)!;
+      const referenceBaseline = Math.hypot(
+        ...relativePose(
+          seed.worldToCamera,
+          truthById.get(sequence.cameras[1].imageId)!.worldToCamera
+        ).translation
+      );
+      const cameraErrors = sequence.cameras.map(camera => {
+        const truth = relativePose(
+          seed.worldToCamera,
+          truthById.get(camera.imageId)!.worldToCamera
+        );
+        const predicted = relativePose(sequence.cameras[0].worldToCamera, camera.worldToCamera);
+        const center = (rotation: number[], translation: number[]) =>
+          [0, 1, 2].map(
+            axis =>
+              -[0, 1, 2].reduce((sum, row) => sum + rotation[3 * row + axis] * translation[row], 0)
+          );
+        const expected = center(truth.rotation, truth.translation),
+          actual = center(predicted.rotation, predicted.translation);
+        return {
+          imageId: camera.imageId,
+          rotationDegrees: angle((dot(truth.rotation, predicted.rotation) - 1) / 2),
+          centerErrorInSeedBaselines: Math.hypot(
+            ...actual.map((value, index) => value - expected[index] / referenceBaseline)
+          )
+        };
+      });
+      const cameraById = new Map(sequence.cameras.map(camera => [camera.imageId, camera]));
+      const residuals = sequence.points
+        .flatMap(point =>
+          point.observations.map(observation => {
+            const pixel = project(cameraById.get(observation.imageId)!, point.position);
+            return Math.hypot(pixel[0] - observation.pixel[0], pixel[1] - observation.pixel[1]);
+          })
+        )
+        .sort((first, second) => first - second);
+      expect(residuals.length).toBeGreaterThan(0);
+      expect(residuals.every(Number.isFinite)).toBe(true);
+      expect(
+        cameraErrors.every(
+          error =>
+            Number.isFinite(error.rotationDegrees) &&
+            Number.isFinite(error.centerErrorInSeedBaselines)
+        )
+      ).toBe(true);
+      await annotate(
+        JSON.stringify({
+          registered: sequence.cameras.length,
+          unregistered: sequence.unregisteredImageIds,
+          landmarks: sequence.points.length,
+          cameraErrors,
+          medianReprojectionPixels: residuals[Math.floor(residuals.length / 2)],
+          matchingElapsedMs: matched - startedSequence,
+          solveElapsedMs: solved - matched
         })
-      )
-      .sort((a, b) => a - b);
-    const result = {
-      imageIds: options.imageIds,
-      width: options.width,
-      height: options.height,
-      mutualMatches: matches.length,
-      landmarks: estimate.points.length,
-      rotationErrorDegrees: angle((dot(expected.rotation, actual.rotation) - 1) / 2),
-      translationDirectionErrorDegrees: angle(
-        dot(expected.translation, actual.translation) /
-          (Math.hypot(...expected.translation) * Math.hypot(...actual.translation))
-      ),
-      medianReprojectionPixels: residuals[Math.floor(residuals.length / 2)],
-      matchingElapsedMs: matched - started,
-      solveElapsedMs: solved - matched
-    };
-    await annotate(JSON.stringify(result));
-    expect(
-      Object.values(result)
-        .filter(value => typeof value === 'number')
-        .every(Number.isFinite)
-    ).toBe(true);
-    expect(() =>
-      estimateTwoViewReconstruction(
-        [calibrations[0], {...calibrations[0], imageId: 'same-view'}],
-        matches.map(([first]) => [first, first]),
-        1
-      )
-    ).toThrow();
+      );
+    }
   },
   120000
 );
