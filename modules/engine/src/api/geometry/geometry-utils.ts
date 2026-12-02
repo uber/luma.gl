@@ -33,7 +33,7 @@ export function makeGeometryWithTangents(geometry: Geometry): Geometry {
   const drawCount = geometry.vertexCount - (geometry.vertexCount % 3);
   const indices = geometry.indices
     ? geometry.indices.value.subarray(0, drawCount)
-    : drawCount < position.value.length / position.size
+    : drawCount < position.value.length / 3
       ? Uint32Array.from({length: drawCount}, (_, index) => index)
       : undefined;
   const value = computeVertexTangents({
