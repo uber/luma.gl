@@ -13,13 +13,15 @@ import {createScenegraphsFromGLTF} from '../../../src/gltf/gltf/create-scenegrap
 
 /**
  * Makes a gray triangle facing +Z without TANGENT, so the PBR shader derives its tangent frame from
- * screen-space derivatives. The optional normal map is a single flat texel.
+ * screen-space derivatives. The optional normal map is a single flat texel. A screen-aligned normal
+ * replaces the +Z vertex normal.
  */
 function makeScene(
   normalMap: boolean,
   textureCoordinates: Float32Array | undefined,
-  normalAlongScreenX: boolean
+  screenAlignedNormal: readonly number[] | undefined
 ): GLTFPostprocessed {
+  const normal = screenAlignedNormal ?? [0, 0, 1];
   const material = {
     id: normalMap ? 'flat-normal-map' : 'untextured',
     ...(normalMap
@@ -51,12 +53,7 @@ function makeScene(
             min: [-1, -1, 0],
             max: [1, 1, 0]
           },
-          NORMAL: {
-            components: 3,
-            value: new Float32Array(
-              normalAlongScreenX ? [1, 0, 0, 1, 0, 0, 1, 0, 0] : [0, 0, 1, 0, 0, 1, 0, 0, 1]
-            )
-          },
+          NORMAL: {components: 3, value: new Float32Array([...normal, ...normal, ...normal])},
           ...(textureCoordinates ? {TEXCOORD_0: {components: 2, value: textureCoordinates}} : {})
         }
       }
@@ -82,10 +79,11 @@ function makeScene(
 }
 
 test.each([
-  ['without TEXCOORD_0', undefined, false],
-  ['with collapsed TEXCOORD_0', new Float32Array(6), false],
-  ['with collapsed TEXCOORD_0 and a screen-aligned normal', new Float32Array(6), true]
-] as const)('a flat normal map %s shades like the vertex normal on WebGL and WebGPU', async (_, textureCoordinates, normalAlongScreenX) => {
+  ['without TEXCOORD_0', undefined, undefined],
+  ['with collapsed TEXCOORD_0', new Float32Array(6), undefined],
+  ['with collapsed TEXCOORD_0 and a screen-aligned normal', new Float32Array(6), [1, 0, 0]],
+  ['with collapsed TEXCOORD_0 and a diagonal screen-aligned normal', new Float32Array(6), [1, 1, 0]]
+] as const)('a flat normal map %s shades like the vertex normal on WebGL and WebGPU', async (_, textureCoordinates, screenAlignedNormal) => {
   const [webgl, webgpu] = await Promise.all([getWebGLTestDevice(), getTestDevices(['webgpu'])]);
   const devices = webgl ? [webgl, ...webgpu] : webgpu;
   expect(devices.length).toBeGreaterThan(0);
@@ -117,7 +115,7 @@ test.each([
     const render = async (normalMap: boolean): Promise<number[]> => {
       const scene = createScenegraphsFromGLTF(
         device,
-        makeScene(normalMap, textureCoordinates, normalAlongScreenX),
+        makeScene(normalMap, textureCoordinates, screenAlignedNormal),
         {
           modelOptions: {modules: [pbrMaterial, skin]}
         }
@@ -131,7 +129,7 @@ test.each([
               lights: [
                 {
                   type: 'directional',
-                  direction: normalAlongScreenX ? [-1, 0, 0] : [0, 0, -1],
+                  direction: screenAlignedNormal?.map(value => -value) ?? [0, 0, -1],
                   color: [1, 1, 1],
                   intensity: 1
                 }
@@ -139,10 +137,16 @@ test.each([
               useByteColors: false
             },
             pbrProjection: {
-              modelMatrix: new Matrix4(),
+              // Map the triangle's x axis, which is the screen x axis, onto a screen-aligned normal so
+              // the fallback tangent is parallel to it.
+              modelMatrix: screenAlignedNormal
+                ? new Matrix4().setColumn(0, [...screenAlignedNormal, 0])
+                : new Matrix4(),
               modelViewProjectionMatrix: new Matrix4(),
               normalMatrix: new Matrix4(),
-              camera: normalAlongScreenX ? [3, 0, 3] : [0, 0, 3]
+              camera: screenAlignedNormal
+                ? [3 * screenAlignedNormal[0], 3 * screenAlignedNormal[1], 3]
+                : [0, 0, 3]
             }
           });
           node.model.draw(pass);

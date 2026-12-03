@@ -511,8 +511,9 @@ fn getTBN(uv: vec2f) -> mat3x3f
   ng = normalize(fragmentInputs.pbr_vNormal);
 #endif
   t = t - ng * dot(ng, t);
-  // The fallback derivative can be parallel to an authored shading normal.
-  if (uvDeterminant == 0.0 && dot(t, t) == 0.0) {
+  // The fallback derivative can be parallel to an authored shading normal. Rounding then leaves a
+  // tiny residual instead of zero, so compare it with the derivative it was projected from.
+  if (uvDeterminant == 0.0 && dot(t, t) <= 1.0e-6 * dot(pos_dx, pos_dx)) {
     let axis = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(ng.x) < 0.5);
     t = cross(ng, axis);
   }

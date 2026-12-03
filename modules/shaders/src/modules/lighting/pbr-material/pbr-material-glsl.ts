@@ -360,8 +360,9 @@ mat3 getTBN(vec2 uv)
 #endif
 
   t = t - ng * dot(ng, t);
-  // The fallback derivative can be parallel to an authored shading normal.
-  if (uvDeterminant == 0.0 && dot(t, t) == 0.0) {
+  // The fallback derivative can be parallel to an authored shading normal. Rounding then leaves a
+  // tiny residual instead of zero, so compare it with the derivative it was projected from.
+  if (uvDeterminant == 0.0 && dot(t, t) <= 1.0e-6 * dot(pos_dx, pos_dx)) {
     vec3 axis = abs(ng.x) < 0.5 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
     t = cross(ng, axis);
   }
