@@ -969,12 +969,14 @@ export const GLTFModelExample: React.FC<
   const loadModelTemplate = useMemo(
     () => async () => {
       const {default: GLTFViewer} = await loadHelloGLTFApp();
+      const Spinner = embedded ? (await import('@luma.gl/engine/models')).Spinner3DModel : undefined;
       return {
         default: class extends GLTFViewer {
           constructor(animationProps: AnimationProps) {
             super(animationProps, {
               modelUrl,
               animate,
+              createLoadingModel: Spinner ? device => new Spinner(device) : undefined,
               loaderOptions: embedded && window.matchMedia('(pointer: coarse)').matches
                 ? {gltf: {streamGLB: true, maxTextureDimension: 1024}}
                 : undefined,

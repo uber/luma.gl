@@ -4,7 +4,8 @@
 
 import {AnimationLoopTemplate, AnimationProps, OrbitControls} from '@luma.gl/engine/api';
 import {ModelNode} from '@luma.gl/engine/scenegraph';
-import {Color, Device, log} from '@luma.gl/core/api';
+import type {Spinner3DModel} from '@luma.gl/engine/models';
+import {Color, Device, log, type RenderPass} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader, type GLTFLoaderOptions} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
@@ -44,6 +45,8 @@ export type GLTFViewerOptions = {
   modelUrl?: string;
   /** Options forwarded when loading the selected glTF asset. */
   loaderOptions?: GLTFLoaderOptions;
+  /** Create the decorative loading mesh only for viewers that request one. */
+  createLoadingModel?: (device: Device) => Spinner3DModel;
   animate?: boolean;
   materialVariant?: string;
   onLoad?: (scenegraphs: ReturnType<typeof createScenegraphsFromGLTF>) => void;
@@ -62,6 +65,11 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   cameraHeight = 0;
   sceneRadius = 1;
   isFinalized = false;
+  loadingVisualDrawn = false;
+  private loadingModel?: Spinner3DModel;
+  private loadingVisualFailed = false;
+  private reducedMotion?: MediaQueryList;
+  private loadingAspect = 0;
   /** Status of the first frame containing a glTF draw, observed by embedded previews. */
   firstFrameStatus: 'loading' | 'ready' | Error = 'loading';
   private readonly originalCanvasOpacity: string;
@@ -90,6 +98,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   onFinalize(): void {
     this.isFinalized = true;
+    this.releaseLoadingModel();
     const canvas = this.device.getDefaultCanvasContext().canvas as HTMLCanvasElement;
     canvas.style.opacity = this.originalCanvasOpacity;
     this.orbitControls.destroy();
@@ -121,7 +130,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       const modelUrl = this.viewerOptions.modelUrl || MODEL_URL;
       log.log(0, 'Starting glTF load', {modelUrl})();
       showError();
-      canvas.style.opacity = '0.2';
+      if (!this.viewerOptions.createLoadingModel) canvas.style.opacity = '0.2';
 
       const gltf = await load(modelUrl, GLTFLoader, this.viewerOptions.loaderOptions);
       if (this.isFinalized) return;
@@ -163,6 +172,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         return;
       }
 
+      this.releaseLoadingModel();
       this.firstFrameStatus = error instanceof Error ? error : new Error(String(error));
       log.error('Failed to load tutorial glTF model', error)();
       canvas.style.opacity = this.originalCanvasOpacity;
@@ -170,14 +180,53 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     }
   }
 
+  private releaseLoadingModel(): void {
+    this.loadingModel?.destroy();
+    this.loadingModel = undefined;
+    this.loadingVisualDrawn = false;
+  }
+
+  private drawLoadingModel(pass: RenderPass, aspect: number, time: number): void {
+    if (
+      !this.viewerOptions.createLoadingModel ||
+      this.loadingVisualFailed ||
+      this.firstFrameStatus !== 'loading'
+    )
+      return;
+    try {
+      this.loadingModel ??= this.viewerOptions.createLoadingModel(this.device);
+      if (aspect !== this.loadingAspect) {
+        this.loadingAspect = aspect;
+        this.loadingModel.setViewProjectionMatrix(
+          new Matrix4()
+            .translate([0, 0, 0.5])
+            .scale([0.33 / Math.max(1, aspect), 0.33 * Math.min(1, aspect), -0.4])
+        );
+      }
+      this.reducedMotion ??= window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.loadingModel.setTime(this.reducedMotion.matches ? 0 : time / 1000);
+      this.loadingVisualDrawn =
+        this.loadingModel.draw(pass) &&
+        (this.device.type === 'webgl' || !this.loadingModel.pipeline.isPending) &&
+        !this.loadingModel.pipeline.isErrored;
+    } catch (error) {
+      this.loadingVisualFailed = true;
+      this.releaseLoadingModel();
+      log.warn('Could not render the glTF loading indicator', error)();
+    }
+  }
+
   onRender({aspect, device, time}: AnimationProps): void {
     const renderPass = device.beginRenderPass({clearColor: this.getClearColor(), clearDepth: 1});
 
     if (!this.scenegraphsFromGLTF?.scenes?.length) {
-      renderPass.end();
-      if (this.scenegraphsFromGLTF && this.firstFrameStatus === 'loading') {
+      if (!this.scenegraphsFromGLTF) {
+        this.drawLoadingModel(renderPass, aspect, time);
+      } else if (this.firstFrameStatus === 'loading') {
+        this.releaseLoadingModel();
         this.firstFrameStatus = new Error('The glTF asset contains no scene to render.');
       }
+      renderPass.end();
       return;
     }
 
@@ -234,6 +283,11 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       }
     });
 
+    if (hasPendingModel && this.firstFrameStatus === 'loading') {
+      this.drawLoadingModel(renderPass, aspect, time);
+    } else if (this.loadingModel) {
+      this.releaseLoadingModel();
+    }
     renderPass.end();
     if (!hasPendingModel && this.firstFrameStatus === 'loading') {
       this.firstFrameStatus = new Error(failureMessage);

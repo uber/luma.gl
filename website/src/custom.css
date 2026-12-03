@@ -2648,6 +2648,21 @@ html[data-theme="dark"] .markdown .docs-arrow-structure__detail {
   font-size: 0.86rem;
 }
 
+/* Caption the canvas spinner while keeping the view visible. */
+.luma-example-loading[data-loading-visual-drawn] {
+  inset: calc(66.5% + 0.35rem) 0 auto;
+  padding: 0;
+  color: #303744;
+  background: transparent;
+  pointer-events: none;
+}
+
+.luma-example-loading[data-loading-visual-drawn] > span {
+  color: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .luma-example-loading-spinner {
   width: 2rem;
   height: 2rem;

@@ -117,3 +117,27 @@ test('an inline glTF preview waits for a drawable primitive and reports terminal
     device.destroy();
   }
 });
+
+test('glTF viewer releases the loading mesh when the asset has no scenes', () => {
+  const device = new NullDevice({});
+  const destroy = vi.fn();
+  const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  Object.assign(viewer, {
+    firstFrameStatus: 'loading',
+    scenegraphsFromGLTF: {scenes: []},
+    loadingModel: {destroy},
+    loadingVisualDrawn: true
+  });
+  const frame = {device, aspect: 1, time: 0} as Parameters<GLTFViewer['onRender']>[0];
+  try {
+    viewer.onRender(frame);
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toEqual(
+      new Error('The glTF asset contains no scene to render.')
+    );
+    expect(viewer.loadingVisualDrawn).toBe(false);
+    expect(destroy).toHaveBeenCalledOnce();
+  } finally {
+    device.destroy();
+  }
+});

@@ -86,6 +86,7 @@ export type ExampleDisplayProps = {
   mobileProfile?: ExampleMobileQualityProfile;
   mobileUnsupportedReason?: string;
   runtimeState?: ExampleRuntimeState;
+  loadingVisualDrawn?: boolean;
   style?: CSSProperties;
 };
 
@@ -94,6 +95,8 @@ export type ExampleRuntimeState = 'loading' | 'running' | 'unsupported' | 'faile
 type WebsiteAnimationLoopTemplate = AnimationLoopTemplate & {
   /** Embedded examples can keep the first-frame indicator active while their content loads. */
   readonly firstFrameStatus?: 'loading' | 'ready' | Error;
+  /** A submitted in-canvas loading visual can take over from the CSS overlay. */
+  readonly loadingVisualDrawn?: boolean;
 };
 
 export type LumaExampleTemplate = new (animationProps: AnimationProps) => WebsiteAnimationLoopTemplate;
@@ -414,7 +417,7 @@ export const ExamplePage: FC<ExamplePageProps> = (props: ExamplePageProps) => {
         props.children
       )}
       {runtimeState === 'loading' && !isNavigationPending ? (
-        <ExampleLoadingIndicator embedded={props.embedded} />
+        <ExampleLoadingIndicator embedded={props.embedded} visualDrawn={props.loadingVisualDrawn} />
       ) : null}
       {(
         <button
@@ -558,6 +561,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
     null
   );
   const [templateLoadErrorMessage, setTemplateLoadErrorMessage] = useState<string | null>(null);
+  const [loadingVisualDrawn, setLoadingVisualDrawn] = useState(false);
   const [hasRendered, setHasRendered] = useState(false);
   const [deferredTemplate, setDeferredTemplate] = useState<{
     loader: LumaExampleTemplateLoader;
@@ -706,6 +710,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
         : null;
     setStartupErrorMessage(null);
     setHasRendered(false);
+    setLoadingVisualDrawn(false);
 
     const updateMobileDrawingBufferResolution = () => {
       const mobilePixelRatio = getMobileExamplePixelRatio({
@@ -771,6 +776,9 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
           autoResizeViewport: true,
           autoResizeDrawingBuffer: true,
           onAfterRender: (animationProps, template: WebsiteAnimationLoopTemplate | null) => {
+            if (!isCancelled && props.embedded && template?.loadingVisualDrawn !== undefined) {
+              setLoadingVisualDrawn(template.loadingVisualDrawn);
+            }
             if (!isCancelled && props.embedded && template?.firstFrameStatus instanceof Error) {
               throw template.firstFrameStatus;
             }
@@ -898,6 +906,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
       mobileProfile={supportDefinition.mobileProfile}
       mobileUnsupportedReason={supportDefinition.unsupportedReason}
       runtimeState={runtimeState}
+      loadingVisualDrawn={loadingVisualDrawn}
       style={{
         overflow: 'hidden',
         ...props.style
@@ -1126,23 +1135,24 @@ function ExampleStatusMessage({
   );
 }
 
-export function ExampleLoadingIndicator({embedded}: {embedded?: boolean}): React.JSX.Element {
+export function ExampleLoadingIndicator({embedded, visualDrawn}: {embedded?: boolean; visualDrawn?: boolean}): React.JSX.Element {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   useEffect(() => {
     const start = performance.now();
-    const timer = window.setInterval(() => setElapsedSeconds(Math.floor((performance.now() - start) / 1000)), 250);
+    const timer = window.setInterval(() => setElapsedSeconds((performance.now() - start) / 1000), 100);
     return () => window.clearInterval(timer);
   }, []);
   return (
     <div
       className={`luma-example-loading${embedded ? ' luma-example-loading--embedded' : ''}`}
       data-luma-example-status="loading"
+      data-loading-visual-drawn={visualDrawn || undefined}
       role="status"
-      aria-label="Loading example"
+      aria-label={visualDrawn ? 'Loading model' : 'Loading example'}
       aria-live="off"
     >
-      <span className="luma-example-loading-spinner" aria-hidden="true" />
-      <span>{elapsedSeconds}s</span>
+      {!visualDrawn && <span className="luma-example-loading-spinner" aria-hidden="true" />}
+      <span>{elapsedSeconds.toFixed(1)}s</span>
     </div>
   );
 }
