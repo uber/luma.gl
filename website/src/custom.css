@@ -2984,6 +2984,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
 }
 
 .markdown .docs-embedded-example-interaction-hint {
+  display: none;
   background: color-mix(in srgb, var(--ifm-background-color) 84%, transparent);
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 999px;
@@ -3006,9 +3007,22 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
   z-index: 30;
 }
 
-.markdown .docs-embedded-example:hover .docs-embedded-example-interaction-hint {
-  opacity: 0.92;
-  transform: translate(-50%, 0);
+@media (hover: hover) and (pointer: fine) {
+  .markdown .docs-embedded-example .docs-embedded-example-interaction-hint {
+    display: block;
+  }
+
+  .markdown .docs-embedded-example:hover .docs-embedded-example-interaction-hint {
+    opacity: 0.92;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  /* Let the page receive the swipe even when the orbit canvas sets touch-action: none. */
+  [data-luma-embedded-example][data-luma-example-immersive='false'] [data-luma-example-canvas-host] > canvas {
+    pointer-events: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

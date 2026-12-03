@@ -49,6 +49,9 @@ try {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         try {
+          if (orientation === 'portrait') {
+            await checkEmbeddedTouchPreview(page, browserName);
+          }
           for (const route of [
             '/docs',
             '/docs/tutorials/shader-injection',
@@ -365,4 +368,59 @@ async function isServerReady() {
   } catch {
     return false;
   }
+}
+
+/** Inline material previews yield touch gestures to the article until explicitly expanded. */
+async function checkEmbeddedTouchPreview(page, browserName) {
+  await page.goto(`${baseUrl}/docs/api-guide/engine/features/specular`, {waitUntil: 'domcontentloaded'});
+  const example = page.locator('[data-luma-embedded-example]').first();
+  const canvas = example.locator('[data-luma-example-canvas-host] > canvas');
+  await canvas.waitFor();
+  await canvas.evaluate(element => element.scrollIntoView({block: 'center'}));
+  const hint = example.locator('.docs-embedded-example-interaction-hint');
+  assert.equal(await hint.isVisible(), false);
+  assert.equal(await canvas.evaluate(element => getComputedStyle(element).pointerEvents), 'none');
+
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    try {
+      const bounds = await canvas.boundingBox();
+      const x = Math.round(bounds.x + bounds.width / 2);
+      const y = Math.round(bounds.y + bounds.height / 2);
+      const start = await page.evaluate(() => scrollY);
+      await session.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+      for (const offset of [15, 30, 45, 60, 75]) {
+        await session.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x, y: y - offset}]});
+      }
+      await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+      await page.waitForFunction(previous => scrollY > previous + 20, start);
+    } finally {
+      await session.detach();
+    }
+  }
+
+  const toggle = example.locator('[data-luma-example-fullscreen-toggle]');
+  await toggle.tap();
+  await page.waitForFunction(() => document.querySelector('[data-luma-example-immersive="true"]'));
+  assert.equal(await canvas.evaluate(element => getComputedStyle(element).pointerEvents), 'auto');
+  assert.equal(await canvas.evaluate(element => getComputedStyle(element).touchAction), 'none');
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    try {
+      const bounds = await canvas.boundingBox();
+      const x = Math.round(bounds.x + bounds.width / 2);
+      const y = Math.round(bounds.y + bounds.height / 2);
+      await session.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+      await session.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x + 40, y}]});
+      // OrbitControls sets the cursor only after accepting this pointer.
+      assert.equal(await canvas.evaluate(element => element.style.cursor), 'grabbing');
+      await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+      assert.notEqual(await canvas.evaluate(element => element.style.cursor), 'grabbing');
+    } finally {
+      await session.detach();
+    }
+  }
+  await toggle.tap();
+  await page.waitForFunction(() => !document.querySelector('[data-luma-example-immersive="true"]'));
+  assert.equal(await canvas.evaluate(element => getComputedStyle(element).pointerEvents), 'none');
 }
