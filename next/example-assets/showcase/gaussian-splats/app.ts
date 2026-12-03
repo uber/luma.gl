@@ -14,7 +14,8 @@ import {
   type GPUSplatData,
   type SplatHierarchyView,
   type SplatRendererProps,
-  type SplatSortMode
+  type SplatSortMode,
+  type SplatSphericalHarmonicsDegree
 } from '@luma.gl/engine/splats';
 import {Matrix4} from '@math.gl/core/matrix';
 import {h, render} from 'preact';
@@ -77,6 +78,14 @@ const SPLAT_EXECUTION_OPTIONS: readonly PanelSelectOption[] = [
   {value: 'graph', label: 'WebGPU command graph'},
   {value: 'cpu', label: 'CPU depth ordering'}
 ];
+
+const SPLAT_HARMONICS_DEGREES = [0, 1, 2, 3, 4] as const;
+const SPLAT_HARMONICS_OPTIONS: readonly PanelSelectOption[] = SPLAT_HARMONICS_DEGREES.map(
+  degree => ({
+    value: String(degree),
+    label: degree === 0 ? 'Degree 0 (base color)' : `Degree ${degree}`
+  })
+);
 
 /** Execution path resolved from the current backend and optional comparison override. */
 export type GaussianSplatExecutionMode = 'graph' | 'cpu';
@@ -1088,7 +1097,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
         {value: 'synthetic', label: 'Synthetic chromatic showcase'},
         ...GAUSSIAN_SPLAT_SOURCE_CATALOG.filter(
           source =>
-            source.id === 'cat' ||
+            source.sourceUrl.endsWith('.spz') ||
             source.id === 'gltf-fixture' ||
             ((hasBundledLoaders || hasLocalLoaders) &&
               (shouldUseLocalLoaders || source.id !== 'fixture'))
@@ -1134,6 +1143,41 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
         sceneElement
       );
       this.controlDisposers.push(() => render(null, sceneElement));
+    }
+
+    const harmonicsControl = panel.querySelector<HTMLElement>(
+      '[data-gaussian-splats-harmonics-control]'
+    );
+    const harmonicsElement = panel.querySelector<HTMLElement>('[data-gaussian-splats-harmonics]');
+    if (
+      this.localLoadersConfiguration?.sceneId === 'sparkling-water' &&
+      harmonicsControl &&
+      harmonicsElement
+    ) {
+      harmonicsControl.hidden = false;
+      harmonicsControl.style.display = 'grid';
+      const renderHarmonicsControl = (degree: SplatSphericalHarmonicsDegree): void => {
+        render(
+          h(PanelSelect, {
+            ariaLabel: 'Spherical harmonics degree',
+            value: String(degree),
+            options: SPLAT_HARMONICS_OPTIONS,
+            onChange: value => {
+              const nextDegree = SPLAT_HARMONICS_DEGREES.find(
+                degree => String(degree) === String(value)
+              );
+              if (nextDegree !== undefined) {
+                this.renderer.setProps({sphericalHarmonicsDegree: nextDegree});
+                this.requestRedraw();
+                renderHarmonicsControl(nextDegree);
+              }
+            }
+          }),
+          harmonicsElement
+        );
+      };
+      renderHarmonicsControl(this.renderer.props.sphericalHarmonicsDegree);
+      this.controlDisposers.push(() => render(null, harmonicsElement));
     }
 
     if (sortElement) {
