@@ -27,11 +27,6 @@ import {
 } from '../../example-panels';
 import {GPUGraphDiagnostics} from '../../gpu-graph-diagnostics';
 import {
-  GAUSSIAN_SPLAT_BATCH_COUNT,
-  GAUSSIAN_SPLATS_PER_BATCH,
-  makeGaussianSplatSource
-} from './gaussian-splat-scene';
-import {
   GAUSSIAN_SPLAT_SOURCE_CATALOG,
   getLocalGaussianSplatLoadersConfiguration,
   loadLocalGaussianSplatArrowSources,
@@ -55,7 +50,6 @@ export const title = 'Gaussian Splats';
 export const description =
   'Progressively streamed Gaussian splats with a WebGPU command graph and a WebGL2 fallback.';
 
-const BATCH_INTERVAL_MILLISECONDS = 750;
 const CLEAR_COLOR: [number, number, number, number] = [0.012, 0.016, 0.042, 1];
 const COIT_CLEAR_COLOR: [number, number, number, number] = [202 / 255, 254 / 255, 254 / 255, 1];
 const INITIAL_CAMERA_DISTANCE = 7.8;
@@ -134,12 +128,11 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
   private panels?: ExamplePanelManager;
   private readonly renderProfile: GaussianSplatRenderProfile;
   private graphFallbackReason: string | undefined;
-  private readonly localLoadersConfiguration: LocalGaussianSplatLoadersConfiguration | undefined;
+  private readonly localLoadersConfiguration: LocalGaussianSplatLoadersConfiguration;
   private readonly cameraFieldOfView: number;
   private readonly clearColor: [number, number, number, number];
   private canvas: HTMLCanvasElement | null = null;
   private controlDisposers: Array<() => void> = [];
-  private sourceBatchIndex = 1;
   private frameIndex = 0;
   private startTimeMilliseconds: number | null = null;
   private cameraTarget: [number, number, number] = [0, 0, 0];
@@ -153,10 +146,10 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
   private needsRedraw = true;
   private previousCameraState: GaussianSplatCameraState | undefined;
   private readonly renderedBatchRevisions: number[] = [];
-  private expectedSplatCount = GAUSSIAN_SPLAT_BATCH_COUNT * GAUSSIAN_SPLATS_PER_BATCH;
-  private expectedBatchCount = GAUSSIAN_SPLAT_BATCH_COUNT;
+  private expectedSplatCount = 0;
+  private expectedBatchCount = 0;
   private loadedSplatCount = 0;
-  private autoOrbit = true;
+  private autoOrbit = false;
   /** Owns the optional depth-interval rendering path. */
   private glassPane?: GaussianSplatGlassPane;
   /** Whether the selected scene can use the WebGPU glass renderer. */
@@ -171,7 +164,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
   private hierarchyView: SplatHierarchyView | undefined;
   private loadingProgress: LocalGaussianSplatLoadProgress | undefined;
   private loadingError: string | undefined;
-  private isLoading = false;
+  private isLoading = true;
   private isFinalized = false;
 
   constructor({
@@ -222,27 +215,25 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     this.supportsGlassPane =
       device.type === 'webgpu' &&
       !isCompatibilityDevice &&
-      (!this.localLoadersConfiguration || this.localLoadersConfiguration.sceneId === 'cat');
-    const isRADScene = this.localLoadersConfiguration?.sourceFormat === 'RAD';
+      this.localLoadersConfiguration.sceneId === 'cat';
+    const isRADScene = this.localLoadersConfiguration.sourceFormat === 'RAD';
     this.clearColor =
-      this.localLoadersConfiguration?.sceneId === 'coit' ? COIT_CLEAR_COLOR : CLEAR_COLOR;
+      this.localLoadersConfiguration.sceneId === 'coit' ? COIT_CLEAR_COLOR : CLEAR_COLOR;
     this.cameraFieldOfView = isRADScene
       ? SPARK_RAD_CAMERA_FIELD_OF_VIEW
       : DEFAULT_CAMERA_FIELD_OF_VIEW;
-    this.cameraFrame = makeGaussianSplatCameraFrame(
-      this.localLoadersConfiguration?.up ?? [0, 1, 0]
-    );
+    this.cameraFrame = makeGaussianSplatCameraFrame(this.localLoadersConfiguration.up);
     if (
-      this.localLoadersConfiguration?.upAxis === 'y' &&
+      this.localLoadersConfiguration.upAxis === 'y' &&
       this.localLoadersConfiguration.sceneId !== 'cat'
     ) {
       this.cameraHomePitch = REAL_SCENE_CAMERA_PITCH;
     }
-    if (this.localLoadersConfiguration?.sceneId === 'cat') {
+    if (this.localLoadersConfiguration.sceneId === 'cat') {
       this.cameraHomeYaw = 0;
       this.cameraHomePitch = 0.1;
     }
-    if (this.localLoadersConfiguration?.camera) {
+    if (this.localLoadersConfiguration.camera) {
       const {position, target} = this.localLoadersConfiguration.camera;
       this.cameraTarget = [...target];
       const cameraOffset: [number, number, number] = [
@@ -263,19 +254,10 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
         )
       );
     }
-    const firstBatch = this.localLoadersConfiguration
-      ? undefined
-      : makeGPUSplatData(device, makeGaussianSplatSource(0));
-    this.batches = firstBatch ? [firstBatch] : [];
-    this.loadedSplatCount = firstBatch?.length ?? 0;
-    if (this.localLoadersConfiguration) {
-      this.expectedSplatCount = this.localLoadersConfiguration.expectedSplatCount ?? 0;
-      this.expectedBatchCount = this.localLoadersConfiguration.expectedBatchCount ?? 0;
-      this.autoOrbit = false;
-      this.isLoading = true;
-    }
+    this.batches = [];
+    this.expectedSplatCount = this.localLoadersConfiguration.expectedSplatCount ?? 0;
+    this.expectedBatchCount = this.localLoadersConfiguration.expectedBatchCount ?? 0;
     const rendererProps: SplatRendererProps = {
-      data: firstBatch,
       viewportSize: [Math.max(width, 1), Math.max(height, 1)],
       sortMode: 'global',
       radiusScale: isRADScene ? 1 : 1.35,
@@ -288,7 +270,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     };
     this.renderer =
       this.executionMode === 'graph'
-        ? this.localLoadersConfiguration?.sourceFormat === 'RAD'
+        ? this.localLoadersConfiguration.sourceFormat === 'RAD'
           ? new GPUPagedSplatRenderer(device, {
               ...rendererProps,
               clearColor: this.clearColor,
@@ -298,9 +280,9 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
               ...rendererProps,
               clearColor: this.clearColor,
               expectedSplatCount:
-                this.localLoadersConfiguration?.maxResidentSplatCount ??
-                this.localLoadersConfiguration?.expectedSplatCount,
-              expectedBatchCount: this.localLoadersConfiguration?.expectedBatchCount
+                this.localLoadersConfiguration.maxResidentSplatCount ??
+                this.localLoadersConfiguration.expectedSplatCount,
+              expectedBatchCount: this.localLoadersConfiguration.expectedBatchCount
             })
         : new SplatRenderer(device, rendererProps);
   }
@@ -316,7 +298,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       yaw: this.cameraHomeYaw,
       pitch: this.cameraHomePitch,
       distance: this.cameraHomeDistance,
-      minDistance: this.localLoadersConfiguration?.camera
+      minDistance: this.localLoadersConfiguration.camera
         ? Math.min(2.1, this.cameraHomeDistance * 0.25)
         : 2.1,
       maxDistance: Math.max(15, this.cameraHomeDistance * 3),
@@ -336,7 +318,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     if (
       this.supportsGlassPane &&
       (glassSetting === '1' ||
-        (glassSetting === null && this.localLoadersConfiguration?.sceneId === 'cat'))
+        (glassSetting === null && this.localLoadersConfiguration.sceneId === 'cat'))
     ) {
       this.glassPane = new GaussianSplatGlassPane(this.device);
     }
@@ -362,39 +344,20 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     });
     this.panels.mount();
 
-    if (this.localLoadersConfiguration) {
-      void this.loadLocalSplatData(this.localLoadersConfiguration).catch(error => {
-        if (this.isFinalized || isAbortError(error)) {
-          return;
-        }
-        this.isLoading = false;
-        this.loadingError =
-          error instanceof Error ? error.message : 'Unable to load the Gaussian splat scene.';
-        this.updatePanel();
-      });
-    }
+    void this.loadLocalSplatData(this.localLoadersConfiguration).catch(error => {
+      if (this.isFinalized || isAbortError(error)) {
+        return;
+      }
+      this.isLoading = false;
+      this.loadingError =
+        error instanceof Error ? error.message : 'Unable to load the Gaussian splat scene.';
+      this.updatePanel();
+    });
   }
 
   override onRender({device, width, height, time}: AnimationProps): void {
     this.startTimeMilliseconds ??= time;
     const elapsedTimeMilliseconds = Math.max(time - this.startTimeMilliseconds, 0);
-    const requestedBatchCount = Math.min(
-      GAUSSIAN_SPLAT_BATCH_COUNT,
-      Math.floor(elapsedTimeMilliseconds / BATCH_INTERVAL_MILLISECONDS) + 1
-    );
-
-    if (!this.localLoadersConfiguration) {
-      while (this.sourceBatchIndex < requestedBatchCount) {
-        const nextBatch = makeGPUSplatData(device, makeGaussianSplatSource(this.sourceBatchIndex));
-        this.batches.push(nextBatch);
-        this.appendRendererBatch(nextBatch);
-        this.requestRedraw();
-        this.loadedSplatCount += nextBatch.length;
-        this.sourceBatchIndex++;
-        this.updatePanel();
-      }
-    }
-
     this.orbitControls?.update(time);
     const cameraYaw = this.orbitControls?.yaw ?? this.cameraHomeYaw;
     const cameraPitch =
@@ -434,8 +397,8 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
         this.clearColor,
         {
           center: this.cameraTarget,
-          scale: this.localLoadersConfiguration ? this.cameraSceneRadius / 3.5 : 1,
-          zUp: this.localLoadersConfiguration?.upAxis === 'z'
+          scale: this.cameraSceneRadius / 3.5,
+          zUp: this.localLoadersConfiguration.upAxis === 'z'
         }
       );
     } else if (
@@ -854,12 +817,11 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       cameraUp[1] * cosineRoll + cameraRight[1] * sineRoll,
       cameraUp[2] * cosineRoll + cameraRight[2] * sineRoll
     ];
-    const near = this.localLoadersConfiguration
-      ? Math.max(Math.min(cameraState.distance * 0.02, this.cameraSceneRadius * 0.05), 0.001)
-      : 0.1;
-    const far = this.localLoadersConfiguration
-      ? Math.max(cameraState.distance + this.cameraSceneRadius * 12, near * 100)
-      : 80;
+    const near = Math.max(
+      Math.min(cameraState.distance * 0.02, this.cameraSceneRadius * 0.05),
+      0.001
+    );
+    const far = Math.max(cameraState.distance + this.cameraSceneRadius * 12, near * 100);
     const projectionMatrix = new Matrix4().perspective({
       fovy: this.cameraFieldOfView,
       aspect: cameraState.viewportWidth / cameraState.viewportHeight,
@@ -992,7 +954,6 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     const center: [number, number, number] = [0, 0, 0];
     const extents: [number, number, number] = [0, 0, 0];
     const cameraBoundPercentile =
-      this.localLoadersConfiguration &&
       this.localLoadersConfiguration.sceneId !== 'custom' &&
       this.localLoadersConfiguration.sceneId !== 'cat' &&
       !this.localLoadersConfiguration.camera
@@ -1009,11 +970,11 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       extents[axisIndex] = Math.max(maximum - minimum, 0);
     }
 
-    this.cameraTarget = this.localLoadersConfiguration?.camera
+    this.cameraTarget = this.localLoadersConfiguration.camera
       ? [...this.localLoadersConfiguration.camera.target]
       : center;
     this.cameraSceneRadius = Math.max(Math.hypot(...extents) / 2, 0.05);
-    const fittedDistance = this.localLoadersConfiguration?.camera
+    const fittedDistance = this.localLoadersConfiguration.camera
       ? Math.hypot(
           ...this.localLoadersConfiguration.camera.position.map(
             (coordinate, axisIndex) => coordinate - this.cameraTarget[axisIndex]
@@ -1029,7 +990,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       target: this.cameraTarget,
       roll: 0,
       distance: fittedDistance,
-      minDistance: this.localLoadersConfiguration?.camera
+      minDistance: this.localLoadersConfiguration.camera
         ? Math.min(minimumCameraDistance, fittedDistance * 0.5)
         : minimumCameraDistance,
       maxDistance: Math.max(this.cameraSceneRadius * 12, fittedDistance * 3)
@@ -1051,7 +1012,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     const radiusElement = panel.querySelector<HTMLInputElement>('[data-gaussian-splats-radius]');
     const opacityElement = panel.querySelector<HTMLInputElement>('[data-gaussian-splats-opacity]');
     const orbitElement = panel.querySelector<HTMLInputElement>('[data-gaussian-splats-orbit]');
-    if (this.localLoadersConfiguration && descriptionElement) {
+    if (descriptionElement) {
       descriptionElement.textContent =
         this.localLoadersConfiguration.sceneId === 'cat'
           ? 'The moving pane tints splats behind it. Drag to orbit or scroll to zoom.'
@@ -1091,25 +1052,21 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       sceneControl.hidden = false;
       sceneControl.style.display = 'grid';
       const shouldUseLocalLoaders =
-        this.localLoadersConfiguration?.loaderMode === 'local' ||
+        this.localLoadersConfiguration.loaderMode === 'local' ||
         (!hasBundledLoaders && hasLocalLoaders);
-      const sceneOptions: PanelSelectOption[] = [
-        {value: 'synthetic', label: 'Synthetic chromatic showcase'},
-        ...GAUSSIAN_SPLAT_SOURCE_CATALOG.filter(
-          source =>
-            source.sourceUrl.endsWith('.spz') ||
-            source.id === 'gltf-fixture' ||
-            ((hasBundledLoaders || hasLocalLoaders) &&
-              (shouldUseLocalLoaders || source.id !== 'fixture'))
-        ).map(source => ({
-          value: source.id,
-          label: source.label
-        }))
-      ];
+      const sceneOptions: PanelSelectOption[] = GAUSSIAN_SPLAT_SOURCE_CATALOG.filter(
+        source =>
+          source.sourceUrl.endsWith('.spz') ||
+          source.id === 'gltf-fixture' ||
+          ((hasBundledLoaders || hasLocalLoaders) &&
+            (shouldUseLocalLoaders || source.id !== 'fixture'))
+      ).map(source => ({
+        value: source.id,
+        label: source.label
+      }));
       if (
-        this.localLoadersConfiguration &&
         !GAUSSIAN_SPLAT_SOURCE_CATALOG.some(
-          source => source.id === this.localLoadersConfiguration?.sceneId
+          source => source.id === this.localLoadersConfiguration.sceneId
         )
       ) {
         sceneOptions.unshift({
@@ -1120,22 +1077,17 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       render(
         h(PanelSelect, {
           ariaLabel: 'Gaussian splat scene',
-          value: this.localLoadersConfiguration?.sceneId || 'synthetic',
+          value: this.localLoadersConfiguration.sceneId,
           options: sceneOptions,
           onChange: value => {
             const nextUrl = new URL(window.location.href);
             nextUrl.searchParams.delete('mode');
-            if (value === 'synthetic') {
-              nextUrl.searchParams.set('loaders', 'synthetic');
-              nextUrl.searchParams.delete('scene');
+            if (shouldUseLocalLoaders) {
+              nextUrl.searchParams.set('loaders', 'local');
             } else {
-              if (shouldUseLocalLoaders) {
-                nextUrl.searchParams.set('loaders', 'local');
-              } else {
-                nextUrl.searchParams.delete('loaders');
-              }
-              nextUrl.searchParams.set('scene', String(value));
+              nextUrl.searchParams.delete('loaders');
             }
+            nextUrl.searchParams.set('scene', String(value));
             nextUrl.searchParams.delete('source');
             window.location.assign(nextUrl.toString());
           }
@@ -1150,7 +1102,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     );
     const harmonicsElement = panel.querySelector<HTMLElement>('[data-gaussian-splats-harmonics]');
     if (
-      this.localLoadersConfiguration?.sceneId === 'sparkling-water' &&
+      this.localLoadersConfiguration.sceneId === 'sparkling-water' &&
       harmonicsControl &&
       harmonicsElement
     ) {
@@ -1338,20 +1290,18 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     for (const sourceElement of document.querySelectorAll<HTMLElement>(
       '[data-gaussian-splats-source]'
     )) {
-      sourceElement.textContent = this.localLoadersConfiguration
-        ? `${
-            this.loadingProgress?.fallbackActive
-              ? this.loadingProgress.sourceLabel
-              : this.localLoadersConfiguration.sourceLabel
-          } · ${this.localLoadersConfiguration.sourceFormat}`
-        : 'Synthetic';
+      sourceElement.textContent = `${
+        this.loadingProgress?.fallbackActive
+          ? this.loadingProgress.sourceLabel
+          : this.localLoadersConfiguration.sourceLabel
+      } · ${this.localLoadersConfiguration.sourceFormat}`;
     }
 
     for (const progressElement of document.querySelectorAll<HTMLElement>(
       '[data-gaussian-splats-progress]'
     )) {
-      progressElement.hidden = !this.localLoadersConfiguration;
-      progressElement.style.display = this.localLoadersConfiguration ? 'grid' : 'none';
+      progressElement.hidden = false;
+      progressElement.style.display = 'grid';
       const statusElement = progressElement.querySelector<HTMLElement>(
         '[data-gaussian-splats-progress-status]'
       );

@@ -5,7 +5,7 @@
 import {parseGLTFMetadata} from '../parsers/parse-gltf-metadata';
 import {parseGLTFJointDeclarations} from '../parsers/parse-gltf-joints';
 import {Device} from '@luma.gl/core/api';
-import {Material} from '@luma.gl/engine/api';
+import {Material} from '@luma.gl/engine/materials';
 import {
   GroupNode,
   ModelNode,

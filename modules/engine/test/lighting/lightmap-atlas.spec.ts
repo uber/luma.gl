@@ -4,12 +4,8 @@ import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {Geometry} from '@luma.gl/engine/api';
-import {
-  LightmapBaker,
-  createLightmapAtlas,
-  createPBRLightmapModel,
-  createPBRMaterial
-} from '@luma.gl/engine/lighting';
+import {LightmapBaker, createLightmapAtlas, createPBRLightmapModel} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 test('generated multi-mesh atlas bakes independent chart irradiance and gutter ownership', async context => {
   const devices = await getTestDevices(['webgpu-core', 'webgpu']);

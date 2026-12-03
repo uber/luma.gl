@@ -4,7 +4,7 @@
 
 import {Interactivity} from '@luma.gl/engine/api';
 import {Deck, MapView, OrbitView, type OrbitViewState} from '@deck.gl/core';
-import type {Material} from '@luma.gl/engine/api';
+import type {Material} from '@luma.gl/engine/materials';
 import type {GroupNode} from '@luma.gl/engine/scenegraph';
 import {ScenegraphLayer} from '@deck.gl/mesh-layers';
 import {TextLayer} from '@deck.gl/layers';

@@ -81,5 +81,5 @@ variant. No frame-rate improvement is implied; GPU compilers may optimize lit
 shader branches, and other modules may still require lighting resources.
 
 See the [Materials guide](/docs/api-guide/engine/materials) for the stock material
-comparison and [unlit surfaces](/docs/api-guide/engine/features/unlit) for imported
+comparison and [unlit surfaces](/docs/api-reference/engine/materials/unlit) for imported
 PBR/glTF materials, which retain their existing unlit flag.

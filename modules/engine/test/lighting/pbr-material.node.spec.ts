@@ -8,7 +8,7 @@ import {
   createPBRMaterial,
   createPBRMaterialFactory,
   getPBRMaterialMapUniforms
-} from '@luma.gl/engine/lighting';
+} from '@luma.gl/engine/materials';
 
 test('PBR materials share a factory, keep independent uniforms and borrow textures', async () => {
   const device = await getNullTestDevice();

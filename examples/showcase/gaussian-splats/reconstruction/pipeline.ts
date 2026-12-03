@@ -4,7 +4,7 @@
 
 import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph/diagnostics';
 import type {Device} from '@luma.gl/core/api';
-import {trainSplatScene, type SplatTrainingPhoto} from '@luma.gl/engine/splat-training';
+import {trainSplatScene, type SplatTrainingPhoto} from '@luma.gl/engine/splats/training';
 import {
   reconstructImages,
   type SparseCamera,

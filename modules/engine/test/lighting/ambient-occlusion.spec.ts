@@ -10,11 +10,11 @@ import {
   PBRSurfacePass,
   createPBRSurfaceModel,
   createPBRModel,
-  createPBRMaterial,
   createPrefilteredEnvironment,
   getPBREnvironmentBindings,
   getPBREnvironmentUniforms
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 
 for (const resolutionScale of [undefined, 1]) {

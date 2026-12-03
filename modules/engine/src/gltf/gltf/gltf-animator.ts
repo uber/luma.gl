@@ -14,9 +14,9 @@ import {
   ScenegraphAnimator,
   makeMaterialAnimationBinding,
   makeTextureTransformAnimationBinding,
-  makePropertyAnimationBinding,
-  Material
+  makePropertyAnimationBinding
 } from '@luma.gl/engine/api';
+import {Material} from '@luma.gl/engine/materials';
 import {makeNodeAnimationBinding, GroupNode} from '@luma.gl/engine/scenegraph';
 import {
   getTextureTransformSlotDefinition,

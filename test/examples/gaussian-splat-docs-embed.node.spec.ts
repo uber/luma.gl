@@ -28,12 +28,12 @@ const HOMEPAGE_GPU_SCENE_PATH = path.join(
 );
 
 describe('Gaussian splat documentation showcase', () => {
-  test('embeds the deterministic Gaussian splat showcase in the API documentation', () => {
+  test('embeds the captured cat figurine in the API documentation', () => {
     const documentation = readFileSync(SPLATS_DOCUMENTATION_PATH, 'utf8');
 
     expect(documentation).toContain("import {GaussianSplatsExample} from '@site/src/examples';");
     expect(documentation).toContain('## Interactive Gaussian splat showcase');
-    expect(documentation).toContain('deterministic generated Gaussian scene');
+    expect(documentation).toContain('scanned cat figurine');
     expect(documentation).toMatch(
       /<GaussianSplatsExample\b(?=[^>]*\bembedded\b)(?=[^>]*\bembeddedHeight=\{640\})(?=[^>]*\bshowStats=\{false\})[^>]*\/>/
     );

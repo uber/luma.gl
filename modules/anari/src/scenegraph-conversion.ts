@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {Geometry} from '@luma.gl/engine/api';
 import {GroupNode} from '@luma.gl/engine/scenegraph';
-import {getPBRMaterialMapUniforms} from '@luma.gl/engine/lighting';
+import {getPBRMaterialMapUniforms} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumericArray} from '@math.gl/core/types';
 import {pbrMaterial, type Light} from '@luma.gl/shaders';

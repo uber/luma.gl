@@ -19,7 +19,9 @@ import {EngineCoreMapping, FoundationAdjacency, FoundationAPIIndex, FoundationFe
 CPU-side attributes, `ShaderInputs` manages shader-module values, and `Model` connects them to
 Core resources, pipelines, bindings, and draw calls while tracking redraw needs.
 Import the rendering API from [`@luma.gl/engine/api`](./entry-points/api.md) and scene nodes and controllers from [`@luma.gl/engine/scenegraph`](./entry-points/scenegraph.md).
-The [generated Engine reference](/docs/api-reference/generated/engine) lists the exports from both entry points with links to their source.
+The [generated Engine reference](/docs/api-reference/generated/engine) lists the exports from the rendering, materials, and scenegraph entry points with links to their source.
+
+Explore the [Materials reference](./materials/README.md) for surface properties and inline examples.
 
 ## Feature card
 
@@ -99,7 +101,7 @@ animation, picking and highlighting, scenes, and shader passes.
 - Use [PBR shadows](./lighting/pbr-shadows.md) to cast and receive shadows with standalone mesh models.
 - Use [ShadowMapRenderer](./lighting/shadow-map-renderer.md) to record caller-owned shadow caster draws and share depth resources with receiver shaders.
 - Use [standalone PBR models](./lighting/pbr-model.md) to render native or loaded meshes with explicit transforms and lighting.
-- Use [PBR materials](./lighting/pbr-material.md) and [environment bindings](./lighting/pbr-environment.md) for shared physical materials and lighting resources.
+- Use [PBR materials](./materials/pbr-material.md) and [environment bindings](./lighting/pbr-environment.md) for shared physical materials and lighting resources.
 - Use [PrefilteredEnvironment](./lighting/prefiltered-environment.md) for reusable image-based lighting.
 
 - Use [ClusteredLightGrid](./lighting/clustered-light-grid.md) to build WebGPU light candidate lists.

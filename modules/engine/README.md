@@ -4,6 +4,11 @@ This is the engine layer of luma.gl
 
 See [luma.gl](http://luma.gl) for documentation.
 
+## Materials
+
+Import `Material`, `MaterialFactory`, and `createPBRMaterial` from `@luma.gl/engine/materials`.
+The [materials reference](../../docs/api-reference/engine/materials/README.md) covers the available properties and texture bindings.
+
 ## Graph integrations
 
 Engine builds on `@luma.gl/graph` and `@luma.gl/graph/gpu-simple-graph`. Execution primitives remain
@@ -25,7 +30,7 @@ Import splat data, renderers, picking, residency, and hierarchy helpers from `@l
 This optional subpath is not re-exported by the engine root. Graph-backed renderers remain here
 for now; extraction of reusable graph operations is a separate migration.
 
-Import `trainSplatScene()` from `@luma.gl/engine/splat-training` to fit Gaussian splats to calibrated photos. See the [training API](../../docs/api-reference/engine/splat-training.md).
+Import `trainSplatScene()` from `@luma.gl/engine/splats/training` to fit Gaussian splats to calibrated photos. See the [training API](../../docs/api-reference/splats/training.md).
 
 ## Text
 

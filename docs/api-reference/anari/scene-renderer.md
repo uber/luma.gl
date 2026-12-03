@@ -493,7 +493,8 @@ when the adapter changes the geometry in a way that requires new GPU geometry.
 The same canonical shaders can also be composed below the scene-descriptor layer:
 
 ```ts
-import {createPBRMaterial, createPBRMaterialFactory, createPBRModel, getPBRGeometryDefines, getPBRMaterialMapUniforms, getPBRTextureDefines} from '@luma.gl/anari';
+import {createPBRModel, getPBRGeometryDefines, getPBRTextureDefines} from '@luma.gl/anari';
+import {createPBRMaterial, createPBRMaterialFactory, getPBRMaterialMapUniforms} from '@luma.gl/engine/materials';
 
 const materialFactory = createPBRMaterialFactory(device);
 const material = createPBRMaterial(device, {

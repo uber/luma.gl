@@ -22,7 +22,7 @@ import {
   type WebXRFrameState,
   type WebXRInputState,
   type WebXRManagerProps
-} from '@luma.gl/engine/experimental-webxr';
+} from '@luma.gl/engine/webxr';
 import {Matrix4} from '@math.gl/core/matrix';
 import {WebxrKaleidoscopeInfoHtml} from './app-ui';
 

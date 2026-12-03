@@ -60,7 +60,7 @@ Optical materials shade the surface first; the transparency plugin captures the 
 
 ```ts
 import {ShaderInputs} from '@luma.gl/engine/api';
-import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
+import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/materials';
 import {aBuffer, aBufferPlugin} from '@luma.gl/anari';
 
 const shaderInputs = new ShaderInputs({glassMaterial, aBuffer});

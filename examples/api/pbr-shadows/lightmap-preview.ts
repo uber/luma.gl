@@ -16,7 +16,6 @@ import {
   ShadowMapRenderer,
   createPBRShadowModel,
   createPBRLightmapModel,
-  createPBRMaterial,
   createPBRModel,
   sampleLightmapEnvironment,
   readLightmapData,
@@ -24,6 +23,7 @@ import {
   type LightmapBakeResult,
   type LightmapData
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 const SAMPLE_COUNT = 192;
 type BakeLight =

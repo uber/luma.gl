@@ -13,11 +13,10 @@ import {
   decodeMorphTargetAttribute,
   Geometry,
   GeometryAttribute,
-  Material,
-  MaterialFactory,
   type ModelProps,
   type MorphTargetAttributes
 } from '@luma.gl/engine/api';
+import {Material, MaterialFactory} from '@luma.gl/engine/materials';
 import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {pbrMaterial, SKIN_MAX_JOINTS} from '@luma.gl/shaders';
 import {createGLTFMaterial, createGLTFModel} from '../gltf/create-gltf-model';

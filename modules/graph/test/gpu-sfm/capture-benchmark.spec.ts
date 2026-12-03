@@ -14,7 +14,7 @@ import {
   matchImagePair,
   type SparseCamera
 } from '@luma.gl/graph/gpu-sfm';
-import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splats/training/colmap';
 import {it, expect} from 'vitest';
 import {triangulateMeasurements} from '../../src/gpu-sfm/camera-math';
 

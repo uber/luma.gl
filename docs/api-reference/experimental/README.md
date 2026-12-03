@@ -22,7 +22,7 @@ are considered for stable packages.
   <DocumentationBadge tone="webgpu">WebGPU features available</DocumentationBadge>
 </DocumentationBadges>
 
-Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Controls, material plugins, texture helpers, and WebXR APIs live under `@luma.gl/engine/experimental-*`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
+Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Engine exposes [controls](/docs/api-reference/engine/controls), [materials](/docs/api-reference/engine/materials), [WebXR](/docs/api-reference/engine/webxr), and `@luma.gl/engine/experimental-textures`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
 
 ## When to use it
 
@@ -80,10 +80,10 @@ The following APIs are owned by `@luma.gl/anari`.
 | --- | --- |
 | [A-buffer renderer](/docs/api-reference/anari/a-buffer-renderer) | Accurate bounded per-pixel fragment storage, sorting, and compositing. |
 | [Weighted blended OIT](/docs/api-reference/anari/wboit-renderer) | Portable approximate order-independent transparency without sorting. |
-| [Glass material](/docs/api-reference/engine/experimental/glass-material) | Screen-space refraction, Fresnel reflection, dispersion, and absorption. |
-| [Reflective material](/docs/api-reference/engine/experimental/reflective-material) | Lightweight glossy environment reflection. |
+| [Glass material](/docs/api-reference/engine/materials/glass-material) | Screen-space refraction, Fresnel reflection, dispersion, and absorption. |
+| [Reflective material](/docs/api-reference/engine/materials/reflective-material) | Lightweight glossy environment reflection. |
 | [Spectral caustics](/docs/api-reference/anari/spectral-caustics-renderer) | Geometry-derived multi-wavelength planar caustic lighting. |
-| [Comparison splitter](/docs/api-reference/engine/experimental/comparison-splitter) | Accessible before-and-after canvas comparisons. |
+| [Comparison splitter](/docs/api-reference/engine/controls/comparison-splitter) | Accessible before-and-after canvas comparisons. |
 
 ### Simulation and immersive input
 
@@ -92,7 +92,7 @@ The following APIs are owned by `@luma.gl/anari`.
 | [MLS-MPM fluid](/docs/api-reference/experimental/mls-mpm-fluid-simulation) | Fixed-capacity two-dimensional particle/grid fluid simulation. |
 | [Spectral ocean](/docs/api-reference/experimental/spectral-ocean-simulation) | Deterministic FFT-based ocean displacement and foam. |
 | [Volumetric fire](/docs/api-reference/experimental/volumetric-fire-simulation) | GPU-resident volumetric combustion and rendering. |
-| [WebXR](/docs/api-reference/engine/experimental/webxr) | Experimental WebGPU/WebGL session, frame, and camera helpers. |
+| [WebXR](/docs/api-reference/engine/webxr) | Experimental WebGPU/WebGL session, frame, and camera helpers. |
 
 ## Core concepts
 

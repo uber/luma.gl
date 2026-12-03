@@ -11,7 +11,7 @@ import {
   type AnyShaderLayout
 } from './gpu-vector-model';
 import {GPUGeometry, makeGPUGeometry} from '../geometry/gpu-geometry';
-import {Material} from '../material/material';
+import {Material} from '../../materials/material';
 import {GPUVectorGeometry} from '../geometry/gpu-vector-geometry';
 import {DISPOSE_SYMBOL} from '../utils/disposal-symbol';
 import {makeGPUVectorGeometryFromGPUGeometry} from '../geometry/gpu-vector-geometry-adapter';

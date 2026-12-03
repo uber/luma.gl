@@ -212,8 +212,8 @@ assert.equal(typeof splatEsm.SplatRenderer, 'function');
 assert(!('SplatRenderer' in engineApi));
 
 // Training is available only through its dedicated entry point in both module systems.
-const trainingApi = require('@luma.gl/engine/splat-training');
-const trainingEsm = await import('@luma.gl/engine/splat-training');
+const trainingApi = require('@luma.gl/engine/splats/training');
+const trainingEsm = await import('@luma.gl/engine/splats/training');
 for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferentiableSplatTiles', 'binDifferentiableSplatTiles']) {
   assert.equal(typeof trainingApi[name], 'function');
   assert.equal(typeof trainingEsm[name], 'function');
@@ -342,13 +342,16 @@ for (const specifier of [
   '@luma.gl/graph/geospatial',
   '@luma.gl/graph/gpu-simple-graph-cpu',
   '@luma.gl/graph/gpu-project/graph',
-  '@luma.gl/engine/experimental/controls'
+  '@luma.gl/engine/experimental/controls',
+  '@luma.gl/engine/experimental-controls',
+  '@luma.gl/engine/experimental-materials',
+  '@luma.gl/engine/experimental-webxr'
 ]) {
   assert.throws(() => require.resolve(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
   await assert.rejects(import(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 }
-assert.equal('OrbitControls' in require('@luma.gl/engine/experimental-controls'), false);
-assert.equal('OrbitControls' in await import('@luma.gl/engine/experimental-controls'), false);
+assert.equal('OrbitControls' in require('@luma.gl/engine/controls'), false);
+assert.equal('OrbitControls' in await import('@luma.gl/engine/controls'), false);
 
 
 // The optional lighting entry must preserve constructor identity within each module system.
@@ -363,17 +366,17 @@ for (const name of ['PrefilteredEnvironment', 'PrefilteredEnvironmentGenerator',
 }
 process.stdout.write('Verified optional lighting subpath identities.\n');
 
-const lightingMaterialApi = require('../modules/engine/dist/lighting/pbr-material.cjs');
-const lightingMaterialEsm = await import('../modules/engine/dist/lighting/pbr-material.js');
-const compatibleMaterialApi = require('../modules/anari/dist/engine/pbr-material.cjs');
-const compatibleMaterialEsm = await import('../modules/anari/dist/engine/pbr-material.js');
-for (const name of ['createPBRMaterial', 'createPBRMaterialFactory', 'getPBRMaterialMapUniforms']) {
-  assert.equal(lightingApi[name], lightingMaterialApi[name]);
-  assert.equal(lightingEsm[name], lightingMaterialEsm[name]);
-  assert.equal(compatibleMaterialApi[name], lightingApi[name]);
-  assert.equal(compatibleMaterialEsm[name], lightingEsm[name]);
+for (const loadPackage of [require, name => import(name)]) {
+  const materials = await loadPackage('@luma.gl/engine/materials');
+  const previousEntries = await Promise.all(
+    ['@luma.gl/engine', '@luma.gl/engine/api', '@luma.gl/engine/lighting', '@luma.gl/anari'].map(loadPackage)
+  );
+  for (const name of ['Material', 'MaterialFactory', 'createPBRMaterial', 'createPBRMaterialFactory', 'getPBRMaterialMapUniforms']) {
+    assert.equal(typeof materials[name], 'function');
+    for (const previousEntry of previousEntries) assert(!(name in previousEntry), name);
+  }
 }
-process.stdout.write('Verified PBR material compatibility export identities.\n');
+process.stdout.write('Verified material ownership in ESM and CommonJS.\n');
 
 const lightingModelApi = require('../modules/engine/dist/lighting/pbr-model.cjs');
 const lightingModelEsm = await import('../modules/engine/dist/lighting/pbr-model.js');

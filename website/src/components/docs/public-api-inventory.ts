@@ -34,6 +34,11 @@ export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[]
     documentation: {kind: 'generated', routePrefix: '/docs/api-reference/generated/engine'}
   },
   {
+    packageName: '@luma.gl/engine/materials',
+    entryPoint: 'modules/engine/src/materials/index.ts',
+    documentation: {kind: 'curated', defaultRoute: '/docs/api-reference/engine/materials'}
+  },
+  {
     packageName: '@luma.gl/engine/scenegraph',
     entryPoint: 'modules/engine/src/scenegraph/index.ts',
     documentation: {kind: 'generated', routePrefix: '/docs/api-reference/generated/engine'}

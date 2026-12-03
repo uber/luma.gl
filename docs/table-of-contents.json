@@ -1069,46 +1069,7 @@
               "api-guide/engine/lighting-effects",
               "tutorials/lighting",
               "api-guide/engine/features/lighting",
-              {
-                "type": "category",
-                "label": "PBR Materials",
-                "items": [
-                  "api-guide/engine/features/metallic-roughness",
-                  "api-guide/engine/features/metallic",
-                  "api-guide/engine/features/roughness",
-                  "api-guide/engine/features/base-color",
-                  "api-guide/engine/features/opacity",
-                  "api-guide/engine/features/double-sided",
-                  "api-guide/engine/features/occlusion",
-                  "api-guide/engine/features/unlit",
-                  "api-guide/engine/features/emission",
-                  "api-guide/engine/features/emissive-strength",
-                  "api-guide/engine/features/specular",
-                  "api-guide/engine/features/index-of-refraction",
-                  "api-guide/engine/features/transmission",
-                  "api-guide/engine/features/volume",
-                  "api-guide/engine/features/dispersion",
-                  "api-guide/engine/features/clearcoat",
-                  "api-guide/engine/features/sheen",
-                  "api-guide/engine/features/iridescence",
-                  "api-guide/engine/features/anisotropy",
-                  "api-guide/engine/features/surface-detail",
-                  "api-guide/engine/features/normal-mapping",
-                  "api-guide/engine/features/bump-mapping",
-                  "api-guide/engine/features/diffuse-transmission",
-                  "api-guide/engine/features/volume-scattering",
-                  "api-guide/engine/features/thin-wall-scattering",
-                  "api-guide/engine/features/texture-coordinates",
-                  "api-guide/engine/features/lightmaps"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-guide/engine/features/README"
-                }
-              },
               "api-guide/shaders/glass-effects",
-              "api-reference/engine/experimental/glass-material",
-              "api-reference/engine/experimental/reflective-material",
               "api-reference/anari/pbr-environment"
             ],
             "link": {
@@ -1120,6 +1081,11 @@
             "type": "category",
             "label": "Scenegraphs",
             "items": [
+              {
+                "type": "doc",
+                "label": "Engine features",
+                "id": "api-guide/engine/features/README"
+              },
               "api-guide/engine/scene-controllers",
               {
                 "type": "category",
@@ -1454,36 +1420,19 @@
       },
       {
         "type": "category",
-        "label": "/experimental-controls",
+        "label": "/controls",
         "items": [
-          "api-reference/engine/experimental/comparison-splitter"
+          "api-reference/engine/controls/comparison-splitter"
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/engine/entry-points/experimental-controls"
+          "id": "api-reference/engine/controls/README"
         }
-      },
-      {
-        "type": "doc",
-        "label": "/experimental-materials",
-        "id": "api-reference/engine/entry-points/experimental-materials"
       },
       {
         "type": "doc",
         "label": "/experimental-textures",
         "id": "api-reference/engine/entry-points/experimental-textures"
-      },
-      {
-        "type": "category",
-        "label": "/experimental-webxr",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/experimental/webxr/README"
-        },
-        "items": [
-          "api-reference/engine/experimental/webxr/webxr-camera-texture",
-          "api-reference/engine/experimental/webxr/webxr-manager"
-        ]
       },
       {
         "type": "category",
@@ -1540,11 +1489,50 @@
           "api-reference/engine/lighting/pbr-surface-pass",
           "api-reference/engine/lighting/contact-shadows",
           "api-reference/engine/lighting/ambient-occlusion",
-          "api-reference/engine/lighting/pbr-material",
           "api-reference/engine/lighting/lightmap-baker",
           "api-reference/engine/lighting/pbr-environment",
           "api-reference/engine/lighting/prefiltered-environment"
         ]
+      },
+      {
+        "type": "category",
+        "label": "/materials",
+        "items": [
+          "api-reference/engine/materials/pbr-material",
+          "api-reference/engine/materials/glass-material",
+          "api-reference/engine/materials/reflective-material",
+          "api-reference/engine/materials/metallic-roughness",
+          "api-reference/engine/materials/metallic",
+          "api-reference/engine/materials/roughness",
+          "api-reference/engine/materials/base-color",
+          "api-reference/engine/materials/opacity",
+          "api-reference/engine/materials/double-sided",
+          "api-reference/engine/materials/occlusion",
+          "api-reference/engine/materials/unlit",
+          "api-reference/engine/materials/emission",
+          "api-reference/engine/materials/emissive-strength",
+          "api-reference/engine/materials/specular",
+          "api-reference/engine/materials/index-of-refraction",
+          "api-reference/engine/materials/transmission",
+          "api-reference/engine/materials/volume",
+          "api-reference/engine/materials/dispersion",
+          "api-reference/engine/materials/clearcoat",
+          "api-reference/engine/materials/sheen",
+          "api-reference/engine/materials/iridescence",
+          "api-reference/engine/materials/anisotropy",
+          "api-reference/engine/materials/surface-detail",
+          "api-reference/engine/materials/normal-mapping",
+          "api-reference/engine/materials/bump-mapping",
+          "api-reference/engine/materials/diffuse-transmission",
+          "api-reference/engine/materials/volume-scattering",
+          "api-reference/engine/materials/thin-wall-scattering",
+          "api-reference/engine/materials/texture-coordinates",
+          "api-reference/engine/materials/lightmaps"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/engine/materials/README"
+        }
       },
       {
         "type": "category",
@@ -1558,19 +1546,19 @@
         }
       },
       {
-        "type": "doc",
-        "id": "api-reference/engine/splat-training",
-        "label": "/splat-training 🧪"
-      },
-      {
         "type": "category",
-        "label": "/splats 🧪",
+        "label": "/splats",
         "items": [
           "api-reference/splats/renderers",
           "api-reference/splats/data-and-shading",
           "api-reference/splats/streaming-and-residency",
           "api-reference/splats/picking-and-scenes",
-          "api-reference/splats/formats-and-loaders"
+          "api-reference/splats/formats-and-loaders",
+          {
+            "type": "doc",
+            "label": "Training 🧪",
+            "id": "api-reference/splats/training"
+          }
         ],
         "link": {
           "type": "doc",
@@ -1613,6 +1601,18 @@
         "type": "doc",
         "label": "/text-fonts",
         "id": "api-reference/engine/entry-points/text-fonts"
+      },
+      {
+        "type": "category",
+        "label": "/webxr",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/engine/webxr/README"
+        },
+        "items": [
+          "api-reference/engine/webxr/webxr-camera-texture",
+          "api-reference/engine/webxr/webxr-manager"
+        ]
       }
     ],
     "link": {

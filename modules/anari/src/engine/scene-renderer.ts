@@ -40,7 +40,7 @@ import {
   createPBRMaterialFactory,
   getPBRMaterialMapUniforms,
   type PBRMaterial
-} from './pbr-material';
+} from '@luma.gl/engine/materials';
 import {createPBRModel, getPBRGeometryDefines} from './pbr-model';
 import {sceneProbeCamera} from './scene-probe-camera';
 import {sceneInstances} from './scene-instances';

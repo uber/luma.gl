@@ -1086,7 +1086,7 @@ export const GaussianSplatsExample: React.FC<WebsiteExampleProps> = props => {
       directory="showcase"
       devices={['webgpu', 'webgl2']}
       compatibilityFeatureLevel="compatibility-max"
-      loadTemplate={props.embedded ? loadGaussianSplatsApp : loadGaussianSplatsShowcaseApp}
+      loadTemplate={loadGaussianSplatsShowcaseApp}
       config={exampleConfig}
       canvasContextProfile="high-dynamic-range"
       showStats

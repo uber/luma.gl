@@ -2,16 +2,6 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-export type {
-  CreatePBRMaterialOptions,
-  PBRMaterial,
-  PBRMaterialResources
-} from './engine/pbr-material';
-export {
-  createPBRMaterial,
-  createPBRMaterialFactory,
-  getPBRMaterialMapUniforms
-} from './engine/pbr-material';
 export type {CreatePBRModelOptions} from './engine/pbr-model';
 export {createPBRModel, getPBRGeometryDefines, getPBRTextureDefines} from './engine/pbr-model';
 export type {

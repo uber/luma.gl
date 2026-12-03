@@ -78,7 +78,7 @@ const nodeOnlyTestPatterns = [
   'modules/core/test/test-utils/null-device/**/*.spec.{ts,js}',
   'modules/graph/test/geospatial/geospatial-types.spec.{ts,js}',
   'modules/engine/test/experimental/textures/packed-pixels.spec.{ts,js}',
-  'modules/engine/test/experimental/webxr/webxr-animation-frame-provider.spec.{ts,js}',
+  'modules/engine/test/webxr/webxr-animation-frame-provider.spec.{ts,js}',
   'modules/shaders/test/api/preprocessor/**/*.spec.{ts,js}',
   'modules/shaders/test/api/shader-generator/**/*.spec.{ts,js}',
   'modules/shaders/test/glsl/**/*.spec.{ts,js}',
@@ -147,7 +147,7 @@ const nodeCoveragePatterns = [
 // out of every pull request's instrumented browser run and expose them through an opt-in project.
 const browserBenchmarkTestPatterns = [
   'modules/graph/test/gpu-sfm/capture-benchmark.spec.ts',
-  'modules/engine/test/splat-training/capture-benchmark.spec.ts',
+  'modules/engine/test/splats/training/capture-benchmark.spec.ts',
   'modules/deck-gpu-layers/test/gpu-projected-point-performance.spec.ts',
   'modules/engine/test/lighting/ambient-occlusion-benchmark.spec.ts',
   'modules/engine/test/effects/screen-space-effects-benchmark.spec.ts',

@@ -3,11 +3,8 @@
 
 import {expect, test} from 'vitest';
 import {WGSLShaderAssembler, pbrMaterial, pbrScene, pbrShadow, skin} from '@luma.gl/shaders';
-import {
-  PBR_MODEL_WGSL_SHADER,
-  createPBRMaterial,
-  createPBRShadowModel
-} from '@luma.gl/engine/lighting';
+import {PBR_MODEL_WGSL_SHADER, createPBRShadowModel} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Geometry} from '@luma.gl/engine/api';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
 

@@ -219,37 +219,37 @@ const config = getDocusaurusConfig({
             "from": [
               "/docs/api-reference/experimental/comparison-splitter"
             ],
-            "to": "/docs/api-reference/engine/experimental/comparison-splitter"
+            "to": "/docs/api-reference/engine/controls/comparison-splitter"
           },
           {
             "from": [
               "/docs/api-reference/experimental/glass-material"
             ],
-            "to": "/docs/api-reference/engine/experimental/glass-material"
+            "to": "/docs/api-reference/engine/materials/glass-material"
           },
           {
             "from": [
               "/docs/api-reference/experimental/reflective-material"
             ],
-            "to": "/docs/api-reference/engine/experimental/reflective-material"
+            "to": "/docs/api-reference/engine/materials/reflective-material"
           },
           {
             "from": [
               "/docs/api-reference/experimental/webxr"
             ],
-            "to": "/docs/api-reference/engine/experimental/webxr"
+            "to": "/docs/api-reference/engine/webxr"
           },
           {
             "from": [
               "/docs/api-reference/experimental/webxr/webxr-camera-texture"
             ],
-            "to": "/docs/api-reference/engine/experimental/webxr/webxr-camera-texture"
+            "to": "/docs/api-reference/engine/webxr/webxr-camera-texture"
           },
           {
             "from": [
               "/docs/api-reference/experimental/webxr/webxr-manager"
             ],
-            "to": "/docs/api-reference/engine/experimental/webxr/webxr-manager"
+            "to": "/docs/api-reference/engine/webxr/webxr-manager"
           },
           {
             "from": [
@@ -462,7 +462,11 @@ module.exports = {
       {
         id: 'engine-api-reference',
         name: '@luma.gl/engine generated API',
-        entryPoints: ['../modules/engine/src/api/index.ts', '../modules/engine/src/scenegraph/index.ts'],
+        entryPoints: [
+          '../modules/engine/src/api/index.ts',
+          '../modules/engine/src/materials/index.ts',
+          '../modules/engine/src/scenegraph/index.ts'
+        ],
         tsconfig: '../modules/engine/tsconfig.json',
         out: '../docs/api-reference/generated/engine',
         docsPath: '../docs',

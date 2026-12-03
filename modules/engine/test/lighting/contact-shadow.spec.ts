@@ -9,13 +9,13 @@ import {
   ShadowMapRenderer,
   PBRSurfacePass,
   createPBRSurfaceModel,
-  createPBRMaterial,
   ContactShadowPass,
   createPBRModel,
   createPrefilteredEnvironment,
   getPBREnvironmentBindings,
   getPBREnvironmentUniforms
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 
 for (const getDevice of [getWebGLTestDevice, getWebGPUTestDevice]) {

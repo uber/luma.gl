@@ -31,25 +31,20 @@
       "import": "./dist/api/index.js",
       "require": "./dist/api/index.cjs"
     },
-    "./experimental-controls": {
-      "types": "./dist/experimental/controls/index.d.ts",
-      "import": "./dist/experimental/controls/index.js",
-      "require": "./dist/experimental/controls/index.cjs"
-    },
-    "./experimental-materials": {
-      "types": "./dist/experimental/materials/index.d.ts",
-      "import": "./dist/experimental/materials/index.js",
-      "require": "./dist/experimental/materials/index.cjs"
+    "./controls": {
+      "types": "./dist/controls/index.d.ts",
+      "import": "./dist/controls/index.js",
+      "require": "./dist/controls/index.cjs"
     },
     "./experimental-textures": {
       "types": "./dist/experimental/textures/index.d.ts",
       "import": "./dist/experimental/textures/index.js",
       "require": "./dist/experimental/textures/index.cjs"
     },
-    "./experimental-webxr": {
-      "types": "./dist/experimental/webxr/index.d.ts",
-      "import": "./dist/experimental/webxr/index.js",
-      "require": "./dist/experimental/webxr/index.cjs"
+    "./webxr": {
+      "types": "./dist/webxr/index.d.ts",
+      "import": "./dist/webxr/index.js",
+      "require": "./dist/webxr/index.cjs"
     },
     "./physics": {
       "types": "./dist/graph/physics/index.d.ts",
@@ -81,15 +76,15 @@
       "import": "./dist/splats/index.js",
       "require": "./dist/splats/index.cjs"
     },
-    "./splat-training": {
-      "types": "./dist/splat-training/index.d.ts",
-      "import": "./dist/splat-training/index.js",
-      "require": "./dist/splat-training/index.cjs"
+    "./splats/training": {
+      "types": "./dist/splats/training/index.d.ts",
+      "import": "./dist/splats/training/index.js",
+      "require": "./dist/splats/training/index.cjs"
     },
-    "./splat-training/colmap": {
-      "types": "./dist/splat-training/colmap.d.ts",
-      "import": "./dist/splat-training/colmap.js",
-      "require": "./dist/splat-training/colmap.cjs"
+    "./splats/training/colmap": {
+      "types": "./dist/splats/training/colmap.d.ts",
+      "import": "./dist/splats/training/colmap.js",
+      "require": "./dist/splats/training/colmap.cjs"
     },
     "./text": {
       "types": "./dist/text/index.d.ts",
@@ -125,6 +120,11 @@
       "types": "./dist/lighting/index.d.ts",
       "import": "./dist/lighting/index.js",
       "require": "./dist/lighting/index.cjs"
+    },
+    "./materials": {
+      "types": "./dist/materials/index.d.ts",
+      "import": "./dist/materials/index.js",
+      "require": "./dist/materials/index.cjs"
     },
     "./scenegraph": {
       "types": "./dist/scenegraph/index.d.ts",

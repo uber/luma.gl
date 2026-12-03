@@ -42,9 +42,9 @@ describe('engine-owned orbit camera controls', () => {
     expect(implementationSource).toContain('export type OrbitControlsProps');
   });
 
-  test('keeps OrbitControls out of the experimental controls entry point', () => {
-    const experimental = readRepositoryFile('modules/engine/src/experimental/controls/index.ts');
-    expect(experimental).not.toContain('OrbitControls');
+  test('keeps OrbitControls in the rendering API', () => {
+    const controls = readRepositoryFile('modules/engine/src/controls/index.ts');
+    expect(controls).not.toContain('OrbitControls');
   });
 
   test.each(ORBIT_CONTROL_EXAMPLES)('%s imports orbit controls from the engine', examplePath => {
