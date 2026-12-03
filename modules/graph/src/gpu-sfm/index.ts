@@ -10,3 +10,5 @@ export {
   reconstructImages,
   type ImagePairMatches
 } from './multi-view';
+export {refineSparseReconstruction, type BundleAdjustmentOptions} from './bundle-adjustment';
+export {refineSparseReconstructionOnGPU} from './gpu-bundle-adjustment';

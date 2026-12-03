@@ -6,6 +6,8 @@ import {load} from '@loaders.gl/core';
 import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
+  refineSparseReconstruction,
+  refineSparseReconstructionOnGPU,
   estimateTwoViewReconstruction,
   estimateMultiViewReconstruction,
   type ImagePairMatches,
@@ -14,6 +16,7 @@ import {
 } from '@luma.gl/graph/gpu-sfm';
 import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
 import {it, expect} from 'vitest';
+import {triangulateMeasurements} from '../../src/gpu-sfm/camera-math';
 
 /** External capture URLs and ordered image IDs supplied by the benchmark operator. */
 type CaptureOptions = {
@@ -168,52 +171,99 @@ it.skipIf(!configuration)(
           truthById.get(sequence.cameras[1].imageId)!.worldToCamera
         ).translation
       );
-      const cameraErrors = sequence.cameras.map(camera => {
-        const truth = relativePose(
-          seed.worldToCamera,
-          truthById.get(camera.imageId)!.worldToCamera
-        );
-        const predicted = relativePose(sequence.cameras[0].worldToCamera, camera.worldToCamera);
-        const center = (rotation: number[], translation: number[]) =>
-          [0, 1, 2].map(
-            axis =>
-              -[0, 1, 2].reduce((sum, row) => sum + rotation[3 * row + axis] * translation[row], 0)
+      const adjustment = await refineSparseReconstructionOnGPU(device, sequence, {iterations: 8});
+      const refinedAt = performance.now();
+      const referenceAdjustment = refineSparseReconstruction(sequence, {iterations: 8});
+      const cpuElapsed = performance.now() - refinedAt;
+      const cameraErrors = (scene: typeof adjustment.reconstruction) =>
+        scene.cameras.map(camera => {
+          const truth = relativePose(
+            seed.worldToCamera,
+            truthById.get(camera.imageId)!.worldToCamera
           );
-        const expected = center(truth.rotation, truth.translation),
-          actual = center(predicted.rotation, predicted.translation);
-        return {
-          imageId: camera.imageId,
-          rotationDegrees: angle((dot(truth.rotation, predicted.rotation) - 1) / 2),
-          centerErrorInSeedBaselines: Math.hypot(
-            ...actual.map((value, index) => value - expected[index] / referenceBaseline)
-          )
-        };
-      });
-      const cameraById = new Map(sequence.cameras.map(camera => [camera.imageId, camera]));
-      const residuals = sequence.points
-        .flatMap(point =>
+          const predicted = relativePose(sequence.cameras[0].worldToCamera, camera.worldToCamera);
+          const center = (rotation: number[], translation: number[]) =>
+            [0, 1, 2].map(
+              axis =>
+                -[0, 1, 2].reduce(
+                  (sum, row) => sum + rotation[3 * row + axis] * translation[row],
+                  0
+                )
+            );
+          const expected = center(truth.rotation, truth.translation),
+            actual = center(predicted.rotation, predicted.translation);
+          return {
+            imageId: camera.imageId,
+            rotationDegrees: angle((dot(truth.rotation, predicted.rotation) - 1) / 2),
+            centerErrorInSeedBaselines: Math.hypot(
+              ...actual.map((value, index) => value - expected[index] / referenceBaseline)
+            )
+          };
+        });
+      const median = (values: number[]) =>
+        values.sort((first, second) => first - second)[Math.floor(values.length / 2)];
+      function measureResiduals(scene: typeof adjustment.reconstruction) {
+        const cameraById = new Map(scene.cameras.map(camera => [camera.imageId, camera]));
+        const fitted = scene.points.flatMap(point =>
           point.observations.map(observation => {
             const pixel = project(cameraById.get(observation.imageId)!, point.position);
             return Math.hypot(pixel[0] - observation.pixel[0], pixel[1] - observation.pixel[1]);
           })
-        )
-        .sort((first, second) => first - second);
-      expect(residuals.length).toBeGreaterThan(0);
-      expect(residuals.every(Number.isFinite)).toBe(true);
-      expect(
-        cameraErrors.every(
-          error =>
-            Number.isFinite(error.rotationDegrees) &&
-            Number.isFinite(error.centerErrorInSeedBaselines)
-        )
-      ).toBe(true);
+        );
+        // Independently triangulate reference tracks, reserving the last measurement for evaluation.
+        const reserved = new Map<number, number>();
+        let eligible = 0;
+        reference.points.forEach((point, trackIndex) => {
+          const views = point.observations.flatMap(observation => {
+            const camera = cameraById.get(observation.imageId);
+            return camera ? [{camera, pixel: observation.pixel}] : [];
+          });
+          if (views.length < 3) return;
+          eligible++;
+          const last = views.pop()!;
+          const position = triangulateMeasurements(views);
+          if (!position) return;
+          const prediction = project(last.camera, position);
+          const error = Math.hypot(prediction[0] - last.pixel[0], prediction[1] - last.pixel[1]);
+          if (Number.isFinite(error)) reserved.set(trackIndex, error);
+        });
+        return {fitted, reserved, eligible};
+      }
+      const initial = measureResiduals(sequence),
+        refined = measureResiduals(adjustment.reconstruction);
+      const common = [...initial.reserved.keys()].filter(track => refined.reserved.has(track));
+      expect(initial.fitted.length).toBeGreaterThan(0);
+      expect(initial.fitted.every(Number.isFinite)).toBe(true);
+      expect(refined.fitted.every(Number.isFinite)).toBe(true);
+      for (const error of [...cameraErrors(sequence), ...cameraErrors(adjustment.reconstruction)]) {
+        expect(Number.isFinite(error.rotationDegrees)).toBe(true);
+        expect(Number.isFinite(error.centerErrorInSeedBaselines)).toBe(true);
+      }
+      expect(common.length).toBeGreaterThan(0);
+      function summarize(errors: typeof initial) {
+        return {
+          medianFittedPixels: median(errors.fitted),
+          medianReservedPixels: median(common.map(track => errors.reserved.get(track)!)),
+          reservedObservations: common.length,
+          rejectedTracks: errors.eligible - errors.reserved.size,
+          excludedFromComparison: errors.reserved.size - common.length
+        };
+      }
       await annotate(
         JSON.stringify({
           registered: sequence.cameras.length,
           unregistered: sequence.unregisteredImageIds,
           landmarks: sequence.points.length,
-          cameraErrors,
-          medianReprojectionPixels: residuals[Math.floor(residuals.length / 2)],
+          cameraErrors: cameraErrors(sequence),
+          adjustedCameraErrors: cameraErrors(adjustment.reconstruction),
+          cpuElapsedMs: cpuElapsed,
+          cpuFinalRobustCost: referenceAdjustment.finalCost,
+          initialRobustCost: adjustment.initialCost,
+          finalRobustCost: adjustment.finalCost,
+          acceptedSteps: adjustment.acceptedSteps,
+          bundleAdjustmentElapsedMs: refinedAt - solved,
+          before: summarize(initial),
+          after: summarize(refined),
           matchingElapsedMs: matched - startedSequence,
           solveElapsedMs: solved - matched
         })
