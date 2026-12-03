@@ -9,30 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Clearcoat adds a secondary glossy layer over a base surface, useful for varnish, lacquer, and automotive paint.
 
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareClearcoat/glTF/CompareClearcoat.gltf" title="Clearcoat" embedded showStats={false} />
+<figcaption>A second highlight reveals the clear layer over the base material.</figcaption>
+</figure>
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `clearcoatFactor` | `number` | `0` | Strength of the secondary clearcoat layer, in the range 0–1. |
-| `clearcoatRoughnessFactor` | `number` | `0` | Roughness of the clearcoat layer, in the range 0–1. |
-| `clearcoatMapEnabled` | `boolean` | `false` | Enables clearcoat-strength texture sampling. |
-| `clearcoatRoughnessMapEnabled` | `boolean` | `false` | Enables clearcoat-roughness texture sampling. |
-
-### Texture bindings
-
-| Field | Model define | Description |
-| --- | --- | --- |
-| `pbr_clearcoatSampler` | `HAS_CLEARCOATMAP: true` | Texture resource for the `clearcoat` slot. |
-| `pbr_clearcoatRoughnessSampler` | `HAS_CLEARCOATROUGHNESSMAP: true` | Texture resource for the `clearcoatRoughness` slot. |
-| `pbr_clearcoatNormalSampler` | `HAS_CLEARCOATNORMALMAP: true` | Texture resource for the `clearcoatNormal` slot. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -54,8 +36,31 @@ const model = new Model(device, {
 });
 ```
 
-## glTF support
+## Parameters
 
-`KHR_materials_clearcoat` supplies layer strength, roughness, and optional layer normal textures. The stock shader adds a secondary clearcoat lobe.
+<div id="material-parameter-table">
 
-[All material properties](/docs/api-reference/engine/materials)
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `clearcoatFactor` | `0` | Strength of the secondary clearcoat layer, in the range 0–1. |
+| `clearcoatRoughnessFactor` | `0` | Roughness of the clearcoat layer, in the range 0–1. |
+| `clearcoatMapEnabled` | `false` | Enables clearcoat-strength texture sampling. |
+| `clearcoatRoughnessMapEnabled` | `false` | Enables clearcoat-roughness texture sampling. |
+
+</div>
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_clearcoatSampler` | `HAS_CLEARCOATMAP: true` | Texture resource for the `clearcoat` slot. |
+| `pbr_clearcoatRoughnessSampler` | `HAS_CLEARCOATROUGHNESSMAP: true` | Texture resource for the `clearcoatRoughness` slot. |
+| `pbr_clearcoatNormalSampler` | `HAS_CLEARCOATNORMALMAP: true` | Texture resource for the `clearcoatNormal` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- [`KHR_materials_clearcoat`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_clearcoat) supplies clearcoat strength, roughness, and an optional normal map for the coating.

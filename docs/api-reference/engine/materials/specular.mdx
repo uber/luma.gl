@@ -9,29 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
 
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareSpecular/glTF/CompareSpecular.gltf" title="Specular reflection" embedded showStats={false} />
+<figcaption>Compare the strength and tint of the highlights across the samples.</figcaption>
+</figure>
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `specularIntensityFactor` | `number` | `1` | Scales dielectric specular reflection strength. |
-| `specularColorFactor` | `Readonly<Vector3 \| NumberArray3>` | `[1, 1, 1]` | RGB tint of dielectric specular reflection. |
-| `specularIntensityMapEnabled` | `boolean` | `false` | Enables specular-intensity texture sampling. |
-| `specularColorMapEnabled` | `boolean` | `false` | Enables specular-color texture sampling. |
-
-### Texture bindings
-
-| Field | Model define | Description |
-| --- | --- | --- |
-| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Texture resource for the `specularIntensity` slot. |
-| `pbr_specularColorSampler` | `HAS_SPECULARCOLORMAP: true` | Texture resource for the `specularColor` slot. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -53,8 +36,30 @@ const model = new Model(device, {
 });
 ```
 
-## glTF support
+## Parameters
 
-`KHR_materials_specular` supplies intensity and color factors plus optional maps. These are distinct from the unsupported legacy specular-glossiness workflow.
+<div id="material-parameter-table">
 
-[All material properties](/docs/api-reference/engine/materials)
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `specularIntensityFactor` | `1` | Scales dielectric specular reflection strength. |
+| `specularColorFactor` | `[1, 1, 1]` | RGB tint of dielectric specular reflection. |
+| `specularIntensityMapEnabled` | `false` | Enables specular-intensity texture sampling. |
+| `specularColorMapEnabled` | `false` | Enables specular-color texture sampling. |
+
+</div>
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Texture resource for the `specularIntensity` slot. |
+| `pbr_specularColorSampler` | `HAS_SPECULARCOLORMAP: true` | Texture resource for the `specularColor` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- [`KHR_materials_specular`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_specular) supplies the intensity and color factors and their optional textures.

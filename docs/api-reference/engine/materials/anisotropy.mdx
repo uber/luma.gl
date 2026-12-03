@@ -9,28 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Anisotropic reflection stretches highlights along a surface direction, useful for brushed metal and directional surface finishes.
 
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareAnisotropy/glTF/CompareAnisotropy.gltf" title="Anisotropy" embedded showStats={false} />
+<figcaption>The stretched highlights follow the brushing direction.</figcaption>
+</figure>
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `anisotropyStrength` | `number` | `0` | Strength of directional reflection, in the range 0–1. |
-| `anisotropyRotation` | `number` | `0` | Rotation of the anisotropy direction in radians. |
-| `anisotropyDirection` | `Readonly<Vector2 \| NumberArray2>` | `[1, 0]` | Two-component direction in the surface tangent frame. |
-| `anisotropyMapEnabled` | `boolean` | `false` | Enables anisotropy texture sampling. |
-
-### Texture bindings
-
-| Field | Model define | Description |
-| --- | --- | --- |
-| `pbr_anisotropySampler` | `HAS_ANISOTROPYMAP: true` | Texture resource for the `anisotropy` slot. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -54,8 +38,29 @@ const model = new Model(device, {
 
 The shared shader approximates directional highlights and image-based lighting response; results depend on the surface tangent frame.
 
-## glTF support
+## Parameters
 
-`KHR_materials_anisotropy` supplies strength, rotation, and an optional direction map.
+<div id="material-parameter-table">
 
-[All material properties](/docs/api-reference/engine/materials)
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `anisotropyStrength` | `0` | Strength of directional reflection, in the range 0–1. |
+| `anisotropyRotation` | `0` | Rotation of the anisotropy direction in radians. |
+| `anisotropyDirection` | `[1, 0]` | Two-component direction in the surface tangent frame. |
+| `anisotropyMapEnabled` | `false` | Enables anisotropy texture sampling. |
+
+</div>
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_anisotropySampler` | `HAS_ANISOTROPYMAP: true` | Texture resource for the `anisotropy` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- [`KHR_materials_anisotropy`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_anisotropy) supplies strength, rotation, and an optional direction map.

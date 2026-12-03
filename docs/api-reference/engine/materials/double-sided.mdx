@@ -9,20 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Double-sided materials render both faces of thin surfaces and orient their shading normals for the visible face.
 
-**TwoSidedPlane** shows a textured sheet from both sides; **AlphaBlendModeTest** includes double-sided transparent geometry.
-
+<figure className="material-example">
 <GLTFModelExample models={["TwoSidedPlane", "AlphaBlendModeTest"]} title="Double-sided surfaces" embedded showStats={false} />
+<figcaption>Orbit the sheet to see the texture from both sides.</figcaption>
+</figure>
 
-## Model settings
-
-| Setting | Type | Default | Description |
-| --- | --- | --- | --- |
-| `defines.DOUBLE_SIDED` | `boolean` | `false` | Enables back-face normal correction in the PBR shader. |
-| `parameters.cullMode` | `'none' \| 'front' \| 'back'` | `'none'` | Device render-state default; the glTF importer explicitly chooses `'back'` for single-sided materials. |
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -46,11 +38,19 @@ const model = new Model(device, {
 
 Disabling culling keeps back faces visible. `DOUBLE_SIDED` also flips back-facing shading normals; use both settings together. This does not add thickness to the mesh.
 
-## glTF support
+## Parameters
 
-Core glTF `material.doubleSided` defaults to `false`. The material parser maps `true` to `cullMode: 'none'` and `DOUBLE_SIDED: true`. It can be combined with opaque, masked, or blended materials without an extension.
+<div id="material-parameter-table">
 
-See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
-[extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `defines.DOUBLE_SIDED` | `false` | Enables back-face normal correction in the PBR shader. |
+| `parameters.cullMode` | `'none'` | Device render-state default; the glTF importer explicitly chooses `'back'` for single-sided materials. Values: `'none' \| 'front' \| 'back'`. |
 
-[All material properties](/docs/api-reference/engine/materials)
+</div>
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- Core glTF `material.doubleSided` defaults to `false`. The importer maps `true` to `cullMode: 'none'` and `DOUBLE_SIDED: true`.

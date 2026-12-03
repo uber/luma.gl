@@ -9,7 +9,10 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Unlit surfaces preserve their surface color without evaluating scene lighting, useful for signs, diagrams, and baked artwork.
 
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/UnlitTest/glTF/UnlitTest.gltf" title="Unlit surfaces" embedded showStats={false} />
+<figcaption>The unlit surfaces retain their base color as you orbit the scene.</figcaption>
+</figure>
 
 ## Always-unlit shaders
 
@@ -19,23 +22,7 @@ For raster imagery and custom shaders that never need lighting, use
 uniforms. Texture sampling remains application-owned. The existing PBR unlit path
 below retains its material schema and texture processing for imported assets.
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `unlit` | `boolean` | `false` | Bypasses the lighting response while retaining the material surface color. |
-| `baseColorFactor` | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled. |
-| `baseColorMapEnabled` | `boolean` | `false` | Enables base-color texture sampling. |
-
-### Texture bindings
-
-| Field | Model define | Description |
-| --- | --- | --- |
-| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | Texture resource for the `baseColor` slot. |
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
@@ -50,8 +37,26 @@ const material: PBRMaterial = createPBRMaterial(device, {
 // Pass material to a compatible Model through its material prop.
 ```
 
-## glTF support
+## Parameters
 
-`KHR_materials_unlit` selects unlit shading on imported materials. It does not require a separate engine material family.
+<div id="material-parameter-table">
 
-[All material properties](/docs/api-reference/engine/materials)
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `unlit` | `false` | Bypasses the lighting response while retaining the material surface color. |
+| `baseColorFactor` | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled. |
+| `baseColorMapEnabled` | `false` | Enables base-color texture sampling. |
+
+</div>
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | Texture resource for the `baseColor` slot. |
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- [`KHR_materials_unlit`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_unlit) selects unlit shading on imported materials.

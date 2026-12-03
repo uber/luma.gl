@@ -1462,6 +1462,40 @@ main .container {
   width: 34%;
 }
 
+.markdown .material-example {
+  margin: 1.5rem 0;
+}
+
+.markdown .material-example figcaption {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.markdown #material-parameter-table > .docs-markdown-table {
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Let default values determine their column width in material parameter tables. */
+.markdown #material-parameter-table > .docs-markdown-table table {
+  display: table !important;
+  margin: 0 !important;
+  table-layout: auto;
+}
+
+.markdown #material-parameter-table > .docs-markdown-table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+.markdown #material-parameter-table > .docs-markdown-table :is(th, td):nth-last-child(2) {
+  width: 1%;
+  white-space: nowrap;
+}
+
 html[data-theme="dark"] .markdown .docs-markdown-table__table td code,
 html[data-theme="dark"] .markdown .docs-markdown-table__table th code {
   color: rgba(226, 232, 240, 0.92);

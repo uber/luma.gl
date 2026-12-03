@@ -8,7 +8,12 @@ irradiance to light the surface. Baking moves the cost of computing that light
 out of the rendering loop. The map can contain direct shadows, sky lighting,
 and color reflected from nearby surfaces.
 
-## Bake and reload a scene
+<figure className="material-example">
+<GLTFFeatureExample feature="lightmap" embedded showStats={false} />
+<figcaption>The Cornell box uses a baked lightmap for the color reflected onto its walls.</figcaption>
+</figure>
+
+## Configuration
 
 1. Open [Lightmap Baking](/examples/api/lightmap-baking) on WebGPU. Select
    **Cornell Box (glTF) · Preview** for a quick bake or **High quality** for a
@@ -21,11 +26,8 @@ and color reflected from nearby surfaces.
 
 Bake static geometry and lighting that can stay fixed between frames. If
 you move an occluder or change a baked light, rebake the affected scene.
-Existing glTF assets can also carry authored lightmaps. The
-[glTF lightmap reference](/docs/api-reference/gltf/gltf-lightmap) describes the
-draft extension and supported bindings.
 
-## Choose bake settings
+### Bake settings
 
 - **Atlas resolution and texel density** control spatial detail. Increase
   them when a shadow or narrow surface spans too few texels.
@@ -38,26 +40,25 @@ draft extension and supported bindings.
 For code, see [Progressive lightmap baking](/docs/api-reference/engine/lighting/lightmap-baker)
 for atlas preparation, accumulation, resource ownership and HDR readback.
 
-## Example
+## Parameters
 
-<GLTFFeatureExample feature="lightmap" embedded showStats={false} />
+<div id="material-parameter-table">
 
-The authored Lightmapped Cornell Box demonstrates the existing material path. The example's
-Attributions tab identifies its source; the importer preserves the source material and UV data.
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `pbr_lightmapSampler` | Required | Baked linear RGB irradiance. |
+| `lightmapIntensity` | `1` | Nonnegative irradiance multiplier. |
+| `lightmapMapEnabled` | `false` | Indicates a bound lightmap. |
+| `lightmapUVSet` | `0` | Lightmap UV set. |
+| `lightmapUVTransform` | Identity matrix | Transform for lightmap UVs. |
+| `HAS_LIGHTMAP` | `false` | Compiles lightmap sampling into the shader. |
 
-## Material parameters
-
-`lightmapIntensity` is a nonnegative multiplier with a default of `1`. The linear RGB lightmap
-is supplied through `pbr_lightmapSampler`. Set `HAS_LIGHTMAP: true` on the compatible model and
-set `lightmapMapEnabled: true`, and provide `lightmapUVSet` and `lightmapUVTransform`. A material factor alone does not bind a texture.
+</div>
 
 The lightmap supplies precomputed illumination; it does not create dynamic shadows or update
 when lights or geometry move. Keep the bake's lighting assumptions consistent with additional
 scene lights to avoid counting the same illumination twice.
 
-See [texture coordinates and transforms](./texture-coordinates.mdx),
-[environment lighting](/docs/api-reference/anari/pbr-environment), and
-[glTF lightmap conversion](/docs/api-reference/gltf/gltf-lightmap) for source mapping and support limits.
 
 ## Indirect convergence measurements
 
@@ -87,3 +88,7 @@ LUMA_TEST_BROWSER_BENCHMARKS=true yarn exec vitest run --project headless indire
 
 Checkpoint times include GPU completion and readback. They are useful for
 comparisons on one device and do not predict full-scene bake time.
+
+## Remarks
+
+- The draft [`KHR_lightmap`](/docs/api-reference/gltf/gltf-lightmap) extension supplies baked lighting and lightmap UVs.
