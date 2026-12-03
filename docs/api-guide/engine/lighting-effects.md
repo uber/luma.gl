@@ -143,7 +143,7 @@ visibility passes intentionally contain no stale history.
 
 ## API references
 
-- [PBR materials](../../api-reference/engine/materials/pbr-material.md) and [models](../../api-reference/engine/lighting/pbr-model.md).
+- [PBR materials](../../api-reference/engine/materials/pbr-material.mdx) and [models](../../api-reference/engine/lighting/pbr-model.md).
 - [Prefiltered environments](../../api-reference/engine/lighting/prefiltered-environment.md).
 - [Camera surface prepass](../../api-reference/engine/lighting/pbr-surface-pass.md).
 - [PBR shadow receiving](../../api-reference/engine/lighting/pbr-shadows.md) and [contact shadows](../../api-reference/engine/lighting/contact-shadows.md).

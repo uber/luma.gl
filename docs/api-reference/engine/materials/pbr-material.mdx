@@ -1,9 +1,18 @@
+import {GLTFModelExample} from '@site/src/examples';
+
 # PBR Materials
 
 The optional `@luma.gl/engine/materials` entry point creates reusable physically based
 materials using the canonical `pbrMaterial` shader module. A `PBRMaterial` is a typed
 `Material`, with material resources in binding group 3. Shader equations remain in
 `@luma.gl/shaders`.
+
+<figure className="material-example">
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/DamagedHelmet/glTF/DamagedHelmet.gltf" title="PBR materials" embedded showStats={false} />
+<figcaption>Compare the exposed metal and painted surfaces of the helmet.</figcaption>
+</figure>
+
+The metallic-roughness model combines [base color](./base-color.mdx), [roughness](./roughness.mdx), and [metallic](./metallic.mdx). In glTF’s packed texture, green stores roughness and blue stores metallic.
 
 ```typescript
 import {createPBRMaterial, createPBRMaterialFactory} from '@luma.gl/engine/materials';
