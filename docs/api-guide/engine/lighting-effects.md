@@ -161,7 +161,7 @@ avoid counting them twice. Baking does not replace dynamic-object lighting or sc
 The [Lightmap Baking example](/examples/api/lightmap-baking) combines shadowed
 punctual lights and directional samples from `sampleLightmapEnvironment`. On
 WebGPU it also traces two diffuse bounces for indirect color bleed. The
-[lightmaps guide](./features/lightmaps.mdx) walks through baking a glTF scene
+[lightmaps guide](../../api-reference/engine/materials/lightmaps.mdx) walks through baking a glTF scene
 and reloading its HDR result.
 
 Use `readLightmapData` and `encodeLightmapData` for explicit HDR export; reload with

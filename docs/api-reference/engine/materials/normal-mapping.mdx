@@ -56,7 +56,7 @@ const model = new Model(device, {
 });
 ```
 
-This constant normal illustrates texture binding. Replace it with a linear tangent-space normal map for a detailed surface. The model needs UVs and a compatible tangent basis; the glTF importer can use authored tangents. See [normal and bump mapping](/docs/api-guide/engine/features/surface-detail) for height-derived perturbations.
+This constant normal illustrates texture binding. Replace it with a linear tangent-space normal map for a detailed surface. The model needs UVs and a compatible tangent basis; the glTF importer can use authored tangents. See [normal and bump mapping](/docs/api-reference/engine/materials/surface-detail) for height-derived perturbations.
 
 ## glTF support
 
@@ -65,4 +65,4 @@ Core glTF `normalTexture` supplies linear tangent-space normal data. Its `scale`
 See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
 [extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
 
-[All engine features](/docs/api-guide/engine/features)
+[All material properties](/docs/api-reference/engine/materials)

@@ -372,7 +372,7 @@ async function isServerReady() {
 
 /** Inline material previews yield touch gestures to the article until explicitly expanded. */
 async function checkEmbeddedTouchPreview(page, browserName) {
-  await page.goto(`${baseUrl}/docs/api-guide/engine/features/specular`, {waitUntil: 'domcontentloaded'});
+  await page.goto(`${baseUrl}/docs/api-reference/engine/materials/specular`, {waitUntil: 'domcontentloaded'});
   const example = page.locator('[data-luma-embedded-example]').first();
   const canvas = example.locator('[data-luma-example-canvas-host] > canvas');
   await canvas.waitFor();

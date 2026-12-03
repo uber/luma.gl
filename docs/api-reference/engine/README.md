@@ -21,6 +21,8 @@ Core resources, pipelines, bindings, and draw calls while tracking redraw needs.
 Import the rendering API from [`@luma.gl/engine/api`](./entry-points/api.md) and scene nodes and controllers from [`@luma.gl/engine/scenegraph`](./entry-points/scenegraph.md).
 The [generated Engine reference](/docs/api-reference/generated/engine) lists the exports from both entry points with links to their source.
 
+Explore the [Materials reference](./materials/README.md) for surface properties and inline examples.
+
 ## Feature card
 
 <FoundationFeatureCard module="engine" />

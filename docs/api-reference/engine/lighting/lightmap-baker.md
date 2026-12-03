@@ -122,7 +122,7 @@ by tightly packed little-endian float32 RGBA. Rows follow increasing texture V, 
 It is a luma-specific transport format, not an EXR or Radiance HDR image. Geometry, chart transforms,
 scene identity and bake settings remain application metadata; reloading requires matching UVs.
 
-Start with the [lightmaps guide](/docs/api-guide/engine/features/lightmaps)
+Start with the [lightmaps guide](/docs/api-reference/engine/materials/lightmaps)
 for a bake-and-reload walkthrough and quality settings.
 
 ## Preparing atlas UVs

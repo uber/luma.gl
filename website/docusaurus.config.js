@@ -277,6 +277,10 @@ const config = getDocusaurusConfig({
           }
         ],
         createRedirects(existingPath) {
+          const materialPath = existingPath.replace(/\/$/, '');
+          if (materialPath.startsWith('/docs/api-reference/engine/materials/')) {
+            return [materialPath.replace('/api-reference/engine/materials/', '/api-guide/engine/features/')];
+          }
           if (existingPath.startsWith('/docs/api-reference/effects/passes/')) {
             return ['shaders', 'shadertools'].map(packageName =>
               existingPath.replace('effects/passes', packageName + '/shader-passes')

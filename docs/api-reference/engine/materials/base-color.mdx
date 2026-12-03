@@ -51,9 +51,9 @@ const model = new Model(device, {
 
 ## glTF support
 
-Core glTF `pbrMetallicRoughness.baseColorFactor` and `baseColorTexture` map directly to these inputs. Base-color texture RGB is decoded from sRGB; alpha is linear. `COLOR_0` multiplies the factor and texture. No material extension is required. See [opacity and cutouts](/docs/api-guide/engine/features/opacity) for alpha handling.
+Core glTF `pbrMetallicRoughness.baseColorFactor` and `baseColorTexture` map directly to these inputs. Base-color texture RGB is decoded from sRGB; alpha is linear. `COLOR_0` multiplies the factor and texture. No material extension is required. See [opacity and cutouts](/docs/api-reference/engine/materials/opacity) for alpha handling.
 
 See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
 [extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
 
-[All engine features](/docs/api-guide/engine/features)
+[All material properties](/docs/api-reference/engine/materials)
