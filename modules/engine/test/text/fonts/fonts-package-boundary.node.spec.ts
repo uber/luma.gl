@@ -61,9 +61,9 @@ describe('@luma.gl/engine/text/fonts package boundary', () => {
     expect('helvetiker' in textModule, 'bundled font data stays off the text root').toBe(false);
   });
 
-  test('bundles without luma.gl, loaders.gl, or GPU implementation modules', async () => {
+  test.each(['text/index', 'text/fonts/index'])('%s bundles without a GPU runtime', async entry => {
     const buildResult = await esbuild.build({
-      entryPoints: [resolve('modules/engine/src/text/fonts/index.ts')],
+      entryPoints: [resolve(`modules/engine/src/${entry}.ts`)],
       bundle: true,
       format: 'esm',
       logLevel: 'silent',
@@ -77,7 +77,12 @@ describe('@luma.gl/engine/text/fonts package boundary', () => {
       input =>
         /node_modules\/@(?:luma|loaders)\.gl\//.test(input) ||
         (/modules\/(?:core|engine|experimental|gpgpu)\//.test(input) &&
-          !input.startsWith('modules/engine/src/text/fonts/'))
+          !input.startsWith('modules/engine/src/text/fonts/') &&
+          ![
+            'modules/engine/src/text/index.ts',
+            'modules/engine/src/text/text-2d/model-utils/text-code-point-source.ts',
+            'modules/engine/src/text/text-2d/model-utils/text-layout.ts'
+          ].includes(input))
     );
     const bundledPackages = bundledInputs
       .filter(input => input.includes('node_modules/'))

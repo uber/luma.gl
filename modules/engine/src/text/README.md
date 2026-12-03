@@ -1,7 +1,6 @@
 # @luma.gl/engine/text
 
-Experimental 2D text utilities for luma.gl. CPU-side font preparation is isolated in the
-`@luma.gl/engine/text/fonts` subpath, while rendering APIs live on `@luma.gl/engine/text`. These subpaths contain:
+Import CPU-side font preparation and layout from `@luma.gl/engine/text` and GPU rendering from `@luma.gl/engine/text/2d`. These subpaths contain:
 
 - `FontAtlas`, the normalized glyph metrics, image pages, and sampling settings used by
   atlas-backed text.
@@ -16,11 +15,8 @@ Experimental 2D text utilities for luma.gl. CPU-side font preparation is isolate
 import * as arrow from 'apache-arrow';
 import {makeGPUTextDataFromArrow, convertArrowTextToAttribute} from '@luma.gl/engine/arrow';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
-import {
-  GPUTextResources,
-  TextRenderer
-} from '@luma.gl/engine/text';
-import {buildSdfFontAtlas} from '@luma.gl/engine/text/fonts';
+import {GPUTextResources, TextRenderer} from '@luma.gl/engine/text/2d';
+import {buildSdfFontAtlas} from '@luma.gl/engine/text';
 
 const sourceVectors = {
   positions: makeArrowFixedSizeListVector(
@@ -82,9 +78,9 @@ render batch counts, preparation time, retained bytes, and transient compute-inp
 exposing implementation buffers.
 
 Atlas-backed text consumes the common `FontAtlas` format. Import CPU-side atlas preparation from
-`@luma.gl/engine/text/fonts`: build generated browser-font atlases with `buildBitmapFontAtlas()` or
+`@luma.gl/engine/text`: build generated browser-font atlases with `buildBitmapFontAtlas()` or
 `buildSdfFontAtlas()`, and build or load BMFont JSON MSDF atlases with `buildMsdfFontAtlas()` or
-`loadMsdfFontAtlas()`. These APIs remain re-exported from `@luma.gl/engine/text` for compatibility.
+`loadMsdfFontAtlas()`.
 
 Text input vector support:
 

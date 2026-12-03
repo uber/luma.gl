@@ -91,6 +91,11 @@
       "import": "./dist/text/index.js",
       "require": "./dist/text/index.cjs"
     },
+    "./text/2d": {
+      "types": "./dist/text/2d.d.ts",
+      "import": "./dist/text/2d.js",
+      "require": "./dist/text/2d.cjs"
+    },
     "./text/fonts": {
       "types": "./dist/text/fonts/index.d.ts",
       "import": "./dist/text/fonts/index.js",

@@ -11,10 +11,10 @@ import {
   buildGlyphFontAtlas,
   GlyphRangeLoader,
   buildSdfFontAtlas,
-  helvetiker,
   loadMsdfFontAtlas,
   type FontAtlas
-} from '@luma.gl/engine/text/fonts';
+} from '@luma.gl/engine/text';
+import {helvetiker} from '@luma.gl/engine/text/fonts';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   ExamplePanelManager,

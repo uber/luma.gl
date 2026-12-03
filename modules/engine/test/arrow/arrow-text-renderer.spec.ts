@@ -23,12 +23,8 @@ import {
 import {getArrowVectorByteLength, makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import type {RenderPass} from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine/api';
-import {
-  buildBitmapFontAtlas,
-  GPUTextResources,
-  TextRenderer,
-  type GPUTextData
-} from '@luma.gl/engine/text';
+import {buildBitmapFontAtlas} from '@luma.gl/engine/text';
+import {GPUTextResources, TextRenderer, type GPUTextData} from '@luma.gl/engine/text/2d';
 import {
   TextAttributeModel,
   TextDictionaryModel,

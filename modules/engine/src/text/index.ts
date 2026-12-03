@@ -2,44 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+export * from './fonts/font-utils';
+export type {TextGlyphLayout} from './text-2d/model-utils/gpu-text-types';
+export {createTextCodePointSource} from './text-2d/model-utils/text-code-point-source';
 export {
-  type FontAtlas,
-  type GPUTextData,
-  type GPUTextStats,
-  type GPUTextStrategy,
-  GPUTextResources,
-  type GPUTextResourcesProps,
-  TextRenderer,
-  type TextRendererProps,
-  measureFontAtlasText,
-  type FontAtlasTextMetrics,
-  type FontAtlasTextMetricsOptions,
-  buildBitmapFontAtlas,
-  type BitmapFontAtlasSettings,
-  buildSdfFontAtlas,
-  type SdfFontAtlasSettings,
-  buildMsdfFontAtlas,
-  loadMsdfFontAtlas,
-  type BmFontMsdfCharacter,
-  type BmFontMsdfData,
-  type BmFontMsdfKerning,
-  buildMapping,
-  getCharacterAtlasPage,
-  getCharacterLayoutOffset,
-  getTextKerningOffset,
-  nextPowOfTwo,
-  type Character,
-  type CharacterMapping,
-  type TextKerning,
-  type TextGlyphLayout,
-  createTextCodePointSource,
   buildTextGlyphLayout,
   type TextCodePointSource,
-  type TextLayoutOptions,
-  parseGlyphRange,
-  type Glyph,
-  GlyphRangeLoader,
-  type GlyphRangeLoaderOptions,
-  buildGlyphFontAtlas,
-  createGlyphFontRenderer
-} from './text-2d/index';
+  type TextLayoutOptions
+} from './text-2d/model-utils/text-layout';

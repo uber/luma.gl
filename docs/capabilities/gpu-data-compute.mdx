@@ -51,8 +51,8 @@ See [GPU table structure and lifecycle](/docs/api-reference/experimental/gpu-tab
 | Source-row picking | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/arrow` | Map visible geometry and labels back to their original Arrow rows. |
 | GeoArrow tessellation | Experimental | WebGPU + WebGL2 | `@math.gl/geometry/arrow` with `@luma.gl/graph/arrow` adaptation | Handle supported mixed geometry, polygon holes, coordinate layouts, and renderer color expansion. |
 | deck.gl Arrow layers | Experimental | WebGPU + WebGL2 | `@deck.gl-community/arrow-layers` | Connect Arrow-backed paths, polygons, and text to compatible visualization layers. |
-| Text and glyph atlases | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/text` | Render bitmap, SDF, or MSDF glyphs with supported Unicode layout, kerning, and clipping. |
-| Dictionary-compressed labels | Experimental | WebGPU | `@luma.gl/engine/text` | Reuse repeated label values through WebGPU storage-based text strategies. |
+| Text and glyph atlases | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/text/2d` | Render bitmap, SDF, or MSDF glyphs with supported Unicode layout, kerning, and clipping. |
+| Dictionary-compressed labels | Experimental | WebGPU | `@luma.gl/engine/text/2d` | Reuse repeated label values through WebGPU storage-based text strategies. |
 | Animated path visualization | Experimental | WebGPU | Engine | Render GPU-resident trips and variable-length paths through storage-backed models. |
 
 See [supported Arrow types and representations](/docs/api-reference/arrow).

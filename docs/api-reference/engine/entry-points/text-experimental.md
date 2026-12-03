@@ -6,6 +6,6 @@ Use this entry point to integrate a custom renderer or benchmark a specific text
 - GPU data and compute helpers prepare glyph buffers, expand UTF-8 or dictionary-encoded text, and dispatch expansion on the GPU.
 - Input schemas, batch accessors, vertex layouts, and GLSL/WGSL shader helpers support custom draw and picking passes.
 
-For ordinary text rendering, use `TextRenderer` from [the general text entry point](../text/README.md).
+For ordinary text rendering, use `TextRenderer` from [`@luma.gl/engine/text/2d`](../text/README.md).
 
 See the [package reference](../README.md) for related APIs.
