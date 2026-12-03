@@ -1,6 +1,6 @@
 # @luma.gl/engine/materials
 
-`MaterialFactory` defines a binding schema and creates `Material` instances that models can share.
+[`MaterialFactory`](/docs/api-reference/generated/engine/materials/classes/MaterialFactory) defines a binding schema and creates [`Material`](/docs/api-reference/generated/engine/materials/classes/Material) instances that models can share.
 
 Explore each PBR material property with an inline example, its parameters, and texture bindings.
 Create materials with `createPBRMaterial` from `@luma.gl/engine/materials`. See [PBR materials](./pbr-material.md) for factory options and resource ownership.

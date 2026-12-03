@@ -462,7 +462,11 @@ module.exports = {
       {
         id: 'engine-api-reference',
         name: '@luma.gl/engine generated API',
-        entryPoints: ['../modules/engine/src/api/index.ts', '../modules/engine/src/scenegraph/index.ts'],
+        entryPoints: [
+          '../modules/engine/src/api/index.ts',
+          '../modules/engine/src/materials/index.ts',
+          '../modules/engine/src/scenegraph/index.ts'
+        ],
         tsconfig: '../modules/engine/tsconfig.json',
         out: '../docs/api-reference/generated/engine',
         docsPath: '../docs',
