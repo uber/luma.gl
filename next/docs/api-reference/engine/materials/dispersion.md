@@ -14,6 +14,8 @@ CompareDispersion (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-
 
 InfoSource
 
+[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareDispersion%2FglTF%2FCompareDispersion.gltf)
+
 Mobile
 
 ```

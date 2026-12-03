@@ -2,12 +2,6 @@
 
 Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
 
-Sample model
-
-<!-- -->
-
-CompareBaseColor (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareBaseColor/glTF/CompareBaseColor.gltf)
-
 ### Base color
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
@@ -28,7 +22,7 @@ s
 
 Scroll to move the page
 
-Compare the base color supplied by a factor, a texture, and vertex colors.
+The spheres share the same geometry, roughness, and lighting. Only their base color changes.
 
 ## Configuration[​](#configuration "Direct link to Configuration")
 

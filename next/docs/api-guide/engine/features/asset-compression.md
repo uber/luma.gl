@@ -8,6 +8,8 @@ Compressed geometry and textures reduce asset transfer size and can reduce GPU t
 
 InfoSource
 
+[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FABeautifulGame%2FglTF-Binary-KTX-ETC1S-Draco%2FABeautifulGame.glb)
+
 Mobile
 
 ```

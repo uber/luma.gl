@@ -8,6 +8,8 @@ Thin-wall scattering divides transmitted light between specular transmission and
 
 InfoSource
 
+[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F24871201ac46cf1c23882eda4562bfb993b88ff0%2FModels%2FScatterStrengthThin-Walled%2FglTF%2FScatterStrengthThinWalled.gltf)
+
 Mobile quality
 
 ```

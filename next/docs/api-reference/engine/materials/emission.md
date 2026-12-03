@@ -6,13 +6,15 @@ Sample model
 
 <!-- -->
 
-BoomBox (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/BoomBox/glTF/BoomBox.gltf)
+CompareEmissiveStrength (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareEmissiveStrength/glTF/CompareEmissiveStrength.gltf)
 
 ### Emissive surfaces
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
 InfoSource
+
+[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareEmissiveStrength%2FglTF%2FCompareEmissiveStrength.gltf)
 
 Mobile
 
@@ -28,7 +30,7 @@ s
 
 Scroll to move the page
 
-Look for the emissive details on the boom box and helmet.
+Compare emission levels across the row, or select the boom box or helmet to see an emissive texture.
 
 ## Configuration[​](#configuration "Direct link to Configuration")
 
@@ -54,8 +56,6 @@ const material: PBRMaterial = createPBRMaterial(device, {
 // Pass material to a compatible Model through its material prop.
 ```
 
-See [emissive strength](https://luma.gl/next/docs/api-reference/engine/materials/emissive-strength.md) for HDR extension comparison samples.
-
 Emission alone does not create a scene light or illuminate nearby geometry. Bloom is a separate rendering effect.
 
 ## Parameters[​](#parameters "Direct link to Parameters")
@@ -68,12 +68,12 @@ Emission alone does not create a scene light or illuminate nearby geometry. Bloo
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-| Field                 | Model define            | Description                               |
-| --------------------- | ----------------------- | ----------------------------------------- |
-| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | Texture resource for the `emissive` slot. |
+| Field                 | Model define            | Description                                                           |
+| --------------------- | ----------------------- | --------------------------------------------------------------------- |
+| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | sRGB emissive texture, multiplied by the emissive color and strength. |
 
 See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
 
 ## Remarks[​](#remarks "Direct link to Remarks")
 
-* Core glTF supplies emissive color and texture. [`KHR_materials_emissive_strength`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_emissive_strength) scales emission beyond the core range.
+* Core glTF supplies emissive color and texture. [`KHR_materials_emissive_strength`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_emissive_strength) adds the strength multiplier. Tone mapping and display brightness affect how HDR emission appears.
