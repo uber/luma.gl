@@ -1,7 +1,8 @@
 # Spike: GPU double-single transverse Mercator / UTM preprojection
 
-Not for merge. Findings, tables and a design sketch: `~/dev/visgl/research/gpu-projection/notes.md`
-on spiral (copy in the spike report).
+Research only. Not for merge. The pull request description has the findings, the accuracy and
+speed tables, and a design sketch. It is reference for the GPU projection item of
+visgl/deck.gl#10739.
 
 - `src/transverse-mercator-reference.ts`: binary64 Krüger series (Karney 2011).
 - `src/double-single.ts`: f32 error-free transformations emulated with `Math.fround`.
@@ -16,7 +17,7 @@ on spiral (copy in the spike report).
 - `scripts/analyze-accuracy.ts`: emulator accuracy, ablation and CPU timings.
 
 ```sh
-~/spikes/mamba/envs/cugeo/bin/python -I scripts/make-reference.py data 1000000
+python3 -I scripts/make-reference.py data 1000000            # needs pyproj (PROJ 9.9.0 was used)
 node scripts/analyze-accuracy.ts data
 node scripts/run-browser-benchmark.mjs webgpu,webgl2 5            # data/browser.json, data/self-test.json
 node scripts/run-browser-benchmark.mjs webgpu,webgl2 5 unfenced   # same kernel without fences
