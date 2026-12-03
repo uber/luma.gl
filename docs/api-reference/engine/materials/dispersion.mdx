@@ -9,26 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
 
-**CompareDispersion** compares authored dispersion settings; **DispersionTest** and **DragonDispersion** provide additional refractive assets.
-
+<figure className="material-example">
 <GLTFModelExample models={["CompareDispersion", "DispersionTest", "DragonDispersion"]} title="Dispersion" embedded showStats={false} />
+<figcaption>Look through the glass at a high-contrast edge to see the colors separate.</figcaption>
+</figure>
 
-Look through the glass at a high-contrast edge. Dispersion samples the opaque background at different positions for red, green, and blue.
-
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dispersion` | `number` | `0` | Chromatic spread, expressed as 20 divided by the Abbe number; 0 disables it. |
-| `transmissionFactor` | `number` | `0` | Transmitted light fraction; dispersion requires transmission. |
-| `ior` | `number` | `1.5` | Base dielectric index of refraction. |
-
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -54,11 +40,23 @@ const model = new Model(device, {
 
 The inline viewer supplies the opaque scene-color texture used by the shader. See [transmission](./transmission.mdx) and [volume absorption](./volume.mdx).
 
-## glTF support
+## Parameters
 
-`KHR_materials_dispersion.dispersion` maps to the shared dispersion scalar. The extension is used with `KHR_materials_transmission`, and commonly `KHR_materials_volume` and `KHR_materials_ior`. This property has no texture slot.
+<div id="material-parameter-table">
 
-See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
-[extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `dispersion` | `0` | Chromatic spread, expressed as 20 divided by the Abbe number; 0 disables it. |
+| `transmissionFactor` | `0` | Transmitted light fraction; dispersion requires transmission. |
+| `ior` | `1.5` | Base dielectric index of refraction. |
 
-[All material properties](/docs/api-reference/engine/materials)
+</div>
+
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- [`KHR_materials_dispersion`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_dispersion) supplies the `dispersion` scalar for transmissive materials.

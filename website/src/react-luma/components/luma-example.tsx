@@ -451,7 +451,7 @@ export const ExamplePage: FC<ExamplePageProps> = (props: ExamplePageProps) => {
       )}
       {props.embedded && !isImmersive ? (
         <div className="docs-embedded-example-interaction-hint" aria-hidden="true">
-          Scroll page · Ctrl/⌘ + scroll to interact
+          Scroll to move the page
         </div>
       ) : null}
       {runtimeEnvironment.handheld ? (

@@ -1520,7 +1520,6 @@
           "api-reference/engine/materials/sheen",
           "api-reference/engine/materials/iridescence",
           "api-reference/engine/materials/anisotropy",
-          "api-reference/engine/materials/surface-detail",
           "api-reference/engine/materials/normal-mapping",
           "api-reference/engine/materials/bump-mapping",
           "api-reference/engine/materials/diffuse-transmission",

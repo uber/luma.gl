@@ -4,11 +4,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Metallic controls the transition between a dielectric surface, such as plastic, and a conductor, such as bare metal.
 
-## Example
-
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/MetalRoughSpheres/glTF/MetalRoughSpheres.gltf" title="Metallic" embedded showStats={false} />
+<figcaption>Compare the color of the reflections on the metallic and dielectric spheres.</figcaption>
+</figure>
 
-## Configure the material
+## Configuration
 
 The following fields update an existing PBR material; see [Materials guide](/docs/api-guide/engine/materials).
 
@@ -20,18 +21,17 @@ material.setProps({
 });
 ```
 
-## Parameters and textures
+## Parameters
 
-`metallicRoughnessValues` stores `[metallic, roughness]`, both defaulting to `1`. Metallic ranges from `0` for dielectrics to `1` for conductors and is multiplied by the blue channel of the linear metallic-roughness texture. Metals have no ordinary diffuse lobe; their base color controls specular reflection. Intermediate values are useful at boundaries in a texture.
+<div id="material-parameter-table">
 
-## Model integration
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `metallicRoughnessValues` | `[1, 1]` | First component sets metallic from 0 to 1. |
+| `pbr_metallicRoughnessSampler` | Unbound | Optional linear texture. Its blue channel multiplies the factor. |
 
-Uniform updates do not add shader features or texture resources. The glTF converter supplies the matching defines and bindings when importing these material inputs.
+</div>
 
-## Related capabilities
+## Remarks
 
-- [Base Color](./base-color.mdx)
-- [Roughness](./roughness.mdx)
-- [Specular](./specular.mdx)
-
-See [Textures and UV coordinates](/docs/api-reference/engine/materials/texture-coordinates) for binding names, map enablement, and color handling.
+- Core glTF supplies `metallicFactor` and the optional `metallicRoughnessTexture` through `pbrMetallicRoughness`.

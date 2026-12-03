@@ -9,27 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Emission makes a surface contribute its own visible radiance, including values above the display white level.
 
-**BoomBox** and **DamagedHelmet** use core emissive textures.
-
+<figure className="material-example">
 <GLTFModelExample models={["BoomBox", "DamagedHelmet"]} title="Emissive surfaces" embedded showStats={false} />
+<figcaption>Look for the emissive details on the boom box and helmet.</figcaption>
+</figure>
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `emissiveFactor` | `Readonly<Vector3 \| NumberArray3>` | `[0, 0, 0]` | RGB color of the emitted radiance. |
-| `emissiveStrength` | `number` | `1` | Multiplier for emissive radiance; values above 1 support bright HDR emission. |
-| `emissiveMapEnabled` | `boolean` | `false` | Enables emissive texture sampling. |
-
-### Texture bindings
-
-| Field | Model define | Description |
-| --- | --- | --- |
-| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | Texture resource for the `emissive` slot. |
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
@@ -48,8 +33,26 @@ See [emissive strength](/docs/api-reference/engine/materials/emissive-strength) 
 
 Emission alone does not create a scene light or illuminate nearby geometry. Bloom is a separate rendering effect.
 
-## glTF support
+## Parameters
 
-Core glTF supplies emissive color and texture. `KHR_materials_emissive_strength` scales emission beyond the core range.
+<div id="material-parameter-table">
 
-[All material properties](/docs/api-reference/engine/materials)
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `emissiveFactor` | `[0, 0, 0]` | RGB color of the emitted radiance. |
+| `emissiveStrength` | `1` | Multiplier for emissive radiance; values above 1 support bright HDR emission. |
+| `emissiveMapEnabled` | `false` | Enables emissive texture sampling. |
+
+</div>
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | Texture resource for the `emissive` slot. |
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- Core glTF supplies emissive color and texture. [`KHR_materials_emissive_strength`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_emissive_strength) scales emission beyond the core range.

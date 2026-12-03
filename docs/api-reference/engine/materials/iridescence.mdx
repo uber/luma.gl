@@ -9,29 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Thin-film interference produces view-dependent colors, useful for coated glass, soap films, and decorative finishes.
 
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareIridescence/glTF/CompareIridescence.gltf" title="Iridescence" embedded showStats={false} />
+<figcaption>Orbit the surfaces to see the reflected colors change with the viewing angle.</figcaption>
+</figure>
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `iridescenceFactor` | `number` | `0` | Strength of the thin-film response, in the range 0–1. |
-| `iridescenceIor` | `number` | `1.3` | Index of refraction of the thin film. |
-| `iridescenceThicknessRange` | `Readonly<Vector2 \| NumberArray2>` | `[100, 400]` | Minimum and maximum film thickness in nanometers. |
-| `iridescenceMapEnabled` | `boolean` | `false` | Enables iridescence-strength texture sampling. |
-
-### Texture bindings
-
-| Field | Model define | Description |
-| --- | --- | --- |
-| `pbr_iridescenceSampler` | `HAS_IRIDESCENCEMAP: true` | Texture resource for the `iridescence` slot. |
-| `pbr_iridescenceThicknessSampler` | `HAS_IRIDESCENCETHICKNESSMAP: true` | Texture resource for the `iridescenceThickness` slot. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -55,8 +38,30 @@ const model = new Model(device, {
 
 The stock shader uses a view-dependent thin-film approximation rather than a complete spectral simulation.
 
-## glTF support
+## Parameters
 
-`KHR_materials_iridescence` supplies film factors and optional intensity and thickness maps.
+<div id="material-parameter-table">
 
-[All material properties](/docs/api-reference/engine/materials)
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `iridescenceFactor` | `0` | Strength of the thin-film response, in the range 0–1. |
+| `iridescenceIor` | `1.3` | Index of refraction of the thin film. |
+| `iridescenceThicknessRange` | `[100, 400]` | Minimum and maximum film thickness in nanometers. |
+| `iridescenceMapEnabled` | `false` | Enables iridescence-strength texture sampling. |
+
+</div>
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_iridescenceSampler` | `HAS_IRIDESCENCEMAP: true` | Texture resource for the `iridescence` slot. |
+| `pbr_iridescenceThicknessSampler` | `HAS_IRIDESCENCETHICKNESSMAP: true` | Texture resource for the `iridescenceThickness` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- [`KHR_materials_iridescence`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_iridescence) supplies film factors and optional intensity and thickness maps.

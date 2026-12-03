@@ -79,7 +79,7 @@ export const ExtensionCell = ({name, fromVersion}) => (
 );
 
 export const SupportRow = ({name, support, fromVersion, children}) => (
-  <tr>
+  <tr id={name}>
     <td style={{width: '39%', verticalAlign: 'top'}}>
       <ExtensionCell name={name} fromVersion={fromVersion} />
     </td>

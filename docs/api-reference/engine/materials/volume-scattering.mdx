@@ -4,11 +4,14 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Volume scattering approximates light redirected inside a material using local thickness and a directional phase response.
 
-## Example
-
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/ScatteringSkull/glTF/ScatteringSkull.gltf" title="Volume Scattering" embedded showStats={false} />
+<figcaption>Light scatters through the skull according to the material’s local thickness.</figcaption>
+</figure>
 
-## Configure the material
+## Configuration
+
+Enable `USE_MATERIAL_EXTENSIONS: true` in the compatible model's `defines`.
 
 The following fields update an existing PBR material; see [Materials guide](/docs/api-guide/engine/materials).
 
@@ -25,9 +28,19 @@ material.setProps({
 });
 ```
 
-## Parameters and textures
+## Parameters
 
-This capability is experimental. `multiscatterColorFactor` supplies scattering color and its texture uses sRGB RGB. `scatterAnisotropy` ranges from `-1` to `1` and controls the Henyey–Greenstein phase response. The implementation is a local thickness-aware approximation; it does not perform spatial diffusion, a subsurface random walk, or multiple-surface transport. The glTF volume-scatter mapping follows an unratified draft.
+<div id="material-parameter-table">
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `multiscatterColorFactor` | `[0, 0, 0]` | Linear scattering color. |
+| `pbr_multiscatterColorSampler` | Unbound | Optional sRGB scattering color texture. |
+| `scatterAnisotropy` | `0` | Directional preference, from −1 to 1. |
+| `thicknessFactor` | `0` | Local material thickness. |
+| `attenuationDistance` | `1e9` | Distance over which light is attenuated. |
+
+</div>
 
 `attenuationDistance` controls the optical distance over which scattering becomes significant,
 using the same units as thickness. Set it to a value comparable to `thicknessFactor`: the
@@ -36,13 +49,6 @@ example uses `0.6` for both, giving a scattering probability of approximately `0
 scattering effectively invisible at this thickness. Increasing the distance weakens scattering
 for a fixed thickness; decreasing it strengthens scattering.
 
-## Model integration
+## Remarks
 
-Enable `USE_MATERIAL_EXTENSIONS: true` in the compatible model's `defines`. Uniform updates do not add shader features or texture resources. The glTF converter supplies the matching defines and bindings when importing these material inputs.
-
-## Related capabilities
-
-- [Thickness and Attenuation](./volume.mdx)
-- [Diffuse Transmission](./diffuse-transmission.mdx)
-
-See [Textures and UV coordinates](/docs/api-reference/engine/materials/texture-coordinates) for binding names, map enablement, and color handling.
+- The experimental [`KHR_materials_volume_scatter`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_volume_scatter) extension supplies scattering color and anisotropy. luma.gl approximates scattering locally using thickness.

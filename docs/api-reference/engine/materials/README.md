@@ -12,7 +12,7 @@ The optical plugins implement [refractive glass](./glass-material.md) and [refle
 | Surface color and coverage | [Base color](./base-color.mdx), [opacity](./opacity.mdx), [double-sided surfaces](./double-sided.mdx) |
 | Metallic and rough surfaces | [Metallic-roughness model](./metallic-roughness.mdx), [metallic](./metallic.mdx), [roughness](./roughness.mdx) |
 | Self-emission | [Emission](./emission.mdx), [emissive strength](./emissive-strength.mdx) |
-| Surface detail | [Surface detail](./surface-detail.mdx), [normal mapping](./normal-mapping.mdx), [bump mapping](./bump-mapping.mdx), [ambient occlusion](./occlusion.mdx) |
+| Surface detail | [Normal mapping](./normal-mapping.mdx), [bump mapping](./bump-mapping.mdx), [ambient occlusion](./occlusion.mdx) |
 | Light response | [Unlit](./unlit.mdx), [specular](./specular.mdx), [index of refraction](./index-of-refraction.mdx) |
 | Layered and directional response | [Clearcoat](./clearcoat.mdx), [sheen](./sheen.mdx), [anisotropy](./anisotropy.mdx), [iridescence](./iridescence.mdx) |
 | Transmission and volumes | [Transmission](./transmission.mdx), [thickness and attenuation](./volume.mdx), [dispersion](./dispersion.mdx) |

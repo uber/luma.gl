@@ -9,27 +9,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 A normal map changes the direction used for lighting to reveal fine surface detail while preserving the mesh silhouette.
 
-**CompareNormal** contrasts a plain surface with normal mapping; the tangent tests exercise authored tangents and mirrored UVs.
-
+<figure className="material-example">
 <GLTFModelExample models={["CompareNormal", "NormalTangentTest", "NormalTangentMirrorTest"]} title="Normal mapping" embedded showStats={false} />
+<figcaption>Compare the highlights on the smooth sphere and the normal-mapped sphere.</figcaption>
+</figure>
 
-## Material properties
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `normalScale` | `number` | `1` | Scales the tangent-space X and Y normal components. |
-| `normalMapEnabled` | `boolean` | `false` | Enables normal-map sampling. |
-
-### Texture bindings
-
-| Binding | Model define | Description |
-| --- | --- | --- |
-| `pbr_normalSampler` | `HAS_NORMALMAP: true` | Linear tangent-space XYZ normal encoded in RGB. |
-
-
-See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
-
-## Usage
+## Configuration
 
 ```ts
 import {Model} from '@luma.gl/engine/api';
@@ -56,13 +41,28 @@ const model = new Model(device, {
 });
 ```
 
-This constant normal illustrates texture binding. Replace it with a linear tangent-space normal map for a detailed surface. The model needs UVs and a compatible tangent basis; the glTF importer can use authored tangents. See [normal and bump mapping](/docs/api-reference/engine/materials/surface-detail) for height-derived perturbations.
+This constant normal illustrates texture binding. Replace it with a linear tangent-space normal map for a detailed surface. The model needs UVs and a compatible tangent basis; the glTF importer can use authored tangents. See [bump mapping](./bump-mapping.mdx) for height-derived perturbations.
 
-## glTF support
+## Parameters
 
-Core glTF `normalTexture` supplies linear tangent-space normal data. Its `scale` maps to `normalScale`. A neutral texel is approximately `[128, 128, 255]`. `KHR_texture_transform` and texture coordinate selection are preserved per slot. No normal-mapping material extension is required.
+<div id="material-parameter-table">
 
-See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
-[extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `normalScale` | `1` | Scales the tangent-space X and Y normal components. |
+| `normalMapEnabled` | `false` | Enables normal-map sampling. |
 
-[All material properties](/docs/api-reference/engine/materials)
+</div>
+
+### Texture bindings
+
+| Binding | Model define | Description |
+| --- | --- | --- |
+| `pbr_normalSampler` | `HAS_NORMALMAP: true` | Linear tangent-space XYZ normal encoded in RGB. |
+
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Remarks
+
+- Core glTF `normalTexture` supplies tangent-space normals. Its `scale` maps to `normalScale`.

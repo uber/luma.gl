@@ -4,11 +4,12 @@ import {GLTFModelExample} from '@site/src/examples';
 
 Roughness controls the spread of microfacet reflections, from sharp polished highlights to broad matte reflections.
 
-## Example
-
+<figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/MetalRoughSpheres/glTF/MetalRoughSpheres.gltf" title="Roughness" embedded showStats={false} />
+<figcaption>Highlights spread across rough spheres and stay sharp on polished spheres.</figcaption>
+</figure>
 
-## Configure the material
+## Configuration
 
 The following fields update an existing PBR material; see [Materials guide](/docs/api-guide/engine/materials).
 
@@ -20,18 +21,17 @@ material.setProps({
 });
 ```
 
-## Parameters and textures
+## Parameters
 
-The second component of `metallicRoughnessValues` is roughness, in `[0, 1]`, with a default of `1`. It is multiplied by the green channel of the linear metallic-roughness texture. Low roughness needs a useful light or environment reflection to remain visible. Roughness does not blur geometry or replace normal mapping.
+<div id="material-parameter-table">
 
-## Model integration
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `metallicRoughnessValues` | `[1, 1]` | Second component sets roughness from 0 to 1. |
+| `pbr_metallicRoughnessSampler` | Unbound | Optional linear texture. Its green channel multiplies the factor. |
 
-Uniform updates do not add shader features or texture resources. The glTF converter supplies the matching defines and bindings when importing these material inputs.
+</div>
 
-## Related capabilities
+## Remarks
 
-- [Metallic](./metallic.mdx)
-- [Normal Mapping](./normal-mapping.mdx)
-- [Environment Lighting](/docs/api-reference/anari/pbr-environment)
-
-See [Textures and UV coordinates](/docs/api-reference/engine/materials/texture-coordinates) for binding names, map enablement, and color handling.
+- Core glTF supplies `roughnessFactor` and the optional `metallicRoughnessTexture` through `pbrMetallicRoughness`.
