@@ -167,7 +167,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         scenegraphsFromGLTF.variants.selectVariant(this.viewerOptions.materialVariant);
       }
 
-      scenegraphsFromGLTF.scenes[0]?.traverse(node => {
+      scenegraphsFromGLTF.scenes[0]?.preorderTraversal(node => {
         this.hasTransmission ||= Boolean(node.userData['gltfTransmissionFramebuffer']);
       });
 
@@ -179,9 +179,11 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       let distance = sceneBounds.recommendedOrbitDistance;
       if (this.viewerOptions.comparisonView) {
         const [width, height] = this.device.getDefaultCanvasContext().getDrawingBufferSize();
-        const halfExtent = Math.max(sceneBounds.size[0], sceneBounds.size[1]) / 2;
-        const halfAngle = (Math.PI / 8) * Math.min(1, width / Math.max(1, height));
-        distance = halfExtent / Math.tan(halfAngle) || distance;
+        const aspect = Math.max(1, width) / Math.max(1, height);
+        const [sizeX, sizeY, sizeZ] = sceneBounds.size;
+        // Fit the front face of the bounds, including on narrow portrait canvases.
+        const frontDistance = Math.max(sizeX / aspect, sizeY) / (2 * Math.tan(Math.PI / 8));
+        distance = sizeZ / 2 + Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
       }
       this.orbitControls.setProps({
         target: [this.center[0], this.cameraHeight, this.center[2]],
