@@ -36,8 +36,12 @@ export async function trainSplatScene(
   photos: readonly SplatTrainingPhoto[],
   options: {
     iterations: number;
+    /** Add isotropic variance to the projected covariance, in squared pixels. */
+    pixelVariance?: number;
     /** Split submissions at graph-node boundaries and calibrate subsequent executions. */
     executionBudgetController?: GPUCommandGraphExecutionBudgetController;
+    /** Reports completed camera views during the scoring passes before and after optimization. */
+    onEvaluationProgress?: (phase: 'initial' | 'final', completed: number, total: number) => void;
     onIteration?: (iteration: number) => void | Promise<void>;
     /** Fit the first non-DC renderer SH band. Defaults to constant RGB. */
     sphericalHarmonicsDegree?: 0 | 1;
@@ -69,6 +73,8 @@ export async function trainSplatScene(
     throw new Error('Invalid training schedule');
   if (
     !photos.length ||
+    (options.pixelVariance !== undefined &&
+      !(Number.isFinite(options.pixelVariance) && options.pixelVariance >= 0)) ||
     !Number.isSafeInteger(iterations) ||
     iterations < 0 ||
     !(learningRate > 0 && Number.isFinite(learningRate)) ||
@@ -216,7 +222,8 @@ export async function trainSplatScene(
       bind(planner, bounds),
       bind(planner, ordered),
       bind(planner, offsets),
-      adaptation ? bind(planner, control) : undefined
+      adaptation ? bind(planner, control) : undefined,
+      options.pixelVariance
     );
     function compileTraining(entryCount: number) {
       const graph = new GPUCommandGraph(device, {id: 'splat-training'});
@@ -272,6 +279,7 @@ export async function trainSplatScene(
           height,
           splatCount: count,
           entryCount,
+          pixelVariance: options.pixelVariance,
           worldParameters: projectionWorld,
           camera: cameraHandle,
           worldGradients: projectionGradients,
@@ -354,7 +362,10 @@ export async function trainSplatScene(
 @group(0) @binding(3) var<storage,read> control:array<f32>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  let parameterIndex=invocation.x;if(parameterIndex>=${parameters.length}u || parameterIndex/14u>=u32(control[8]) || control[0]==0.){return;}
- let gradient=gradients[parameterIndex];let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
+ let gradient=gradients[parameterIndex];
+ // An unrepresentable derivative must not poison the persistent Adam state.
+ if (!(abs(gradient)<=1e19)) {return;}
+ let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
  let component=parameterIndex%14u;
  let group=select(select(0u,1u,component>=3u),select(2u,select(3u,4u,component>=11u),component>=10u),component>=6u);
  let delta=control[3u+group]*(updatedMoments.x/control[1])/(sqrt(updatedMoments.y/control[2])+1e-8);
@@ -464,9 +475,10 @@ export async function trainSplatScene(
         );
         await submit(compiled, iteration);
       }
-      async function evaluate() {
+      async function evaluate(phase: 'initial' | 'final') {
         const errors: Record<string, number> = Object.create(null);
-        for (const photo of photos) {
+        options.onEvaluationProgress?.(phase, 0, photos.length);
+        for (const [index, photo] of photos.entries()) {
           await step(photo.imageId, 0);
           const bytes = await image.readAsync();
           const prediction = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
@@ -474,10 +486,11 @@ export async function trainSplatScene(
           for (let index = 0; index < prediction.length; index++)
             if (index % 4 !== 3) sum += (prediction[index] - photo.rgba[index]) ** 2;
           errors[photo.imageId] = sum / (3 * pixelCount);
+          options.onEvaluationProgress?.(phase, index + 1, photos.length);
         }
         return errors;
       }
-      const initialMeanSquaredError = await evaluate();
+      const initialMeanSquaredError = await evaluate('initial');
       const schedule = trainingViews(training, options.seed);
       let splitCount = 0,
         prunedCount = 0;
@@ -523,7 +536,7 @@ export async function trainSplatScene(
         }
         if (options.onIteration) await options.onIteration(iteration);
       }
-      const finalMeanSquaredError = await evaluate();
+      const finalMeanSquaredError = await evaluate('final');
       const bytes = await world.readAsync();
       const trained = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
       const splats: SplatSource = {

@@ -19,7 +19,8 @@ export function addSparseTileCounts(
   bounds: GPUGraphBufferHandle,
   ordered: GPUGraphBufferHandle,
   offsets: GPUGraphBufferHandle,
-  populationControl?: GPUGraphBufferHandle
+  populationControl?: GPUGraphBufferHandle,
+  pixelVariance = 0
 ) {
   const columns = Math.ceil(width / 8),
     rows = Math.ceil(height / 8),
@@ -74,7 +75,7 @@ ${populationControl ? '@group(0) @binding(2) var<storage,read> populationControl
   ${projectAxis}
   variance+=screenAxis*screenAxis;
  }
- let radius=4.*sqrt(variance);
+ let radius=4.*sqrt(variance+vec2f(${pixelVariance.toExponential(9)}));
  let pixel=camera[3].xy*normalizedCenter+camera[3].zw;
  let limit=vec2f(${columns}.,${rows}.);
  let lower=vec2u(clamp(floor((pixel-radius)/8.),vec2f(0.),limit));

@@ -56,3 +56,4 @@ docs/api-reference/generated/
 
 # Vitest reports, traces, and attachments
 .vitest/
+/website/static/standalone-examples/splat-training/

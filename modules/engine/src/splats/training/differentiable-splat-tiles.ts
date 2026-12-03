@@ -130,7 +130,7 @@ fn gaussianWeight(offset: u32, delta: vec2<f32>) -> f32 {
     parameters[offset+2] * delta.x + parameters[offset+3] * delta.y,
     parameters[offset+3] * delta.x + parameters[offset+4] * delta.y);
   let squaredRadius = dot(delta, precisionDelta);
-  return select(0., exp(-0.5 * squaredRadius), squaredRadius <= 16.);
+  return select(0., exp(-0.5 * max(0., squaredRadius)), squaredRadius <= 16.);
 }
 fn color(offset: u32) -> vec3<f32> {
   return vec3<f32>(parameters[offset+6], parameters[offset+7], parameters[offset+8]);

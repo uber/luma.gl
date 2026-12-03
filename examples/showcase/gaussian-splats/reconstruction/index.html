@@ -3,69 +3,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photos to Gaussian splats · luma.gl</title>
-<style>
-  * {box-sizing:border-box}
-  body {margin:0 auto; max-width:70rem; padding:clamp(1rem,4vw,3rem); background:#101519; color:#e9f0f0; font:16px/1.5 system-ui,sans-serif}
-  h1 {margin:0;font-size:clamp(2rem,6vw,3.5rem);font-weight:650;letter-spacing:-.04em}
-  p {max-width:65ch}
-  form,.controls {display:flex;flex-wrap:wrap;align-items:end;gap:1rem;margin:1.5rem 0}
-  label {display:grid;gap:.35rem}
-  button,select,input {font:inherit}
-  button,select {border:1px solid #6d827f;border-radius:.4rem;padding:.5rem .75rem;background:#20302f;color:inherit}
-  button:first-child {background:#adf2da;color:#142824}
-  button:disabled {opacity:.55}
-  canvas {display:block;width:100%;height:auto;aspect-ratio:3/2;background:#030506;border:1px solid #394c4b;border-radius:.6rem}
-  #scene {filter:url(#linear-to-display)}
-  canvas {touch-action:none;cursor:grab}
-  canvas:active {cursor:grabbing}
-  .comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
-  #progress {display:flex;gap:2rem;flex-wrap:wrap} progress {width:min(18rem,80vw);accent-color:#65ceb2}
-  figure {margin:0} figcaption {margin-bottom:.4rem}
-  #source-photo {display:block;width:100%;height:auto;border-radius:.6rem}
-  @media(max-width:600px){.comparison{grid-template-columns:1fr}}
-  [hidden] {display:none!important}
-  a {color:#adf2da}
-</style>
+<link rel="stylesheet" href="./style.css">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <filter id="linear-to-display" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
     <feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer>
   </filter>
 </svg>
-<h1>Photos to Gaussian splats</h1>
-<p>Use the Bonsai capture to compare GPU SfM with COLMAP, or take or upload overlapping photos of a still scene. Move sideways between shots and keep the same lens, zoom and orientation.</p>
+<header><h1>Photos to Gaussian splats</h1><a target="_blank" rel="noreferrer" href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360 · Bonsai</a></header>
+<section id="preview" aria-label="Saved Bonsai comparison">
+<div class="poster">
+  <figure><figcaption>Held-out photo 1</figcaption><img src="./bonsai-source.jpg" alt="Captured Bonsai scene"></figure>
+  <figure><figcaption>COLMAP render · 1,024 splats</figcaption><img src="./bonsai-preview.jpg" alt="Gaussian splat render from the same camera"></figure>
+</div>
+</section>
+<section id="result" hidden>
+  <div class="toolbar"><div class="controls">
+    <label>Reconstruction <select id="method"></select></label>
+    <label>View <select id="view"></select></label>
+  </div>
+  <p class="gesture">Drag to orbit · scroll to zoom</p></div>
+  <div class="comparison">
+  <figure><figcaption id="source-caption">Source photo</figcaption><img id="source-photo" alt="Selected camera photograph"></figure>
+  <figure><figcaption>Splat scene</figcaption><canvas id="scene" width="960" height="640" aria-label="Rendered Gaussian splats"></canvas></figure>
+  </div>
+  <p id="metrics"></p>
+  <details><summary>GPU timings</summary><p id="timings"></p></details>
+</section>
 <form>
+  <div class="actions"><button id="default" type="button">Train on Bonsai</button><p id="status" role="status">Ready to train</p></div>
+  <div id="progress" hidden>
+    <label for="phase-progress"><span id="phase-label"></span><span id="phase-count"></span></label>
+    <progress id="phase-progress"></progress>
+  </div>
+  <details open><summary>Training settings</summary><div class="settings">
   <label>Splat budget <select id="budget"><option>48</option><option>256</option><option selected>1024</option><option>4096</option></select></label>
   <label>Training long edge <select id="resolution"><option value="64">64 px</option><option value="144">144 px</option><option value="288" selected>288 px</option></select></label>
   <label>Training updates <select id="iterations"><option>100</option><option selected>360</option><option>1500</option><option>3000</option></select></label>
-  <label>Bonsai run <select id="experiment"><option value="single">Selected budget</option><option value="compare">Compare 256 and 1,024 splats</option><option value="coverage">Compare camera coverage</option></select></label>
-  <button id="default" type="button">Run Bonsai capture</button>
-  <details><summary>Take or upload photos</summary><div class="controls">
+  <label>Bonsai run <select id="experiment"><option value="single">Selected budget</option><option value="compare">Compare 256 and 1,024 splats</option><option value="full">Full capture · COLMAP</option><option value="coverage">Compare camera coverage</option></select></label>
+  </div></details>
+  <details><summary>Take or upload photos</summary><div class="settings">
   <label>Take a photo <input id="camera" type="file" accept="image/*" capture="environment"></label>
   <label>Upload photos <input id="files" type="file" accept="image/*" multiple></label>
   <label>Horizontal field of view (°) <input id="fov" type="number" min="15" max="120" value="60"></label>
   <button id="train" type="submit" disabled>Reconstruct photos</button>
   <button id="reset" type="button">Clear photos</button>
   </div></details>
+
 </form>
-<p id="status" role="status">Choose the reference capture or add at least two photos.</p>
-<div id="progress" hidden>
-<label>Photo loading <progress id="loading"></progress><span id="loading-count"></span></label>
-<label>Pose recovery <progress id="pairs" value="0" max="1"></progress><span id="pairs-count"></span></label>
-<label>Splat training <progress id="steps" value="0" max="1"></progress><span id="steps-count"></span></label>
-</div>
-<section id="result" hidden>
-  <div class="controls">
-    <label>Reconstruction <select id="method"></select></label>
-    <label>View <select id="view"></select></label>
-  </div>
-  <p>Drag to orbit. Scroll to zoom.</p>
-  <div class="comparison">
-  <figure><figcaption>Splat scene</figcaption><canvas id="scene" width="960" height="640" aria-label="Rendered Gaussian splats"></canvas></figure>
-  <figure><figcaption id="source-caption">Source photo</figcaption><img id="source-photo" alt="Selected camera photograph"></figure>
-  </div>
-  <p id="metrics"></p>
-  <p id="timings"></p>
-</section>
-<p><a href="https://huggingface.co/datasets/nvs-bench/mipnerf360/tree/2e0758f7f5d2bf82d5a29c795d3cbfb64af35474/bonsai">Bonsai capture · Mip-NeRF 360</a></p>
+
+
+
+
 <script type="module" src="./app.ts"></script>
 </html>

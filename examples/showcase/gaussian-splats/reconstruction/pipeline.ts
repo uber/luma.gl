@@ -115,7 +115,11 @@ export function fitScene(
   trainingImageIds: string[],
   maxSplats = 48,
   iterations = 100,
-  onIteration?: (iteration: number) => void
+  progress: Pick<
+    Parameters<typeof trainSplatScene>[3],
+    'onIteration' | 'onEvaluationProgress'
+  > = {},
+  pixelVariance = 0
 ) {
   const registered = new Set(scene.cameras.map(camera => camera.imageId));
   return trainSplatScene(
@@ -128,10 +132,11 @@ export function fitScene(
         initialBudget: {maximumInvocationCount: 65536, maximumNodeCount: 3},
         maximumScale: 2
       }),
-      onIteration,
+      ...progress,
       trainingImageIds,
       maxSplats,
       iterations,
+      pixelVariance,
       learningRates: {position: 0.001, scale: 0.001, rotation: 0.003},
       seed: 73
     }

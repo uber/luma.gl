@@ -30,13 +30,13 @@ const alias = {
   '@luma.gl/core/webgpu': `${__dirname}/../../../modules/core/src/webgpu`
 };
 
-export default defineConfig({
+export default defineConfig(({mode}) => ({
   publicDir: process.env.BONSAI_PUBLIC_DIR ?? 'public',
   resolve: {alias},
   build: {
     rolldownOptions: {
       input: {
-        showcase: resolve(__dirname, 'index.html'),
+        ...(mode === 'reconstruction' ? {} : {showcase: resolve(__dirname, 'index.html')}),
         reconstruction: resolve(__dirname, 'reconstruction/index.html')
       }
     }
@@ -63,4 +63,4 @@ export default defineConfig({
     open: true,
     ...(localLoadersRoot ? {fs: {allow: [workspaceRoot, resolve(localLoadersRoot)]}} : {})
   }
-});
+}));
