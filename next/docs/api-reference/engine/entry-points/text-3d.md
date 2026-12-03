@@ -1,4 +1,4 @@
-# @luma.gl/engine/text-3d
+# @luma.gl/engine/text/3d
 
 Build three-dimensional text geometry.
 

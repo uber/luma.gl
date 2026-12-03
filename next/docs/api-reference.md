@@ -24,7 +24,7 @@ If you are looking for `Model`, start with [`@luma.gl/engine`](https://luma.gl/n
 | [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md)                                 | Experimental (v10)      | GPU execution graphs, programs, and graph-based processing through explicit subpaths.           |
 | [`@luma.gl/graph/arrow`](https://luma.gl/next/docs/api-reference/arrow.md)                           | Optional / Experimental | Arrow vector and table conversion, upload, readback, analytics and geospatial preparation.      |
 | [`@luma.gl/engine/arrow`](https://luma.gl/next/docs/api-reference/arrow.md)                          | Optional / Experimental | Arrow geometry, rendering, text and splat adapters.                                             |
-| [`@luma.gl/engine/text`](https://luma.gl/next/docs/api-reference/engine/text.md)                     | Experimental            | `TextRenderer` facade and caller-owned GPU text data.                                           |
+| [`@luma.gl/engine/text/2d`](https://luma.gl/next/docs/api-reference/engine/text.md)                  | Experimental            | `TextRenderer` facade and caller-owned GPU text data.                                           |
 | [`@luma.gl/engine/splats`](https://luma.gl/next/docs/api-reference/splats.md)                        | Experimental            | Gaussian splat rendering and caller-owned prepared GPU splat data.                              |
 | [`@luma.gl/engine/gltf`](https://luma.gl/next/docs/api-reference/gltf.md)                            | Optional                | Standards-first glTF assets, physical materials, character animation, and lossless interchange. |
 | [`@luma.gl/core/test-utils`](https://luma.gl/next/docs/api-reference/test-utils.md)                  | Optional                | Test devices, null backend, and resource assertions.                                            |
@@ -42,7 +42,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 * [`@luma.gl/graph/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md) for portable GPU evaluation; `@luma.gl/graph/gpu-data` for shared GPU data primitives.
 * [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md) for `GPUCommandGraph`, `GPUGraph`, GPU tables, and graph-based processing.
 * [GPGPU data](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) for primitive `GPUData`/`GPUVector` APIs, and [Experimental GPU Tables](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) for `GPURecordBatch`/`GPUTable` APIs.
-* [`@luma.gl/engine/text`](https://luma.gl/next/docs/api-reference/engine/text.md) for `TextRenderer` and GPU text data; use [`@luma.gl/engine/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) for Arrow text conversion.
+* [`@luma.gl/engine/text/2d`](https://luma.gl/next/docs/api-reference/engine/text.md) for `TextRenderer` and GPU text data; use [`@luma.gl/engine/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) for Arrow text conversion.
 * [`@luma.gl/engine/splats`](https://luma.gl/next/docs/api-reference/splats.md) for experimental Gaussian splat rendering and caller-owned prepared GPU data.
 * [Engine experimental utilities](https://luma.gl/next/docs/api-reference/engine/experimental.md) for controls, material plugins, textures, and WebXR helpers.
 * [`@luma.gl/graph/gpu-models` and `/gpu-simulation`](https://luma.gl/next/docs/api-reference/experimental.md) for path/polygon models and flow/fluid simulations.

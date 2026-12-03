@@ -401,9 +401,9 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [@luma.gl/engine/physics](https://luma.gl/next/docs/api-reference/engine/entry-points/physics.md): Connect scenegraphs to physics simulation.
 - [@luma.gl/engine/scenegraph](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md): A scenegraph arranges objects in a hierarchy. A group applies its transform to its descendants. A model node places an Engine model in that hierarchy. Traverse the group to visit its leaves with their accumulated world transforms.
 - [@luma.gl/engine/tables](https://luma.gl/next/docs/api-reference/engine/entry-points/tables.md): Render and transform data from GPU tables.
-- [@luma.gl/engine/text-3d](https://luma.gl/next/docs/api-reference/engine/entry-points/text-3d.md): Build three-dimensional text geometry.
-- [@luma.gl/engine/text-experimental](https://luma.gl/next/docs/api-reference/engine/entry-points/text-experimental.md): Try experimental text layout and rendering APIs.
-- [@luma.gl/engine/text-fonts](https://luma.gl/next/docs/api-reference/engine/entry-points/text-fonts.md): Load fonts and prepare glyph data for rendering.
+- [@luma.gl/engine/text/3d](https://luma.gl/next/docs/api-reference/engine/entry-points/text-3d.md): Build three-dimensional text geometry.
+- [@luma.gl/engine/text/experimental](https://luma.gl/next/docs/api-reference/engine/entry-points/text-experimental.md): Use this entry point to integrate a custom renderer or benchmark a specific text rendering strategy.
+- [@luma.gl/engine/text/fonts](https://luma.gl/next/docs/api-reference/engine/entry-points/text-fonts.md): Import the bundled helvetiker typeface here. Font atlas builders and glyph utilities are also available here for compatibility. Their primary entry point is @luma.gl/engine/text.
 - [Experimental Engine utilities](https://luma.gl/next/docs/api-reference/engine/experimental.md): These opt-in subpaths expose evolving utilities without adding them to the Engine root API.
 - [Geometry](https://luma.gl/next/docs/api-reference/engine/geometry.md): Geometry is a compatibility adapter over the CPU-side container from @math.gl/geometry/primitives.
 - [Built-in Geometries](https://luma.gl/next/docs/api-reference/engine/geometry/geometries.md): @luma.gl/engine exports several ready-made geometry classes. All of them extend Geometry and populate standard glTF mesh attribute semantics such as POSITION, NORMAL, and TEXCOORD_0.
@@ -464,8 +464,8 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Scene capabilities](https://luma.gl/next/docs/api-reference/engine/sections/scene-capabilities.md): - Scene visibility
 - [ShaderInputs](https://luma.gl/next/docs/api-reference/engine/shader-inputs.md): ShaderInputs stores per-module uniform values and binding values for shader modules.
 - [TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md): TableTransform executes WebGL transform feedback over GPU table batches. It consumes a
-- [@luma.gl/engine/text](https://luma.gl/next/docs/api-reference/engine/text.md): Install @luma.gl/engine to use these optional subpaths. Text APIs are not exported from the
-- [@luma.gl/engine/text-3d](https://luma.gl/next/docs/api-reference/engine/text-3d.md): 3D text geometry helpers are exposed from the dedicated @luma.gl/engine/text-3d entry point.
+- [@luma.gl/engine/text](https://luma.gl/next/docs/api-reference/engine/text.md): Use @luma.gl/engine/text for GPU-independent font preparation, text measurement, and glyph layout.
+- [@luma.gl/engine/text/3d](https://luma.gl/next/docs/api-reference/engine/text-3d.md): 3D text geometry helpers are exposed from the dedicated @luma.gl/engine/text/3d entry point.
 - [VideoTexture](https://luma.gl/next/docs/api-reference/engine/video-texture.md): From v9.4
 - [@luma.gl/engine/webxr](https://luma.gl/next/docs/api-reference/engine/webxr.md): From v10
 - [WebXRCameraTexture](https://luma.gl/next/docs/api-reference/engine/webxr/webxr-camera-texture.md): From v10
