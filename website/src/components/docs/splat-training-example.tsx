@@ -8,16 +8,28 @@ import React, {useEffect, useRef, useState} from 'react';
 export function SplatTrainingExample() {
   const source = useBaseUrl('/standalone-examples/splat-training/reconstruction/index.html');
   const frame = useRef<HTMLIFrameElement>(null);
-  const [documentBody, setDocumentBody] = useState<HTMLElement | null>(null);
   const [height, setHeight] = useState(480);
   useEffect(() => {
-    if (!documentBody) return undefined;
-    const resize = () => setHeight(Math.ceil(documentBody.getBoundingClientRect().height));
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(documentBody);
-    return () => observer.disconnect();
-  }, [documentBody]);
+    const iframe = frame.current;
+    if (!iframe) return undefined;
+    let observer: ResizeObserver | undefined;
+    const observeDocument = () => {
+      observer?.disconnect();
+      const document = iframe.contentDocument;
+      if (!document?.body || document.URL === 'about:blank') return;
+      const body = document.body;
+      const resize = () => setHeight(Math.ceil(body.getBoundingClientRect().height));
+      observer = new ResizeObserver(resize);
+      observer.observe(body);
+      resize();
+    };
+    iframe.addEventListener('load', observeDocument);
+    observeDocument();
+    return () => {
+      iframe.removeEventListener('load', observeDocument);
+      observer?.disconnect();
+    };
+  }, []);
 
   return (
     <iframe
@@ -25,7 +37,6 @@ export function SplatTrainingExample() {
       title="Train and inspect a Gaussian splat reconstruction"
       src={source}
       loading="lazy"
-      onLoad={() => setDocumentBody(frame.current?.contentDocument?.body ?? null)}
       style={{display: 'block', width: '100%', height, border: 0, colorScheme: 'inherit'}}
     />
   );
