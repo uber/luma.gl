@@ -22,12 +22,12 @@ import type {
   GpuExpandedTextStream,
   GpuUtf8TextInput,
   TextDictionaryCodePointSource
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {buildTextGlyphLayout} from '@luma.gl/engine/text';
 import {
   buildTextGpuDictionaryCompressedStream,
   buildTextGpuExpandedStream
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 
 const INVALID_DICTIONARY_INDEX = 0xffffffff;
 const ARROW_UTF8_VIEW_TYPE_ID = 24;

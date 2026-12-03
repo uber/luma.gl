@@ -1582,7 +1582,7 @@
       },
       {
         "type": "category",
-        "label": "/text-3d",
+        "label": "/text/3d",
         "link": {
           "type": "doc",
           "id": "api-reference/engine/entry-points/text-3d"
@@ -1593,12 +1593,12 @@
       },
       {
         "type": "doc",
-        "label": "/text-experimental",
+        "label": "/text/experimental",
         "id": "api-reference/engine/entry-points/text-experimental"
       },
       {
         "type": "doc",
-        "label": "/text-fonts",
+        "label": "/text/fonts",
         "id": "api-reference/engine/entry-points/text-fonts"
       },
       {

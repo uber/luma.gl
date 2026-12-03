@@ -36,10 +36,11 @@ Import `trainSplatScene()` from `@luma.gl/engine/splats/training` to fit Gaussia
 
 Text APIs are available through optional flat subpaths:
 
-- `@luma.gl/engine/text`: `TextRenderer`, GPU text data, and text layout utilities.
-- `@luma.gl/engine/text-fonts`: CPU font atlas builders, glyph loading, and bundled typeface data.
-- `@luma.gl/engine/text-3d`: extruded text geometry and glyph atlas helpers.
-- `@luma.gl/engine/text-experimental`: specialized text models and benchmark strategies.
+- `@luma.gl/engine/text`: CPU font atlas builders, glyph loading, measurement, and layout.
+- `@luma.gl/engine/text/2d`: `TextRenderer`, `GPUTextResources`, and GPU text data.
+- `@luma.gl/engine/text/fonts`: bundled typeface data and compatibility exports for font utilities.
+- `@luma.gl/engine/text/3d`: extruded text geometry and glyph atlas helpers.
+- `@luma.gl/engine/text/experimental`: specialized text models and benchmark strategies.
 
 These APIs are not re-exported from the engine root. See the
 [text API reference](../../docs/api-reference/engine/text/README.md).

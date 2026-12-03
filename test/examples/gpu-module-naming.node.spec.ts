@@ -203,6 +203,7 @@ describe('experimental GPU module naming', () => {
       ) as {exports: Record<string, unknown>};
       const importsWithoutSidebarEntries = new Set([
         '@luma.gl/engine/models',
+        '@luma.gl/engine/text-fonts',
         '@luma.gl/core/test-utils-legacy',
         '@luma.gl/core/webgl-constants',
         '@luma.gl/core/webgl-debug',

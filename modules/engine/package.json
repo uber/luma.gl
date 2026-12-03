@@ -91,17 +91,27 @@
       "import": "./dist/text/index.js",
       "require": "./dist/text/index.cjs"
     },
+    "./text/2d": {
+      "types": "./dist/text/2d.d.ts",
+      "import": "./dist/text/2d.js",
+      "require": "./dist/text/2d.cjs"
+    },
+    "./text/fonts": {
+      "types": "./dist/text/fonts/index.d.ts",
+      "import": "./dist/text/fonts/index.js",
+      "require": "./dist/text/fonts/index.cjs"
+    },
     "./text-fonts": {
       "types": "./dist/text/fonts/index.d.ts",
       "import": "./dist/text/fonts/index.js",
       "require": "./dist/text/fonts/index.cjs"
     },
-    "./text-3d": {
+    "./text/3d": {
       "types": "./dist/text/text-3d/index.d.ts",
       "import": "./dist/text/text-3d/index.js",
       "require": "./dist/text/text-3d/index.cjs"
     },
-    "./text-experimental": {
+    "./text/experimental": {
       "types": "./dist/text/experimental.d.ts",
       "import": "./dist/text/experimental.js",
       "require": "./dist/text/experimental.cjs"

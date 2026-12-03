@@ -21,8 +21,9 @@
       "@luma.gl/graph/*": ["../../../modules/graph/src/*"],
       "@luma.gl/shaders": ["../../../modules/shaders/src/index.ts"],
       "@luma.gl/shaders/*": ["../../../modules/shaders/src/*"],
+      "@luma.gl/engine/text/2d": ["../../../modules/engine/src/text/2d.ts"],
       "@luma.gl/engine/text": ["../../../modules/engine/src/text/index.ts"],
-      "@luma.gl/engine/text-experimental": ["../../../modules/engine/src/text/experimental.ts"],
+      "@luma.gl/engine/text/experimental": ["../../../modules/engine/src/text/experimental.ts"],
       "@luma.gl/core/webgpu": ["../../../modules/core/src/webgpu/index.ts"],
       "@luma.gl/core/webgpu/*": ["../../../modules/core/src/webgpu/*"]
     }

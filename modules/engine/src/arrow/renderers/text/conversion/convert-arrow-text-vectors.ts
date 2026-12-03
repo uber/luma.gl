@@ -37,7 +37,8 @@ import {
   makeVector,
   util
 } from 'apache-arrow';
-import {type FontAtlas, type GPUTextResources, type TextGlyphLayout} from '@luma.gl/engine/text';
+import {type FontAtlas, type TextGlyphLayout} from '@luma.gl/engine/text';
+import {type GPUTextResources} from '@luma.gl/engine/text/2d';
 import {
   buildTextGpuGlyphDefinitions,
   createTextDefaultFragmentShaderUniforms,
@@ -74,7 +75,7 @@ import {
   type TextStorageInputProps,
   type TextStorageRenderBatchState,
   type TextStorageState
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {
   buildArrowGlyphLayout,
   buildGpuTextDictionaryCompressedStream,

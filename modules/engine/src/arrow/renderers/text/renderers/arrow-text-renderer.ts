@@ -14,12 +14,8 @@ import {convertArrowToGPUVector} from '@luma.gl/graph/arrow';
 import {type ModelProps} from '@luma.gl/engine/api';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
 import {GPUVector, getRequiredGPUVector, GPURenderable, GPUTable} from '@luma.gl/graph/gpu-data';
-import {
-  GPUTextResources,
-  TextRenderer,
-  type FontAtlas,
-  type GPUTextData
-} from '@luma.gl/engine/text';
+import {type FontAtlas} from '@luma.gl/engine/text';
+import {GPUTextResources, TextRenderer, type GPUTextData} from '@luma.gl/engine/text/2d';
 import {canConvertColors} from '@luma.gl/graph/arrow';
 import {
   TextAttributeModel,
@@ -29,7 +25,7 @@ import {
   getFontAtlasShaderProps,
   getTextRendererModel,
   supportsGpuTextExpansion
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {
   type ArrowTextSourceVectors,
   type ArrowUtf8TextVector,

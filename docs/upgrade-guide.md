@@ -37,6 +37,10 @@ Update the luma.gl packages together and regenerate your lockfile. Most v9 appli
 Use the [package index](./packages.mdx) to find APIs formerly imported from
 `@luma.gl/experimental`. Scene rendering moved into `@luma.gl/anari`.
 
+If you used the earlier engine text entry points, change `@luma.gl/engine/text-3d` to
+`@luma.gl/engine/text/3d`, `@luma.gl/engine/text-fonts` to `@luma.gl/engine/text/fonts`,
+and `@luma.gl/engine/text-experimental` to `@luma.gl/engine/text/experimental`. Move `TextRenderer`, `GPUTextResources`, and their GPU data and prop types from `@luma.gl/engine/text` to `@luma.gl/engine/text/2d`. Font preparation and layout stay at `@luma.gl/engine/text`. The hyphenated fonts path remains available for compatibility with deck.gl.
+
 ### Migrate fullscreen effects
 
 Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass built-in effects from `@luma.gl/engine/effects` as `{effect, options}`. For custom effects, declare intermediate textures in `resources` and draws in `passes`. See the [effects guide](./api-guide/engine/declarative-effects.md).

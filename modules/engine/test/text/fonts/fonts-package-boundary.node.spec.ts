@@ -9,7 +9,7 @@ import {describe, expect, test} from 'vitest';
 import * as fontsModule from '../../../src/text/fonts/index';
 import * as textModule from '../../../src/text/index';
 
-describe('@luma.gl/engine/text-fonts package boundary', () => {
+describe('@luma.gl/engine/text/fonts package boundary', () => {
   test('publishes the existing side-effect-free ESM, CommonJS, and types subpath', () => {
     const packageJson = JSON.parse(
       readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')
@@ -19,7 +19,7 @@ describe('@luma.gl/engine/text-fonts package boundary', () => {
     };
 
     expect(packageJson.sideEffects).toBe(false);
-    expect(packageJson.exports?.['./text-fonts']).toEqual({
+    expect(packageJson.exports?.['./text/fonts']).toEqual({
       types: './dist/text/fonts/index.d.ts',
       import: './dist/text/fonts/index.js',
       require: './dist/text/fonts/index.cjs'
@@ -61,9 +61,9 @@ describe('@luma.gl/engine/text-fonts package boundary', () => {
     expect('helvetiker' in textModule, 'bundled font data stays off the text root').toBe(false);
   });
 
-  test('bundles without luma.gl, loaders.gl, or GPU implementation modules', async () => {
+  test.each(['text/index', 'text/fonts/index'])('%s bundles without a GPU runtime', async entry => {
     const buildResult = await esbuild.build({
-      entryPoints: [resolve('modules/engine/src/text/fonts/index.ts')],
+      entryPoints: [resolve(`modules/engine/src/${entry}.ts`)],
       bundle: true,
       format: 'esm',
       logLevel: 'silent',
@@ -77,7 +77,12 @@ describe('@luma.gl/engine/text-fonts package boundary', () => {
       input =>
         /node_modules\/@(?:luma|loaders)\.gl\//.test(input) ||
         (/modules\/(?:core|engine|experimental|gpgpu)\//.test(input) &&
-          !input.startsWith('modules/engine/src/text/fonts/'))
+          !input.startsWith('modules/engine/src/text/fonts/') &&
+          ![
+            'modules/engine/src/text/index.ts',
+            'modules/engine/src/text/text-2d/model-utils/text-code-point-source.ts',
+            'modules/engine/src/text/text-2d/model-utils/text-layout.ts'
+          ].includes(input))
     );
     const bundledPackages = bundledInputs
       .filter(input => input.includes('node_modules/'))

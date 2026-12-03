@@ -9,7 +9,7 @@ import {
   makeTextGlyphAlphaGlsl,
   makeTextGlyphAlphaWgsl,
   type TextGlyphAlphaShaderSettings
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 
 const TEXT_VIEWPORT_FRAGMENT_SHADER_SETTINGS = {
   renderMode: {expression: 'textViewport.textFontRenderMode', kind: 'float'},
