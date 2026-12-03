@@ -11,7 +11,7 @@ Transparent materials transmit light through a surface; thickness, absorption, a
 
 The **CompareTransmission** sample demonstrates this capability. Drag to orbit and scroll to zoom.
 
-<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareTransmission/glTF/CompareTransmission.gltf" title="CompareTransmission" embedded showStats={false} />
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareTransmission/glTF/CompareTransmission.gltf" title="Transmission" embedded showStats={false} />
 
 ## PBRMaterial reference
 
@@ -102,7 +102,7 @@ const model = new Model(device, {
 });
 ```
 
-Scene-color refraction requires the shared experimental `SceneRenderer` or ANARI capture path. The inline glTF viewer uses the scenegraph alpha approximation, so this embedded sample does not demonstrate full screen-space refraction or chromatic dispersion.
+The inline viewer captures opaque scene color before drawing transmissive surfaces. Thin glass shows the background in place. A volume with nonzero thickness displaces the background according to its IOR.
 
 See the focused guides for [volume absorption](/docs/api-guide/engine/features/volume) and [dispersion](/docs/api-guide/engine/features/dispersion) for separate reference tables and curated sample subsets.
 

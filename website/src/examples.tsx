@@ -976,6 +976,7 @@ export const GLTFModelExample: React.FC<
             super(animationProps, {
               modelUrl,
               animate,
+              comparisonView: embedded,
               createLoadingModel: Spinner ? device => new Spinner(device) : undefined,
               loaderOptions: embedded && window.matchMedia('(pointer: coarse)').matches
                 ? {gltf: {streamGLB: true, maxTextureDimension: 1024}}

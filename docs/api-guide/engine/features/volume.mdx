@@ -13,7 +13,7 @@ Volume thickness and absorption tint transmitted light according to the distance
 
 <GLTFModelExample models={["CompareVolume", "DragonAttenuation"]} title="Volume absorption" embedded showStats={false} />
 
-The embedded scenegraph viewer approximates transmission with alpha; it loads these authored volume materials but does not reproduce full scene-color refraction. Use the renderer path described below to assess physical volume appearance.
+Compare the background through the thin and thick materials. The thick material displaces the background and absorbs light along the transmitted ray.
 
 ## PBRMaterial reference
 
@@ -97,7 +97,7 @@ const model = new Model(device, {
 });
 ```
 
-Use the shared experimental `SceneRenderer` or ANARI capture path when the material needs scene-color refraction. See [transmission](/docs/api-guide/engine/features/transmission) for the rendering-path requirements.
+See [transmission](./transmission.mdx) for the scene-color capture used by this viewer.
 
 ## glTF support
 

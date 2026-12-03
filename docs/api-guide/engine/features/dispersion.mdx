@@ -13,7 +13,7 @@ Dispersion separates transmitted wavelengths, producing colored fringes through 
 
 <GLTFModelExample models={["CompareDispersion", "DispersionTest", "DragonDispersion"]} title="Dispersion" embedded showStats={false} />
 
-The embedded scenegraph viewer loads these assets with approximate alpha transmission. It cannot show the colored dispersion fringes; those require the scene-color refraction path described below.
+Look through the glass at a high-contrast edge. Dispersion samples the opaque background at different positions for red, green, and blue.
 
 ## PBRMaterial reference
 
@@ -88,7 +88,7 @@ const model = new Model(device, {
 });
 ```
 
-The material must be drawn through the shared experimental `SceneRenderer` or ANARI capture path with scene-color refraction enabled to separate RGB transmission samples. Setting the uniform on the simple scenegraph viewer does not enable that capture path. See [transmission](/docs/api-guide/engine/features/transmission) and [volume absorption](/docs/api-guide/engine/features/volume).
+The inline viewer supplies the opaque scene-color texture used by the shader. See [transmission](./transmission.mdx) and [volume absorption](./volume.mdx).
 
 ## glTF support
 

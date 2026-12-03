@@ -47,6 +47,8 @@ export type GLTFViewerOptions = {
   loaderOptions?: GLTFLoaderOptions;
   /** Create the decorative loading mesh only for viewers that request one. */
   createLoadingModel?: (device: Device) => Spinner3DModel;
+  /** Frame material comparisons from the front with the glTF Sample Viewer field of view. */
+  comparisonView?: boolean;
   animate?: boolean;
   materialVariant?: string;
   onLoad?: (scenegraphs: ReturnType<typeof createScenegraphsFromGLTF>) => void;
@@ -85,8 +87,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.originalCanvasOpacity = canvas.style.opacity;
     this.orbitControls = new OrbitControls(canvas, {
       distance: 2,
-      yaw: Math.PI / 4,
-      pitch: 0.18,
+      yaw: viewerOptions.comparisonView ? 0 : Math.PI / 4,
+      pitch: viewerOptions.comparisonView ? 0 : 0.18,
       minDistance: 0.05,
       maxDistance: 40,
       minPitch: -MAX_CAMERA_TILT,
@@ -172,10 +174,18 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       const sceneBounds = scenegraphsFromGLTF.sceneBounds[0] || scenegraphsFromGLTF.modelBounds;
       this.center = [...sceneBounds.center];
       this.sceneRadius = sceneBounds.radius;
-      this.cameraHeight = this.center[1] + this.sceneRadius * 0.3;
+      this.cameraHeight =
+        this.center[1] + (this.viewerOptions.comparisonView ? 0 : this.sceneRadius * 0.3);
+      let distance = sceneBounds.recommendedOrbitDistance;
+      if (this.viewerOptions.comparisonView) {
+        const [width, height] = this.device.getDefaultCanvasContext().getDrawingBufferSize();
+        const halfExtent = Math.max(sceneBounds.size[0], sceneBounds.size[1]) / 2;
+        const halfAngle = (Math.PI / 8) * Math.min(1, width / Math.max(1, height));
+        distance = halfExtent / Math.tan(halfAngle) || distance;
+      }
       this.orbitControls.setProps({
         target: [this.center[0], this.cameraHeight, this.center[2]],
-        distance: sceneBounds.recommendedOrbitDistance,
+        distance,
         minDistance: Math.max(this.sceneRadius * 0.08, 0.025),
         maxDistance: Math.max(this.sceneRadius * 32, 12)
       });
@@ -277,10 +287,16 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const orbitDistance = this.orbitControls.distance;
     const far = Math.max(orbitDistance + this.sceneRadius * 8, 10);
     const near = Math.max(this.sceneRadius / 1000, 0.01);
-    const projectionMatrix = new Matrix4().perspective({fovy: Math.PI / 3, aspect, near, far});
+    const projectionMatrix = new Matrix4().perspective({
+      fovy: this.viewerOptions.comparisonView ? Math.PI / 4 : Math.PI / 3,
+      aspect,
+      near,
+      far
+    });
     const cameraPos = this.orbitControls.getEyePosition();
-    cameraPos[1] =
-      this.cameraHeight + (cameraPos[1] - this.cameraHeight) * CAMERA_TILT_HEIGHT_FACTOR;
+    if (!this.viewerOptions.comparisonView)
+      cameraPos[1] =
+        this.cameraHeight + (cameraPos[1] - this.cameraHeight) * CAMERA_TILT_HEIGHT_FACTOR;
     const viewMatrix = new Matrix4().lookAt({eye: cameraPos, center: this.center});
     const lighting = this.modelLights.length > 0 ? {lights: this.modelLights} : lightSources;
 
