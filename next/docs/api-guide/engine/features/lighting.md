@@ -2,9 +2,7 @@
 
 Directional, point, and spot lights provide explicit scene illumination with controllable direction, intensity, and color.
 
-The **LightsPunctualLamp** sample demonstrates this capability. Drag to orbit and scroll to zoom.
-
-### LightsPunctualLamp
+### Punctual lighting
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 

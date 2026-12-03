@@ -32,9 +32,33 @@ Each capability page explains the native material inputs and includes an existin
 
 See [glTF material conversion](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) for importer contracts and [ANARI materials](https://luma.gl/next/docs/api-reference/anari/anari-materials-and-lights.md) for retained parameters.
 
+## Using PBR materials[​](#using-pbr-materials "Direct link to Using PBR materials")
+
+Use `createPBRMaterial` from `@luma.gl/engine/lighting` to create a material backed by the shared `pbrMaterial` shader module. Pass it to a compatible `Model` through its `material` prop. Models that share the material see the same uniform updates.
+
+```
+import {createPBRMaterial} from '@luma.gl/engine/lighting';
+
+
+
+const material = createPBRMaterial(device, {
+
+  uniforms: {metallicRoughnessValues: [0, 0.4]}
+
+});
+
+material.setProps({pbrMaterial: {metallicRoughnessValues: [0, 0.8]}});
+```
+
+Pass textures through `bindings`. The helper derives map-enabled uniforms from the supplied bindings and applies explicit uniform values last. The model's shader defines must enable the corresponding samplers. For extension properties, the feature pages list the required defines. The glTF importer configures these when it creates a model.
+
+The material owns its uniform buffers and borrows the textures you bind. To give a model different bindings, call `material.clone({bindings: {...}})` and attach the new material. Cloning copies the existing uniform values. Update the matching map-enabled uniform if the clone adds or removes a map. To share a binding schema across separately created materials, pass the same `createPBRMaterialFactory(device)` result in their `factory` option.
+
+See the [PBR shader module reference](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pbr-material.md) for uniform types and defaults.
+
 ## What Is a Material?[​](#what-is-a-material "Direct link to What Is a Material?")
 
-A material describes how a surface responds to light and how its surface colors are produced. In practice that includes the surface's bidirectional reflectance distribution function (BRDF), material uniform values, and material-owned textures and samplers.
+A material describes how a surface responds to light and how its surface colors are produced. In practice that includes the surface's bidirectional reflectance distribution function (BRDF), material uniform values, and bindings to textures and samplers.
 
 If a change primarily affects BRDF or surface color response, it belongs in material space. If a change primarily affects how primitives are rasterized, expanded, or derived from mesh topology, it is not just a material concern.
 

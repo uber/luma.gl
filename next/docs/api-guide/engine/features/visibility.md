@@ -2,7 +2,7 @@
 
 Hide a scene subtree while preserving its hierarchy and resources for later reuse.
 
-### CubeVisibility
+### Scene visibility
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 

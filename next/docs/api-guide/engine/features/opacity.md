@@ -2,7 +2,7 @@
 
 Material alpha supports partially transparent surfaces and binary cutouts such as foliage, fences, and decals.
 
-**AlphaBlendModeTest** and **CompareAlphaCoverage** place opaque, masked, and blended surfaces side by side. Select **Sample model** to compare the supplied examples. Drag to orbit and scroll to zoom.
+**AlphaBlendModeTest** and **CompareAlphaCoverage** place opaque, masked, and blended surfaces side by side.
 
 Sample model
 
@@ -30,11 +30,7 @@ s
 
 Scroll page · Ctrl/⌘ + scroll to interact
 
-## PBRMaterial reference[​](#pbrmaterial-reference "Direct link to PBRMaterial reference")
-
-`PBRMaterial` from `@luma.gl/anari` is a typed engine `Material` backed by the shared `pbrMaterial` shader module. Its material fields are defined by `PBRMaterialUniforms` from `@luma.gl/shaders`. Pass them through `createPBRMaterial(device, {uniforms})` or update them with `material.setProps({pbrMaterial: {...}})`.
-
-The fields below are optional. Defaults are the shared shader defaults; imported assets can supply other values.
+## Material properties[​](#material-properties "Direct link to Material properties")
 
 | Field                | Type                                | Default        | Description                                                                 |
 | -------------------- | ----------------------------------- | -------------- | --------------------------------------------------------------------------- |
@@ -46,32 +42,16 @@ The fields below are optional. Defaults are the shared shader defaults; imported
 
 `Model.parameters` controls blending and depth writes. `Model.defines.ALPHA_CUTOFF` compiles alpha rejection into the shader. Alpha blending is distinct from [light transmission](https://luma.gl/next/docs/api-guide/engine/features/transmission.md), which models light passing through a dielectric.
 
-## Supporting APIs[​](#supporting-apis "Direct link to Supporting APIs")
-
-### createPBRMaterial[​](#createpbrmaterial "Direct link to createPBRMaterial")
-
-`createPBRMaterial(device, {uniforms, bindings, factory})` from `@luma.gl/anari` returns a `PBRMaterial`. `uniforms` sets the fields listed above, `bindings` supplies material textures, and the optional `factory` shares a compatible binding schema across materials. The helper derives map-enabled flags from the supplied bindings; explicit uniform values take precedence.
-
-### MaterialFactory[​](#materialfactory "Direct link to MaterialFactory")
-
-`createPBRMaterialFactory(device)` from `@luma.gl/anari` creates a reusable engine `MaterialFactory` configured with the `pbrMaterial` shader module. Pass this factory to `createPBRMaterial()` when creating several compatible materials.
-
-### Material[​](#material "Direct link to Material")
-
-`Material` from `@luma.gl/engine` owns material uniforms and texture resources. `setProps({pbrMaterial: {...}})` updates uniform values. Pass the material to a compatible `Model` through its `material` prop; models sharing it observe the same updates. Use `clone({bindings: {...}})` when an appearance needs separate texture resources. Adding a texture or changing a shader feature may require matching defines and a compatible model shader layout.
-
-See the [materials guide](https://luma.gl/next/docs/api-guide/engine/materials.md) and [`pbrMaterial` reference](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pbr-material.md).
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
 
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
 import {Model} from '@luma.gl/engine/api';
 
-import {createPBRMaterial, type PBRMaterial} from '@luma.gl/anari';
+import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/lighting';
 
 
-
-// device is an initialized Device.
 
 const material: PBRMaterial = createPBRMaterial(device, {
 

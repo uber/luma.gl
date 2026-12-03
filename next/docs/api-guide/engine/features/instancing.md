@@ -2,9 +2,7 @@
 
 Instancing draws many placements of shared geometry with one draw per compatible primitive instead of duplicating models.
 
-The **SimpleInstancing** sample demonstrates this capability. Drag to orbit and scroll to zoom.
-
-### SimpleInstancing
+### GPU instancing
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 

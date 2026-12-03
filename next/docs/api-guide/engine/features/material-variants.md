@@ -2,9 +2,9 @@
 
 Material variants switch authored surface appearances while preserving the scene hierarchy and model identities.
 
-The **MaterialsVariantsShoe** sample demonstrates this capability. Use **Material variant** to switch appearances without reloading the model. Drag to orbit and scroll to zoom.
+Use **Material variant** to switch appearances without reloading the model.
 
-### MaterialsVariantsShoe
+### Material variants
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
