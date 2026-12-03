@@ -39,8 +39,7 @@ Use the [package index](./packages.mdx) to find APIs formerly imported from
 
 If you used the earlier engine text entry points, change `@luma.gl/engine/text-3d` to
 `@luma.gl/engine/text/3d`, `@luma.gl/engine/text-fonts` to `@luma.gl/engine/text/fonts`,
-and `@luma.gl/engine/text-experimental` to `@luma.gl/engine/text/experimental`. The general
-`@luma.gl/engine/text` import stays the same.
+and `@luma.gl/engine/text-experimental` to `@luma.gl/engine/text/experimental`. The hyphenated fonts path remains available for compatibility with deck.gl.
 
 ### Migrate fullscreen effects
 

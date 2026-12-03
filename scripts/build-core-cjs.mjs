@@ -224,6 +224,7 @@ for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferent
 // Optional text subpaths share engine constructors without widening the root API.
 const textApi = require('@luma.gl/engine/text');
 const textFontsApi = require('@luma.gl/engine/text/fonts');
+assert.equal(require('@luma.gl/engine/text-fonts'), textFontsApi);
 const textGeometryApi = require('@luma.gl/engine/text/3d');
 const textExperimentalApi = require('@luma.gl/engine/text/experimental');
 const textEsm = await import('@luma.gl/engine/text');
