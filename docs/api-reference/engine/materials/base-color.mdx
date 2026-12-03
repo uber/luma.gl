@@ -10,8 +10,8 @@ import {GLTFModelExample} from '@site/src/examples';
 Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
 
 <figure className="material-example">
-<GLTFModelExample models={["CompareBaseColor", "BoxTextured", "BoxVertexColors"]} title="Base color" embedded showStats={false} />
-<figcaption>Compare the base color supplied by a factor, a texture, and vertex colors.</figcaption>
+<GLTFModelExample modelUrl={new URL('./assets/base-color.glb', import.meta.url).href} title="Base color" embedded showStats={false} />
+<figcaption>The spheres share the same geometry, roughness, and lighting. Only their base color changes.</figcaption>
 </figure>
 
 ## Configuration

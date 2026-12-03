@@ -108,7 +108,7 @@ const loadTwoCubesApp = () => import('../../examples/tutorials/hello-two-cubes/a
 const loadInstancedCubesApp = () => import('../../examples/tutorials/hello-instanced-cubes/app');
 const loadHelloInstancingApp = () => import('../../examples/tutorials/hello-instancing/app');
 const loadGLTFFeatureApp = () => import('../../examples/gltf/features/app');
-import type {GLTFFeature} from '../../examples/gltf/features/presets';
+import {GLTF_FEATURE_PRESETS, type GLTFFeature} from '../../examples/gltf/features/presets';
 import type {GLTFAudioFeature} from '../../examples/gltf/audio/presets';
 const loadGLTFAudioApp = () => import('../../examples/gltf/audio/app');
 const loadHelloGLTFApp = () => import('../../examples/tutorials/hello-gltf/app');
@@ -1047,7 +1047,10 @@ export const GLTFModelExample: React.FC<
         config={exampleConfig}
         canvasContextProfile="high-dynamic-range"
         {...props}
-      />
+      >
+        {props.children}
+        <GLTFSampleViewerLink modelUrl={modelUrl} />
+      </LumaExample>
     </>
   );
 };
@@ -2931,6 +2934,17 @@ export const GLTFPhysicsExample: React.FC<WebsiteExampleProps> = props => (
   />
 );
 
+function GLTFSampleViewerLink({modelUrl}: {modelUrl: string}): React.ReactNode {
+  if (!modelUrl.startsWith('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/')) {
+    return null;
+  }
+  const viewer = new URL('https://github.khronos.org/glTF-Sample-Viewer-Release/');
+  viewer.searchParams.set('model', modelUrl);
+  return (
+    <p><a href={viewer.href} target="_blank" rel="noopener noreferrer">Open in Khronos glTF Sample Viewer</a></p>
+  );
+}
+
 export const GLTFFeatureExample: React.FC<WebsiteExampleProps & {feature: GLTFFeature}> = ({feature, ...props}) => {
   const loadTemplate = useMemo(() => async () => {
     const {default: FeatureApp} = await loadGLTFFeatureApp();
@@ -2939,7 +2953,10 @@ export const GLTFFeatureExample: React.FC<WebsiteExampleProps & {feature: GLTFFe
       constructor(animationProps: AnimationProps) { super(animationProps, feature); }
     }};
   }, [feature]);
-  return <LumaExample id={`gltf-${feature}`} directory="showcase" sourcePath="examples/gltf/features/app.ts" infoBoxAppearance="cinematic" loadTemplate={loadTemplate} config={exampleConfig} showStats={false} {...props} />;
+  return <LumaExample id={`gltf-${feature}`} directory="showcase" sourcePath="examples/gltf/features/app.ts" infoBoxAppearance="cinematic" loadTemplate={loadTemplate} config={exampleConfig} showStats={false} {...props}>
+    {props.children}
+    <GLTFSampleViewerLink modelUrl={GLTF_FEATURE_PRESETS[feature].modelUrl} />
+  </LumaExample>;
 };
 
 export const GLTFAudioExample: React.FC<WebsiteExampleProps & {feature?: GLTFAudioFeature}> = ({feature = 'emitter', ...props}) => {

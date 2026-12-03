@@ -10,8 +10,8 @@ import {GLTFModelExample} from '@site/src/examples';
 Emission makes a surface contribute its own visible radiance, including values above the display white level.
 
 <figure className="material-example">
-<GLTFModelExample models={["BoomBox", "DamagedHelmet"]} title="Emissive surfaces" embedded showStats={false} />
-<figcaption>Look for the emissive details on the boom box and helmet.</figcaption>
+<GLTFModelExample models={["CompareEmissiveStrength", "EmissiveStrengthTest", "BoomBox", "DamagedHelmet"]} title="Emissive surfaces" embedded showStats={false} />
+<figcaption>Compare emission levels across the row, or select the boom box or helmet to see an emissive texture.</figcaption>
 </figure>
 
 ## Configuration
@@ -28,8 +28,6 @@ const material: PBRMaterial = createPBRMaterial(device, {
 
 // Pass material to a compatible Model through its material prop.
 ```
-
-See [emissive strength](/docs/api-reference/engine/materials/emissive-strength) for HDR extension comparison samples.
 
 Emission alone does not create a scene light or illuminate nearby geometry. Bloom is a separate rendering effect.
 
@@ -49,10 +47,10 @@ Emission alone does not create a scene light or illuminate nearby geometry. Bloo
 
 | Field | Model define | Description |
 | --- | --- | --- |
-| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | Texture resource for the `emissive` slot. |
+| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | sRGB emissive texture, multiplied by the emissive color and strength. |
 
 See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
 
 ## Remarks
 
-- Core glTF supplies emissive color and texture. [`KHR_materials_emissive_strength`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_emissive_strength) scales emission beyond the core range.
+- Core glTF supplies emissive color and texture. [`KHR_materials_emissive_strength`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_emissive_strength) adds the strength multiplier. Tone mapping and display brightness affect how HDR emission appears.
