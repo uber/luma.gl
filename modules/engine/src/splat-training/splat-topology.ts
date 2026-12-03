@@ -31,10 +31,12 @@ export function adaptSplatTopology(
         parameters[index * stride + 10] > parameters[best * stride + 10] ? index : best
       )
     ];
-  const gradients = survivors.map(index => ({
-    index,
-    gradient: Math.hypot(...[0, 1, 2].map(axis => moments[2 * (index * stride + axis)]))
-  }));
+  const gradients = survivors
+    .filter(index => parameters[index * stride + 10] >= options.pruneOpacity)
+    .map(index => ({
+      index,
+      gradient: Math.hypot(...[0, 1, 2].map(axis => moments[2 * (index * stride + axis)]))
+    }));
   const split = new Set(
     gradients
       .filter(item => item.gradient >= options.splitGradient)

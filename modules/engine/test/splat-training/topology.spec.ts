@@ -39,9 +39,10 @@ it('keeps one seed when all opacities fall below the pruning threshold', () => {
     initialSplats: 2,
     interval: 1,
     pruneOpacity: 1,
-    splitGradient: 1
+    splitGradient: 0
   });
   expect(result.activeCount).toBe(1);
+  expect(result.split).toBe(0);
   expect(parameters[10]).toBeCloseTo(0.05);
 });
 
