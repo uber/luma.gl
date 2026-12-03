@@ -20,6 +20,8 @@ import {addSplatComputePass} from './splat-compute-pass';
 export function addPerspectiveSplatTiles(
   graph: GPUCommandGraph,
   options: Omit<DifferentiableSplatTileOptions, 'parameters' | 'gradients'> & {
+    /** Minimum image-space variance in squared pixels. */
+    pixelVariance?: number;
     worldParameters: GPUGraphBufferHandle;
     camera: GPUGraphBufferHandle;
     worldGradients: GPUGraphBufferHandle;
@@ -65,7 +67,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   // Cauchy-Binet: sum squared projected areas to avoid subtracting nearly equal variances.
   let areas = cross(vec3f(screenAxes[0].x, screenAxes[1].x, screenAxes[2].x),
                     vec3f(screenAxes[0].y, screenAxes[1].y, screenAxes[2].y));
-  let determinant = dot(areas, areas);
+  let pixelVariance = ${(options.pixelVariance ?? 0).toExponential(9)};
+  let determinant = dot(areas, areas) + pixelVariance * (covariance.x + covariance.z + pixelVariance);
+  covariance += vec3f(pixelVariance, 0., pixelVariance);
   let inverseCovariance = vec3<f32>(covariance.z, -covariance.y, covariance.x) / determinant;
   let pixel = camera[3].xy * normalizedCenter + camera[3].zw;
   projected[screenOffset] = pixel.x;

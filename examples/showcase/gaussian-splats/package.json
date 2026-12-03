@@ -6,6 +6,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc && vite build",
+    "build:website": "vite build --base ./ --mode reconstruction --outDir ../../../website/static/standalone-examples/splat-training --emptyOutDir",
     "serve": "vite preview"
   },
   "dependencies": {

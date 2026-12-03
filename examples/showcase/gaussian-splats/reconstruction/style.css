@@ -1,0 +1,227 @@
+:root {
+  color-scheme: dark;
+  font:
+    14px / 1.45 "Inter",
+    system-ui,
+    sans-serif;
+  color: #ecf0ec;
+  background: #141817;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 960px;
+  padding: clamp(12px, 3vw, 28px);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+header,
+.toolbar,
+.actions,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  margin-bottom: 14px;
+}
+a,
+summary {
+  color: #b7e8c0;
+}
+a {
+  text-underline-offset: 3px;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+select,
+input,
+button {
+  max-width: 100%;
+}
+button,
+select,
+input[type="number"] {
+  border: 1px solid #4d5651;
+  border-radius: 5px;
+  padding: 7px 10px;
+  color: inherit;
+  background: #242a27;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#default,
+#train {
+  background: #c1edb6;
+  color: #172218;
+  border-color: transparent;
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid #c1edb6;
+  outline-offset: 3px;
+}
+figure,
+p {
+  margin: 0;
+}
+.comparison,
+.poster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+figure {
+  position: relative;
+  min-width: 0;
+  background: #080b09;
+  border-radius: 6px;
+  overflow: hidden;
+}
+figcaption {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  background: #121713df;
+  color: #fff;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 12px;
+}
+figure img,
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+#scene {
+  filter: url(#linear-to-display);
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+.toolbar {
+  margin: 10px 0;
+}
+.controls,
+.settings {
+  display: flex;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 4px;
+  color: #d3dbd5;
+  font-size: 13px;
+}
+form {
+  margin-top: 14px;
+  border-top: 1px solid #424a45;
+  padding-top: 12px;
+}
+details {
+  border-bottom: 1px solid #353d37;
+}
+summary {
+  padding: 9px 0;
+  font-weight: 550;
+}
+.settings {
+  padding: 3px 0 13px;
+}
+.actions {
+  margin-bottom: 8px;
+  justify-content: flex-start;
+}
+#status,
+#metrics,
+#timings,
+footer,
+.gesture {
+  font-size: 12px;
+  color: #b8c3ba;
+}
+#progress {
+  margin: 10px 0;
+}
+#progress label {
+  display: flex;
+  justify-content: space-between;
+}
+progress {
+  width: 100%;
+  accent-color: #b7e8c0;
+}
+#metrics {
+  margin-top: 8px;
+}
+footer {
+  margin-top: 12px;
+}
+.gesture {
+  align-self: end;
+}
+@media (max-width: 540px) {
+  .poster,
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+  header {
+    align-items: start;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    color: #1e2921;
+    background: #fff;
+  }
+  a, summary {
+    color: #285c3d;
+  }
+  select, button, input[type=number] {
+    background: #f5f7f5;
+    border-color: #a9b4ac;
+  }
+  label, #status, #metrics, #timings, .gesture {
+    color: #48564c;
+  }
+  form, details {
+    border-color: #d5ddd6;
+  }
+  :focus-visible {
+    outline-color: #285c3d;
+  }
+}

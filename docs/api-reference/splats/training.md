@@ -1,5 +1,9 @@
 # Two-view reconstruction and splat training
 
+import {SplatTrainingExample} from '@site/src/components/docs/splat-training-example';
+
+<SplatTrainingExample />
+
 `@luma.gl/graph/gpu-sfm` estimates a sparse scene from two overlapping, equally sized, undistorted grayscale images with known pinhole intrinsics. WebGPU extracts one Shi–Tomasi corner per 10-pixel cell, computes binary patch descriptors, and matches them in both directions. A CPU solver estimates an essential matrix with eight-point RANSAC, refines the relative pose, and triangulates positive-depth points with measurable parallax.
 
 ```ts

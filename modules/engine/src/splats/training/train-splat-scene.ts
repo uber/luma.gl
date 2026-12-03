@@ -36,6 +36,8 @@ export async function trainSplatScene(
   photos: readonly SplatTrainingPhoto[],
   options: {
     iterations: number;
+    /** Add isotropic variance to the projected covariance, in squared pixels. */
+    pixelVariance?: number;
     /** Split submissions at graph-node boundaries and calibrate subsequent executions. */
     executionBudgetController?: GPUCommandGraphExecutionBudgetController;
     onIteration?: (iteration: number) => void | Promise<void>;
@@ -69,6 +71,8 @@ export async function trainSplatScene(
     throw new Error('Invalid training schedule');
   if (
     !photos.length ||
+    (options.pixelVariance !== undefined &&
+      !(Number.isFinite(options.pixelVariance) && options.pixelVariance >= 0)) ||
     !Number.isSafeInteger(iterations) ||
     iterations < 0 ||
     !(learningRate > 0 && Number.isFinite(learningRate)) ||
@@ -216,7 +220,8 @@ export async function trainSplatScene(
       bind(planner, bounds),
       bind(planner, ordered),
       bind(planner, offsets),
-      adaptation ? bind(planner, control) : undefined
+      adaptation ? bind(planner, control) : undefined,
+      options.pixelVariance
     );
     function compileTraining(entryCount: number) {
       const graph = new GPUCommandGraph(device, {id: 'splat-training'});
@@ -272,6 +277,7 @@ export async function trainSplatScene(
           height,
           splatCount: count,
           entryCount,
+          pixelVariance: options.pixelVariance,
           worldParameters: projectionWorld,
           camera: cameraHandle,
           worldGradients: projectionGradients,
@@ -354,7 +360,10 @@ export async function trainSplatScene(
 @group(0) @binding(3) var<storage,read> control:array<f32>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  let parameterIndex=invocation.x;if(parameterIndex>=${parameters.length}u || parameterIndex/14u>=u32(control[8]) || control[0]==0.){return;}
- let gradient=gradients[parameterIndex];let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
+ let gradient=gradients[parameterIndex];
+ // An unrepresentable derivative must not poison the persistent Adam state.
+ if (!(abs(gradient)<=1e19)) {return;}
+ let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
  let component=parameterIndex%14u;
  let group=select(select(0u,1u,component>=3u),select(2u,select(3u,4u,component>=11u),component>=10u),component>=6u);
  let delta=control[3u+group]*(updatedMoments.x/control[1])/(sqrt(updatedMoments.y/control[2])+1e-8);
