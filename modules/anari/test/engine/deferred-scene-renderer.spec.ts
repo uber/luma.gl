@@ -8,7 +8,7 @@ import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {DeferredSceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 
 /** One PBR texture slot whose enable flag the deferred G-buffer pass must honor. */
 type DeferredMaterialMapCase = {
@@ -233,6 +233,17 @@ it('DeferredSceneRenderer resolves generic instanced PBR surfaces within WebGPU 
     height: 32,
     colorAttachments: [offscreenTexture]
   });
+  // The Linux runner cannot allocate the headless swap chain, so Chromium drops the page's GPU
+  // connection and the next test loses this shared device. Draw the default target offscreen.
+  const canvasFramebuffer = device.createFramebuffer({
+    width: 32,
+    height: 32,
+    colorAttachments: [device.preferredColorFormat],
+    depthStencilAttachment: 'depth24plus'
+  });
+  const presentation = vi
+    .spyOn(device.getDefaultCanvasContext(), 'getCurrentFramebuffer')
+    .mockReturnValue(canvasFramebuffer);
 
   try {
     if (supportsRawValidationErrorScopes) {
@@ -292,7 +303,9 @@ it('DeferredSceneRenderer resolves generic instanced PBR surfaces within WebGPU 
     expect(forwardStatistics.drawCount, 'advanced materials use shared forward fallback').toBe(1);
     expect(forwardStatistics.instanceCount, 'forward fallback preserves placements').toBe(2);
   } finally {
+    presentation.mockRestore();
     renderer.destroy();
+    canvasFramebuffer.destroy();
     offscreenFramebuffer.destroy();
     offscreenTexture.destroy();
   }
