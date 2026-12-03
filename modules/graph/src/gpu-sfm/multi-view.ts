@@ -156,6 +156,7 @@ export async function reconstructImages(
   views: readonly (CameraInput & {gray: Float32Array})[],
   options: ImageMatchingOptions & {
     pixelTolerance?: number;
+    onPairMatched?: (completed: number, total: number) => void;
     imagePairs?: readonly (readonly [number, number])[];
   } = {}
 ) {
@@ -165,6 +166,7 @@ export async function reconstructImages(
       views.slice(first + 1).map((__, offset) => [first, first + 1 + offset] as const)
     );
   const pairs: ImagePairMatches[] = [];
+  options.onPairMatched?.(0, imagePairs.length);
   for (const [first, second] of imagePairs) {
     if (!views[first] || !views[second] || first === second)
       throw new Error('Invalid image pair index');
@@ -176,6 +178,7 @@ export async function reconstructImages(
       options
     );
     pairs.push({imageIds: [views[first].imageId, views[second].imageId], matches});
+    options.onPairMatched?.(pairs.length, imagePairs.length);
   }
   return estimateMultiViewReconstruction(views, pairs, options.pixelTolerance);
 }

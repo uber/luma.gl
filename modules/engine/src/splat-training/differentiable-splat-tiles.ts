@@ -68,6 +68,8 @@ export type DifferentiableSplatTileOptions = {
   tileOffsets: GPUGraphBufferHandle;
   /** Front-to-back splat indices grouped by tile. */
   splatIndices: GPUGraphBufferHandle;
+  /** Optional CSR mapping from each splat to its tile entries in row-major tile order. */
+  reverse?: {offsets: GPUGraphBufferHandle; entries: GPUGraphBufferHandle};
   /** Pixel-major vec4 buffers. RGB channels carry radiance and upstream derivatives; W is unused. */
   image: GPUGraphBufferHandle;
   /** Upstream derivatives for each pixel. */
@@ -111,7 +113,7 @@ export function addDifferentiableSplatTiles(
   const contributions = graph.createTransientBuffer({
     id: 'splat-gradient-contributions',
     usage: Buffer.STORAGE,
-    byteLength: sampleCount * PARAMETER_COUNT * 4
+    byteLength: Math.max(1, entryCount) * PARAMETER_COUNT * 4
   });
   const sharedShader = /* wgsl */ `
 const WIDTH = ${width}u;
@@ -173,19 +175,22 @@ fn main(@builtin(global_invocation_id) pixel: vec3<u32>, @builtin(workgroup_id) 
 @group(0) @binding(3) var<storage, read> transmittance: array<f32>;
 @group(0) @binding(4) var<storage, read> imageGradient: array<vec4<f32>>;
 @group(0) @binding(5) var<storage, read_write> contributions: array<f32>;
+var<workgroup> tileRange: vec2u;
+var<workgroup> partial: array<f32, ${samplesPerTile * PARAMETER_COUNT}>;
 @compute @workgroup_size(${TILE_SIZE}, ${TILE_SIZE})
 fn main(@builtin(global_invocation_id) pixel: vec3<u32>, @builtin(workgroup_id) tile: vec3<u32>, @builtin(local_invocation_index) lane: u32) {
   let tileIndex = tile.y * TILE_COLUMNS + tile.x;
+  if (lane == 0u) { tileRange = vec2u(tileOffsets[tileIndex], tileOffsets[tileIndex+1]); }
+  let range = workgroupUniformLoad(&tileRange);
   var behind = vec3<f32>(0.);
-  var entry = tileOffsets[tileIndex+1];
-  while (entry > tileOffsets[tileIndex]) {
+  var entry = range.y;
+  while (entry > range.x) {
     entry--;
     let sampleIndex = entry * SAMPLES + lane;
-    let outputOffset = sampleIndex * STRIDE;
+    let outputOffset = lane * STRIDE;
     if (pixel.x >= WIDTH || pixel.y >= HEIGHT) {
-      for (var component = 0u; component < STRIDE; component++) { contributions[outputOffset+component] = 0.; }
-      continue;
-    }
+      for (var component = 0u; component < STRIDE; component++) { partial[outputOffset+component] = 0.; }
+    } else {
     let upstream = imageGradient[pixel.y * WIDTH + pixel.x].rgb;
     let offset = splatIndices[entry] * STRIDE;
     let delta = vec2<f32>(pixel.xy) + 0.5 - vec2<f32>(parameters[offset], parameters[offset+1]);
@@ -194,23 +199,35 @@ fn main(@builtin(global_invocation_id) pixel: vec3<u32>, @builtin(workgroup_id) 
     let prefix = transmittance[sampleIndex];
     let alphaGradient = prefix * dot(upstream, color(offset) - behind);
     let factor = alphaGradient * alpha;
-    contributions[outputOffset] = factor * (parameters[offset+2]*delta.x + parameters[offset+3]*delta.y);
-    contributions[outputOffset+1] = factor * (parameters[offset+3]*delta.x + parameters[offset+4]*delta.y);
-    contributions[outputOffset+2] = -0.5 * factor * delta.x * delta.x;
-    contributions[outputOffset+3] = -factor * delta.x * delta.y;
-    contributions[outputOffset+4] = -0.5 * factor * delta.y * delta.y;
-    contributions[outputOffset+5] = alphaGradient * weight;
+    partial[outputOffset] = factor * (parameters[offset+2]*delta.x + parameters[offset+3]*delta.y);
+    partial[outputOffset+1] = factor * (parameters[offset+3]*delta.x + parameters[offset+4]*delta.y);
+    partial[outputOffset+2] = -0.5 * factor * delta.x * delta.x;
+    partial[outputOffset+3] = -factor * delta.x * delta.y;
+    partial[outputOffset+4] = -0.5 * factor * delta.y * delta.y;
+    partial[outputOffset+5] = alphaGradient * weight;
     let colorGradient = prefix * alpha * upstream;
-    for (var channel = 0u; channel < 3u; channel++) { contributions[outputOffset+6+channel] = colorGradient[channel]; }
+    for (var channel = 0u; channel < 3u; channel++) { partial[outputOffset+6+channel] = colorGradient[channel]; }
     behind = alpha * color(offset) + (1. - alpha) * behind;
+    }
+    workgroupBarrier();
+    if (lane < STRIDE) {
+      var total = 0.;
+      for (var sampleLane = 0u; sampleLane < SAMPLES; sampleLane++) {
+        total += partial[sampleLane * STRIDE + lane];
+      }
+      contributions[entry * STRIDE + lane] = total;
+    }
+    workgroupBarrier();
   }
 }`
   );
-  // Deliberately simple deterministic reduction for small gradient-check fixtures.
+  const reverse = options.reverse;
   addSplatComputePass(
     graph,
     'splat-tile-reduce',
-    {splatIndices, contributions, tileOffsets},
+    reverse
+      ? {entries: reverse.entries, contributions, starts: reverse.offsets}
+      : {splatIndices, contributions, tileOffsets},
     {gradients},
     [Math.ceil((splatCount * PARAMETER_COUNT) / 64), 1],
     /* wgsl */ `
@@ -223,11 +240,15 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   let index = invocation.x;
   if (index >= ${splatCount * PARAMETER_COUNT}u) { return; }
   var total = 0.;
-  for (var entry = 0u; entry < tileOffsets[${tileColumns * tileRows}u]; entry++) {
-    if (splatIndices[entry] != index / ${PARAMETER_COUNT}u) { continue; }
-    for (var lane = 0u; lane < ${samplesPerTile}u; lane++) {
-      total += contributions[(entry * ${samplesPerTile}u + lane) * ${PARAMETER_COUNT}u + index % ${PARAMETER_COUNT}u];
-    }
+  ${
+    reverse
+      ? `let splat = index / ${PARAMETER_COUNT}u;
+  for (var offset = tileOffsets[splat]; offset < tileOffsets[splat+1u]; offset++) {
+    let entry = splatIndices[offset];`
+      : `for (var entry = 0u; entry < tileOffsets[${tileColumns * tileRows}u]; entry++) {
+    if (splatIndices[entry] != index / ${PARAMETER_COUNT}u) { continue; }`
+  }
+    total += contributions[entry * ${PARAMETER_COUNT}u + index % ${PARAMETER_COUNT}u];
   }
   gradients[index] = total;
 }`

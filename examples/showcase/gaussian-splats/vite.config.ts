@@ -31,7 +31,16 @@ const alias = {
 };
 
 export default defineConfig({
+  publicDir: process.env.BONSAI_PUBLIC_DIR ?? 'public',
   resolve: {alias},
+  build: {
+    rolldownOptions: {
+      input: {
+        showcase: resolve(__dirname, 'index.html'),
+        reconstruction: resolve(__dirname, 'reconstruction/index.html')
+      }
+    }
+  },
   plugins: [
     {
       name: 'gaussian-splats-watch-workspace-source',

@@ -103,21 +103,53 @@ export function addSparseTileScatter(
   bounds: GPUGraphBufferHandle,
   ordered: GPUGraphBufferHandle,
   offsets: GPUGraphBufferHandle,
-  indices: GPUGraphBufferHandle
+  indices: GPUGraphBufferHandle,
+  reverse?: {offsets: GPUGraphBufferHandle; entries: GPUGraphBufferHandle}
 ) {
   const columns = Math.ceil(width / 8),
     tileCount = columns * Math.ceil(height / 8);
+  if (reverse) {
+    const length = splatCount + 1;
+    const counts = graph.createTransientBuffer({
+      id: 'splat-overlap-counts',
+      byteLength: length * 4,
+      usage: Buffer.STORAGE
+    });
+    addSplatComputePass(
+      graph,
+      'count-splat-overlaps',
+      {bounds},
+      {counts},
+      [Math.ceil(length / 64), 1],
+      `
+@group(0) @binding(0) var<storage,read> bounds:array<vec4u>;
+@group(0) @binding(1) var<storage,read_write> counts:array<u32>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u) {
+  let index=invocation.x;
+  if(index<${splatCount}u){let box=bounds[index]; counts[index]=(box.z-box.x)*(box.w-box.y);}
+  if(index==${splatCount}u){counts[index]=0u;}
+}`
+    );
+    graph.add(
+      new GPUScan({
+        id: 'scan-splat-overlaps',
+        input: graph.createDataView(counts, {format: 'uint32', length}),
+        output: graph.createDataView(reverse.offsets, {format: 'uint32', length})
+      })
+    );
+  }
   addSplatComputePass(
     graph,
     'scatter-tile-overlaps',
-    {bounds, ordered, offsets},
-    {indices},
+    reverse ? {bounds, ordered, offsets, starts: reverse.offsets} : {bounds, ordered, offsets},
+    reverse ? {indices, entries: reverse.entries} : {indices},
     [Math.ceil(tileCount / 64), 1],
     `
 @group(0) @binding(0) var<storage,read> bounds:array<vec4u>;
 @group(0) @binding(1) var<storage,read> ordered:array<u32>;
 @group(0) @binding(2) var<storage,read> offsets:array<u32>;
-@group(0) @binding(3) var<storage,read_write> indices:array<u32>;
+@group(0) @binding(${reverse ? 4 : 3}) var<storage,read_write> indices:array<u32>;
+${reverse ? '@group(0) @binding(3) var<storage,read> starts:array<u32>; @group(0) @binding(5) var<storage,read_write> entries:array<u32>;' : ''}
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  let tile=invocation.x;
  if(tile>=${tileCount}u || offsets[tile]==offsets[tile+1u]){return;}
@@ -125,7 +157,11 @@ export function addSparseTileScatter(
  var next=offsets[tile];
  for(var rank=0u;rank<${splatCount}u;rank++){
   let index=ordered[rank];let box=bounds[index];
-  if(all(cell>=box.xy) && all(cell<box.zw)){indices[next]=index;next++;}
+  if(all(cell>=box.xy) && all(cell<box.zw)){
+    indices[next]=index;
+    ${reverse ? 'entries[starts[index]+(cell.y-box.y)*(box.z-box.x)+cell.x-box.x]=next;' : ''}
+    next++;
+  }
  }
 }`
   );

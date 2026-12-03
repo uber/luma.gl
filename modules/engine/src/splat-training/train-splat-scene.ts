@@ -5,6 +5,7 @@
 import {adaptSplatTopology, type SplatAdaptationOptions} from './splat-topology';
 import {addSphericalHarmonicTraining, copyAppearanceRows} from './spherical-harmonic-training';
 import type {GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
+import type {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {trainingViews} from './training-order';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
@@ -35,6 +36,9 @@ export async function trainSplatScene(
   photos: readonly SplatTrainingPhoto[],
   options: {
     iterations: number;
+    /** Split submissions at graph-node boundaries and calibrate subsequent executions. */
+    executionBudgetController?: GPUCommandGraphExecutionBudgetController;
+    onIteration?: (iteration: number) => void | Promise<void>;
     /** Fit the first non-DC renderer SH band. Defaults to constant RGB. */
     sphericalHarmonicsDegree?: 0 | 1;
     /** Periodically prune and split training Gaussians within maxSplats. */
@@ -236,6 +240,18 @@ export async function trainSplatScene(
       });
       const worldHandle = bind(graph, world),
         imageHandle = bind(graph, image);
+      const reverse = {
+        offsets: graph.createTransientBuffer({
+          id: 'splat-tile-starts',
+          byteLength: (count + 1) * 4,
+          usage: Buffer.STORAGE
+        }),
+        entries: graph.createTransientBuffer({
+          id: 'splat-tile-entries',
+          byteLength: entryCount * 4,
+          usage: Buffer.STORAGE
+        })
+      };
       addSparseTileScatter(
         graph,
         width,
@@ -244,7 +260,8 @@ export async function trainSplatScene(
         bind(graph, bounds),
         bind(graph, ordered),
         tileOffsets,
-        splatIndices
+        splatIndices,
+        reverse
       );
       const addProjection = (
         projectionWorld: GPUGraphBufferHandle,
@@ -259,6 +276,7 @@ export async function trainSplatScene(
           camera: cameraHandle,
           worldGradients: projectionGradients,
           tileOffsets,
+          reverse,
           splatIndices,
           image: imageHandle,
           imageGradient,
@@ -353,6 +371,8 @@ export async function trainSplatScene(
     let peakTileEntries = 0;
     let capacity = 0;
     let peakBufferBytes = 0;
+    let measuredSubmissions = 0;
+    let peakQueueMilliseconds = 0;
     const trainingGpuMilliseconds: Record<string, number> = Object.create(null);
     let queries: ReturnType<Device['createQuerySet']> | undefined;
     try {
@@ -364,19 +384,50 @@ export async function trainSplatScene(
         queries = device.createQuerySet({type: 'timestamp', count: 128});
       }
       async function submit(graph: ReturnType<typeof compileTraining>, iteration: number) {
-        const encoder = device.commandEncoder;
-        const encode = () => graph.encode(encoder, {parameters: undefined});
-        const timed = iteration !== 0 && queries && encoder.withTimeProfilingQuerySet;
-        const execution = timed ? encoder.withTimeProfilingQuerySet!(queries!, encode) : encode();
-        device.submit();
-        if (timed) {
-          const report = await execution.readTimings();
-          for (const stage of report.nodes)
-            if (stage.gpuTimeMilliseconds !== undefined) {
-              trainingGpuMilliseconds[stage.id] =
-                (trainingGpuMilliseconds[stage.id] ?? 0) + stage.gpuTimeMilliseconds;
+        const controller = options.executionBudgetController;
+        const plan =
+          controller &&
+          graph.createExecution(controller.budget, {latencyPriority: controller.latencyPriority});
+        do {
+          const encoder = device.commandEncoder;
+          const encode = () => {
+            const plannedStep = plan?.encodeNext(encoder, {parameters: undefined});
+            return {
+              plannedStep,
+              encoding: plannedStep?.encoding ?? graph.encode(encoder, {parameters: undefined})
+            };
+          };
+          const timed = iteration !== 0 && queries && encoder.withTimeProfilingQuerySet;
+          const step = timed ? encoder.withTimeProfilingQuerySet!(queries!, encode) : encode();
+          const started = performance.now();
+          device.submit();
+          if (controller && plan && step.plannedStep) {
+            const fence = device.createFence();
+            try {
+              await fence.signaled;
+            } finally {
+              fence.destroy();
             }
-        }
+            if (device.isLost) throw new Error('GPU device lost during training');
+            const elapsed = performance.now() - started;
+            if (elapsed > 0) {
+              controller.observeStep(step.plannedStep, elapsed, plan.budget);
+              measuredSubmissions++;
+              peakQueueMilliseconds = Math.max(peakQueueMilliseconds, elapsed);
+            }
+            if (elapsed >= controller.targetStepMilliseconds) {
+              await new Promise(resolve => setTimeout(resolve, Math.min(16, elapsed)));
+            }
+          }
+          if (timed) {
+            const report = await step.encoding.readTimings();
+            for (const stage of report.nodes)
+              if (stage.gpuTimeMilliseconds !== undefined) {
+                trainingGpuMilliseconds[stage.id] =
+                  (trainingGpuMilliseconds[stage.id] ?? 0) + stage.gpuTimeMilliseconds;
+              }
+          }
+        } while (plan && !plan.completed);
       }
       async function step(id: string, iteration: number) {
         const calibratedCamera = cameraById.get(id)!;
@@ -399,7 +450,7 @@ export async function trainSplatScene(
         peakTileEntries = Math.max(peakTileEntries, activeEntries);
         if (!compiled || activeEntries > capacity) {
           capacity = Math.max(1, activeEntries);
-          if (capacity * 64 * 9 * 4 > device.limits.maxStorageBufferBindingSize)
+          if (capacity * 64 * 4 > device.limits.maxStorageBufferBindingSize)
             throw new Error('Visible splat pairs exceed the device storage binding limit');
           compiled?.destroy();
           compiled = undefined;
@@ -470,6 +521,7 @@ export async function trainSplatScene(
             moments.write(optimizerValues);
           }
         }
+        if (options.onIteration) await options.onIteration(iteration);
       }
       const finalMeanSquaredError = await evaluate();
       const bytes = await world.readAsync();
@@ -511,12 +563,15 @@ export async function trainSplatScene(
         peakTileEntries,
         peakBufferBytes,
         trainingGpuMilliseconds,
+        measuredSubmissions,
+        peakQueueMilliseconds,
         heldOutPSNR: Object.fromEntries(
           photos
             .filter(photo => !trainingIds.has(photo.imageId))
             .map(photo => [photo.imageId, -10 * Math.log10(finalMeanSquaredError[photo.imageId])])
         ),
-        peakPairScratchBytes: capacity * (4 + 64 * 10 * 4)
+        // Two entry indices, 64 pixel transmittances and nine projected gradients per pair.
+        peakPairScratchBytes: capacity * (2 + 64 + 9) * 4
       };
     } finally {
       queries?.destroy();

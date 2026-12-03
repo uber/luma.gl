@@ -4,6 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {trainSplatScene} from '@luma.gl/engine/splat-training';
 import {trainingViews} from '../../src/splat-training/training-order';
 
@@ -53,6 +54,22 @@ it('keeps evaluation pixels out of initialization and updates, and freezes param
     profile: true
   };
   const first = await trainSplatScene(device, reconstruction, photos, options);
+  const completedIterations: number[] = [];
+  const split = await trainSplatScene(device, reconstruction, photos, {
+    ...options,
+    executionBudgetController: new GPUCommandGraphExecutionBudgetController({
+      initialBudget: {maximumInvocationCount: 64, maximumNodeCount: 1},
+      maximumScale: 1
+    }),
+    onIteration(iteration) {
+      completedIterations.push(iteration);
+    }
+  });
+  expect(split.splats).toEqual(first.splats);
+  expect(split.finalMeanSquaredError).toEqual(first.finalMeanSquaredError);
+  expect(split.measuredSubmissions).toBeGreaterThan(2 * (options.iterations + 2 * photos.length));
+  expect(split.peakQueueMilliseconds).toBeGreaterThan(0);
+  expect(completedIterations).toEqual([1, 2, 3, 4, 5, 6]);
   const initial = await trainSplatScene(device, reconstruction, photos, {
     ...options,
     iterations: 0
