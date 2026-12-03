@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {trainingViews} from './training-order';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import type {SparseReconstruction} from '@luma.gl/graph/gpu-sfm';
@@ -34,9 +35,27 @@ export async function trainSplatScene(
     trainingImageIds?: readonly string[];
     learningRate?: number;
     maxSplats?: number;
+    /** Shuffle once per epoch using this uint32 seed. Omit for cyclic selection. */
+    seed?: number;
+    /** Absolute Adam rates. A zero group rate freezes that parameter group. */
+    learningRates?: Partial<
+      Record<'position' | 'scale' | 'rotation' | 'opacity' | 'color', number>
+    >;
+    /** Read per-stage GPU timestamps on devices with timestamp-query enabled. */
+    profile?: boolean;
   }
 ) {
   const {iterations, learningRate = 0.015, maxSplats = 64} = options;
+  const rates = options.learningRates ?? {};
+  const groupRates = [rates.position, rates.scale, rates.rotation, rates.opacity, rates.color].map(
+    rate => rate ?? learningRate
+  );
+  if (
+    groupRates.some(rate => !Number.isFinite(rate) || rate < 0) ||
+    (options.seed !== undefined &&
+      (!Number.isInteger(options.seed) || options.seed < 0 || options.seed > 0xffffffff))
+  )
+    throw new Error('Invalid training schedule');
   if (
     !photos.length ||
     !Number.isSafeInteger(iterations) ||
@@ -142,7 +161,7 @@ export async function trainSplatScene(
       camera = storage('camera', new Float32Array(16));
     const target = storage('target', new Float32Array(pixelCount * 4)),
       image = storage('image', new Float32Array(pixelCount * 4));
-    const control = storage('adam-control', new Float32Array(3));
+    const control = storage('adam-control', new Float32Array(8));
     const moments = storage('adam-moments', new Float32Array(parameters.length * 2));
     const offsets = storage('tile-offsets', new Uint32Array(tileCount + 1));
     const bounds = storage('bounds', new Uint32Array(count * 4));
@@ -238,8 +257,10 @@ export async function trainSplatScene(
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  let parameterIndex=invocation.x;if(parameterIndex>=${parameters.length}u || control[0]==0.){return;}
  let gradient=gradients[parameterIndex];let updatedMoments=moments[parameterIndex]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);moments[parameterIndex]=updatedMoments;
- let delta=control[0]*(updatedMoments.x/control[1])/(sqrt(updatedMoments.y/control[2])+1e-8);
- let component=parameterIndex%14u;var value=world[parameterIndex]-delta;
+ let component=parameterIndex%14u;
+ let group=select(select(0u,1u,component>=3u),select(2u,select(3u,4u,component>=11u),component>=10u),component>=6u);
+ let delta=control[3u+group]*(updatedMoments.x/control[1])/(sqrt(updatedMoments.y/control[2])+1e-8);
+ var value=world[parameterIndex]-delta;
  if(component>=3u && component<6u){value=max(${minimumScale.toExponential(9)},value);}
  if(component>=10u){value=clamp(value,0.,1.);}
  world[parameterIndex]=value;
@@ -251,7 +272,32 @@ export async function trainSplatScene(
     let compiled: ReturnType<typeof compileTraining> | undefined;
     let peakTileEntries = 0;
     let capacity = 0;
+    let peakBufferBytes = 0;
+    const trainingGpuMilliseconds: Record<string, number> = Object.create(null);
+    let queries: ReturnType<Device['createQuerySet']> | undefined;
     try {
+      if (
+        options.profile &&
+        device.features.has('timestamp-query') &&
+        device.commandEncoder.withTimeProfilingQuerySet
+      ) {
+        queries = device.createQuerySet({type: 'timestamp', count: 128});
+      }
+      async function submit(graph: ReturnType<typeof compileTraining>, iteration: number) {
+        const encoder = device.commandEncoder;
+        const encode = () => graph.encode(encoder, {parameters: undefined});
+        const timed = iteration !== 0 && queries && encoder.withTimeProfilingQuerySet;
+        const execution = timed ? encoder.withTimeProfilingQuerySet!(queries!, encode) : encode();
+        device.submit();
+        if (timed) {
+          const report = await execution.readTimings();
+          for (const stage of report.nodes)
+            if (stage.gpuTimeMilliseconds !== undefined) {
+              trainingGpuMilliseconds[stage.id] =
+                (trainingGpuMilliseconds[stage.id] ?? 0) + stage.gpuTimeMilliseconds;
+            }
+        }
+      }
       async function step(id: string, iteration: number) {
         const calibratedCamera = cameraById.get(id)!;
         camera.write(
@@ -260,13 +306,13 @@ export async function trainSplatScene(
         target.write(photoById.get(id)!.rgba);
         control.write(
           new Float32Array([
-            iteration ? learningRate : 0,
+            iteration ? 1 : 0,
             1 - 0.9 ** iteration,
-            1 - 0.999 ** iteration
+            1 - 0.999 ** iteration,
+            ...groupRates
           ])
         );
-        layout.encode(device.commandEncoder, {parameters: undefined});
-        device.submit();
+        await submit(layout, iteration);
         const total = await offsets.readAsync(tileCount * 4, 4);
         const activeEntries = new DataView(total.buffer, total.byteOffset, 4).getUint32(0, true);
         peakTileEntries = Math.max(peakTileEntries, activeEntries);
@@ -278,8 +324,13 @@ export async function trainSplatScene(
           compiled = undefined;
           compiled = compileTraining(capacity);
         }
-        compiled.encode(device.commandEncoder, {parameters: undefined});
-        device.submit();
+        peakBufferBytes = Math.max(
+          peakBufferBytes,
+          buffers.reduce((total, buffer) => total + buffer.byteLength, 0) +
+            layout.stats.physicalTransientResourceBytes +
+            compiled.stats.physicalTransientResourceBytes
+        );
+        await submit(compiled, iteration);
       }
       async function evaluate() {
         const errors: Record<string, number> = Object.create(null);
@@ -295,8 +346,9 @@ export async function trainSplatScene(
         return errors;
       }
       const initialMeanSquaredError = await evaluate();
+      const schedule = trainingViews(training, options.seed);
       for (let iteration = 1; iteration <= iterations; iteration++)
-        await step(training[(iteration - 1) % training.length], iteration);
+        await step(schedule.next().value, iteration);
       const finalMeanSquaredError = await evaluate();
       const bytes = await world.readAsync();
       const trained = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
@@ -324,9 +376,17 @@ export async function trainSplatScene(
         initialMeanSquaredError,
         finalMeanSquaredError,
         peakTileEntries,
+        peakBufferBytes,
+        trainingGpuMilliseconds,
+        heldOutPSNR: Object.fromEntries(
+          photos
+            .filter(photo => !trainingIds.has(photo.imageId))
+            .map(photo => [photo.imageId, -10 * Math.log10(finalMeanSquaredError[photo.imageId])])
+        ),
         peakPairScratchBytes: capacity * (4 + 64 * 10 * 4)
       };
     } finally {
+      queries?.destroy();
       compiled?.destroy();
       layout.destroy();
     }
