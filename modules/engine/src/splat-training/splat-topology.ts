@@ -46,6 +46,7 @@ export function adaptSplatTopology(
   );
   const pruned = activeCount - survivors.length;
   if (!pruned && !split.size) return {activeCount, pruned, split: 0};
+  const sourceSlots = survivors.slice();
   const nextParameters = new Float32Array(parameters.length);
   const nextMoments = new Float32Array(moments.length);
   let nextChild = survivors.length;
@@ -55,6 +56,7 @@ export function adaptSplatTopology(
     nextParameters.set(parameters.subarray(source, source + stride), target);
     nextMoments.set(moments.subarray(source * 2, (source + stride) * 2), target * 2);
     if (!split.has(index)) continue;
+    sourceSlots.push(index);
     const child = nextChild++ * stride;
     nextParameters.set(nextParameters.subarray(target, target + stride), child);
     nextMoments.set(nextMoments.subarray(target * 2, (target + stride) * 2), child * 2);
@@ -82,5 +84,5 @@ export function adaptSplatTopology(
     nextParameters.set(nextParameters.subarray(0, stride), index * stride);
   parameters.set(nextParameters);
   moments.set(nextMoments);
-  return {activeCount: nextChild, pruned, split: split.size};
+  return {activeCount: nextChild, pruned, split: split.size, sourceSlots};
 }

@@ -20,6 +20,7 @@ type CaptureOptions = {
   iterations: number;
   maxSplats: number;
   seed: number;
+  sphericalHarmonicsDegree?: 0 | 1;
   /** Optional common evaluation ceilings and candidate step counts for adaptive versus fixed fitting. */
   comparison?: {
     maxMilliseconds: number;
@@ -139,6 +140,7 @@ it.skipIf(!configuration)(
       await annotate(
         JSON.stringify({
           reconstruction: scene.name,
+          sphericalHarmonicsDegree: options.sphericalHarmonicsDegree ?? 0,
           seed: options.seed,
           imageIds: options.imageIds,
           trainingImageIds: options.trainingImageIds,

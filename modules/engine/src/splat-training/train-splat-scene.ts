@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {adaptSplatTopology, type SplatAdaptationOptions} from './splat-topology';
+import {addSphericalHarmonicTraining, copyAppearanceRows} from './spherical-harmonic-training';
+import type {GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
 import {trainingViews} from './training-order';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
@@ -33,6 +35,8 @@ export async function trainSplatScene(
   photos: readonly SplatTrainingPhoto[],
   options: {
     iterations: number;
+    /** Fit the first non-DC renderer SH band. Defaults to constant RGB. */
+    sphericalHarmonicsDegree?: 0 | 1;
     /** Periodically prune and split training Gaussians within maxSplats. */
     adaptation?: SplatAdaptationOptions;
     trainingImageIds?: readonly string[];
@@ -187,6 +191,13 @@ export async function trainSplatScene(
       image = storage('image', new Float32Array(pixelCount * 4));
     const control = storage('adam-control', new Float32Array(9));
     const moments = storage('adam-moments', new Float32Array(parameters.length * 2));
+    const coefficients =
+      options.sphericalHarmonicsDegree === 1
+        ? storage('sh-coefficients', new Float32Array(count * 9))
+        : undefined;
+    const coefficientMoments = coefficients
+      ? storage('sh-moments', new Float32Array(count * 18))
+      : undefined;
     const offsets = storage('tile-offsets', new Uint32Array(tileCount + 1));
     const bounds = storage('bounds', new Uint32Array(count * 4));
     const ordered = storage('depth-order', new Uint32Array(count));
@@ -205,6 +216,8 @@ export async function trainSplatScene(
     );
     function compileTraining(entryCount: number) {
       const graph = new GPUCommandGraph(device, {id: 'splat-training'});
+      const cameraHandle = bind(graph, camera);
+      const controlHandle = bind(graph, control);
       const tileOffsets = bind(graph, offsets);
       const splatIndices = graph.createTransientBuffer({
         id: 'sorted-tile-indices',
@@ -233,37 +246,79 @@ export async function trainSplatScene(
         tileOffsets,
         splatIndices
       );
-      addPerspectiveSplatTiles(graph, {
-        width,
-        height,
-        splatCount: count,
-        entryCount,
-        worldParameters: worldHandle,
-        camera: bind(graph, camera),
-        worldGradients,
-        tileOffsets,
-        splatIndices,
-        image: imageHandle,
-        imageGradient,
-        addImageLoss: () =>
-          graph.add({
-            command: 'dispatch',
-            id: 'rgb-mse',
-            workgroups: [Math.ceil(pixelCount / 64), 1, 1],
-            bindings: [
-              {name: 'image', buffer: imageHandle, usage: 'storage-read'},
-              {name: 'truth', buffer: bind(graph, target), usage: 'storage-read'},
-              {name: 'gradient', buffer: imageGradient, usage: 'storage-write'}
-            ],
-            source: `
+      const addProjection = (
+        projectionWorld: GPUGraphBufferHandle,
+        projectionGradients: GPUGraphBufferHandle
+      ) =>
+        addPerspectiveSplatTiles(graph, {
+          width,
+          height,
+          splatCount: count,
+          entryCount,
+          worldParameters: projectionWorld,
+          camera: cameraHandle,
+          worldGradients: projectionGradients,
+          tileOffsets,
+          splatIndices,
+          image: imageHandle,
+          imageGradient,
+          addImageLoss: () =>
+            graph.add({
+              command: 'dispatch',
+              id: 'rgb-mse',
+              workgroups: [Math.ceil(pixelCount / 64), 1, 1],
+              bindings: [
+                {name: 'image', buffer: imageHandle, usage: 'storage-read'},
+                {name: 'truth', buffer: bind(graph, target), usage: 'storage-read'},
+                {name: 'gradient', buffer: imageGradient, usage: 'storage-write'}
+              ],
+              source: `
 @group(0) @binding(0) var<storage,read> image:array<vec4f>;
 @group(0) @binding(1) var<storage,read> truth:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> gradient:array<vec4f>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  let index=invocation.x;if(index<${pixelCount}u){gradient[index]=vec4f((image[index].rgb-truth[index].rgb)*(2./${pixelCount * 3}.),0.);}
 }`
-          })
-      });
+            })
+        });
+      if (coefficients && coefficientMoments) {
+        const coefficientHandle = bind(graph, coefficients);
+        const coefficientGradients = graph.createTransientBuffer({
+          id: 'sh-gradients',
+          byteLength: coefficients.byteLength,
+          usage: Buffer.STORAGE
+        });
+        addSphericalHarmonicTraining(
+          graph,
+          count,
+          {world: worldHandle, camera: cameraHandle, coefficients: coefficientHandle},
+          {worldGradients, coefficientGradients},
+          addProjection
+        );
+        graph.add({
+          command: 'dispatch',
+          id: 'sh-adam-update',
+          workgroups: [Math.ceil((count * 9) / 64), 1, 1],
+          bindings: [
+            {name: 'coefficients', buffer: coefficientHandle, usage: 'storage-read-write'},
+            {name: 'gradients', buffer: coefficientGradients, usage: 'storage-read'},
+            {name: 'moments', buffer: bind(graph, coefficientMoments), usage: 'storage-read-write'},
+            {name: 'control', buffer: controlHandle, usage: 'storage-read'}
+          ],
+          source: `
+@group(0) @binding(0) var<storage,read_write> coefficients:array<f32>;
+@group(0) @binding(1) var<storage,read> gradients:array<f32>;
+@group(0) @binding(2) var<storage,read_write> moments:array<vec2f>;
+@group(0) @binding(3) var<storage,read> control:array<f32>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
+ let index=invocation.x;if(index>=u32(control[8])*9u || control[0]==0. || control[7]==0.){return;}
+ let gradient=gradients[index];
+ let updated=moments[index]*vec2f(.9,.999)+vec2f(.1*gradient,.001*gradient*gradient);
+ moments[index]=updated;
+ coefficients[index]-=control[7]*(updated.x/control[1])/(sqrt(updated.y/control[2])+1e-8);
+}`
+        });
+      } else addProjection(worldHandle, worldGradients);
       graph.add({
         command: 'dispatch',
         id: 'adam-update',
@@ -272,7 +327,7 @@ export async function trainSplatScene(
           {name: 'world', buffer: worldHandle, usage: 'storage-read-write'},
           {name: 'gradients', buffer: worldGradients, usage: 'storage-read'},
           {name: 'moments', buffer: bind(graph, moments), usage: 'storage-read-write'},
-          {name: 'control', buffer: bind(graph, control), usage: 'storage-read'}
+          {name: 'control', buffer: controlHandle, usage: 'storage-read'}
         ],
         source: `
 @group(0) @binding(0) var<storage,read_write> world:array<f32>;
@@ -397,6 +452,20 @@ export async function trainSplatScene(
           splitCount += update.split;
           prunedCount += update.pruned;
           if (update.split || update.pruned) {
+            if (coefficients && coefficientMoments && update.sourceSlots) {
+              for (const [buffer, stride] of [
+                [coefficients, 9],
+                [coefficientMoments, 18]
+              ] as const) {
+                const bytes = await buffer.readAsync();
+                const previous = new Float32Array(
+                  bytes.buffer,
+                  bytes.byteOffset,
+                  bytes.byteLength / 4
+                );
+                buffer.write(copyAppearanceRows(previous, stride, update.sourceSlots));
+              }
+            }
             world.write(worldValues);
             moments.write(optimizerValues);
           }
@@ -423,6 +492,15 @@ export async function trainSplatScene(
         );
         splats.opacities[index] = row[10];
         splats.colors.set([...row.subarray(11, 14), 1], index * 4);
+      }
+      if (coefficients) {
+        const bytes = await coefficients.readAsync(0, activeCount * 9 * 4);
+        splats.sphericalHarmonics = new Float32Array(
+          bytes.buffer,
+          bytes.byteOffset,
+          activeCount * 9
+        );
+        splats.sphericalHarmonicsDegree = 1;
       }
       return {
         splats,
