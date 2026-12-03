@@ -9,7 +9,7 @@ import {
   getArrowVertexFormat,
   makeArrowMatrix3x3Vector
 } from '@luma.gl/graph/arrow';
-import type {AttributeShaderType, ShaderLayout, VertexFormat} from '@luma.gl/core';
+import type {AttributeShaderType, ShaderLayout, VertexFormat} from '@luma.gl/core/api';
 import * as arrow from 'apache-arrow';
 
 it('getArrowVertexFormat maps Arrow columns to f32 shader attributes', () => {

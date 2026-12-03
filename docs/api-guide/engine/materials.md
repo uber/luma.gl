@@ -23,32 +23,46 @@ luma.gl owns the material implementations described here. The glTF converter map
 factors, textures, and extensions onto those shared materials; retained ANARI scenes use the
 same PBR shader implementation.
 
-## Material capabilities
-
-Each capability page explains the native material inputs and includes an existing glTF asset
-example. Core material features are documented alongside advanced surface and volume effects.
-
-| Capability | Pages |
-| --- | --- |
-| Surface color and coverage | [Base color](./features/base-color.mdx), [opacity](./features/opacity.mdx), [double-sided surfaces](./features/double-sided.mdx) |
-| Metallic and rough surfaces | [Metallic](./features/metallic.mdx), [roughness](./features/roughness.mdx) |
-| Self-emission | [Emission](./features/emission.mdx), [emissive strength](./features/emissive-strength.mdx) |
-| Surface detail | [Normal mapping](./features/normal-mapping.mdx), [bump mapping](./features/bump-mapping.mdx), [ambient occlusion](./features/occlusion.mdx) |
-| Light response | [Unlit](./features/unlit.mdx), [specular](./features/specular.mdx), [index of refraction](./features/index-of-refraction.mdx) |
-| Layered and directional response | [Clearcoat](./features/clearcoat.mdx), [sheen](./features/sheen.mdx), [anisotropy](./features/anisotropy.mdx), [iridescence](./features/iridescence.mdx) |
-| Transmission and volumes | [Transmission](./features/transmission.mdx), [thickness and attenuation](./features/volume.mdx), [dispersion](./features/dispersion.mdx) |
-| Translucency and scattering | [Diffuse transmission](./features/diffuse-transmission.mdx), [volume scattering](./features/volume-scattering.mdx), [thin-wall scattering](./features/thin-wall-scattering.mdx) |
-| Texture inputs and lighting | [Coordinates and transforms](./features/texture-coordinates.mdx), [lightmaps](./features/lightmaps.mdx), [environment lighting](/docs/api-reference/anari/pbr-environment) |
+Explore the [material property reference](/docs/api-reference/engine/materials) for parameters, texture bindings, and inline examples.
 
 See [glTF material conversion](/docs/api-reference/gltf/gltf-materials) for importer contracts
 and [ANARI materials](/docs/api-reference/anari/anari-materials-and-lights) for retained parameters.
+
+## Using PBR materials
+
+Use `createPBRMaterial` from `@luma.gl/engine/materials` to create a material backed by the
+shared `pbrMaterial` shader module. Pass it to a compatible `Model` through its `material` prop.
+Models that share the material see the same uniform updates.
+
+```ts
+import {createPBRMaterial} from '@luma.gl/engine/materials';
+
+const material = createPBRMaterial(device, {
+  uniforms: {metallicRoughnessValues: [0, 0.4]}
+});
+material.setProps({pbrMaterial: {metallicRoughnessValues: [0, 0.8]}});
+```
+
+Pass textures through `bindings`. The helper derives map-enabled uniforms from the supplied
+bindings and applies explicit uniform values last. The model's shader defines must enable
+the corresponding samplers. For extension properties, the feature pages list the required
+defines. The glTF importer configures these when it creates a model.
+
+The material owns its uniform buffers and borrows the textures you bind. To give a model
+different bindings, call `material.clone({bindings: {...}})` and attach the new material.
+Cloning copies the existing uniform values. Update the matching map-enabled uniform if the
+clone adds or removes a map. To share a binding schema across separately created materials,
+pass the same `createPBRMaterialFactory(device)` result in their `factory` option.
+
+See the [PBR shader module reference](/docs/api-reference/shaders/shader-modules/pbr-material)
+for uniform types and defaults.
 
 ## What Is a Material?
 
 A material describes how a surface responds to light and how its surface colors
 are produced. In practice that includes the surface's bidirectional
 reflectance distribution function (BRDF), material uniform values, and
-material-owned textures and samplers.
+bindings to textures and samplers.
 
 If a change primarily affects BRDF or surface color response, it belongs in
 material space. If a change primarily affects how primitives are rasterized,
@@ -131,9 +145,3 @@ In the current luma.gl convention:
 That means a material is the natural owner of per-surface uniform buffers,
 textures, and samplers that can be reused across many draws, while scene-level
 state like lighting stays outside the material itself.
-
-## Explore engine features
-
-Learn each material aspect and rendering capability through its API and a live sample in the
-[engine feature guide](/docs/api-guide/engine/features). glTF core and extension mappings are
-described within each feature page; the Materials section is organized by shading capability rather than source format.

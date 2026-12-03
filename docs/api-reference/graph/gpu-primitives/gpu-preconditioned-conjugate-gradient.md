@@ -175,7 +175,7 @@ the initial guess into the output, and add `GPUJacobiPCG` to
 scratch in the command graph.
 
 A downstream `GPUCPUOperation` can consume the named solution. Use
-`compiled.run()` so the graph can submit the GPU work and read back
+`compiledGraph.run()` so the graph can submit the GPU work and read back
 the solution for the CPU callback. The
 [WebGPU composition test](https://github.com/visgl/luma.gl/blob/master/modules/graph/test/gpu-core/gpu-solver-numerical.spec.ts)
 shows the full lowering and runs it twice with different right-hand sides.

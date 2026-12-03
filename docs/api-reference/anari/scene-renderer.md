@@ -20,7 +20,8 @@ primitives rather than an opinionated scene renderer.
 For a scene built from shared geometry and PBR descriptions, pass the root directly:
 
 ```ts
-import {CubeGeometry, GroupNode} from '@luma.gl/engine';
+import {CubeGeometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
 
 const scene = new GroupNode({children: [new SceneMeshNode({
@@ -125,7 +126,7 @@ producer; the controller detaches its source when destroyed.
 
 
 ```ts
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';
 
@@ -320,7 +321,7 @@ linear color space. Exposure is applied before tone mapping. Import the named se
 configuring an output transform:
 
 ```ts
-import {PBR_TONE_MAP_MODE} from '@luma.gl/shaders';
+import {PBR_TONE_MAP_MODE} from '@luma.gl/shaders/modules';
 
 renderer.render({
   ...options,
@@ -492,7 +493,8 @@ when the adapter changes the geometry in a way that requires new GPU geometry.
 The same canonical shaders can also be composed below the scene-descriptor layer:
 
 ```ts
-import {createPBRMaterial, createPBRMaterialFactory, createPBRModel, getPBRGeometryDefines, getPBRMaterialMapUniforms, getPBRTextureDefines} from '@luma.gl/anari';
+import {createPBRModel, getPBRGeometryDefines, getPBRTextureDefines} from '@luma.gl/anari';
+import {createPBRMaterial, createPBRMaterialFactory, getPBRMaterialMapUniforms} from '@luma.gl/engine/materials';
 
 const materialFactory = createPBRMaterialFactory(device);
 const material = createPBRMaterial(device, {

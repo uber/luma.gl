@@ -10,7 +10,7 @@ import {
   _getDefaultBindGroupFactory,
   assert,
   normalizeBindingsByGroup
-} from '../../../index';
+} from '../../../api/index';
 import {WebGPUDevice} from '../webgpu-device';
 import {WebGPUShader} from './webgpu-shader';
 

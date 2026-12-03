@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type BufferProps, type Device} from '@luma.gl/core';
+import {Buffer, type BufferProps, type Device} from '@luma.gl/core/api';
 import {describe, expect, test, vi} from 'vitest';
 import {DispatchCommandBuffer} from '../../src/gpu-core/dispatch-command-buffer';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';

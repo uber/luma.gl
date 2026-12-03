@@ -143,12 +143,12 @@ visibility passes intentionally contain no stale history.
 
 ## API references
 
-- [PBR materials](../../api-reference/engine/lighting/pbr-material.md) and [models](../../api-reference/engine/lighting/pbr-model.md).
+- [PBR materials](../../api-reference/engine/materials/pbr-material.md) and [models](../../api-reference/engine/lighting/pbr-model.md).
 - [Prefiltered environments](../../api-reference/engine/lighting/prefiltered-environment.md).
 - [Camera surface prepass](../../api-reference/engine/lighting/pbr-surface-pass.md).
 - [PBR shadow receiving](../../api-reference/engine/lighting/pbr-shadows.md) and [contact shadows](../../api-reference/engine/lighting/contact-shadows.md).
 - [Ambient visibility](../../api-reference/engine/lighting/ambient-occlusion.md).
-- [SSAO composite](../../api-reference/shaders/shader-passes/ssao.mdx) and [GTAO composite](../../api-reference/shaders/shader-passes/gtao.mdx).
+- [SSAO composite](../../api-reference/effects/passes/ssao.mdx) and [GTAO composite](../../api-reference/effects/passes/gtao.mdx).
 
 ## Baked diffuse lighting
 
@@ -161,7 +161,7 @@ avoid counting them twice. Baking does not replace dynamic-object lighting or sc
 The [Lightmap Baking example](/examples/api/lightmap-baking) combines shadowed
 punctual lights and directional samples from `sampleLightmapEnvironment`. On
 WebGPU it also traces two diffuse bounces for indirect color bleed. The
-[lightmaps guide](./features/lightmaps.mdx) walks through baking a glTF scene
+[lightmaps guide](../../api-reference/engine/materials/lightmaps.mdx) walks through baking a glTF scene
 and reloading its HDR result.
 
 Use `readLightmapData` and `encodeLightmapData` for explicit HDR export; reload with

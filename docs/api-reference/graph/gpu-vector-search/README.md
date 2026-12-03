@@ -4,7 +4,7 @@ slug: /api-reference/graph/gpu-vector-search
 
 import {LuvsBenchmark} from '@site/src/components/docs/luvs-benchmark';
 
-# GPU Vector Search: Similarity, Clustering, and IVF-flat
+# @luma.gl/graph/gpu-vector-search
 
 ## Overview
 

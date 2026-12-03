@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {CommandEncoder, CommandEncoderProps} from '../../../index';
+import {CommandEncoder, CommandEncoderProps} from '../../../api/index';
 import type {
   RenderPassProps,
   ComputePass,
@@ -15,7 +15,7 @@ import type {
   CopyTextureToTextureOptions
   // ClearTextureOptions,
   // TextureReadOptions,
-} from '../../../index';
+} from '../../../api/index';
 
 import {WEBGLCommandBuffer} from './webgl-command-buffer';
 import {WEBGLRenderPass} from './webgl-render-pass';

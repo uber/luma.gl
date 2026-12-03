@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type TextureFormatColor, type Framebuffer} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, type Device, type TextureFormatColor, type Framebuffer} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {ThreeMeshAdapter} from '@luma.gl/three/objects';
 import {
   Mesh,

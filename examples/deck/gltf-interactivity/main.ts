@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Interactivity} from '@luma.gl/engine';
+import {Interactivity} from '@luma.gl/engine/api';
 import {Deck, MapView, OrbitView, type OrbitViewState} from '@deck.gl/core';
-import type {GroupNode, Material} from '@luma.gl/engine';
+import type {Material} from '@luma.gl/engine/materials';
+import type {GroupNode} from '@luma.gl/engine/scenegraph';
 import {ScenegraphLayer} from '@deck.gl/mesh-layers';
 import {TextLayer} from '@deck.gl/layers';
 import {load} from '@loaders.gl/core';

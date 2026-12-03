@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {compareUTF8} from '@math.gl/core/utf8';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {

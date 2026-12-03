@@ -1,4 +1,5 @@
 ---
+sidebar_label: Traversal and pathfinding
 slug: /api-reference/experimental/gpu-graph-traversal
 title: GPU Graph traversal and pathfinding
 description: Breadth-first neighborhoods and nonnegative weighted shortest paths on GPU-resident graphs.

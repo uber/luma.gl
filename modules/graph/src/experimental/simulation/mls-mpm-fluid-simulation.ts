@@ -5,7 +5,7 @@
 import {graphDispose} from '../../utils/graph-dispose';
 import {type BoundKernel, createBoundKernel} from '../../gpu-core/utils/bound-kernel';
 
-import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
+import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core/api';
 
 import {
   GPUCommandGraph,

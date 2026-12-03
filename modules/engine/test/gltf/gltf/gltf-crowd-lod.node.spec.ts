@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF, createGLTFAnimatedCrowd} from '@luma.gl/engine/gltf';
-import type {RenderPass} from '@luma.gl/core';
+import type {RenderPass} from '@luma.gl/core/api';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

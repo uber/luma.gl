@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {getGPUFFT1DSupport, GPUFFT1D, type GPUFFT1DStrategy} from '../../src/gpu-core/gpu-fft1d';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {runGPUFFT1DBenchmark} from '../../src/gpu-core/gpu-fft1d-benchmark';

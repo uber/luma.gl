@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -49,15 +49,14 @@ for (const keepIntermediate of [false, true]) {
     if (!device) return skip();
     const graph = new GPUGraph();
     graph.addInput('input', {type: 'vector', format: 'float32'});
-    graph.add([
-      gpuExpression.bind({output: 'first', expression: 'vec2(input, input + 1)'}),
-      gpuExpression.bind({output: 'second', expression: 'first.x + first.y'}),
-      gpuExpression.bind({
+    graph
+      .add(gpuExpression, {output: 'first', expression: 'vec2(input, input + 1)'})
+      .add(gpuExpression, {output: 'second', expression: 'first.x + first.y'})
+      .add(gpuExpression, {
         output: 'third',
         expression: 'vec3(second, second + 1, second + 2)'
-      }),
-      gpuExpression.bind({output: 'result', expression: 'third * 2'})
-    ]);
+      })
+      .add(gpuExpression, {output: 'result', expression: 'third * 2'});
     const compiled = graph.compile<Record<string, GPUVector>>(device, {
       outputs: keepIntermediate ? ['first', 'result'] : ['result']
     });

@@ -160,8 +160,8 @@ const budget = {
   maximumInvocationCount: 262_144,
   maximumReadByteLength: 16 * 1024 * 1024
 };
-const plan = compiled.getExecutionPlan(budget, {latencyPriority: 'background'});
-const execution = compiled.createExecution(budget, {latencyPriority: 'background'});
+const plan = compiledGraph.getExecutionPlan(budget, {latencyPriority: 'background'});
+const execution = compiledGraph.createExecution(budget, {latencyPriority: 'background'});
 
 function encodeNextSlice(): void {
   const commandEncoder = device.createCommandEncoder();

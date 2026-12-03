@@ -12,7 +12,7 @@ import {
   type BufferLayout,
   type TextureFormatColor,
   type TextureFormatDepthStencil
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   BufferAttribute,
   Matrix4,

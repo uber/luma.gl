@@ -9,7 +9,7 @@ import {
   createBoundKernelAsync
 } from '../gpu-core/utils/bound-kernel';
 
-import {Buffer, type Binding, type ShaderLayout, type BindingDeclaration} from '@luma.gl/core';
+import {Buffer, type Binding, type ShaderLayout, type BindingDeclaration} from '@luma.gl/core/api';
 
 import {
   GPUCommandGraph,

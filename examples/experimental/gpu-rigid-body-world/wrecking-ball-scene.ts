@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Buffer, Device} from '@luma.gl/core';
+import type {Buffer, Device} from '@luma.gl/core/api';
+import {CubeGeometry, SphereGeometry} from '@luma.gl/engine/api';
 import {
-  CubeGeometry,
-  SphereGeometry,
   GroupNode,
   type ScenegraphNode,
   type ScenegraphTransformBinding
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {ReflectionProbe} from '@luma.gl/engine/lighting';
 import {
   SceneRenderer,

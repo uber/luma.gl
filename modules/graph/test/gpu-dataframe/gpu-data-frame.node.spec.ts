@@ -4,7 +4,7 @@
 
 import {readFileSync} from 'node:fs';
 
-import type {Buffer} from '@luma.gl/core';
+import type {Buffer} from '@luma.gl/core/api';
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';

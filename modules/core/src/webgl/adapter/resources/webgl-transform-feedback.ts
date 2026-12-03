@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {PrimitiveTopology, ShaderLayout, TransformFeedbackProps} from '../../../index';
-import {log, TransformFeedback, Buffer, BufferRange} from '../../../index';
+import type {PrimitiveTopology, ShaderLayout, TransformFeedbackProps} from '../../../api/index';
+import {log, TransformFeedback, Buffer, BufferRange} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 import {WebGLDevice} from '../webgl-device';
 import {WEBGLBuffer} from '../../index';

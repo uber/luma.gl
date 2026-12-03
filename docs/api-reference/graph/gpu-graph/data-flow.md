@@ -82,7 +82,7 @@ const source = new CPUVector({
 });
 const graph = new GPUSimpleGraph();
 graph.addInput('source', {type: 'vector', format: 'float32'});
-graph.add(cpuCallback.bind({
+graph.add(cpuCallback, {
   id: 'double', inputs: {values: 'source'},
   outputs: {result: {type: 'vector', format: 'float32'}},
   execute({inputs}) {
@@ -92,7 +92,7 @@ graph.add(cpuCallback.bind({
       values: Float32Array.from(chunk.values, value => value * 2)
     }))}};
   }
-}));
+});
 const compiledGraph = graph.compile(device, {
   outputs: {result: {type: 'vector', format: 'float32'}}, outputLocations: {result: 'cpu'}
 });
@@ -198,9 +198,9 @@ it does not update a deck.gl layer, schedule redraws, or dispose a layer's previ
 | --- | --- |
 | `new CPUData({buffer, format, length, ...layout})` | Borrow one buffer/view. Supplied byteOffset is relative to the view; stored byteOffset is absolute in its underlying buffer. Optional stride, flattened count, offsets and bitmap describe storage. |
 | `new CPUVector({name?, format, data})` | Preserve ordered compatible chunks. CPU memory is garbage-collected; no destroy method. |
-| `cpuCallback.bind({id, inputs, outputs, execute})` | Named reads and typed results. Callback receives scalars or CPU snapshots with chunks/pack(); returns typed arrays or explicit chunks, synchronously or asynchronously. Dynamic output lengths resolve after execution. |
+| `graph.add(cpuCallback, {id, inputs, outputs, execute})` | Named reads and typed results. The callback receives scalars or CPU snapshots with chunks and can return typed arrays or explicit chunks. Dynamic output lengths resolve after execution. |
 | `compile(device, {outputs, outputLocations})` | Select escaped results. Omitted location means GPU. Descriptor selections infer CPU result types from the requested locations. |
-| `gpuProjectCoordinates.bind({id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform; CRS/loading/axis semantics remain caller-owned. |
+| `graph.add(gpuProjectCoordinates, {id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform. The caller sets the CRS, loading, and axis conventions. |
 | `new CoordinateProjectionGraph(device, {format, projection})` | Compile the point preparation pipeline. `run(source)` returns independent `{positions, destroy()}` results. |
 | `projectArrowCoordinates(pipeline, arrowVector)` | Adapt Arrow coordinate chunks into that same pipeline. |
 | `makeGPUVectorFromCPUVector(device, source, options?)` | Explicit transfer preserving metadata/chunks. GPU result owns buffers. Index usage infers compatible uint16/uint32 type; incompatible types are rejected. |

@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test, vi} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
@@ -31,10 +31,9 @@ test('two prepared graphs feed rendering in one caller-owned submission', async 
   const graph = new GPUGraph();
   graph.addInput('input', {type: 'vector', format: 'float32'});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
-  graph.add([
-    gpuExpression.bind({output: 'factor', expression: 'scale * 2'}),
-    gpuExpression.bind({output: 'result', expression: 'input * factor'})
-  ]);
+  graph
+    .add(gpuExpression, {output: 'factor', expression: 'scale * 2'})
+    .add(gpuExpression, {output: 'result', expression: 'input * factor'});
   const compiled = graph.compile<Record<string, GPUVector>>(device);
   const submit = vi.spyOn(device, 'submit');
   const first = compiled.prepare({inputs: {input, scale: 1}});

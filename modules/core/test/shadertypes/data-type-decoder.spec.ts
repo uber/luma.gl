@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import type {TypedArrayConstructor} from '@math.gl/core/types';
-import {dataTypeDecoder} from '@luma.gl/core';
+import {dataTypeDecoder} from '@luma.gl/core/api';
 
 const ARRAY_TEST_CASES: {typedArray: TypedArrayConstructor}[] = [
   {typedArray: Uint8Array},

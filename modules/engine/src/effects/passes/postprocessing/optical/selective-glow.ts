@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
+import type {ConfigurableEffectDefinition} from '../../../../api/passes/effect-renderer';
 import {gaussianBlur} from '../image-blur-filters/gaussianblur';
 import {OPTICAL_TARGET, opticalComposite, opticalHighlights} from './optical-textures';
 

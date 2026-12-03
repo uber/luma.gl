@@ -21,7 +21,7 @@ positions to display thousands of triangles moving independently.
 The complete source for this example is shown below:
 
 ```typescript
-import {Buffer, Framebuffer} from '@luma.gl/core';
+import {Buffer, Framebuffer} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,
@@ -30,8 +30,8 @@ import {
   Swap,
   makeAnimationLoop,
   makeRandomGenerator
-} from '@luma.gl/engine';
-import {picking} from '@luma.gl/shaders';
+} from '@luma.gl/engine/api';
+import {picking} from '@luma.gl/shaders/modules';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
 // Ensure repeatable rendertests

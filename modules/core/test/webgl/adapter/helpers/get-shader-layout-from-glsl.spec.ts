@@ -4,7 +4,7 @@
 
 import {afterEach, expect, it, vi} from 'vitest';
 
-import {log} from '@luma.gl/core';
+import {log} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {getShaderLayoutFromGLSL} from '@luma.gl/core/webgl';
 

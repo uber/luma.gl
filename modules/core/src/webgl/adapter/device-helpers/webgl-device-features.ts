@@ -5,7 +5,7 @@
 // Feature detection for WebGL
 // Provides a function that enables simple checking of which WebGL features are
 
-import {DeviceFeature, DeviceFeatures, isHTMLInCanvasSupported} from '../../../index';
+import {DeviceFeature, DeviceFeatures, isHTMLInCanvasSupported} from '../../../api/index';
 import {GLExtensions} from '../../../webgl-constants/index';
 import {getWebGLExtension} from '../../context/helpers/webgl-extensions';
 import {

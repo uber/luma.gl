@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {graphDispose} from '../../utils/graph-dispose';
-import {assert, Texture, type Device} from '@luma.gl/core';
+import {assert, Texture, type Device} from '@luma.gl/core/api';
 
 /** Global regular grid: south-to-north rows, -180 to +180 degree columns including the duplicate seam. */
 export type SphericalVectorFieldInput = {

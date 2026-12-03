@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device, Texture} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   CubeGeometry,
@@ -11,7 +11,7 @@ import {
   type AnimationProps,
   type Model,
   type Geometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   createPBRModel,
   createPBRSurfaceModel,
@@ -20,14 +20,16 @@ import {
   AmbientOcclusionPass,
   type AmbientOcclusionMode,
   createPBRShadowModel,
-  createPBRMaterial,
-  createPBRMaterialFactory,
   ShadowMapRenderer,
-  type PBRMaterial,
   type ShadowRenderView,
   type ShadowShaderProps
 } from '@luma.gl/engine/lighting';
-import type {Light} from '@luma.gl/shaders';
+import {
+  createPBRMaterial,
+  createPBRMaterialFactory,
+  type PBRMaterial
+} from '@luma.gl/engine/materials';
+import type {Light} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   ExamplePanelManager,

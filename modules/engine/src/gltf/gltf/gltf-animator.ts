@@ -14,18 +14,17 @@ import {
   ScenegraphAnimator,
   makeMaterialAnimationBinding,
   makeTextureTransformAnimationBinding,
-  makePropertyAnimationBinding,
-  makeNodeAnimationBinding,
-  GroupNode,
-  Material
-} from '@luma.gl/engine';
+  makePropertyAnimationBinding
+} from '@luma.gl/engine/api';
+import {Material} from '@luma.gl/engine/materials';
+import {makeNodeAnimationBinding, GroupNode} from '@luma.gl/engine/scenegraph';
 import {
   getTextureTransformSlotDefinition,
   type PBRTextureTransform,
   type PBRTextureTransformSlot
 } from '../pbr/texture-transform';
 import {GLTFAnimation, GLTFAnimationChannel} from './animations/animations';
-import {getScenegraphGPUPlaybackClip} from '../../animation/scenegraph-gpu-animation';
+import {getScenegraphGPUPlaybackClip} from '../../api/animation/scenegraph-gpu-animation';
 
 /** Construction props for a single glTF animation controller. */
 export type GLTFAnimationClipProps = {

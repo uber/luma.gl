@@ -1,0 +1,59 @@
+---
+title: Base color
+description: Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
+---
+
+import {GLTFModelExample} from '@site/src/examples';
+
+# Base color
+
+Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
+
+**CompareBaseColor** contrasts authored colors, **BoxTextured** supplies a color texture, and **BoxVertexColors** supplies vertex colors.
+
+<GLTFModelExample models={["CompareBaseColor", "BoxTextured", "BoxVertexColors"]} title="Base color" embedded showStats={false} />
+
+## Material properties
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `baseColorFactor` | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | Linear RGBA multiplier, including opacity in alpha. |
+| `baseColorMapEnabled` | `boolean` | `false` | Enables the base-color texture slot. |
+
+### Texture bindings
+
+| Binding | Model define | Description |
+| --- | --- | --- |
+| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | sRGB RGB color and linear alpha. |
+
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Usage
+
+```ts
+import {Model} from '@luma.gl/engine/api';
+import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
+
+const material: PBRMaterial = createPBRMaterial(device, {
+  uniforms: {
+    baseColorFactor: [0.8, 0.3, 0.1, 1],
+    metallicRoughnessValues: [0, 0.7]
+  }
+});
+
+// modelProps contains your shaders, geometry, and buffer layout.
+const model = new Model(device, {
+  ...modelProps,
+  material
+});
+```
+
+## glTF support
+
+Core glTF `pbrMetallicRoughness.baseColorFactor` and `baseColorTexture` map directly to these inputs. Base-color texture RGB is decoded from sRGB; alpha is linear. `COLOR_0` multiplies the factor and texture. No material extension is required. See [opacity and cutouts](/docs/api-reference/engine/materials/opacity) for alpha handling.
+
+See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
+[extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
+
+[All material properties](/docs/api-reference/engine/materials)

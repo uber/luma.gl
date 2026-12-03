@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {WebGLDevice} from './webgl-device';
-import {Adapter, Device, DeviceProps, log} from '../../index';
+import {Adapter, Device, DeviceProps, log} from '../../api/index';
 import {enforceWebGL2} from '../context/polyfills/polyfill-webgl1-extensions';
 import {
   loadRegisteredSpectorJS,

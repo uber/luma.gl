@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {RecordBatch, Table, Vector, type DataType} from 'apache-arrow';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 
 /** Arrow table column selector accepted by Arrow renderers. */
 export type ArrowColumnSelector<TypeT extends DataType> = string | Vector<TypeT>;

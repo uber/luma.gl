@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {TypedArray} from '@math.gl/core/types';
-import type {Buffer, VertexArrayProps} from '@luma.gl/core';
-import {VertexArray} from '@luma.gl/core';
+import type {Buffer, VertexArrayProps} from '@luma.gl/core/api';
+import {VertexArray} from '@luma.gl/core/api';
 
 import type {NullDevice} from '../null-device';
 

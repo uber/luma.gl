@@ -4,7 +4,7 @@
 and WGSL, has no Deck dependency, and is intended for fragment shaders.
 
 ```typescript
-import {patternFill} from '@luma.gl/shaders';
+import {patternFill} from '@luma.gl/shaders/modules';
 
 const model = new Model(device, {modules: [patternFill], /* application shaders and geometry */});
 model.shaderInputs.setProps({
@@ -26,6 +26,20 @@ shader. It returns coverage from 0 to 1. For example, combine it with material c
 
 Partial updates retain previously supplied values. Width zero removes the fill. Width one fills
 the surface for hatch and crosshatch; dots remain circles with diameter equal to the spacing.
+
+## Per-feature patterns
+
+Import `patternFillFunctions` from `@luma.gl/shaders/modules` for a fragment shader that supplies its own pattern parameters. It provides the same coverage functions without allocating a uniform buffer.
+
+Call `patternFill_getPatternCoverage(phase, patternType, widthFraction)` when features in one draw have different patterns. Both shader languages take a two-component coordinate in pattern periods (one unit per repeat), an integer family (`0` hatch, `1` crosshatch, `2` dots), and a width fraction from 0 to 1. Stripes and dots are centered at integer coordinates.
+
+For example, these WGSL inputs draw dots spaced eight coordinate units apart with a diameter of two units:
+
+```wgsl
+let coverage = patternFill_getPatternCoverage(coordinates / 8.0, 2, 0.25);
+```
+
+Evaluate coverage before conditional discards so the shader can compute derivatives. The [shader plugins tutorial](/docs/tutorials/shader-plugins) shows how to map per-feature attributes to this function.
 
 ## Coordinates and filtering
 

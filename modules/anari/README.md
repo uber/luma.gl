@@ -61,7 +61,7 @@ The following example assumes the page contains a `<canvas></canvas>` element:
 
 ```ts
 import {ANARIDevice} from '@luma.gl/anari';
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core/matrix';
 

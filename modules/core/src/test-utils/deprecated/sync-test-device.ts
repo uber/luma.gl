@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CanvasContextProps} from '@luma.gl/core';
+import type {CanvasContextProps} from '@luma.gl/core/api';
 import {WebGLDevice} from '@luma.gl/core/webgl';
 
 const DEFAULT_CANVAS_CONTEXT_PROPS: CanvasContextProps = {

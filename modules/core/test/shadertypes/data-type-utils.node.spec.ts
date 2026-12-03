@@ -8,7 +8,7 @@ import {
   getDataTypeFromTypedArray,
   getTypedArrayFromDataType,
   NativeFloat16ArrayConstructor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 it('data-type-utils maps typed array constructors', () => {
   expect(getTypedArrayFromDataType('float16'), '').toBe(

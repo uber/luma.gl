@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test, vi} from 'vitest';
-import {Buffer, Texture, type Device} from '@luma.gl/core';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevices} from '@luma.gl/core/test-utils';
-import {Geometry, Model} from '@luma.gl/engine';
+import {Geometry, Model} from '@luma.gl/engine/api';
 import {
   AmbientOcclusionPass,
   ContactShadowPass,
@@ -12,7 +12,6 @@ import {
   LightmapBaker,
   ClusteredLightGrid,
   ShadowMapRenderer,
-  createPBRMaterial,
   createPBRModel,
   createPBRSurfaceModel,
   createPBRLightmapModel,
@@ -21,6 +20,7 @@ import {
   getPBREnvironmentUniforms,
   type LightmapBakeResult
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 
 function createGeometry() {

@@ -9,8 +9,8 @@ import {
   type RenderPass,
   Texture,
   type Binding
-} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {volumeRaymarch} from '@luma.gl/shaders';
 import {Matrix4, type Matrix4Like} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

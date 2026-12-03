@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Matrix4} from '@math.gl/core/matrix';
-import type {InteractivityPropertyAdapter} from '../../index';
+import type {InteractivityPropertyAdapter} from '../../api/index';
 import type {GPURigidBodyWorld, GPURigidBodyParameters} from '@luma.gl/graph/gpu-physics';
 import type {GPURigidBodyGeneralConstraint} from '@luma.gl/graph/gpu-physics';
 

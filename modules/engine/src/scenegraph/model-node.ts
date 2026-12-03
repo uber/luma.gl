@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {RenderPass} from '@luma.gl/core';
+import {RenderPass} from '@luma.gl/core/api';
 import type {NumericArray} from '@math.gl/core/types';
 import {ScenegraphNode, ScenegraphNodeProps} from './scenegraph-node';
 import {
@@ -11,8 +11,8 @@ import {
   makeEmptyScenegraphBounds
 } from './scenegraph-bounds';
 import type {ScenegraphBounds} from './scenegraph-bounds';
-import {Model} from '../model/model';
-import type {ScenegraphGPUAnimationResources} from '../animation/scenegraph-gpu-animation';
+import {Model} from '../api/model/model';
+import type {ScenegraphGPUAnimationResources} from '../api/animation/scenegraph-gpu-animation';
 
 export type ModelNodeProps = ScenegraphNodeProps & {
   model: Model;

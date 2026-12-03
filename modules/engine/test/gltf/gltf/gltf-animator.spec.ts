@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Geometry, GroupNode, ModelNode} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {GLTFAnimator, parseGLTFAnimations} from '@luma.gl/engine/gltf';
 import {expect, it} from 'vitest';
 

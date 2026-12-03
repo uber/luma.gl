@@ -9,7 +9,7 @@ import {
   planGPUDataFrameQuery
 } from '../../../../examples/experimental/gpu-data-analysis/src/loaders-sql-query';
 import {parseSQLPredicate} from '@loaders.gl/sql';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {makeArrowGPUSQLSpillContext} from '@luma.gl/graph/arrow';
 import * as luDataFrameModule from '@luma.gl/graph/gpu-dataframe';

@@ -3,7 +3,7 @@
 
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {createLightmapAtlas, validateLightmapAtlas} from '@luma.gl/engine/lighting';
 import {CORNELL_BAKE_PROFILES, type CornellBakeRecipe} from './cornell-bake-file';

@@ -1,0 +1,64 @@
+---
+title: Dispersion
+description: Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
+---
+
+import {GLTFModelExample} from '@site/src/examples';
+
+# Dispersion
+
+Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
+
+**CompareDispersion** compares authored dispersion settings; **DispersionTest** and **DragonDispersion** provide additional refractive assets.
+
+<GLTFModelExample models={["CompareDispersion", "DispersionTest", "DragonDispersion"]} title="Dispersion" embedded showStats={false} />
+
+Look through the glass at a high-contrast edge. Dispersion samples the opaque background at different positions for red, green, and blue.
+
+## Material properties
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dispersion` | `number` | `0` | Chromatic spread, expressed as 20 divided by the Abbe number; 0 disables it. |
+| `transmissionFactor` | `number` | `0` | Transmitted light fraction; dispersion requires transmission. |
+| `ior` | `number` | `1.5` | Base dielectric index of refraction. |
+
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Usage
+
+```ts
+import {Model} from '@luma.gl/engine/api';
+import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
+
+const material: PBRMaterial = createPBRMaterial(device, {
+  uniforms: {
+    metallicRoughnessValues: [0, 0.05],
+    transmissionFactor: 1,
+    thicknessFactor: 0.5,
+    ior: 1.5,
+    dispersion: 0.5
+  }
+});
+
+// modelProps contains your shaders, geometry, and buffer layout.
+const model = new Model(device, {
+  ...modelProps,
+  material,
+  defines: {...modelProps.defines, USE_MATERIAL_EXTENSIONS: true}
+});
+```
+
+The inline viewer supplies the opaque scene-color texture used by the shader. See [transmission](./transmission.mdx) and [volume absorption](./volume.mdx).
+
+## glTF support
+
+`KHR_materials_dispersion.dispersion` maps to the shared dispersion scalar. The extension is used with `KHR_materials_transmission`, and commonly `KHR_materials_volume` and `KHR_materials_ior`. This property has no texture slot.
+
+See [glTF materials and textures](/docs/api-reference/gltf/gltf-materials) and the
+[extension support matrix](/docs/api-reference/gltf/gltf-extensions) for import details.
+
+[All material properties](/docs/api-reference/engine/materials)

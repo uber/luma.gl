@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Device, type Framebuffer, Texture} from '@luma.gl/core';
+import {type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import {multiscaleBloomEffect, cameraReprojectionTaa} from '@luma.gl/engine/effects';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {DeferredSceneRenderer, SceneRenderer, type SceneRenderOptions} from './renderers';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumericArray} from '@math.gl/core/types';

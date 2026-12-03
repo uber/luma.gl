@@ -51,7 +51,7 @@ const FRAMEWORK_MODULES: readonly FrameworkModule[] = [
     description:
       'Compose reusable shader effects into complete post-processing, lighting, and image-processing pipelines.',
     capabilities: ['Bloom', 'Tone mapping', 'Shader passes'],
-    documentationPath: 'docs/api-reference/shaders/shader-passes/image-processing'
+    documentationPath: 'docs/api-reference/effects/passes/image-processing'
   },
   {
     id: 'anari',

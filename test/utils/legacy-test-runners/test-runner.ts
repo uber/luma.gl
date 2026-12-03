@@ -5,7 +5,7 @@
 // @ts-nocheck
 /* eslint-disable */
 
-import {AnimationProps} from '@luma.gl/engine';
+import {AnimationProps} from '@luma.gl/engine/api';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {createTestDevice} from '../../../modules/core/src/test-utils/deprecated/sync-test-device';
 

@@ -14,8 +14,8 @@
       import {createRoot} from 'react-dom/client';
       import {flushSync} from 'react-dom';
       import {InfoBoxView} from '../../example-info-box';
-      import {luma} from '@luma.gl/core';
-      import {makeAnimationLoop} from '@luma.gl/engine';
+      import {luma} from '@luma.gl/core/api';
+      import {makeAnimationLoop} from '@luma.gl/engine/api';
       import {webgpuAdapter} from '@luma.gl/core/webgpu';
       import Template from './app.ts';
       const infoBox = createRoot(document.getElementById('info-box'));

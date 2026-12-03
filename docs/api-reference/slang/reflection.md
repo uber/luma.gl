@@ -47,7 +47,7 @@ The example assumes an existing WebGPU `device`, a compute `source` declaring a
 resources before dispatch.
 
 ```typescript
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {transpileSlang, packSlangUniforms} from '@luma.gl/slang';
 import {
   getSlangShaderLayout,

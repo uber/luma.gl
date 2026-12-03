@@ -38,6 +38,11 @@ async function writeCommonJSModules(directory) {
 
 const require = createRequire(import.meta.url);
 const coreApi = require(fileURLToPath(new URL('index.cjs', distributionDirectory)));
+const publicCoreApi = require('@luma.gl/core/api');
+assert.deepEqual(Object.keys(coreApi).sort(), Object.keys(publicCoreApi).sort());
+for (const name of Object.keys(coreApi)) {
+  assert.equal(coreApi[name], publicCoreApi[name], name);
+}
 for (const backend of ['webgl', 'webgpu']) {
   const deviceClassName = backend === 'webgl' ? 'WebGLDevice' : 'WebGPUDevice';
   const implementation = await import(
@@ -81,13 +86,21 @@ for (const name of ['CompiledGPUGraph', 'GPUGraphState', 'GPUGraphTextureView', 
   assert.equal(graphEsm[name], gpuCoreEsm[name]);
 }
 for (const name of ['gpuExpression', 'gpuUpload', 'gpuCopy', 'gpuDrawFullscreen', 'gpuCompact']) {
-  assert.equal(typeof graphApi[name].bind, 'function');
+  assert.equal(typeof graphApi[name][graphApi.gpuGraphOperationConfiguration], 'function');
+  assert.equal('bind' in graphApi[name], false);
   assert.equal(graphApi[name], gpuCoreApi[name]);
   assert.equal(graphEsm[name], gpuCoreEsm[name]);
 }
 for (const api of [graphApi, graphEsm, gpuCoreApi, gpuCoreEsm]) {
   const graph = new api.GPUGraph();
   assert.equal(graph.addInput('image', {type: 'texture', format: 'rgba8unorm'}).format, 'rgba8unorm');
+  const scope = graph.createScope({id: 'scale'}).add(api.gpuExpression, {
+    output: 'doubled',
+    expression: 'values * 2'
+  });
+  graph.add(scope);
+  assert.equal(graph.operationTree[0].id, 'scale');
+  assert.equal(graph.operationTree[0].children.length, 1);
 }
 process.stdout.write('Verified expression operation exports in ESM and CommonJS.\n');
 
@@ -110,7 +123,19 @@ for (const name of ['models', 'simulation']) {
 }
 
 // Dynamic resource facades preserve identity; engine owns shader-module convenience APIs.
-const engineApi = require('../modules/engine/dist/index.cjs');
+const engineApi = require('@luma.gl/engine/api');
+for (const [rootExports, apiExports] of [
+  [require('@luma.gl/engine'), {...engineApi, ...require('@luma.gl/engine/scenegraph')}],
+  [await import('@luma.gl/engine'), {...await import('@luma.gl/engine/api'), ...await import('@luma.gl/engine/scenegraph')}]
+]) {
+  // The deprecated root forwards legacy names. New APIs belong on the canonical subpaths.
+  const newScenegraphExports = ['Scenegraph', 'ScenegraphAsset', 'ScenegraphBatch'];
+  const legacyNames = Object.keys(apiExports).filter(name => !newScenegraphExports.includes(name));
+  assert.deepEqual(Object.keys(rootExports).sort(), legacyNames.sort());
+  for (const name of legacyNames) {
+    assert.equal(rootExports[name], apiExports[name], name);
+  }
+}
 const executionApi = graphApi;
 const dataApi = require('../modules/graph/dist/gpu-data/index.cjs');
 for (const name of ['Computation', 'ShaderInputs', 'BufferTransform', 'TextureTransform', 'GPUVectorModel', 'GPUVectorGeometry', 'getGPUVectorModelBatches', 'validateGPUVectorBatchStructure']) {
@@ -186,6 +211,16 @@ assert.equal(typeof splatApi.GPUSplatData, 'function');
 assert.equal(typeof splatEsm.SplatRenderer, 'function');
 assert(!('SplatRenderer' in engineApi));
 
+// Training is available only through its dedicated entry point in both module systems.
+const trainingApi = require('@luma.gl/engine/splats/training');
+const trainingEsm = await import('@luma.gl/engine/splats/training');
+for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferentiableSplatTiles', 'binDifferentiableSplatTiles']) {
+  assert.equal(typeof trainingApi[name], 'function');
+  assert.equal(typeof trainingEsm[name], 'function');
+  for (const renderingApi of [engineApi, engineEsm, splatApi, splatEsm]) assert(!(name in renderingApi));
+}
+
+
 // Optional text subpaths share engine constructors without widening the root API.
 const textApi = require('@luma.gl/engine/text');
 const textFontsApi = require('@luma.gl/engine/text-fonts');
@@ -218,8 +253,20 @@ process.stdout.write('Verified optional effects subpath and shader-pass identity
 
 // Language entry points must share assembler constructors with the package root.
 const shadersApi = require('../modules/shaders/dist/index.cjs');
-const glslShadersApi = require('../modules/shaders/dist/glsl.cjs');
-const wgslShadersApi = require('../modules/shaders/dist/wgsl.cjs');
+assert.equal(require('@luma.gl/shaders/api').ShaderAssembler, shadersApi.ShaderAssembler);
+assert.equal((await import('@luma.gl/shaders/api')).ShaderAssembler, (await import('@luma.gl/shaders')).ShaderAssembler);
+for (const subpath of ['modules', 'plugins']) {
+  const commonJsCatalog = require(`@luma.gl/shaders/${subpath}`);
+  const esmCatalog = await import(`@luma.gl/shaders/${subpath}`);
+  const esmRoot = await import('@luma.gl/shaders');
+  assert.deepEqual(Object.keys(commonJsCatalog).sort(), Object.keys(esmCatalog).sort());
+  for (const name of Object.keys(esmCatalog)) {
+    assert.equal(commonJsCatalog[name], shadersApi[name]);
+    assert.equal(esmCatalog[name], esmRoot[name]);
+  }
+}
+const glslShadersApi = require('../modules/shaders/dist/glsl/index.cjs');
+const wgslShadersApi = require('../modules/shaders/dist/wgsl/index.cjs');
 assert.equal(shadersApi.GLSLShaderAssembler, glslShadersApi.GLSLShaderAssembler);
 assert.equal(shadersApi.WGSLShaderAssembler, wgslShadersApi.WGSLShaderAssembler);
 assert(new glslShadersApi.GLSLShaderAssembler() instanceof shadersApi.ShaderAssembler);
@@ -295,13 +342,16 @@ for (const specifier of [
   '@luma.gl/graph/geospatial',
   '@luma.gl/graph/gpu-simple-graph-cpu',
   '@luma.gl/graph/gpu-project/graph',
-  '@luma.gl/engine/experimental/controls'
+  '@luma.gl/engine/experimental/controls',
+  '@luma.gl/engine/experimental-controls',
+  '@luma.gl/engine/experimental-materials',
+  '@luma.gl/engine/experimental-webxr'
 ]) {
   assert.throws(() => require.resolve(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
   await assert.rejects(import(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 }
-assert.equal('OrbitControls' in require('@luma.gl/engine/experimental-controls'), false);
-assert.equal('OrbitControls' in await import('@luma.gl/engine/experimental-controls'), false);
+assert.equal('OrbitControls' in require('@luma.gl/engine/controls'), false);
+assert.equal('OrbitControls' in await import('@luma.gl/engine/controls'), false);
 
 
 // The optional lighting entry must preserve constructor identity within each module system.
@@ -316,17 +366,17 @@ for (const name of ['PrefilteredEnvironment', 'PrefilteredEnvironmentGenerator',
 }
 process.stdout.write('Verified optional lighting subpath identities.\n');
 
-const lightingMaterialApi = require('../modules/engine/dist/lighting/pbr-material.cjs');
-const lightingMaterialEsm = await import('../modules/engine/dist/lighting/pbr-material.js');
-const compatibleMaterialApi = require('../modules/anari/dist/engine/pbr-material.cjs');
-const compatibleMaterialEsm = await import('../modules/anari/dist/engine/pbr-material.js');
-for (const name of ['createPBRMaterial', 'createPBRMaterialFactory', 'getPBRMaterialMapUniforms']) {
-  assert.equal(lightingApi[name], lightingMaterialApi[name]);
-  assert.equal(lightingEsm[name], lightingMaterialEsm[name]);
-  assert.equal(compatibleMaterialApi[name], lightingApi[name]);
-  assert.equal(compatibleMaterialEsm[name], lightingEsm[name]);
+for (const loadPackage of [require, name => import(name)]) {
+  const materials = await loadPackage('@luma.gl/engine/materials');
+  const previousEntries = await Promise.all(
+    ['@luma.gl/engine', '@luma.gl/engine/api', '@luma.gl/engine/lighting', '@luma.gl/anari'].map(loadPackage)
+  );
+  for (const name of ['Material', 'MaterialFactory', 'createPBRMaterial', 'createPBRMaterialFactory', 'getPBRMaterialMapUniforms']) {
+    assert.equal(typeof materials[name], 'function');
+    for (const previousEntry of previousEntries) assert(!(name in previousEntry), name);
+  }
 }
-process.stdout.write('Verified PBR material compatibility export identities.\n');
+process.stdout.write('Verified material ownership in ESM and CommonJS.\n');
 
 const lightingModelApi = require('../modules/engine/dist/lighting/pbr-model.cjs');
 const lightingModelEsm = await import('../modules/engine/dist/lighting/pbr-model.js');

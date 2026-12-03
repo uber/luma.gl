@@ -8,7 +8,7 @@ import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 import {GPUTracePipelineWalkthrough} from '@site/src/components/docs/gpu-trace-pipeline-walkthrough';
 import {GPUTraceViewerExample} from '@site/src/examples';
 
-# GPU Trace
+# @luma.gl/graph/gpu-trace
 
 <ExperimentalDocsTabs active="gpu-trace" />
 

@@ -1,7 +1,8 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {CubeGeometry, GroupNode, ScenegraphNode, type Geometry} from '../../index';
+import {CubeGeometry, type Geometry} from '../../api/index';
+import {GroupNode, ScenegraphNode} from '../../scenegraph/index';
 import {Matrix4} from '@math.gl/core/matrix';
 import {makeConvexHullGeometry, makeTriangleMeshGeometry} from '@luma.gl/graph/gpu-physics';
 import {normalizeRigidBodyRotation, type GPURigidBody} from '@luma.gl/graph/gpu-physics';

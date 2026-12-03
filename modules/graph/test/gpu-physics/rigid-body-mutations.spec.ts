@@ -231,7 +231,7 @@ it('updates shared analytic geometry atomically with derived inertia and capture
 it('scales animated analytic child colliders without moving their dynamic parent or accumulating scale', async context => {
   const device = await getWebGPUTestDevice();
   if (!device) return context.skip('WebGPU unavailable');
-  const {GroupNode} = await import('@luma.gl/engine');
+  const {GroupNode} = await import('@luma.gl/engine/scenegraph');
   const {ScenegraphPhysicsMotion} = await import('@luma.gl/engine/physics');
   const child = new GroupNode();
   const root = new GroupNode({children: [child]});

@@ -9,7 +9,7 @@ import {
   type Device,
   type ComputePass,
   type CommandEncoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {GPUGraphFrame, GPUCommandGraphEncoding} from '../../gpu-core/index';
 import {FlowFramePublication, type FlowGraphStep} from './flow-frame';
 import type {Kernel} from '../../execution/compute/kernel';

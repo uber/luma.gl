@@ -68,7 +68,7 @@ still creates resources and executes work.
 ## Primary documentation
 
 - `https://luma.gl/docs/api-guide.md`
-- `https://luma.gl/docs/api-guide/gpu/gpu-initialization.md`
-- `https://luma.gl/docs/api-guide/gpu/gpu-resources.md`
+- `https://luma.gl/docs/api-guide/gpu.md`
+- `https://luma.gl/docs/api-guide/gpu/resource-ownership.md`
 - `https://luma.gl/docs/api-guide/shaders/shader-assembly.md`
 - `https://luma.gl/docs/api-reference.md`

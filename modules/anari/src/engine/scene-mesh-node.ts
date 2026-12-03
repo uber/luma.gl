@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GeometryNode, type GeometryNodeProps} from '@luma.gl/engine';
+import {GeometryNode, type GeometryNodeProps} from '@luma.gl/engine/scenegraph';
 import type {SceneMaterial, SceneEnvironment} from './scene-renderer';
 
 export type SceneMeshNodeProps = GeometryNodeProps & {

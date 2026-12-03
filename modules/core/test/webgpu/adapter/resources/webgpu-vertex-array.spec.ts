@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, type ShaderLayout, type BufferLayout} from '@luma.gl/core';
+import {Buffer, type ShaderLayout, type BufferLayout} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('WebGPUVertexArray rebinds split vertex layouts with repeated buffers and binding offsets', async () => {

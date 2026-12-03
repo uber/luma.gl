@@ -11,7 +11,7 @@ const alias = {
   '@luma.gl/graph/arrow/adapters': `${__dirname}/../../../modules/graph/src/arrow/adapters.ts`,
   '@luma.gl/graph/arrow': `${__dirname}/../../../modules/graph/src/arrow`,
   '@luma.gl/graph': `${__dirname}/../../../modules/graph/src`,
-  '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/graph/models`,
+  '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/models`,
   '@luma.gl/engine/physics': `${__dirname}/../../../modules/engine/src/graph/physics`,
   '@luma.gl/engine/tables': `${__dirname}/../../../modules/engine/src/graph/tables`,
   '@luma.gl/engine/text-fonts': `${__dirname}/../../../modules/engine/src/text/fonts`,

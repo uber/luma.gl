@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, type Device, Texture} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Buffer, type Device, Texture} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {makeGPUSplatData, SplatRenderer, type SplatSource} from '@luma.gl/engine/splats';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 
@@ -205,9 +205,10 @@ it('SplatRenderer evaluates higher-order directional radiance on WebGPU and WebG
     const source = makeBrowserSplatSource(0.5, 0);
     source.colors = new Float32Array([0.5, 0.5, 0.25, 1]);
     source.scales.set([0.8, 0.8, 0.05]);
-    source.sphericalHarmonics = new Float32Array(9);
+    source.sphericalHarmonics = new Float32Array(72);
     source.sphericalHarmonics[2 * 3] = 0.75;
-    source.sphericalHarmonicsDegree = 1;
+    source.sphericalHarmonics[23 * 3 + 1] = 0.5;
+    source.sphericalHarmonicsDegree = 4;
     const prepared = makeGPUSplatData(device, source);
     const renderer = new SplatRenderer(device, {
       data: prepared,
@@ -250,8 +251,8 @@ it('SplatRenderer evaluates higher-order directional radiance on WebGPU and WebG
       `${device.type}: reverses the first-order red basis when the camera crosses the Gaussian`
     ).toBe(true);
     expect(
-      Boolean(Math.abs(centerColors[1][1] - centerColors[0][1]) < 5),
-      `${device.type}: leaves unrelated DC color channels unchanged`
+      Boolean(centerColors.every(color => color[1] > 175)),
+      `${device.type}: evaluates the fourth-order green basis at its default degree`
     ).toBe(true);
     expect(
       Array.from(source.colors),

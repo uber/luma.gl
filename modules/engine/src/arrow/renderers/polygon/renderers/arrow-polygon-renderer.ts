@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core';
-import type {ModelProps, PickingManager, PickInfo, PickingShouldPickOptions} from '@luma.gl/engine';
+import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core/api';
+import type {
+  ModelProps,
+  PickingManager,
+  PickInfo,
+  PickingShouldPickOptions
+} from '@luma.gl/engine/api';
 import {
   PolygonAttributeModel,
   createPolygonShaderInputs,

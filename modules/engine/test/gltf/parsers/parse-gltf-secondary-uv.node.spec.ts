@@ -97,7 +97,11 @@ it('gltf#parseGLTF retains secondary-UV scatter strength textures in shared mate
     ]
   } as unknown as GLTFPostprocessed;
 
-  const {materials} = parseGLTF(device, gltf, {});
+  const {materials, generatedTextures, scenes} = parseGLTF(device, gltf, {});
+  expect(
+    generatedTextures.size,
+    'shared material and primitive slots reuse their glTF texture'
+  ).toBe(1);
   const bindings = materials[0].getBindings();
 
   expect(
@@ -110,5 +114,6 @@ it('gltf#parseGLTF retains secondary-UV scatter strength textures in shared mate
     'shared material does not upload primitive-owned lightmaps'
   ).toBeUndefined();
   materials.forEach(parsedMaterial => parsedMaterial.destroy());
-  void 0;
+  scenes.forEach(scene => scene.destroy());
+  generatedTextures.forEach(texture => texture.destroy());
 });

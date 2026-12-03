@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {Vector} from 'apache-arrow';
 import {getArrowVectorByPath} from '../arrow-utils/arrow-paths';
 import {

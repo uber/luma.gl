@@ -1,0 +1,60 @@
+---
+title: Specular reflection
+description: Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
+---
+
+import {GLTFModelExample} from '@site/src/examples';
+
+# Specular reflection
+
+Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
+
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareSpecular/glTF/CompareSpecular.gltf" title="Specular reflection" embedded showStats={false} />
+
+## Material properties
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `specularIntensityFactor` | `number` | `1` | Scales dielectric specular reflection strength. |
+| `specularColorFactor` | `Readonly<Vector3 \| NumberArray3>` | `[1, 1, 1]` | RGB tint of dielectric specular reflection. |
+| `specularIntensityMapEnabled` | `boolean` | `false` | Enables specular-intensity texture sampling. |
+| `specularColorMapEnabled` | `boolean` | `false` | Enables specular-color texture sampling. |
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Texture resource for the `specularIntensity` slot. |
+| `pbr_specularColorSampler` | `HAS_SPECULARCOLORMAP: true` | Texture resource for the `specularColor` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Usage
+
+```ts
+import {Model} from '@luma.gl/engine/api';
+import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
+
+const material: PBRMaterial = createPBRMaterial(device, {
+  uniforms: {
+    metallicRoughnessValues: [0, 0.25],
+    specularIntensityFactor: 0.8,
+    specularColorFactor: [1, 0.9, 0.8]
+  }
+});
+
+// modelProps contains your existing shaders, geometry, and buffer layout.
+const model = new Model(device, {
+  ...modelProps,
+  material,
+  defines: {...modelProps.defines, USE_MATERIAL_EXTENSIONS: true}
+});
+```
+
+## glTF support
+
+`KHR_materials_specular` supplies intensity and color factors plus optional maps. These are distinct from the unsupported legacy specular-glossiness workflow.
+
+[All material properties](/docs/api-reference/engine/materials)

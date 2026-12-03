@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {decodeMorphTargetAttribute, type MorphTargetAttributes} from '@luma.gl/engine';
+import {decodeMorphTargetAttribute, type MorphTargetAttributes} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import type {SceneSurface} from './scene-renderer';
 

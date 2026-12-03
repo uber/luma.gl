@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {Texture, type Device, type RenderPass} from '@luma.gl/core';
-import {ClipSpace, type Geometry} from '@luma.gl/engine';
+import {Texture, type Device, type RenderPass} from '@luma.gl/core/api';
+import {ClipSpace, type Geometry} from '@luma.gl/engine/api';
 import type {LightmapAtlas} from '@luma.gl/engine/lighting';
 import {RayTracingSceneRenderer, ScenegraphSurfaces} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';
-import type {Light} from '@luma.gl/shaders';
+import type {Light} from '@luma.gl/shaders/modules';
 import type {BakeTile} from './bake-tiles';
 import {makeBakingScenegraph} from './baking-scenegraph';
 

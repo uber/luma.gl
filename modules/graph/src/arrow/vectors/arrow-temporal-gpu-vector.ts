@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core';
+import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {createArrowComputeKernel} from '../gpu/arrow-compute-kernel';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';

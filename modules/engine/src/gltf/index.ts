@@ -199,3 +199,5 @@ export type {
   GLTFTypedArray,
   GLTFImageData
 } from './types/gltf-types';
+
+export {createScenegraphAssetFromGLTF} from './gltf/create-scenegraph-asset-from-gltf';

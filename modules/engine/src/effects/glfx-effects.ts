@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {copyPass} from './passes/screen-space/copy-pass';
-import type {EffectDefinition} from '../passes/effect-renderer';
+import type {EffectDefinition} from '../api/passes/effect-renderer';
 import {brightnessContrast} from './passes/postprocessing/image-adjust-filters/brightnesscontrast';
 import {denoise} from './passes/postprocessing/image-adjust-filters/denoise';
 import {hueSaturation} from './passes/postprocessing/image-adjust-filters/huesaturation';

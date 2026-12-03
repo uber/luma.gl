@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {assert, Texture, type Device} from '@luma.gl/core';
+import {assert, Texture, type Device} from '@luma.gl/core/api';
 import {validateFlowParticleDomain} from './flow-particle-field';
 
 /** Rectilinear Cartesian Arakawa C-grid velocities on cell faces, in distance units per second. */

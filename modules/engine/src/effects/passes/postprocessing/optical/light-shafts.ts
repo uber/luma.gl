@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ShaderModule} from '@luma.gl/shaders';
-import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
+import type {ConfigurableEffectDefinition} from '../../../../api/passes/effect-renderer';
 import {OPTICAL_TARGET, opticalComposite} from './optical-textures';
 
 /** Options for a screen-space shaft of light from one projected source. */

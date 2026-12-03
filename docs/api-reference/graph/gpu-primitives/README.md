@@ -7,7 +7,7 @@ import {GPUCoreDocsTabs} from '@site/src/components/docs/gpu-core-docs-tabs';
 import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 import {GPUCorePipelineTutorial} from '@site/src/components/docs/gpu-core-pipeline-tutorial';
 
-# GPU Core
+# @luma.gl/graph/gpu-primitives
 
 <GPUCoreDocsTabs active="overview" />
 

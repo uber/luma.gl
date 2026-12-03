@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder, RenderPass} from '@luma.gl/core';
+import type {CommandEncoder, RenderPass} from '@luma.gl/core/api';
 import type {Text3DBounds} from '@luma.gl/engine/text-3d';
 import type {Matrix4} from '@math.gl/core/matrix';
 import type {NumberArray4, NumberArray16} from '@math.gl/core/types';

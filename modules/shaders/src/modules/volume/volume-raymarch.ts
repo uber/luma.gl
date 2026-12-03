@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderModule} from '../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../api/shader-module/shader-module';
 
 const source = /* wgsl */ `\
 fn volumeRaymarch_intersectBox(origin: vec3f, direction: vec3f, minimum: vec3f, maximum: vec3f) -> vec2f {

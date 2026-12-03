@@ -10,12 +10,12 @@ import {
   type RenderPipelineParameters,
   Texture,
   type TextureFormatColor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   EffectRenderer,
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {type WBOITPass, type WBOITShaderModuleProps} from './wboit';
 import {wboitResolveEffect, type WBOITResolveBindings} from './wboit-resolve-composite-shader-pass';
 

@@ -21,7 +21,7 @@ without copying simulation state through the CPU.
 ## Usage
 
 ```ts
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {VolumetricFireSimulation} from '@luma.gl/graph/gpu-simulation';
 
 const dimensions = [64, 96, 64] as const;
@@ -117,7 +117,7 @@ import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 {
   using frame = new GPUGraphFrame(device.createCommandEncoder());
-  compiled.encode(frame.commandEncoder, {parameters: {fire: stepOptions}});
+  compiledGraph.encode(frame.commandEncoder, {parameters: {fire: stepOptions}});
   if (shouldPresent) frame.submit();
 }
 ```
@@ -273,5 +273,5 @@ sparse grids in later revisions.
   documents graph ownership, hazard inference, and encoding.
 - [GBuffer](/docs/api-reference/anari/g-buffer) provides depth, normal, and velocity
   attachments for depth-aware volume composition.
-- [Shader Passes](/docs/api-guide/shaders/shader-passes) describes composable HDR and temporal
+- [Shader Passes](/docs/api-guide/engine/shader-passes) describes composable HDR and temporal
   rendering pipelines that can consume the simulation textures.

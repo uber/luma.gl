@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ComputeShaderLayout} from '@luma.gl/core';
+import type {ComputeShaderLayout} from '@luma.gl/core/api';
 
 export const MLS_MPM_FLUID_WORKGROUP_SIZE = 64;
 export const MLS_MPM_FLUID_PARTICLE_FLOAT_COUNT = 12;

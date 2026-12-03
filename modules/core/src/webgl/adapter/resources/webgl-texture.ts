@@ -19,7 +19,7 @@ import {
   getTypedArrayConstructor,
   Texture,
   log
-} from '../../../index';
+} from '../../../api/index';
 
 import {
   GLSamplerParameters,

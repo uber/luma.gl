@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
-import {DeviceFeature, isHTMLInCanvasSupported} from '@luma.gl/core';
+import {DeviceFeature, isHTMLInCanvasSupported} from '@luma.gl/core/api';
 
 const DEVICE_LIMITS = {
   maxTextureDimension1D: true,

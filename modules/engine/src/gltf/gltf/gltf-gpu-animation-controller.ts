@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
-import {GroupNode, ModelNode} from '@luma.gl/engine';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import type {GLTFAnimation} from './animations/animations';
 import type {GLTFScenegraphs} from './create-scenegraph-from-gltf';
 import type {GLTFCrowdGPUAnimationLayout} from './gltf-gpu-animation';
-import {bakeScenegraphGPUAnimation} from '../../animation/scenegraph-gpu-animation';
+import {bakeScenegraphGPUAnimation} from '../../api/animation/scenegraph-gpu-animation';
 
 /** Scene state that must remain on the CPU cannot depend on GPU-only animated transforms. */
 export function canUseGLTFSceneGPUAnimation(

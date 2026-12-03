@@ -86,18 +86,16 @@ describe('responsive GPGPU website examples', () => {
     expect(examplesSource).toContain('window.clearTimeout(loadingTimeout)');
   });
 
-  test('keeps embedded precision benchmarks idle until the reader explicitly launches them', () => {
+  test('loads the inline precision renderer when it becomes visible', () => {
     const examplesSource = readFileSync(WEBSITE_EXAMPLES_PATH, 'utf8');
     const deferredExampleSource = readFileSync(DEFERRED_FP64_EXAMPLE_PATH, 'utf8');
 
-    expect(examplesSource).toContain('useState(!props.embedded || autoStart)');
-    expect(examplesSource).toContain(
-      'useDeferredExampleModule(loadFP64Example, isBenchmarkRequested)'
-    );
-    expect(examplesSource).toContain('if (!isBenchmarkRequested)');
-    expect(examplesSource).toContain('Launch precision benchmark');
+    expect(examplesSource).toContain('useDeferredExampleModule(loadFP64Example)');
+    expect(deferredExampleSource).toContain('useState(false)');
+    expect(deferredExampleSource).toContain('entry.isIntersecting');
+    expect(deferredExampleSource).toContain('<LazyFP64Example embedded');
     expect(deferredExampleSource).toContain("await import('../../examples')");
-    expect(deferredExampleSource).toContain('if (isRequested)');
+    expect(deferredExampleSource).toContain('observer.disconnect()');
 
     for (const precisionPage of [
       'docs/api-guide/shaders/gpu-floating-point-precision.md',
@@ -105,7 +103,7 @@ describe('responsive GPGPU website examples', () => {
       'docs/api-reference/shaders/shader-modules/fp64-arithmetic.md'
     ]) {
       const precisionPageSource = readFileSync(path.join(process.cwd(), precisionPage), 'utf8');
-      expect(precisionPageSource).toContain('<DeferredFP64Example embeddedHeight={900} />');
+      expect(precisionPageSource).toContain('<DeferredFP64Example />');
       expect(precisionPageSource).not.toMatch(/from ['"]@site\/src\/examples['"]/);
     }
   });

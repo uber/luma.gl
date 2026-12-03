@@ -10,7 +10,7 @@ so one compiled program can advance several independent simulations.
 Start with a plain binding map when your application already owns the storage:
 
 ```typescript
-await compiled.run({inputs: {factor: 2}, state: {positions}});
+await compiledGraph.run({inputs: {factor: 2}, state: {positions}});
 ```
 
 Reusing `positions` preserves its contents across runs. The compiled graph never destroys it.
@@ -25,10 +25,9 @@ import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph/gpu-graph';
 const graph = new GPUGraph();
 graph.addInput('factor', {type: 'scalar', format: 'float32'});
 graph.addState('positions', {type: 'vector', format: 'float32x2'});
-graph.add([
-  gpuExpression.bind({output: 'nextPositions', expression: 'positions * factor'}),
-  gpuCopy.bind({input: 'nextPositions', target: 'positions'})
-]);
+graph
+  .add(gpuExpression, {output: 'nextPositions', expression: 'positions * factor'})
+  .add(gpuCopy, {input: 'nextPositions', target: 'positions'});
 const compiledGraph = graph.compile(device, {outputs: ['positions']});
 
 // initialPositions is an initialized GPUVector. Its dimensions supply the state shape.
@@ -55,7 +54,7 @@ operation-defined scratch; callers do not allocate or bind it. With `output` ins
 
 ## Borrowing and ownership
 
-`compiled.createState(bindings, options?)` requires every declared state name and no extra
+`compiledGraph.createState(bindings, options?)` requires every declared state name and no extra
 names. Each binding is an initialized `GPUVector` on the compilation device.
 
 | Form | Storage | Initialization | Destruction |
@@ -102,12 +101,12 @@ neither finishes nor submits the encoder, and can be used between retained execu
 
 ```typescript
 const encoder = device.createCommandEncoder();
-const state = compiled.createState(
+const state = compiledGraph.createState(
   {positions: initialPositions},
   {copy: true, commandEncoder: encoder}
 );
-const firstStep = compiled.prepare({inputs: {factor: 2}, state});
-const secondStep = compiled.prepare({inputs: {factor: 3}, state});
+const firstStep = compiledGraph.prepare({inputs: {factor: 2}, state});
+const secondStep = compiledGraph.prepare({inputs: {factor: 3}, state});
 try {
   firstStep.encode(encoder);
   state.encodeReset(encoder, {positions: initialPositions});

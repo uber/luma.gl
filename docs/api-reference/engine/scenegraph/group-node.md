@@ -9,7 +9,7 @@ import {EngineDocsTabs} from '@site/src/components/docs/engine-docs-tabs';
 ## Usage
 
 ```typescript
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 const group = new GroupNode();
 group.add(childNodeA, childNodeB);

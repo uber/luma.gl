@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Matrix4, Quaternion} from '@math.gl/core/matrix';
-import {GroupNode, decomposePhysicsTransform, type ScenegraphNode} from '../../index';
+import {GroupNode, decomposePhysicsTransform, type ScenegraphNode} from '../../scenegraph/index';
 import {scaleRigidBodyShape} from '@luma.gl/graph/gpu-physics';
 import type {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 

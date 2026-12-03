@@ -41,7 +41,7 @@ export class ArrowFilteringControlPanel {
     return makeHtmlCustomPanel({
       id: 'arrow-filtering-description',
       title: 'Description',
-      html: `<p>Arrow point attributes are uploaded once. Range edits update only the <code>filter</code> shader module uniforms used by <code>filterShaderPlugin</code>.</p>`
+      html: `<p>Arrow point attributes are uploaded once. Range edits update only the <code>filter</code> shader module uniforms used by <code>filterPlugin</code>.</p>`
     });
   }
 

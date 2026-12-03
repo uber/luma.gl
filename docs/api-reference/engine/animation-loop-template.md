@@ -11,7 +11,7 @@ The main motivation is TypeScript ergonomics: GPU resources can be created in th
 ## Usage
 
 ```typescript
-import {AnimationLoopTemplate, ClipSpace, makeAnimationLoop} from '@luma.gl/engine';
+import {AnimationLoopTemplate, ClipSpace, makeAnimationLoop} from '@luma.gl/engine/api';
 
 class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   clipSpaceQuad: ClipSpace;

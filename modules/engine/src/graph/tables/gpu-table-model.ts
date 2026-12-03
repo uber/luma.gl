@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ModelDrawOptions} from '../../model/gpu-vector-model';
+import type {ModelDrawOptions} from '../../api/model/gpu-vector-model';
 import {
   Buffer,
   Device,
   type BufferLayout,
   type CommandEncoder,
   type RenderPass
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   type GPUVectorModelInputs,
   type GPUVectorModelDrawBatchesOptions
-} from '../../model/gpu-vector-model';
+} from '../../api/model/gpu-vector-model';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {Model, type ModelProps} from '../../index';
+import {Model, type ModelProps} from '../../api/index';
 import {
   type GPUInputSchema,
   GPUTableShaderBindings,

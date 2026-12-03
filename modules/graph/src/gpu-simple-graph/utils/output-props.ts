@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {SignedDataType} from '@luma.gl/core';
+import type {SignedDataType} from '@luma.gl/core/api';
 import {GPUDataEvaluator} from '../operation/gpu-data-evaluator';
 
 export function deduceOutputProps(...inputs: GPUDataEvaluator[]): {

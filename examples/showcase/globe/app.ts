@@ -2,19 +2,18 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   type AnimationProps,
   CubeGeometry,
   loadImageBitmap,
-  type Material,
-  MaterialFactory,
   Model,
   OrbitControls,
   ShaderInputs,
   SphereGeometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {type Material, MaterialFactory} from '@luma.gl/engine/materials';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {
   floatColors,
@@ -22,7 +21,7 @@ import {
   phongMaterial,
   type LightingProps,
   waterMaterial
-} from '@luma.gl/shaders';
+} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   ColumnPanel,
@@ -48,7 +47,7 @@ import tychoPosyUrl from './tycho-posy.jpg';
 import tychoPoszUrl from './tycho-posz.jpg';
 
 import {GLOBE_DESCRIPTION_HTML} from './app-ui';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 const {
   SKYBOX_SHADER_WGSL,

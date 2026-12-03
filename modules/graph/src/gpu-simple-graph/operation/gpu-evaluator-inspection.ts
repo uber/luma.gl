@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, vertexFormatDecoder} from '@luma.gl/core';
+import {assert, vertexFormatDecoder} from '@luma.gl/core/api';
 import {GPUDataEvaluator} from './gpu-data-evaluator';
 
 /** One evaluator output in a snapshot of the lazy dependency graph. */

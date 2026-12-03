@@ -40,7 +40,7 @@ Returns the unpremultiplied RGBA color when alpha is greater than zero, otherwis
 ## Usage
 
 ```ts
-import {colors, lighting} from '@luma.gl/shaders';
+import {colors, lighting} from '@luma.gl/shaders/modules';
 
 const shaderInputs = new ShaderInputs({colors, lighting});
 
@@ -66,7 +66,7 @@ surfaceColor = colors_premultiplyAlpha(surfaceColor);
 `byteStride` props.
 
 ```ts
-import {storageColors} from '@luma.gl/shaders';
+import {storageColors} from '@luma.gl/shaders/modules';
 
 const shaderInputs = new ShaderInputs({storageColors});
 shaderInputs.setProps({

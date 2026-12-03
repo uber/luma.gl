@@ -7,5 +7,5 @@ export {
   readPhysicsRotation,
   readPhysicsVector,
   transformPhysicsVector
-} from '@luma.gl/engine';
-export type {PhysicsVector, PhysicsRotation} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
+export type {PhysicsVector, PhysicsRotation} from '@luma.gl/engine/scenegraph';

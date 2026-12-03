@@ -21,8 +21,8 @@ It is the glue between engine classes like [`Model`](/docs/api-reference/engine/
 ## Usage
 
 ```typescript
-import {ShaderInputs} from '@luma.gl/engine';
-import {picking} from '@luma.gl/shaders';
+import {ShaderInputs} from '@luma.gl/engine/api';
+import {picking} from '@luma.gl/shaders/modules';
 
 const shaderInputs = new ShaderInputs({picking});
 shaderInputs.setProps({

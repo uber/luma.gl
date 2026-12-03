@@ -5,8 +5,8 @@
 // biome-ignore format: preserve layout
 // / <reference types="@webgpu/types" />
 
-import type {TextureFormatDepthStencil, CanvasContextProps} from '../../index';
-import {CanvasContext, Texture, log} from '../../index';
+import type {TextureFormatDepthStencil, CanvasContextProps} from '../../api/index';
+import {CanvasContext, Texture, log} from '../../api/index';
 import {WebGPUDevice} from './webgpu-device';
 import {WebGPUFramebuffer} from './resources/webgpu-framebuffer';
 import {WebGPUTexture} from './resources/webgpu-texture';

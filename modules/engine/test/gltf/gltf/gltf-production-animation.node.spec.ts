@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {SkinController} from '@luma.gl/engine';
+import {SkinController} from '@luma.gl/engine/scenegraph';
 import {
   parseGLTFSkins,
   postProcessGLTF,
@@ -14,7 +14,7 @@ import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';

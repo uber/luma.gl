@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '../../../api/utils/assert';
-import type {Device, TextureViewProps} from '../../../index';
-// import {getTextureFormatInfo} from '../../../index';
-import {TextureView, Texture} from '../../../index';
+import type {Device, TextureViewProps} from '../../../api/index';
+// import {getTextureFormatInfo} from '../../../api/index';
+import {TextureView, Texture} from '../../../api/index';
 
 import {WebGLDevice} from '../webgl-device';
 import {WEBGLTexture} from './webgl-texture';

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
-import {Model, type ModelProps} from '@luma.gl/engine';
+import {Buffer, type Device} from '@luma.gl/core/api';
+import {Model, type ModelProps} from '@luma.gl/engine/api';
 import type {FontAtlas} from '../fonts/atlas/font-atlas';
 import {measureFontAtlasText} from '../fonts/atlas/text-metrics';
 import {GPUTextResources} from './gpu-text-resources';

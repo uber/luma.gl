@@ -11,8 +11,8 @@ import {
   createScenegraphsFromGLTF,
   type PBREnvironment
 } from '@luma.gl/engine/gltf';
-import type {Buffer, Texture} from '@luma.gl/core';
-import {ModelNode} from '@luma.gl/engine';
+import type {Buffer, Texture} from '@luma.gl/core/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test} from 'vitest';
@@ -59,8 +59,8 @@ describe('glTF scenegraph resource lifecycle', () => {
     const initialTextureCount = getActiveResourceCount(device, 'Textures');
     const initialBufferCount = getActiveResourceCount(device, 'Buffers');
     const scenegraphs = createScenegraphsFromGLTF(device, source);
-    const primitiveCount = source.meshes.reduce((count, mesh) => count + mesh.primitives.length, 0);
-    const expectedTextureCount = source.materials.length + primitiveCount + 1;
+    // Each fixture material has its own texture entry, reused by its primitives and variants.
+    const expectedTextureCount = source.materials.length;
     const materialTextures = scenegraphs.materials.map(
       material => material.getBindings().pbr_baseColorSampler as Texture
     );

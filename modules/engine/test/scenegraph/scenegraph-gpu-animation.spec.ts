@@ -2,23 +2,21 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   AnimationClip,
   AnimationMixer,
   AnimationTrack,
-  GroupNode,
   MixerAnimationClip,
   Model,
-  ModelNode,
   ScenegraphAnimator,
   ScenegraphGPUAnimationResources,
   bakeScenegraphGPUAnimation,
   getScenegraphGPUPlaybackClip,
-  makeNodeAnimationBinding,
   planScenegraphGPUAnimation
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode, makeNodeAnimationBinding} from '@luma.gl/engine/scenegraph';
 import {gpuAnimation} from '@luma.gl/shaders';
 import {expect, test, vi} from 'vitest';
 

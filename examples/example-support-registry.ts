@@ -34,6 +34,7 @@ import standaloneSupport0 from './api/texture-compressed/mobile-support';
 import standaloneSupport1 from './integrations/hello-react/mobile-support';
 import standaloneSupport2 from './showcase/algebraic-varieties/mobile-support';
 import support0 from './showcase/gaussian-splat-viewer/mobile-support';
+import reconstructionSupport from './showcase/gaussian-splats/reconstruction/mobile-support';
 import support1 from './showcase/gaussian-splats/mobile-support';
 import support2 from './showcase/instancing/mobile-support';
 import support3 from './showcase/globe/mobile-support';
@@ -133,6 +134,7 @@ import support85 from './showcase/spectral-wave-lab/mobile-support';
  */
 export const EXAMPLE_SUPPORT_REGISTRY: Readonly<Record<string, ExampleSupportDefinition>> = {
   'showcase/gaussian-splat-viewer': support0,
+  'showcase/gaussian-splats/reconstruction': reconstructionSupport,
   'showcase/gaussian-splats': support1,
   'showcase/instancing': support2,
   'showcase/globe': support3,

@@ -5,9 +5,9 @@
 import {
   type ConfigurableEffectDefinition,
   type EffectDefinition
-} from '../../../passes/effect-renderer';
-import type {Texture} from '@luma.gl/core';
-import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
+} from '../../../api/passes/effect-renderer';
+import type {Texture} from '@luma.gl/core/api';
+import type {FullscreenEffectModule} from '../../../api/passes/fullscreen-effect-module';
 import type {NumberArray16} from '@math.gl/core/types';
 import {temporalMotionReprojectionWGSL, type TemporalFrameJitter} from './temporal-frame';
 import {temporalHelpers} from './screen-space-shader-helpers';

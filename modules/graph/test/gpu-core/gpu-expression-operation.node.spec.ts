@@ -14,7 +14,7 @@ function makeProgram(expression: string | ReturnType<typeof parse> = 'positions 
   graph.compiler.scalar('scale', 'float32');
   graph.compiler.vector('offset', 'float32');
   graph.compiler.vector('output', 'float32');
-  graph.add(gpuExpression.bind({output: 'output', expression}));
+  graph.add(gpuExpression, {output: 'output', expression});
   return graph;
 }
 
@@ -45,12 +45,12 @@ test('expression inputs and outputs require compatible declarations', () => {
   const graph = new GPUGraph();
   graph.compiler.vector('input', 'uint32');
   graph.compiler.vector('output', 'float32');
-  graph.add(gpuExpression.bind({output: 'output', expression: 'input + 1'}));
+  graph.add(gpuExpression, {output: 'output', expression: 'input + 1'});
   expect(() => new GPUExpressionProgram(graph)).toThrow('float32');
 });
 
 test('expression output writers must be unique and dependencies must precede readers', () => {
   const graph = makeProgram();
-  graph.add(gpuExpression.bind({output: 'output', expression: 'positions + 1'}));
+  graph.add(gpuExpression, {output: 'output', expression: 'positions + 1'});
   expect(() => new GPUExpressionProgram(graph)).toThrow('Multiple');
 });

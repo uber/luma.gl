@@ -1,0 +1,57 @@
+---
+title: Unlit surfaces
+description: Unlit surfaces preserve their surface color without evaluating scene lighting, useful for signs, diagrams, and baked artwork.
+---
+
+import {GLTFModelExample} from '@site/src/examples';
+
+# Unlit surfaces
+
+Unlit surfaces preserve their surface color without evaluating scene lighting, useful for signs, diagrams, and baked artwork.
+
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/UnlitTest/glTF/UnlitTest.gltf" title="Unlit surfaces" embedded showStats={false} />
+
+## Always-unlit shaders
+
+For raster imagery and custom shaders that never need lighting, use
+[`unlitMaterial`](/docs/api-reference/shaders/shader-modules/unlit-material) from
+`@luma.gl/shaders`. It preserves RGBA without lighting dependencies or material
+uniforms. Texture sampling remains application-owned. The existing PBR unlit path
+below retains its material schema and texture processing for imported assets.
+
+## Material properties
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `unlit` | `boolean` | `false` | Bypasses the lighting response while retaining the material surface color. |
+| `baseColorFactor` | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled. |
+| `baseColorMapEnabled` | `boolean` | `false` | Enables base-color texture sampling. |
+
+### Texture bindings
+
+| Field | Model define | Description |
+| --- | --- | --- |
+| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | Texture resource for the `baseColor` slot. |
+
+See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
+
+## Usage
+
+```ts
+import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
+
+const material: PBRMaterial = createPBRMaterial(device, {
+  uniforms: {
+    unlit: true,
+    baseColorFactor: [0.2, 0.6, 1, 1]
+  }
+});
+
+// Pass material to a compatible Model through its material prop.
+```
+
+## glTF support
+
+`KHR_materials_unlit` selects unlit shading on imported materials. It does not require a separate engine material family.
+
+[All material properties](/docs/api-reference/engine/materials)

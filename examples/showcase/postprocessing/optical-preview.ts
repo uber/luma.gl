@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device, Texture} from '@luma.gl/core/api';
 
 /** Position shared by the preview mask and the focused light-shafts controls. */
 export const OPTICAL_PREVIEW_LIGHT_POSITION = [0.65, 0.36] as const;

@@ -1,8 +1,8 @@
 /* eslint-disable no-var, max-statements */
-import {glsl} from '@luma.gl/core';
+import {glsl} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 // eslint-disable-next-line
-import {AnimationLoop, Cube} from '@luma.gl/engine';
+import {AnimationLoop, Cube} from '@luma.gl/engine/api';
 import {createTestContext} from '@luma.gl/core/test-utils';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 

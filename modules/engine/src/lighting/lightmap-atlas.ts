@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import {Matrix4, Vector3} from '@math.gl/core/matrix';
-import {Geometry, type GeometryAttribute} from '../geometry/geometry';
+import {Geometry, type GeometryAttribute} from '../api/geometry/geometry';
 
 export type LightmapAtlasInput = {
   /** Stable application-owned identity; unique within an atlas. */

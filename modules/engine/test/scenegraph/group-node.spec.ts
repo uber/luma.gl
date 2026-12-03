@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
-import {GroupNode, ScenegraphNode, ModelNode, Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
+import {GroupNode, ScenegraphNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {DUMMY_VS, DUMMY_FS} from './model-node.spec';
 import {expect, it} from 'vitest';

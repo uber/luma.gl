@@ -13,8 +13,8 @@
     "@deck.gl/core": "10.0.0-alpha.3",
     "@deck.gl/layers": "10.0.0-alpha.3",
     "@deck.gl/mesh-layers": "10.0.0-alpha.3",
-    "@loaders.gl/core": "^5.0.3",
-    "@loaders.gl/scene": "^5.0.3",
+    "@loaders.gl/core": "^5.0.4",
+    "@loaders.gl/scene": "^5.0.4",
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0"
   },

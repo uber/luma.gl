@@ -145,6 +145,20 @@ describe('documentation system contracts', () => {
         allowedStandaloneRoutes.add(getRouteForFile(join(dirname(file), target)));
       }
     }
+    // Resource pages linked from the flat onboarding pages remain outside the sidebar.
+    for (const file of [
+      'getting-started.mdx',
+      'packages-and-backends.md',
+      'tutorials/README.mdx',
+      'developer-guide/working-with-ai.md',
+      'README.mdx'
+    ]) {
+      const source = readFileSync(join(DOCS_DIRECTORY, file), 'utf8');
+      for (const [, href] of source.matchAll(/\]\((\/docs\/[^)]+)\)/g)) {
+        const route = resolveInternalRoute(href);
+        if (route) allowedStandaloneRoutes.add(route);
+      }
+    }
     const orphaned = [...curatedRoutes].filter(
       route => !tocRoutes.has(route) && !allowedStandaloneRoutes.has(route)
     );

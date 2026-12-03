@@ -2,7 +2,9 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
 import {ANARIPlaygroundExample} from '@site/src/examples';
 import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-example';
 
-# @luma.gl/anari 🧪
+import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
+
+# @luma.gl/anari
 
 <div className="docs-api-card__logos" role="group" aria-label="ANARI, glTF, and OpenUSD" style={{gap: '1rem'}}>
   <a href="https://www.khronos.org/anari/">
@@ -33,6 +35,16 @@ import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-
 
 `@luma.gl/anari` provides an experimental retained-mode rendering API inspired by
 the ANARI object model and built on luma.gl.
+
+## Feature card
+
+<ModuleFeatureCard features={[
+  {name: "Build a retained scene", outcome: "Group geometry, materials and lights into a world.", href: "/docs/api-reference/anari/anari-scene"},
+  {name: "Choose a renderer", outcome: "Render a frame with a camera and a supported WebGPU or WebGL 2 renderer.", href: "/docs/api-reference/anari/anari-rendering"},
+  {name: "Render volumes", outcome: "Explore structured volume ray marching.", href: "/docs/api-reference/anari/raymarch"},
+]} />
+
+[Compare rendering and visualization support](/docs/capabilities/rendering-visualization).
 
 In retained mode, an application creates a scene from objects such as geometry,
 materials, lights, and cameras. The library retains those objects between frames;

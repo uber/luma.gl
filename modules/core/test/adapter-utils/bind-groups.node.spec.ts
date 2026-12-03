@@ -8,7 +8,7 @@ import {
   type Bindings,
   getShaderLayoutBinding,
   normalizeBindingsByGroup
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 /** Returns a fresh layout with uniform, texture and sampler bindings in three groups */
 function makeBindings(): BindingDeclaration[] {

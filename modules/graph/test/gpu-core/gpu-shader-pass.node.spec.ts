@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, cpuCallback, gpuDrawFullscreen} from '@luma.gl/graph/gpu-graph';
@@ -20,7 +21,7 @@ test('shader-pass operation snapshots descriptions without allocating resources'
   const parameters = {gain: 'gain'};
   const sampler = {minFilter: 'nearest' as const};
   const extent = {like: 'image', scale: [0.5, 0.5] as [number, number]};
-  const operation = gpuDrawFullscreen.bind({
+  const operation = gpuDrawFullscreen[gpuGraphOperationConfiguration]({
     inputs,
     parameters,
     samplers: {imageSampler: sampler},
@@ -50,13 +51,21 @@ test('shader-pass contracts reject unsupported output topology and ambiguous bin
     {...outputDescriptor, dimension: 'cube' as const},
     {...outputDescriptor, extent: undefined}
   ])
-    expect(() => gpuDrawFullscreen.bind({...props, outputDescriptor: descriptor})).toThrow();
+    expect(() =>
+      gpuDrawFullscreen[gpuGraphOperationConfiguration]({...props, outputDescriptor: descriptor})
+    ).toThrow();
   expect(() =>
-    gpuDrawFullscreen.bind({...props, inputs: {image: 'input'}, samplers: {image: {}}})
+    gpuDrawFullscreen[gpuGraphOperationConfiguration]({
+      ...props,
+      inputs: {image: 'input'},
+      samplers: {image: {}}
+    })
   ).toThrow();
-  expect(() => gpuDrawFullscreen.bind({...props, inputs: {parameters: 'input'}})).toThrow();
   expect(() =>
-    gpuDrawFullscreen.bind({
+    gpuDrawFullscreen[gpuGraphOperationConfiguration]({...props, inputs: {parameters: 'input'}})
+  ).toThrow();
+  expect(() =>
+    gpuDrawFullscreen[gpuGraphOperationConfiguration]({
       ...props,
       samplers: {comparison: {type: 'comparison-sampler'}}
     })
@@ -70,26 +79,22 @@ for (const simple of [false, true]) {
     try {
       const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
       graph.addInput('image', {type: 'vector', format: 'float32'});
-      graph.add(
-        gpuDrawFullscreen.bind({
-          fragmentSource,
-          inputs: {imageTexture: 'image'},
-          output: 'result',
-          outputDescriptor
-        })
-      );
+      graph.add(gpuDrawFullscreen, {
+        fragmentSource,
+        inputs: {imageTexture: 'image'},
+        output: 'result',
+        outputDescriptor
+      });
       expect(() => graph.compile(device)).toThrow();
       const parameters = simple ? new GPUSimpleGraph() : new GPUGraph();
       parameters.addInput('gain', {type: 'vector', format: 'float32'});
-      parameters.add(
-        gpuDrawFullscreen.bind({
-          fragmentSource,
-          inputs: {},
-          parameters: {gain: 'gain'},
-          output: 'result',
-          outputDescriptor
-        })
-      );
+      parameters.add(gpuDrawFullscreen, {
+        fragmentSource,
+        inputs: {},
+        parameters: {gain: 'gain'},
+        output: 'result',
+        outputDescriptor
+      });
       expect(() => parameters.compile(device)).toThrow();
     } finally {
       device.destroy();
@@ -101,9 +106,7 @@ test('SimpleGraph shader passes reject WebGL without changing evaluator executio
   const device = new NullDevice({});
   Object.defineProperty(device, 'type', {value: 'webgl'});
   const graph = new GPUSimpleGraph();
-  graph.add(
-    gpuDrawFullscreen.bind({fragmentSource, inputs: {}, output: 'result', outputDescriptor})
-  );
+  graph.add(gpuDrawFullscreen, {fragmentSource, inputs: {}, output: 'result', outputDescriptor});
   expect(() => graph.compile(device)).toThrow('texture execution requires WebGPU');
   device.destroy();
 });
@@ -116,22 +119,18 @@ for (const simple of [false, true]) {
     const render = vi.spyOn(device, 'createRenderPipeline');
     try {
       const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-      graph.add(
-        cpuCallback.bind({
-          id: 'cpu',
-          inputs: {},
-          outputs: {values: {type: 'vector', format: 'float32'}},
-          execute: () => ({values: new Float32Array([1])})
-        })
-      );
-      graph.add(
-        gpuDrawFullscreen.bind({
-          fragmentSource,
-          inputs: {},
-          output: 'result',
-          outputDescriptor
-        })
-      );
+      graph.add(cpuCallback, {
+        id: 'cpu',
+        inputs: {},
+        outputs: {values: {type: 'vector', format: 'float32'}},
+        execute: () => ({values: new Float32Array([1])})
+      });
+      graph.add(gpuDrawFullscreen, {
+        fragmentSource,
+        inputs: {},
+        output: 'result',
+        outputDescriptor
+      });
       expect(() => graph.compile(device)).toThrow();
       expect(allocate).not.toHaveBeenCalled();
       expect(render).not.toHaveBeenCalled();

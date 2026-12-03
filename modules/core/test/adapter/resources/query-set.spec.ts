@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getTestDevices, getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {QuerySet} from '@luma.gl/core';
+import {QuerySet} from '@luma.gl/core/api';
 
 it('QuerySet construct/delete', async () => {
   for (const device of await getTestDevices()) {

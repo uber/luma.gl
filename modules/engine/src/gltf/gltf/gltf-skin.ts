@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
-import {Buffer, type Device, Texture} from '@luma.gl/core';
+import {Buffer, type Device, Texture} from '@luma.gl/core/api';
 import {
   GroupNode,
   ModelNode,
   type SkinBinding,
   type SkinControllerProps,
   createSkinJointPaletteResource
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {SKIN_MAX_JOINTS} from '@luma.gl/shaders';
 
 /** Inputs already produced by the canonical glTF scenegraph parser. */

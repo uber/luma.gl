@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {expect, test} from 'vitest';
 
-/** Locate the compatibility binder for each deprecated graph constructor. */
+/** Locate the configuration hook for each deprecated graph constructor. */
 function getDeprecatedConstructors(files: string[]): Map<string, string> {
   const constructors = new Map<string, string>();
   for (const file of files.filter(
@@ -27,8 +27,8 @@ function getDeprecatedConstructors(files: string[]): Map<string, string> {
       }
     }
   }
-  // The composite definition lives beside GPUGraph.add rather than its bound instance.
-  constructors.set('GPUCompositeOperation', 'modules/graph/src/gpu-core/gpu-graph.ts');
+  // The semantic composite is allocated when the graph captures a scope.
+  constructors.set('GPUCompositeOperation', 'modules/graph/src/gpu-core/gpu-graph-scope.ts');
   return constructors;
 }
 
@@ -63,9 +63,13 @@ function checkSource(
         ? node.expression.name
         : node.expression;
       const name = names.get(target.getText(parsed));
-      const binder = ts.findAncestor(node, ts.isMethodDeclaration);
+      const method = ts.findAncestor(node, ts.isMethodDeclaration);
       const inDefinition =
-        file === constructors.get(name ?? '') && binder?.name.getText(parsed) === 'bind';
+        file === constructors.get(name ?? '') &&
+        method?.name.getText(parsed) ===
+          (name === 'GPUCompositeOperation'
+            ? 'addOperationLike'
+            : '[gpuGraphOperationConfiguration]');
       if (name && !inDefinition) {
         violations.push(
           `${file}:${firstLine + parsed.getLineAndCharacterOfPosition(node.getStart(parsed)).line} uses new ${name}`

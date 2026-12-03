@@ -11,8 +11,8 @@ import {
   type RenderPipeline,
   type RenderPipelineParameters,
   type ShaderLayout
-} from '@luma.gl/core';
-import {Computation, Model} from '@luma.gl/engine';
+} from '@luma.gl/core/api';
+import {Computation, Model} from '@luma.gl/engine/api';
 import {
   DrawCommandBuffer,
   getViewBindingRange,
@@ -217,7 +217,7 @@ export class GPUSplatGraphRenderer {
       modelViewProjectionMatrix: toSplatGraphMatrix(props.modelViewProjectionMatrix),
       viewportSize: [...(props.viewportSize ?? [1, 1])],
       cameraPosition: [...(props.cameraPosition ?? [0, 0, 0])],
-      sphericalHarmonicsDegree: props.sphericalHarmonicsDegree ?? 3,
+      sphericalHarmonicsDegree: props.sphericalHarmonicsDegree ?? 4,
       ...(props.semanticFilter ? {semanticFilter: props.semanticFilter} : {}),
       ...(props.selectionMask ? {selectionMask: props.selectionMask} : {}),
       sortMode: 'global',

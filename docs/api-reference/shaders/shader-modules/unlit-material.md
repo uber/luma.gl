@@ -4,12 +4,12 @@ import {ShaderModuleDocsTabs} from '@site/src/components/docs/shader-module-docs
 
 <ShaderModuleDocsTabs group="lighting" active="unlit-material" />
 
-`unlitMaterial` from `@luma.gl/shaders` preserves incoming surface color without
+`unlitMaterial` from `@luma.gl/shaders/modules` preserves incoming surface color without
 lighting. Use it for raster imagery, diagrams, UI surfaces, or baked artwork whose
 colors should not change with lights or camera position.
 
 ```ts
-import {unlitMaterial} from '@luma.gl/shaders';
+import {unlitMaterial} from '@luma.gl/shaders/modules';
 
 // Include this module in a Model with a shader that calls the functions below.
 const modules = [unlitMaterial];
@@ -81,5 +81,5 @@ variant. No frame-rate improvement is implied; GPU compilers may optimize lit
 shader branches, and other modules may still require lighting resources.
 
 See the [Materials guide](/docs/api-guide/engine/materials) for the stock material
-comparison and [unlit surfaces](/docs/api-guide/engine/features/unlit) for imported
+comparison and [unlit surfaces](/docs/api-reference/engine/materials/unlit) for imported
 PBR/glTF materials, which retain their existing unlit flag.

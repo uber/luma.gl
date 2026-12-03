@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GL} from '../../../webgl-constants/index';
-import {SharedRenderPipeline, log, type SharedRenderPipelineProps} from '../../../index';
+import {SharedRenderPipeline, log, type SharedRenderPipelineProps} from '../../../api/index';
 
 import {isGLSamplerType} from '../converters/webgl-shadertypes';
 import type {WebGLDevice} from '../webgl-device';

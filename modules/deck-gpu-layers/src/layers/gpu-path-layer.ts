@@ -12,8 +12,8 @@ import {
   type PickingInfo,
   type UpdateParameters
 } from '@deck.gl/core';
-import {Buffer, type RenderPass, type ShaderLayout} from '@luma.gl/core';
-import type {Model} from '@luma.gl/engine';
+import {Buffer, type RenderPass, type ShaderLayout} from '@luma.gl/core/api';
+import type {Model} from '@luma.gl/engine/api';
 import type {GPUVector, VertexList} from '@luma.gl/graph/gpu-data';
 import {PathStorageModel} from '@luma.gl/engine/models';
 import {

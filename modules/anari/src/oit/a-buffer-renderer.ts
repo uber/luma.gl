@@ -11,12 +11,12 @@ import {
   Texture,
   type TextureFormatColor,
   type TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   EffectRenderer,
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {type ABufferShaderModuleProps} from './a-buffer';
 import {
   aBufferResolveEffect,

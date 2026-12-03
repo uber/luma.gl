@@ -6,14 +6,14 @@ import type {
   ConfigurableEffectDefinition,
   EffectDefinition,
   EffectPass
-} from '../../../../passes/effect-renderer';
+} from '../../../../api/passes/effect-renderer';
 
-import type {Texture, TextureFormatColor} from '@luma.gl/core';
+import type {Texture, TextureFormatColor} from '@luma.gl/core/api';
 import type {
   FullscreenEffectModule,
   EffectResource
-} from '../../../../passes/fullscreen-effect-module';
-import type {FullscreenEffectStep} from '../../../../passes/fullscreen-effect-plan';
+} from '../../../../api/passes/fullscreen-effect-module';
+import type {FullscreenEffectStep} from '../../../../api/passes/fullscreen-effect-plan';
 import type {BloomProps, BloomUniforms} from './bloom';
 import {createBloomComputePyramid} from './bloom-compute-pyramid';
 import {

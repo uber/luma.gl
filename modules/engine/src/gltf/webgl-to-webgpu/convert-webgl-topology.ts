@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {PrimitiveTopology} from '@luma.gl/core';
+import {PrimitiveTopology} from '@luma.gl/core/api';
 import {GLEnum} from './gltf-webgl-constants';
 
 type GLTFIndexArray = Uint8Array | Uint16Array | Uint32Array;

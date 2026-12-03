@@ -1,4 +1,5 @@
 ---
+sidebar_label: Finite differences (2D and 3D)
 slug: /api-reference/experimental/gpu-core/gpu-finite-differences
 ---
 

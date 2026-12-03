@@ -1,5 +1,5 @@
 ---
-title: WebGL adapter
+title: "@luma.gl/core/webgl"
 description: Use the luma.gl Core API through the WebGL 2 backend and its low-level integration helpers.
 ---
 
@@ -17,7 +17,7 @@ Importing `webgl2Adapter` from `@luma.gl/core/webgl` enables WebGL devices to
 be created using `luma.createDevice(props)`. See [`CreateDeviceProps`](/docs/api-reference/core/luma#createdeviceprops) for WebGL property options.
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
 const device = await luma.createDevice({
@@ -41,10 +41,16 @@ Check the created WebGL device with `device.features.has(...)`. Extension availa
 
 For shared WebGL contexts, set clip origin and depth mode through luma.gl's tracked `setGLParameters` when mixing these settings with render passes. Direct calls on the extension object bypass the tracker. See [Depth buffers](/docs/api-guide/gpu/depth-buffers) for projection examples and WebGPU equivalents.
 
-## WebGL Constants
+## WebGL constants
 
-When raw numeric WebGL enums are still needed, import them from
-[`@luma.gl/core/webgl-constants`](/docs/api-reference/webgl/constants).
+Raw WebGL calls take numeric enums. Import `GL` and the associated TypeScript types when working directly with a `WebGL2RenderingContext`.
+
+```ts
+import {GL, type GLBlendFunction} from '@luma.gl/core/webgl-constants';
+
+const sourceFactor: GLBlendFunction = GL.SRC_ALPHA;
+gl.blendFunc(sourceFactor, GL.ONE_MINUS_SRC_ALPHA);
+```
 
 ## Using with the "raw" WebGL API
 

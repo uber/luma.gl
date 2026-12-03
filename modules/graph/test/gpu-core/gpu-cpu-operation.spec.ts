@@ -14,28 +14,26 @@ test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned result
   if (!device) return skip();
   const graph = new GPUGraph();
   graph.addInput('count', {type: 'scalar', format: 'uint32'});
-  graph.add(
-    cpuCallback.bind({
-      id: 'mesh',
-      inputs: {count: 'count'},
-      outputs: {
-        positions: {type: 'vector', format: 'float32x2'},
-        indices: {type: 'vector', format: 'uint32'}
-      },
-      execute({inputs}) {
-        const count = inputs.count;
-        if (typeof count !== 'number') throw new Error('Expected scalar');
-        if (count === 7) throw new Error('CPU failure');
-        return {
-          positions: {
-            chunks: [{values: new Float32Array(count * 2).fill(3)}, {values: new Float32Array(0)}]
-          },
-          indices: new Uint32Array(count)
-        };
-      }
-    })
-  );
-  graph.add(gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}));
+  graph.add(cpuCallback, {
+    id: 'mesh',
+    inputs: {count: 'count'},
+    outputs: {
+      positions: {type: 'vector', format: 'float32x2'},
+      indices: {type: 'vector', format: 'uint32'}
+    },
+    execute({inputs}) {
+      const count = inputs.count;
+      if (typeof count !== 'number') throw new Error('Expected scalar');
+      if (count === 7) throw new Error('CPU failure');
+      return {
+        positions: {
+          chunks: [{values: new Float32Array(count * 2).fill(3)}, {values: new Float32Array(0)}]
+        },
+        indices: new Uint32Array(count)
+      };
+    }
+  });
+  graph.add(gpuExpression, {output: 'scaled', expression: 'positions * 2'});
   const compiled = graph.compile<Record<'positions' | 'scaled' | 'indices', GPUVector>>(device, {
     outputs: ['positions', 'scaled', 'indices']
   });
@@ -76,17 +74,15 @@ test('GPUGraph retains its executor while an async CPU callback is pending', asy
     release = resolve;
   });
   const graph = new GPUGraph();
-  graph.add(
-    cpuCallback.bind({
-      id: 'wait',
-      inputs: {},
-      outputs: {result: {type: 'vector', format: 'float32'}},
-      async execute() {
-        await pending;
-        return {result: new Float32Array([9])};
-      }
-    })
-  );
+  graph.add(cpuCallback, {
+    id: 'wait',
+    inputs: {},
+    outputs: {result: {type: 'vector', format: 'float32'}},
+    async execute() {
+      await pending;
+      return {result: new Float32Array([9])};
+    }
+  });
   const compiled = graph.compile<Record<string, GPUVector>>(device);
   const running = compiled.run({});
   try {
@@ -105,7 +101,7 @@ test('CPU output residency is captured at compile time', async ({skip}) => {
   if (!device) return skip();
   const graph = new GPUGraph();
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
-  graph.add(gpuExpression.bind({output: 'result', expression: 'scale * 2'}));
+  graph.add(gpuExpression, {output: 'result', expression: 'scale * 2'});
   const outputLocations: {result: 'cpu' | 'gpu'} = {result: 'cpu'};
   const compiled = graph.compile(device, {
     outputs: {result: {type: 'scalar', format: 'float32'}},

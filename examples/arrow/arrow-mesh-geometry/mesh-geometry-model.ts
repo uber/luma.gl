@@ -7,8 +7,8 @@ import {
   supportsArrowIndexPicking,
   type ArrowTableGeometry
 } from '@luma.gl/engine/arrow';
-import type {Device} from '@luma.gl/core';
-import {indexPicking, ShaderInputs} from '@luma.gl/engine';
+import type {Device} from '@luma.gl/core/api';
+import {indexPicking, ShaderInputs} from '@luma.gl/engine/api';
 import {
   getGPUVectorBuffer,
   type GPUVector,
@@ -16,7 +16,7 @@ import {
   type GPUTable
 } from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {
   FS_GLSL,
   PICKING_FS_GLSL,

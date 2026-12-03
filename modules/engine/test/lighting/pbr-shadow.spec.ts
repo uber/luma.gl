@@ -2,11 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry, PlaneGeometry, type Model} from '@luma.gl/engine';
+import {Geometry, PlaneGeometry, type Model} from '@luma.gl/engine/api';
 import {
-  createPBRMaterial,
   createPBRModel,
   createPBRShadowModel,
   ShadowMapRenderer,
@@ -14,6 +13,7 @@ import {
   getPBREnvironmentBindings,
   getPBREnvironmentUniforms
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 
 for (const getDevice of [getWebGLTestDevice, getWebGPUTestDevice]) {

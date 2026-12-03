@@ -8,7 +8,7 @@ import {
   prepareArrowPolygonInput,
   resolveArrowPickInfo
 } from '@luma.gl/engine/arrow';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 

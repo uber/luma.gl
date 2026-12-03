@@ -70,7 +70,7 @@ No submission or readback occurs inside the contributor. Scratch state is graph-
 transiently allocated; all public outputs remain caller-owned.
 
 Every pass publishes a static invocation bound. A caller can therefore use
-`compiled.createExecution({maximumInvocationCount})` to submit dependency-ordered pieces over
+`compiledGraph.createExecution({maximumInvocationCount})` to submit dependency-ordered pieces over
 multiple frames. `maximumRowsPerPass` optionally divides initialization, pointer-jump,
 finalization, endpoint, and slack work into smaller graph nodes when an application needs a hard
 per-submission row bound. Leaving it unset minimizes pipeline count; setting it trades additional

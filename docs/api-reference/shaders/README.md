@@ -1,6 +1,6 @@
 ---
-title: Shaders
-description: Assemble reusable WGSL and GLSL shader modules, injection targets, injections, plugins, uniforms, and rendering passes.
+title: "@luma.gl/shaders"
+description: Assemble reusable WGSL and GLSL shader modules, injection targets, injections, plugins, uniforms.
 ---
 
 import {ShaderModulesExample} from '@site/src/examples';
@@ -9,17 +9,23 @@ import {DocumentationExampleCard} from '@site/src/components/docs/documentation-
 import {FoundationAdjacency, FoundationAPIIndex, FoundationFeatureCard, FoundationReadingPath, FoundationTerminology, ShaderAssemblyInspector} from '@site/src/components/docs/foundation-docs';
 import {ShadersDocsTabs} from '@site/src/components/docs/shaders-docs-tabs';
 
-# Shaders
+# @luma.gl/shaders
 
 <ShadersDocsTabs group="starting" active="shaders-reference" />
 
 ## Overview
 
 `@luma.gl/shaders` assembles reusable shader behavior. It resolves module dependencies,
-typed props and bindings, injection targets, injections, plugins, and passes into shader source. It does
+typed props and bindings, injection targets, injections, and plugins into shader source. It does
 not create a device or compile shaders itself.
 The generated Shaders API index at `/docs/api-reference/generated/shaders` contains every
 public descriptor, helper, built-in module, and type with source links.
+
+## Feature card
+
+<FoundationFeatureCard module="shaders" />
+
+[Compare backend support](/docs/capabilities/rendering-visualization).
 
 ## How the pieces fit together
 
@@ -28,7 +34,6 @@ public descriptor, helper, built-in module, and type with source links.
 | Shader source | Defines entry points and the algorithm the GPU executes | A vertex transform and fragment color calculation |
 | `ShaderModule` | Packages GLSL or WGSL source, uniforms, bindings, and dependencies | Lighting calculations and material parameters |
 | `ShaderPlugin` | Contributes injection targets, injections, vertex inputs, and inter-stage variables, with an optional module | Clipping, filtering, or tinting |
-| [`EffectDefinition`](/docs/api-guide/shaders/declarative-effects) | Describes a texture processing effect that Engine executes | Blur or tone mapping |
 | Injection target | Declares a callable extension point in the host shader | `FILTER_COLOR(color)` |
 | Injection | Adds language-specific source to a callable target or built-in target | Multiply the color inside `FILTER_COLOR` |
 | Shader assembler | Resolves dependencies and contributions into shader source | Select WGSL for WebGPU or GLSL for WebGL |
@@ -59,13 +64,21 @@ for a provider/consumer example with GLSL and WGSL variants. Then read
 [ShaderModule](/docs/api-reference/shaders/shader-module) for uniform contracts and dependencies, and
 [Shader Assembly](/docs/api-guide/shaders/shader-assembly) for assembly mechanics.
 
-## Language entry points
+## Package entry points
+
+| Import path | Use it for |
+| --- | --- |
+| [`@luma.gl/shaders/api`](entry-points/api.md) | Define modules and plugins and assemble shader programs. |
+| [`@luma.gl/shaders/modules`](entry-points/modules.md) | Use built-in shader code for math, color, lighting, and depth filtering. |
+| [`@luma.gl/shaders/plugins`](entry-points/plugins.md) | Extend host shaders with predefined filtering and clipping plugins. |
+| [`@luma.gl/shaders/glsl`](entry-points/glsl.md) | Assemble and inspect GLSL. |
+| `@luma.gl/shaders/wgsl` | Assemble WGSL with `WGSLShaderAssembler` and inspect bindings with `scanWGSLInterface`. See [WGSL Bindings and Assembly](/docs/api-guide/shaders/wgsl-bindings). |
+| [`@luma.gl/shaders/types`](entry-points/types.md) | Describe shader types and calculate memory layouts. |
 
 Use `@luma.gl/shaders/glsl` for `GLSLShaderAssembler` and GLSL assembly helpers, or
 `@luma.gl/shaders/wgsl` for `WGSLShaderAssembler`, WGSL assembly, interface scanning and binding
 diagnostics. The language entries share the abstract `ShaderAssembler` contract and common module
-logic, while keeping the other assembly backend out of application bundles. Root exports retain
-constructor identity. See [ShaderAssembler](/docs/api-reference/shaders/shader-assembler) for explicit assembler ownership.
+logic, while keeping the other assembly backend out of application bundles. See [ShaderAssembler](/docs/api-reference/shaders/shader-assembler) for explicit assembler ownership.
 
 ## When to use it
 
@@ -103,27 +116,19 @@ the assembled WGSL/GLSL application that Engine submits.
 
 <FoundationTerminology module="shaders" />
 
-The learning spine is: modules and dependencies; uniforms and bindings; targets and injections;
-assembly; plugins and passes; portability; then the built-in module and pass catalogs.
-
-## Feature card
-
-<FoundationFeatureCard module="shaders" />
 
 ## Workflows
 
 <FoundationReadingPath module="shaders" />
 
 The [Shaders cookbook](/docs/api-guide/shaders/cookbook) covers authoring modules, exposing
-props, adding injection targets, injecting source, composing dependencies, creating plugins, and defining passes.
+props, adding injection targets, injecting source, composing dependencies, and creating plugins.
 
 ## API index
 
 <FoundationAPIIndex module="shaders" />
 
-Keep the [shader module catalog](/docs/api-reference/shaders/shader-modules/random) and
-[shader pass catalog](/docs/api-reference/shaders/shader-passes/image-processing) separate
-from the teaching path; use them after choosing the relevant descriptor family.
+Browse [Shader Modules](entry-points/modules.md) for reusable shader code and [Shader Plugins](entry-points/plugins.md) for ready-made filtering and clipping.
 
 ## Limits and compatibility
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {
   getSplatSphericalHarmonicCoefficientCount,
   getSplatSphericalHarmonicsDegree,
@@ -80,7 +80,7 @@ export type MakeGPUSplatDataFromArrowOptions = {
   sourceBatchIndex?: number;
   /** Global source-row index assigned to the first nonempty Arrow record batch. */
   rowIndexBase?: number;
-  /** Highest non-DC spherical-harmonic degree uploaded from GraphDECO `f_rest_*` columns. */
+  /** Highest non-DC spherical-harmonic degree uploaded from `f_rest_*` columns. Defaults to 4. */
   maxSphericalHarmonicsDegree?: SplatSphericalHarmonicsDegree;
   /** Explicit source column containing numeric semantic class identifiers. */
   semanticColumn?: string;
@@ -338,7 +338,7 @@ function makeSplatSourceFromArrowRecordBatch(
 /** Normalizes GraphDECO, native SPZ/RAD, and band-major KSPLAT source coefficients. */
 function getArrowSplatSphericalHarmonics(
   recordBatch: GPUSplatArrowRecordBatchLike,
-  maximumDegree: SplatSphericalHarmonicsDegree = 3
+  maximumDegree: SplatSphericalHarmonicsDegree = 4
 ): {coefficients: Float32Array; degree: SplatSphericalHarmonicsDegree} | undefined {
   if (maximumDegree === 0) {
     return undefined;
@@ -350,9 +350,8 @@ function getArrowSplatSphericalHarmonics(
   if (fieldCount === 0) {
     return undefined;
   }
-  // SPZ can author degree four; this renderer retains only its supported first three bands.
-  const sourceDegree = fieldCount === 72 ? 4 : getSplatSphericalHarmonicsDegree(fieldCount);
-  const degree = sourceDegree === 4 || sourceDegree > maximumDegree ? maximumDegree : sourceDegree;
+  const sourceDegree = getSplatSphericalHarmonicsDegree(fieldCount);
+  const degree = sourceDegree > maximumDegree ? maximumDegree : sourceDegree;
   const sourceCoefficientsPerColor = fieldCount / 3;
   const targetCoefficientCount = getSplatSphericalHarmonicCoefficientCount(degree);
   const targetCoefficientsPerColor = targetCoefficientCount / 3;
@@ -387,7 +386,7 @@ function getKSplatSphericalHarmonicCoefficientIndex(
   coefficientIndex: number,
   colorComponentIndex: number
 ): number {
-  const harmonicBand = coefficientIndex < 3 ? 1 : coefficientIndex < 8 ? 2 : 3;
+  const harmonicBand = Math.floor(Math.sqrt(coefficientIndex + 1));
   const firstCoefficientInBand = harmonicBand * harmonicBand - 1;
   const coefficientsInBand = harmonicBand * 2 + 1;
 

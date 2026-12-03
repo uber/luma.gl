@@ -11,8 +11,8 @@ import type {
   RenderPassDrawOptions,
   RenderPipeline,
   VertexArray
-} from '@luma.gl/core';
-import {RenderPass, RenderPassProps, RenderPassParameters} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {RenderPass, RenderPassProps, RenderPassParameters} from '@luma.gl/core/api';
 import {NullDevice} from '../null-device';
 
 export class NullRenderPass extends RenderPass {

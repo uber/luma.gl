@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Texture} from '@luma.gl/core';
+import {Buffer, type Texture} from '@luma.gl/core/api';
 import {expect, test} from 'vitest';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {AmbientOcclusionPass, CORTAOPass} from '@luma.gl/engine/lighting';

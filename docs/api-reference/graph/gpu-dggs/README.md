@@ -5,7 +5,7 @@ slug: /api-reference/experimental/gpu-dggs
 import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-tabs';
 import {DGGSCellProjectionBenchmark} from '@site/src/components/docs/dggs-cell-projection-benchmark';
 
-# GPU DGGS
+# @luma.gl/graph/gpu-dggs
 
 <ExperimentalDocsTabs active="gpu-dggs" />
 
@@ -182,7 +182,7 @@ graph
     counts: 'counts'
   })
   .add(gpuProjectCoordinates, {
-    program: projection, // A compiledGraph projection accepting float32x2 longitude/latitude.
+    program: projection, // A compiled projection accepting float32x2 longitude/latitude.
     input: 'longitudeLatitude',
     output: 'projected'
   });

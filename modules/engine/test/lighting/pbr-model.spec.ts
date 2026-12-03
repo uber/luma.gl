@@ -4,18 +4,18 @@
 import {expect, test} from 'vitest';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {
-  createPBRMaterial,
   createPBRModel,
   getPBRModelWGSL,
   createPrefilteredEnvironment,
   getPBREnvironmentBindings,
   getPBREnvironmentUniforms
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 
 async function getDevices() {

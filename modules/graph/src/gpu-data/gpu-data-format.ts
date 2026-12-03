@@ -8,7 +8,7 @@ import {
   type BufferLayout,
   type VariableShaderType,
   type VertexFormat
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {GPUVectorFormat} from './gpu-vector-format';
 
 /**

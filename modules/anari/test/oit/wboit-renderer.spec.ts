@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect} from '../../../engine/src/passes/effect-renderer';
+import {resolveEffect} from '../../../engine/src/api/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {
   Buffer,
@@ -10,8 +10,8 @@ import {
   type Framebuffer,
   Texture,
   type TextureFormatColor
-} from '@luma.gl/core';
-import {Model, ShaderInputs} from '@luma.gl/engine';
+} from '@luma.gl/core/api';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {
   WBOITRenderer,
   wboitResolveEffect,

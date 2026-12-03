@@ -86,7 +86,7 @@ See [redraw detection](/docs/api-guide/engine/redraw).
 ## A minimal rendering shape
 
 ```ts
-import {Geometry, Model} from '@luma.gl/engine';
+import {Geometry, Model} from '@luma.gl/engine/api';
 
 const geometry = new Geometry({
   topology: 'triangle-list',

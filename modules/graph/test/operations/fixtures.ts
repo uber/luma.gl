@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {SignedDataType, Device} from '@luma.gl/core';
+import {SignedDataType, Device} from '@luma.gl/core/api';
 import {TypedArray} from '@math.gl/core/types';
 import {equals} from '@math.gl/core/matrix';
 import {GPUDataEvaluator, backendRegistry} from '@luma.gl/graph/gpu-simple-graph';

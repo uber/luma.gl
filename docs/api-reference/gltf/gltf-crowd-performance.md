@@ -207,7 +207,7 @@ and considers available normal, texture-coordinate, and skin-weight data. The st
 preserves open mesh boundaries by default:
 
 ```ts
-import {simplifyMesh} from '@luma.gl/engine';
+import {simplifyMesh} from '@luma.gl/engine/api';
 
 const result = simplifyMesh({
   positions: sourcePositions,

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {EffectDefinition} from '@luma.gl/engine';
-import type {Buffer, Texture} from '@luma.gl/core';
+import type {EffectDefinition} from '@luma.gl/engine/api';
+import type {Buffer, Texture} from '@luma.gl/core/api';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 import type {ShaderModule} from '@luma.gl/shaders';
 

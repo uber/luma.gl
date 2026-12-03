@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {getGPUDataBufferProps} from '../../gpu-data/gpu-data-buffer-props';
-import {Device, type SignedDataType, type VertexFormat} from '@luma.gl/core';
+import {Device, type SignedDataType, type VertexFormat} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
   GPUData,

@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {getTextureImageView, setTextureImageData, textureFormatDecoder} from '../../../src';
+import {
+  getTextureImageView,
+  setTextureImageData,
+  textureFormatDecoder
+} from '../../../src/api/index';
 
 const ALIGN_256 = 256;
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUGraphFrame, GPUGraphFrameHistory} from '../../src/gpu-core/gpu-graph-frame-history';
 import {GPUTextureHistory} from '../../src/gpu-core/gpu-texture-history';

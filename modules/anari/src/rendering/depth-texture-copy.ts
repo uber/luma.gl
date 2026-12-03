@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, type Device, type RenderPass, type Texture} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {assert, Buffer, type Device, type RenderPass, type Texture} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 
 export const DEPTH_TEXTURE_COPY_SHADER = /* wgsl */ `
 @group(0) @binding(0) var depthImage: texture_2d<f32>;

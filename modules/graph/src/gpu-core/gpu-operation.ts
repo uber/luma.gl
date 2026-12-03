@@ -62,6 +62,7 @@ export interface GPUGraphOperationInstance {
 
 /** A semantic operation or an explicit command producer accepted by GPUGraph. */
 export type GPUGraphStep = GPUGraphOperationInstance | GPUGraphCommandProducer;
+/** Steps and arrays that can be added to a semantic graph. */
 export type GPUGraphOperationLike = GPUGraphStep | readonly GPUGraphOperationLike[];
 
 /** Semantic hierarchy. Grouping never implies synchronization or a command-graph child graph. */
@@ -73,7 +74,7 @@ export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep
   readonly operations: readonly Operation[];
   readonly metadata?: GPUGraphOperationMetadata;
 
-  /** @deprecated Add a step array directly or use `composite.bind(steps, props)` for a named group. */
+  /** @internal Constructed when the graph captures a named scope or control-flow body. */
   constructor(
     props:
       | readonly Operation[]

@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {GLTFScenegraph} from '@loaders.gl/scene/api';
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {
   collectNodeCollisionGeometry,
   MAX_COLLISION_SNAPSHOT_VERTICES

@@ -15,57 +15,51 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
   if (!device) return skip();
   const graph = new GPUGraph();
   graph.addInput('length', {type: 'scalar', format: 'uint32'});
-  graph.add(
-    cpuCallback.bind({
-      id: 'values',
-      inputs: {length: 'length'},
-      outputs: {values: {type: 'vector', format: 'uint32'}},
-      execute: ({inputs}) => {
-        const length = Number(inputs.length);
-        const firstLength = Math.min(length, 2);
-        return {
-          values: {
-            chunks: [
-              {values: new Uint32Array(firstLength).fill(2)},
-              {values: new Uint32Array(0)},
-              {values: new Uint32Array(length - firstLength).fill(2)}
-            ]
-          }
-        };
-      }
-    })
-  );
-  graph.add(
-    gpuCommand.bind({
-      id: 'prefix',
-      ports: {constructor: 'values', output: 'prefixes'},
-      contract: {
-        outputs: {prefixes: {type: 'vector', format: 'uint32'}},
-        values: [
-          {value: 'values', access: 'read'},
-          {value: 'prefixes', access: 'write', shape: {like: 'values'}}
-        ]
-      },
-      createNodes: ({resolveVector}) =>
-        new GPUScan({
-          id: 'prefix-kernel',
-          input: resolveVector<'uint32'>('constructor'),
-          output: resolveVector<'uint32'>('output')
-        })
-    })
-  );
-  graph.add(
-    cpuCallback.bind({
-      id: 'consume',
-      inputs: {values: 'prefixes'},
-      outputs: {result: {type: 'vector', format: 'uint32'}},
-      execute: ({inputs}) => {
-        const values = inputs.values;
-        if (typeof values === 'number') throw new Error('Expected vector');
-        return {result: values.pack()};
-      }
-    })
-  );
+  graph.add(cpuCallback, {
+    id: 'values',
+    inputs: {length: 'length'},
+    outputs: {values: {type: 'vector', format: 'uint32'}},
+    execute: ({inputs}) => {
+      const length = Number(inputs.length);
+      const firstLength = Math.min(length, 2);
+      return {
+        values: {
+          chunks: [
+            {values: new Uint32Array(firstLength).fill(2)},
+            {values: new Uint32Array(0)},
+            {values: new Uint32Array(length - firstLength).fill(2)}
+          ]
+        }
+      };
+    }
+  });
+  graph.add(gpuCommand, {
+    id: 'prefix',
+    ports: {constructor: 'values', output: 'prefixes'},
+    contract: {
+      outputs: {prefixes: {type: 'vector', format: 'uint32'}},
+      values: [
+        {value: 'values', access: 'read'},
+        {value: 'prefixes', access: 'write', shape: {like: 'values'}}
+      ]
+    },
+    createNodes: ({resolveVector}) =>
+      new GPUScan({
+        id: 'prefix-kernel',
+        input: resolveVector<'uint32'>('constructor'),
+        output: resolveVector<'uint32'>('output')
+      })
+  });
+  graph.add(cpuCallback, {
+    id: 'consume',
+    inputs: {values: 'prefixes'},
+    outputs: {result: {type: 'vector', format: 'uint32'}},
+    execute: ({inputs}) => {
+      const values = inputs.values;
+      if (typeof values === 'number') throw new Error('Expected vector');
+      return {result: values.pack()};
+    }
+  });
   const compiled = graph.compile<{result: GPUVector}>(device, {outputs: ['result']});
   try {
     for (const length of [3, 5, 0]) {

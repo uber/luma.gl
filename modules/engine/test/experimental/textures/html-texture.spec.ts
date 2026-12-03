@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {Texture, type Device} from '@luma.gl/core';
+import {Texture, type Device} from '@luma.gl/core/api';
 import {HTMLTexture} from '@luma.gl/engine/experimental-textures';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
 

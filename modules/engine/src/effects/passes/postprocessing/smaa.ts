@@ -9,7 +9,7 @@
 // Adapted from the SMAA reference Medium preset. See THIRD-PARTY-NOTICES.md.
 
 import type {ShaderModule} from '@luma.gl/shaders';
-import type {ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
+import type {ConfigurableEffectDefinition} from '../../../api/passes/effect-renderer';
 
 /** Color-edge controls for Subpixel Morphological Antialiasing (SMAA 1×). */
 export type SMAAProps = {

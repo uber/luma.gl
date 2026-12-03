@@ -18,7 +18,7 @@ This guide uses **WebGPU**, an existing luma.gl `device`, and three layers:
 - **`SceneRenderer`:** receives the camera, lights and target. It manages PBR models,
   batches compatible meshes and binds their evaluated transforms.
 
-For device setup, see [GPU initialization](/docs/api-guide/gpu/gpu-initialization).
+For device setup, see [GPU initialization](/docs/api-guide/gpu#create-a-device).
 
 ## 1. Describe the scene
 
@@ -26,7 +26,8 @@ Use `SceneMeshNode` for meshes managed by the shared PBR renderer. Nodes share o
 engine geometry; a material describes appearance rather than a custom shader.
 
 ```ts
-import {CubeGeometry, GroupNode} from '@luma.gl/engine';
+import {CubeGeometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
 import {PhysicsController} from '@luma.gl/engine/physics';
 import {Matrix4} from '@math.gl/core/matrix';

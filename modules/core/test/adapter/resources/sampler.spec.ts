@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
-import {Device, Sampler} from '@luma.gl/core';
+import {Device, Sampler} from '@luma.gl/core/api';
 
 // Sampler Parameters
 

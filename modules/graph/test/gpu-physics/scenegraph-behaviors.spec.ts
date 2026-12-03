@@ -7,7 +7,8 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph} from '../../src/gpu-core';
 import {GPURigidBodyWorld} from '../../src/gpu-physics';
 import {ScenegraphPhysicsBehaviors} from '@luma.gl/engine/physics';
-import {GroupNode, Interactivity} from '@luma.gl/engine';
+import {Interactivity} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 it('emits box sensor transitions without collision response', async context => {
   const device = await getWebGPUTestDevice();

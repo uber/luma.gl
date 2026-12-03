@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
+import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   Model,
@@ -11,7 +11,7 @@ import {
   EffectRenderer,
   type AnimationProps,
   type EffectRenderOptions
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
@@ -20,7 +20,7 @@ import {
   type GPUStepSpectralOceanResult,
   type SpectralOceanSimulationEncodeOptions
 } from '@luma.gl/graph/gpu-simulation';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   getTempestOceanSunDirection,

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import * as engine from '@luma.gl/engine';
+import * as engine from '@luma.gl/engine/api';
 import * as execution from '@luma.gl/graph/gpu-graph';
 import * as dynamic from '@luma.gl/core/dynamic';
 import * as data from '@luma.gl/graph/gpu-data';

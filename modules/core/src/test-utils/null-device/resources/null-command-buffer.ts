@@ -9,8 +9,8 @@ import type {
   CopyTextureToBufferOptions,
   CopyTextureToTextureOptions,
   QuerySet
-} from '@luma.gl/core';
-import {CommandBuffer} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {CommandBuffer} from '@luma.gl/core/api';
 import type {NullDevice} from '../null-device';
 import {NullBuffer} from './null-buffer';
 

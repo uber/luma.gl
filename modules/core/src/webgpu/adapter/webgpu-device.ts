@@ -40,8 +40,8 @@ import type {
   RenderPipeline,
   RenderBundleEncoderProps,
   ShaderLayout
-} from '../../index';
-import {Buffer, Device, DeviceFeatures, isHTMLInCanvasSupported} from '../../index';
+} from '../../api/index';
+import {Buffer, Device, DeviceFeatures, isHTMLInCanvasSupported} from '../../api/index';
 import {WebGPUBuffer} from './resources/webgpu-buffer';
 import {WebGPUTexture} from './resources/webgpu-texture';
 import {WebGPUExternalTexture} from './resources/webgpu-external-texture';

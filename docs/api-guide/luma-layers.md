@@ -7,7 +7,7 @@ import {ApiOverviewDocsTabs} from '@site/src/components/docs/api-overview-docs-t
 
 The luma.gl layers solve different parts of one GPU application. They compose, but they are
 not mandatory steps: a small application can use Core directly, an ordinary rendered scene
-often starts with Engine, and GPU Core becomes useful only when the GPU workflow itself needs
+often starts with Engine, and GPU Graph becomes useful only when the GPU workflow itself needs
 scheduling.
 
 <FoundationJourney />
@@ -21,7 +21,7 @@ Consider a colored triangle whose color behavior is reusable:
    tracks whether another draw is needed.
 3. **Core** owns the buffer, shader and pipeline resources, render pass, command encoding,
    submission, presentation, and destruction.
-4. **GPU Core**, if the application later adds culling, compaction, indirect drawing, and
+4. **GPU Graph**, if the application later adds culling, compaction, indirect drawing, and
    analysis, schedules those operations and their intermediate resources.
 
 ## Move up or down deliberately
@@ -31,11 +31,11 @@ Consider a colored triangle whose color behavior is reusable:
 | Reusable hooks, injections, or shader dependencies | Shaders | Engine must bind inputs and draw |
 | Geometry, models, redraw, picking, animation, or passes | Engine | Core-level resource control is necessary |
 | Buffers, textures, pipelines, passes, and submission | Core | Several GPU operations need shared scheduling |
-| Hazards, transient aliasing, indirect work, or frame budgets | GPU Core | A single pass or model is simpler without a graph |
+| Hazards, transient aliasing, indirect work, or frame budgets | GPU Graph | A single pass or model is simpler without a graph |
 
 ## The WebGPU ideas that unlock graphs
 
-GPU Core is not mysterious machinery. A few WebGPU capabilities make the design practical:
+GPU Graph is not mysterious machinery. A few WebGPU capabilities make the design practical:
 
 - **Storage buffers** let compute stages share large structured results without CPU copies.
 - **Indirect draw and dispatch** let GPU-produced counts control later work.
@@ -43,7 +43,7 @@ GPU Core is not mysterious machinery. A few WebGPU capabilities make the design 
   and schedule.
 - **Compute shaders** make scans, compaction, sorting, indexing, and aggregation first-class GPU work.
 
-GPU Core names and composes those capabilities. WebGL applications can still use Core, Engine,
+GPU Graph names and composes those capabilities. WebGL applications can still use Core, Engine,
 and Shaders without adopting the graph layer.
 
 ## Where to continue
@@ -51,4 +51,4 @@ and Shaders without adopting the graph layer.
 - [Shaders overview](/docs/api-reference/shaders)
 - [Engine overview](/docs/api-reference/engine)
 - [Core overview](/docs/api-reference/core)
-- [GPU Core tutorial](/docs/api-reference/experimental/gpu-core/tutorial)
+- [GPU Graph tutorial](/docs/api-reference/graph/getting-started)

@@ -7,7 +7,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 import {gpuMultiplyAdd, gpuDotProduct} from '../../src/gpu-core/gpu-semantic-vector-operation';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {gpuAdvanceSpheres, gpuStepSphereWorld, GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
 import {GPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 
@@ -23,15 +23,13 @@ test('connected component labels feed compaction through logical ports', async (
   })) {
     graph.add(gpuUpload, {output, format: 'uint32', data: new Uint32Array(rows)});
   }
-  graph.add(
-    gpuConnectedComponents.bind({
-      offsets: 'offsets',
-      neighbors: 'neighbors',
-      output: 'labels',
-      vertexCount: 4,
-      iterations: 4
-    })
-  );
+  graph.add(gpuConnectedComponents, {
+    offsets: 'offsets',
+    neighbors: 'neighbors',
+    output: 'labels',
+    vertexCount: 4,
+    iterations: 4
+  });
   graph.add(gpuCompact, {input: 'labels', flags: 'keep', output: 'selected', count: 'count'});
   const compiled = graph.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
     outputs: ['selected', 'count']
@@ -66,7 +64,7 @@ test('gpu-core named math operations compose with configured uploads', async ({s
   graph.add(gpuUpload, {output: 'offset', format: 'float32', data: new Float32Array([2, 1, 0])});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.add(gpuMultiplyAdd, {input: 'x', scale: 'scale', addend: 'offset', output: 'scaled'});
-  graph.add([gpuDotProduct.bind({left: 'scaled', right: 'x', output: 'total'})]);
+  graph.add(gpuDotProduct, {left: 'scaled', right: 'x', output: 'total'});
   const compiled = graph.compile<Record<'total', GPUVector<'float32'>>>(device, {
     outputs: ['total']
   });

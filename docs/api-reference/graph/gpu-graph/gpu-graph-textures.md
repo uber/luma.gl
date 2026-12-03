@@ -1,4 +1,5 @@
 ---
+sidebar_label: Texture values and bindings
 slug: /api-reference/graph/gpu-graph-textures
 ---
 
@@ -17,7 +18,7 @@ import {GPUGraph, gpuCopy} from '@luma.gl/graph/gpu-graph';
 const graph = new GPUGraph();
 // Alternatively: new GPUSimpleGraph(), imported from @luma.gl/graph/gpu-simple-graph.
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+graph.add(gpuCopy, {input: 'image', output: 'result'});
 
 const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const {result} = await compiledGraph.run({inputs: {image: sourceTexture}});
@@ -167,7 +168,7 @@ submission, and failure cleanup, returning selected outputs only on success.
   as a result keeps its storage separate. Each prepared execution owns its own temporaries.
 - Input textures and caller-supplied targets are borrowed. Other operation types use separate
   allocations in this reusable path. Each pass still executes, including repeated effects.
-  See [composing effects](/docs/api-guide/shaders/declarative-effects) for the engine adapter.
+  See [composing effects](/docs/api-guide/engine/declarative-effects) for the engine adapter.
 
 The existing low-level `graph.compiler.texture()` and `GPUGraphCompiler` APIs remain available for concrete
 resource descriptors. Their resource and view rules are described in

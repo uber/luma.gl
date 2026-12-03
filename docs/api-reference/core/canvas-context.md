@@ -100,7 +100,7 @@ mapping curve that clamps every channel defeats HDR presentation even with an HD
 
 On non-HDR displays, use the normal 8-bit presentation format and standard tone mapping. WebGL
 can use floating-point intermediate textures when supported, but HDR canvas presentation is
-currently a WebGPU feature. See [High-dynamic-range presentation](/docs/api-guide/gpu/gpu-rendering#high-dynamic-range-presentation)
+currently a WebGPU feature. See [High-dynamic-range presentation](/docs/api-guide/gpu/gpu-commands#draw-to-a-canvas)
 for the complete rendering pipeline and fallback guidance.
 
 Use a device's default canvas context to render into the associated canvas

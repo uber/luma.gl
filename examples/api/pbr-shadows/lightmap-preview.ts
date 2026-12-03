@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture, type Device, type Framebuffer} from '@luma.gl/core';
-import {Geometry} from '@luma.gl/engine';
+import {Texture, type Device, type Framebuffer} from '@luma.gl/core/api';
+import {Geometry} from '@luma.gl/engine/api';
 import type {prepareCornellAtlas} from '../lightmap-baking/cornell-scene';
 import {estimateBakeTextureBytes, planBakeTiles} from '../lightmap-baking/bake-tiles';
 import {IndirectLightmap} from '../lightmap-baking/indirect-lightmap';
@@ -16,7 +16,6 @@ import {
   ShadowMapRenderer,
   createPBRShadowModel,
   createPBRLightmapModel,
-  createPBRMaterial,
   createPBRModel,
   sampleLightmapEnvironment,
   readLightmapData,
@@ -24,6 +23,7 @@ import {
   type LightmapBakeResult,
   type LightmapData
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 const SAMPLE_COUNT = 192;
 type BakeLight =

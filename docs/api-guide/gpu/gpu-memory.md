@@ -1,42 +1,14 @@
 ---
-title: Reason about GPU memory
-description: Understand allocation, transfer, synchronization, readback, and residency before choosing buffer and texture workflows.
+description: Allocate buffers, upload and reuse GPU data, and read back bounded results.
 ---
 
-import {GpuMemoryDocsTabs} from '@site/src/components/docs/gpu-memory-docs-tabs';
+import {GpuGuideDocsTabs} from '@site/src/components/docs/gpu-guide-docs-tabs';
 
-# Reason about GPU memory
+# Buffers and memory
 
-<GpuMemoryDocsTabs active="gpu-memory" />
+<GpuGuideDocsTabs group="lifecycle" active="buffers" />
 
-## Outcome
-
-Performance depends less on whether a value is in a buffer or texture than on **where it lives,
-how often it moves, and which processor must wait for it**. Keep durable data and intermediate
-results GPU-resident, update only what changed, and read back only results JavaScript must use.
-
-Use [buffers](/docs/api-guide/gpu/gpu-buffers) for linear data and
-[textures](/docs/api-guide/gpu/gpu-textures) for sampled, renderable, or image-shaped data.
-[Memory layouts](/docs/api-guide/gpu/gpu-memory-layouts) explains how values are arranged inside
-those allocations.
-
-## Mental model
-
-The CPU records work faster and independently from the GPU that executes it. Data transfer and
-completion therefore have two separate questions:
-
-1. **When is the data copied or mapped?**
-2. **Which earlier GPU work must complete before the copy, map, or read is valid?**
-
-```text
-CPU data ──upload──→ GPU resource ──GPU operations──→ GPU result
-    ↑                                                    │
-    └──────────── deliberate asynchronous readback ──────┘
-```
-
-Discrete GPUs often have physically separate memory; integrated GPUs may share physical memory
-with the CPU. The API still preserves GPU ownership and ordering rules. Unified memory can reduce
-transfer cost, but it does not make synchronization or resource usage disappear.
+Choose a buffer’s usage flags for its entire lifetime. Give the GPU enough space for the data you will reuse, upload only the ranges that change, and keep intermediate results on the device until the CPU needs them.
 
 ## Allocate for the durable contract
 
@@ -50,6 +22,18 @@ Choose a resource from its long-lived requirements:
 
 Reuse the allocation for contents-only changes. Recreate it when the structural contract changes,
 such as a larger capacity, different format, or missing usage.
+
+## Upload data
+
+```ts
+const positions = device.createBuffer({
+  data: new Float32Array([0, 0, 1, 0, 0, 1]),
+  usage: Buffer.VERTEX | Buffer.COPY_DST
+});
+positions.write(nextPositions);
+```
+
+Declare every later use at creation. The owner eventually calls `positions.destroy()`.
 
 ## Upload without stalling the frame
 
@@ -69,6 +53,12 @@ Reading the value into JavaScript merely to decide a following dispatch or draw 
 avoidable round trip. WebGPU indirect dispatch and drawing are particularly useful for consuming
 GPU-produced counts without CPU synchronization.
 
+## Storage and copies
+
+A WebGPU storage buffer can hold data for many shader invocations. Declare `Buffer.STORAGE` at creation and include any copy or vertex usage required by later passes. A compute pass can write a result that a subsequent pass reads on the same device. For its WGSL declaration and element stride, see [Layouts and shader bindings](./gpu-memory-layouts.md).
+
+Use a command encoder when a buffer copy must follow an earlier GPU write in the same ordered workload. Both source and destination need the appropriate copy usage. Check the [device limits](/docs/api-reference/core/device-limits) before allocating large buffers or binding a subrange.
+
 ## Read back deliberately
 
 Readback has both latency and ordering cost. The CPU cannot receive a valid result until all GPU
@@ -85,16 +75,10 @@ WebGL 2 readback is more constrained and may perform a synchronous GPU read inte
 luma.gl exposes an asynchronous-compatible surface. Design performance-sensitive WebGL paths with
 that limitation in mind.
 
-## Decisions and tradeoffs
-
-| Question | Prefer |
-| --- | --- |
-| Does the CPU need the result? | Keep it GPU-resident unless JavaScript must consume it. |
-| Does only the contents change? | Update the existing allocation. |
-| Must transfer order match compute or rendering? | Encode operations into one explicit command sequence. |
-| Is the source much larger than the visible or analytical result? | Filter or aggregate on the GPU, then read back the bounded result. |
-| Can a large upload monopolize startup? | Stream chunks and publish progress across bounded steps. |
-| Is the resource temporary between graph stages? | Let GPU Core plan compatible transient reuse. |
+```ts
+const bytes = await resultBuffer.readAsync(0, Uint32Array.BYTES_PER_ELEMENT);
+const result = new Uint32Array(bytes.buffer, bytes.byteOffset, 1)[0];
+```
 
 ## Common mistakes
 
@@ -104,10 +88,4 @@ that limitation in mind.
 - Allowing stale asynchronous readbacks to publish after the view or dataset changed.
 - Ignoring `maxBufferSize`, binding-size, row-alignment, or texture-dimension limits.
 
-## Next steps
-
-- [GPU buffers](/docs/api-guide/gpu/gpu-buffers)
-- [GPU textures](/docs/api-guide/gpu/gpu-textures)
-- [GPU memory layouts](/docs/api-guide/gpu/gpu-memory-layouts)
-- [Storage buffers](/docs/api-guide/gpu/gpu-storage-buffers)
-- [Issuing GPU commands](/docs/api-guide/gpu/gpu-commands)
+See the [Buffer API](/docs/api-reference/core/resources/buffer) for individual update, copy, mapping, and readback methods.

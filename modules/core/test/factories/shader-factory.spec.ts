@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
-import {ShaderFactory} from '@luma.gl/core';
+import {ShaderFactory} from '@luma.gl/core/api';
 
 const vs1 = /* glsl */ `\
 void main(void) {

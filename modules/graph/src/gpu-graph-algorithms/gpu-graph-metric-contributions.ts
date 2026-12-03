@@ -3,13 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution
 } from '../gpu-core/gpu-command-node';
+import {gpuGraphOperationConfiguration} from '../gpu-core/gpu-operation-definition';
 import {allocateOutput} from './gpu-graph-output';
 import {namedModularity} from './gpu-graph-modularity-views';
 import {
@@ -139,7 +140,9 @@ export type GPUModularityContributionProps = Omit<
 
 /** Score existing communities against the original edge columns. */
 export const gpuModularity = {
-  ...namedModularity,
+  type: namedModularity.type,
+  /** Configures a modularity score over named CSR and community values. */
+  [gpuGraphOperationConfiguration]: namedModularity[gpuGraphOperationConfiguration],
   /** Adds modularity evaluation and returns its score and diagnostics. */
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,

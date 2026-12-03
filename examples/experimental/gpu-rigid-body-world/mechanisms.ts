@@ -7,7 +7,7 @@ import type {GPURigidBody, GPURigidBodyJoint} from '@luma.gl/graph/gpu-physics';
 import {makeRobotArm} from './robot-arm';
 import {makeWreckingBall} from './wrecking-ball';
 
-import type {GroupNode} from '@luma.gl/engine';
+import type {GroupNode} from '@luma.gl/engine/scenegraph';
 import {makeCradleFrame, makeCradleFrameBodies} from './cradle-geometry';
 
 export function makeMechanism(

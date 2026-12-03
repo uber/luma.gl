@@ -20,9 +20,9 @@ import {
   type GPUReadbackTicket
 } from '@luma.gl/graph/gpu-graph';
 import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
-import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine';
+import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine/api';
 import {
   GPUCommandGraphAutotuner,
   GPUCommandGraphExecutionBudgetController,
@@ -48,7 +48,7 @@ import {
   type FlatControllerPick,
   type RectangleSelection,
   RectangleSelectController
-} from '@luma.gl/engine/experimental-controls';
+} from '@luma.gl/engine/controls';
 import {
   GPUTraceAggregation,
   gpuTraceAnomalyScoring,

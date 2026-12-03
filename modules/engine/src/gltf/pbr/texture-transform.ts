@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-export {getTextureTransformMatrix, getTextureTransformDeltaMatrix} from '@luma.gl/engine';
-export type {PBRTextureTransform} from '@luma.gl/engine';
-import type {PBRTextureTransform} from '@luma.gl/engine';
+export {getTextureTransformMatrix, getTextureTransformDeltaMatrix} from '@luma.gl/engine/api';
+export type {PBRTextureTransform} from '@luma.gl/engine/api';
+import type {PBRTextureTransform} from '@luma.gl/engine/api';
 
 export type PBRTextureTransformSlot =
   | 'baseColor'

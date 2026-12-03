@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 
 /** Controls the spacing of graph submissions on an application-owned queue. */
 export type GPUCommandGraphSubmissionPacerProps = {

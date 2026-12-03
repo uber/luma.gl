@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 
 /** Priority hint for assigning scarce dedicated vertex-buffer slots to table columns. */
 export type GPUTableColumnPriority = 'high' | 'medium' | 'low';

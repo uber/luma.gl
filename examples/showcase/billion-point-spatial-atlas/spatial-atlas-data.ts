@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 
 export const PAUL_TAYLOR_POINT_COUNT = 168_898_952;
 export const NYC_LIDAR_POINT_COUNT = 4_755_025_996;

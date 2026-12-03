@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -12,11 +12,9 @@ export function compilePositionExpression(device: Device, useSimpleGraph = true)
   graph.addInput('positions', {type: 'vector', format: 'float32'});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.addInput('offset', {type: 'vector', format: 'float32'});
-  graph.add(
-    gpuExpression.bind({
-      output: 'transformed',
-      expression: 'positions * scale + offset'
-    })
-  );
+  graph.add(gpuExpression, {
+    output: 'transformed',
+    expression: 'positions * scale + offset'
+  });
   return graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
 }

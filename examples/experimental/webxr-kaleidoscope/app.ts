@@ -9,10 +9,10 @@ import type {
   NumberArray,
   Texture,
   VariableShaderType
-} from '@luma.gl/core';
-import {UniformStore} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, Geometry, Model, OrbitControls} from '@luma.gl/engine';
+} from '@luma.gl/core/api';
+import {UniformStore} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate, Geometry, Model, OrbitControls} from '@luma.gl/engine/api';
 import {
   WebXRAnimationFrameProvider,
   WebXRCameraTexture,
@@ -22,7 +22,7 @@ import {
   type WebXRFrameState,
   type WebXRInputState,
   type WebXRManagerProps
-} from '@luma.gl/engine/experimental-webxr';
+} from '@luma.gl/engine/webxr';
 import {Matrix4} from '@math.gl/core/matrix';
 import {WebxrKaleidoscopeInfoHtml} from './app-ui';
 

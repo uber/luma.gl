@@ -50,7 +50,7 @@ exhaustive log of every change.
 5. Stop requesting frames when none of those conditions remains true.
 
 ```ts
-import {AnimationLoop, Model} from '@luma.gl/engine';
+import {AnimationLoop, Model} from '@luma.gl/engine/api';
 
 const model = new Model(device, modelProps);
 let applicationReason: string | false = 'initial frame';

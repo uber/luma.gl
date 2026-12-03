@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {EffectDefinition} from '@luma.gl/engine/api';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 export type KineticSceneProps = {
   /** Elapsed animation time in seconds. */

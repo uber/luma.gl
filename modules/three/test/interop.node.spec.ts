@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test, vi} from 'vitest';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {BufferAttribute, REVISION, type WebGPURenderer} from 'three/webgpu';
 import {MeshletDrawingPipeline} from 'three/addons/pipelines/MeshletDrawingPipeline.js';
 import {VisibilityBufferDrawingPipeline} from 'three/addons/pipelines/VisibilityBufferDrawingPipeline.js';

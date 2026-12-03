@@ -9,7 +9,7 @@ import {EngineDocsTabs} from '@site/src/components/docs/engine-docs-tabs';
 ## Usage
 
 ```typescript
-import {OrbitControls} from '@luma.gl/engine';
+import {OrbitControls} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!;

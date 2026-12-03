@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Buffer} from '@luma.gl/core';
+import type {Buffer} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {describe, expect, it} from 'vitest';
 import {
@@ -11,7 +11,7 @@ import {
   GPUGraphVectorView,
   type GPUGraphImportedBuffer
 } from '../../src/gpu-core/gpu-command-graph';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {
   addFP64UniformUse,
   addGeospatialPass,

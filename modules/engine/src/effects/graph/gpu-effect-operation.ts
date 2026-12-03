@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Texture, type TextureFormatColor} from '@luma.gl/core';
+import {assert, Texture, type TextureFormatColor} from '@luma.gl/core/api';
 import {
   gpuCommand,
   gpuCommandGraphContribution,
+  gpuGraphOperationConfiguration,
   GPURenderInputs,
   gpuRender,
   type GPUCommandContext,
+  type GPUCommandOperation,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
   type GPUCommandGraphContribution,
@@ -16,6 +18,7 @@ import {
   type GPUCommandGraphNodeProducer,
   type GPUCommandGraphRenderNode,
   type GPURenderOperationResources,
+  type GPURenderOperation,
   type GPUGraph,
   type GPUGraphTextureDescriptor,
   type GPUGraphOperation,
@@ -28,8 +31,8 @@ import {
   type GPUGraphTextureView
 } from '@luma.gl/graph/gpu-graph';
 import {initializeShaderModule} from '@luma.gl/shaders';
-import type {FullscreenEffectPlan} from '../../passes/fullscreen-effect-plan';
-import type {EffectResource} from '../../passes/fullscreen-effect-module';
+import type {FullscreenEffectPlan} from '../../api/passes/fullscreen-effect-plan';
+import type {EffectResource} from '../../api/passes/fullscreen-effect-module';
 import {taa, taaResolve} from '../passes/screen-space/temporal-antialiasing';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import type {TemporalGraphHistory} from './temporal-graph-history';
@@ -39,7 +42,7 @@ import {
   resolveEffectEntries,
   type EffectEntries,
   type EffectEntry
-} from '../../passes/effect-renderer';
+} from '../../api/passes/effect-renderer';
 import {
   calculateTextureScale,
   FullscreenComputePass,
@@ -47,7 +50,7 @@ import {
   SubPassRenderer,
   type EffectOccurrenceOverrides,
   type PlannedFullscreenPass
-} from '../../passes/fullscreen-effect-executor';
+} from '../../api/passes/fullscreen-effect-executor';
 
 /** Typed effect entries with graph bindings and uniforms for each occurrence. */
 export type GPUEffectEntries<
@@ -154,12 +157,12 @@ export type GPUGraphEffectsResult = {
 /** Apply an effect stack in a named graph or a command graph. */
 export const gpuEffects = {
   type: 'effects',
-  bind<Options extends readonly unknown[]>(
+  [gpuGraphOperationConfiguration]<Options extends readonly unknown[]>(
     props: GPUEffectOperationProps<Options>
-  ): ReturnType<typeof gpuCommand.bind<void>> {
+  ): GPUCommandOperation<void> {
     const operation = new GPUEffectOperation({...props});
     const contract = operation.contract;
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id: operation.id,
       ports: Object.fromEntries(
         contract.values.map(({value}) => {
@@ -254,10 +257,10 @@ export type EffectRenderOperationProps<Options extends readonly unknown[]> = Pic
 /** Builds a portable render operation using the fragment implementations of the effects. */
 export function createEffectRenderOperation<Options extends readonly unknown[]>(
   props: EffectRenderOperationProps<Options>
-): ReturnType<typeof gpuRender.bind<void>> {
+): GPURenderOperation<void> {
   const {id, input, output, bindings, uniforms, flipY} = props;
   const effects = planEffectOccurrences<Options, Texture>(props.effects);
-  return gpuRender.bind({
+  return gpuRender[gpuGraphOperationConfiguration]<void>({
     id,
     createNodes: graph => {
       const borrowed = new Map<Texture, GPUGraphTextureView>();

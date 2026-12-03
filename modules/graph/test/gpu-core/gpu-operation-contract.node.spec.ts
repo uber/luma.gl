@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
-  bindOperation,
-  composite,
   type GPUGraphOperation,
   gpuExpression,
   gpuCompact,
@@ -91,7 +90,7 @@ test('expressions reject self references after a contract writer', () => {
   graph.compiler.vector('output', 'float32');
   graph.add([
     makeOperation({values: [{value: 'output', access: 'write', shape: {length: 1}}]}),
-    gpuExpression.bind({output: 'output', expression: 'output + 1'})
+    gpuExpression[gpuGraphOperationConfiguration]({output: 'output', expression: 'output + 1'})
   ]);
   expect(() => new GPUExpressionProgram(graph)).toThrow('before it is produced');
 });
@@ -155,7 +154,10 @@ test('custom producers participate in ordering and scalar output selection', () 
   graph.compiler.scalar('computed', 'float32');
   graph.compiler.scalar('output', 'float32');
   const producer = makeOperation({values: [{value: 'computed', access: 'write'}]});
-  const consumer = gpuExpression.bind({output: 'output', expression: 'computed * 2'});
+  const consumer = gpuExpression[gpuGraphOperationConfiguration]({
+    output: 'output',
+    expression: 'computed * 2'
+  });
   graph.add([producer, consumer]);
   const program = new GPUExpressionProgram(graph, {outputs: ['computed', 'output']});
   expect(program.expressions[0].gpuScalarInputs).toEqual(['computed']);
@@ -180,7 +182,7 @@ test('contract dependencies reject a forward read by a custom operation', () => 
   graph.compiler.vector('output', 'float32');
   graph.add([
     makeOperation({values: [{value: 'output', access: 'read'}]}),
-    gpuExpression.bind({output: 'output', expression: 'input * 2'})
+    gpuExpression[gpuGraphOperationConfiguration]({output: 'output', expression: 'input * 2'})
   ]);
   expect(() => new GPUExpressionProgram(graph)).toThrow(
     'custom: Reads output before it is produced'
@@ -362,7 +364,7 @@ test('an expression definition exposes the same resource accesses as its bound s
     {value: 'scale', access: 'read'},
     {value: 'scaled', access: 'write'}
   ]);
-  expect(gpuExpression.bind(props).contract.values).toEqual(accesses);
+  expect(gpuExpression[gpuGraphOperationConfiguration](props).contract.values).toEqual(accesses);
   expect(typeof gpuExpression).toBe('object');
 });
 
@@ -381,10 +383,10 @@ test('fixed-port definitions lower at the top level and inside composites and lo
     graph.compiler.scalar('first', 'uint32');
     graph.compiler.scalar('second', 'uint32');
     const bindings = {input: 'first'};
-    const step = bindOperation(definition, bindings, 'nested');
+    const body = graph.createScope({id: 'nested'}).add(definition, bindings);
     bindings.input = 'second';
     graph.add(definition, bindings);
-    graph.loop({maximumIterations: 2}, scope => scope.add(composite, [step]));
+    graph.loop({maximumIterations: 2}, body);
     const compilation = new GPUGraphCompiler(device).compile(graph);
     try {
       expect(lower.mock.calls.map(([, ports]) => ports.input)).toEqual([
@@ -393,8 +395,7 @@ test('fixed-port definitions lower at the top level and inside composites and lo
         'first'
       ]);
       expect(new Set(lower.mock.calls.map(([, , id]) => id)).size).toBe(3);
-      expect(step.id).toBe('nested');
-      expect(bindOperation(definition, bindings).id).toBe(definition.type);
+      expect(body.id).toBe('nested');
     } finally {
       compilation.graph.destroy();
     }

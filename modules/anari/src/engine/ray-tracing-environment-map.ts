@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import type {ANARIRayTracingEnvironmentMap} from '../anari-types';
 
 /** The environment shares the existing storage binding with analytic and emissive geometry lights. */

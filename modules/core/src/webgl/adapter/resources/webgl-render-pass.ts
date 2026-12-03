@@ -14,7 +14,7 @@ import type {
   RenderPipeline,
   UniformValue,
   VertexArray
-} from '../../../index';
+} from '../../../api/index';
 import {
   flattenBindingsByGroup,
   normalizeBindingsByGroup,
@@ -22,7 +22,7 @@ import {
   RenderPassProps,
   RenderPassParameters,
   log
-} from '../../../index';
+} from '../../../api/index';
 import {WebGLDevice} from '../webgl-device';
 import {GL, GLParameters} from '../../../webgl-constants/index';
 import {withGLParameters} from '../../context/state-tracker/with-parameters';

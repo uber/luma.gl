@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {afterEach, describe, expect, test, vi} from 'vitest';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   GPUPagedSplatRenderer,
   GPUSplatGraphRenderer,
@@ -38,7 +38,7 @@ import {
 import {getExampleThumbnailPath} from '../../website/src/example-thumbnails';
 
 const WEBSITE_VIEWER_ROUTE = '/examples/showcase/gaussian-splat-viewer';
-const SYNTHETIC_SHOWCASE_ROUTE = '/examples/showcase/gaussian-splats';
+const FIGURINE_SHOWCASE_ROUTE = '/examples/showcase/gaussian-splats';
 const DEPLOYED_LOADER_BUNDLE_URL = '/luma.gl/standalone-examples/gaussian-splats/loaders-gl.mjs';
 const GAUSSIAN_RAD_WORKER_WAIT_OPTIONS = {timeout: 10_000, interval: 25};
 
@@ -250,8 +250,8 @@ describe('published Gaussian splat viewer', () => {
     expect(viewerPanel).toContain('data-gaussian-splats-rad-diagnostics');
     expect(viewerSource).toContain('activeRenderer.encode(device.commandEncoder)');
     expect(viewerSource).toContain('continueTraversal(this.renderProfile.maxTraversalRows)');
-    expect(viewerSource).toContain('this.localLoadersConfiguration?.maxResidentSplatCount');
-    expect(viewerSource).toContain('this.localLoadersConfiguration?.expectedSplatCount');
+    expect(viewerSource).toContain('this.localLoadersConfiguration.maxResidentSplatCount');
+    expect(viewerSource).toContain('this.localLoadersConfiguration.expectedSplatCount');
     expect(viewerSource).not.toContain('this.activateGraphRenderer()');
     expect(viewerSource).not.toContain('CPU preview → GPU graph');
     expect(viewerDocumentation).toContain('GPU command');
@@ -260,7 +260,7 @@ describe('published Gaussian splat viewer', () => {
     expect(viewerDocumentation).toContain('WebGL2');
   });
 
-  test('links the captured-scene viewer while preserving the synthetic showcase', () => {
+  test('links the captured-scene viewer while featuring the captured figurine showcase', () => {
     const tableOfContents = JSON.parse(
       readFileSync(
         path.join(process.cwd(), 'website/content/examples/table-of-contents.json'),
@@ -273,7 +273,7 @@ describe('published Gaussian splat viewer', () => {
       path.join(process.cwd(), 'website/content/examples/showcase/gaussian-splat-viewer.mdx'),
       'utf8'
     );
-    const syntheticDocumentation = readFileSync(
+    const figurineDocumentation = readFileSync(
       path.join(process.cwd(), 'website/content/examples/showcase/gaussian-splats.mdx'),
       'utf8'
     );
@@ -284,8 +284,8 @@ describe('published Gaussian splat viewer', () => {
     ]);
     expect(viewerDocumentation).toContain('<GaussianSplatViewerExample />');
     expect(viewerDocumentation).toContain('741,883-splat Train');
-    expect(viewerDocumentation).toContain(SYNTHETIC_SHOWCASE_ROUTE);
-    expect(syntheticDocumentation).toContain(WEBSITE_VIEWER_ROUTE);
+    expect(viewerDocumentation).toContain(FIGURINE_SHOWCASE_ROUTE);
+    expect(figurineDocumentation).toContain(WEBSITE_VIEWER_ROUTE);
     expect(getExampleThumbnailPath('showcase/gaussian-splat-viewer')).toBe(
       'showcase/gaussian-splat-viewer.jpg'
     );
@@ -301,10 +301,10 @@ describe('published Gaussian splat viewer', () => {
       viewerStart,
       websiteExamples.indexOf('\n};', viewerStart)
     );
-    const syntheticStart = websiteExamples.indexOf('export const GaussianSplatsExample');
-    const syntheticSource = websiteExamples.slice(
-      syntheticStart,
-      websiteExamples.indexOf('\n};', syntheticStart)
+    const figurineStart = websiteExamples.indexOf('export const GaussianSplatsExample');
+    const figurineSource = websiteExamples.slice(
+      figurineStart,
+      websiteExamples.indexOf('\n};', figurineStart)
     );
 
     expect(viewerStart).toBeGreaterThan(0);
@@ -314,8 +314,8 @@ describe('published Gaussian splat viewer', () => {
     expect(viewerSource).toContain('window.__lumaGaussianSplatsLoaderBundleUrl = loaderBundleUrl');
     expect(viewerSource).toContain('id="gaussian-splat-viewer"');
     expect(viewerSource).toContain('sourcePath="examples/showcase/gaussian-splats/app.ts"');
-    expect(syntheticSource).toContain('delete window.__lumaGaussianSplatsLoaderBundleUrl');
-    expect(syntheticSource).toContain('id="gaussian-splats"');
+    expect(figurineSource).toContain('delete window.__lumaGaussianSplatsLoaderBundleUrl');
+    expect(figurineSource).toContain('loadTemplate={loadGaussianSplatsShowcaseApp}');
   });
 
   test('defaults to the complete Hugging Face Train capture with GitHub fallback', () => {
@@ -368,9 +368,6 @@ describe('published Gaussian splat viewer', () => {
       sceneId: 'truck',
       sourceFormat: 'PLY'
     });
-
-    installViewerWindow('?mode=synthetic');
-    expect(getLocalGaussianSplatLoadersConfiguration('coit')).toBeUndefined();
   });
 
   test('retains catalog scenes, direct GitHub sources, and custom source URLs', () => {
@@ -434,9 +431,71 @@ describe('published Gaussian splat viewer', () => {
       maxResidentSplatCount: 1_000_000
     });
 
+    const sparklingWater = GAUSSIAN_SPLAT_SOURCE_CATALOG.find(
+      scene => scene.id === 'sparkling-water'
+    );
+    expect(sparklingWater?.label).toBe('Sparkling Water (Degree 4)');
+    installViewerWindow('?scene=sparkling-water');
+    delete window.__lumaGaussianSplatsLoaderBundleUrl;
+    expect(getLocalGaussianSplatLoadersConfiguration()).toMatchObject({
+      loaderMode: 'bundled',
+      sceneId: 'sparkling-water',
+      sourceFormat: 'SPZ',
+      expectedSplatCount: 67_390,
+      expectedBatchCount: 1
+    });
+
+    installViewerWindow(`?source=${encodeURIComponent(sparklingWater!.sourceUrl)}`);
+    delete window.__lumaGaussianSplatsLoaderBundleUrl;
+    expect(getLocalGaussianSplatLoadersConfiguration()).toMatchObject({
+      loaderMode: 'bundled',
+      sceneId: 'custom',
+      sourceFormat: 'SPZ',
+      sourceUrl: sparklingWater!.sourceUrl
+    });
+
     expect(GAUSSIAN_SPLAT_SOURCE_CATALOG.map(scene => scene.id)).toEqual(
       expect.arrayContaining(['train', 'drjohnson', 'playroom', 'truck', 'coit', 'train-github'])
     );
+  });
+
+  test.each([
+    'catalog scene',
+    'custom URL'
+  ])('opens the degree-four SPZ via %s when the site bundle is configured and native zstd is unavailable', async selection => {
+    const sample = GAUSSIAN_SPLAT_SOURCE_CATALOG.find(scene => scene.id === 'sparkling-water')!;
+    const search =
+      selection === 'catalog scene'
+        ? '?scene=sparkling-water'
+        : `?source=${encodeURIComponent(sample.sourceUrl)}`;
+    const bundle = pathToFileURL(
+      path.join(process.cwd(), 'website/static/standalone-examples/gaussian-splats/loaders-gl.mjs')
+    ).href;
+    installViewerWindow(search, {__lumaGaussianSplatsLoaderBundleUrl: bundle});
+    Object.assign(window.location, {
+      href: `file:///gaussian-splat-viewer.html${search}`,
+      origin: 'null'
+    });
+    vi.stubGlobal('DecompressionStream', undefined);
+    // One Zstandard-compressed SPZ v4 splat, with coefficient 71 set to 0.5.
+    const bytes = Uint8Array.from(
+      Buffer.from(
+        'TkdTUAQAAAABAAAABAwABiAAAAAAAAAAAAAAAAAAAAASAAAAAAAAAAkAAAAAAAAACgAAAAAAAAABAAAAAAAAAAwAAAAAAAAAAwAAAAAAAAAMAAAAAAAAAAMAAAAAAAAADQAAAAAAAAAEAAAAAAAAABIAAAAAAAAASAAAAAAAAAAotS/9IAlJAAAAAAAAAAAAAAAotS/9IAEJAAD/KLUv/SADGQAAgICAKLUv/SADGQAAoKCgKLUv/SAEIQAAAAAAwCi1L/0gSE0AABiAgMABAIICLA==',
+        'base64'
+      )
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(bytes))
+    );
+
+    const configuration = getLocalGaussianSplatLoadersConfiguration()!;
+    const finalCoefficients: number[] = [];
+    for await (const source of loadLocalGaussianSplatArrowSources(configuration)) {
+      const coefficient = source.data.getChild('f_rest_71')?.get(0);
+      finalCoefficients.push(Number(coefficient));
+    }
+    expect(finalCoefficients).toEqual([0.5]);
   });
 
   test('progressively falls back to mocked GitHub sources when Hugging Face is unavailable', async () => {
@@ -1368,13 +1427,7 @@ describe('published Gaussian splat viewer', () => {
     expect(requestedRanges).toHaveLength(1);
   });
 
-  test('preserves explicit synthetic rendering and the local checkout override', () => {
-    installViewerWindow('?loaders=synthetic');
-    expect(getLocalGaussianSplatLoadersConfiguration()).toBeUndefined();
-
-    installViewerWindow('?mode=synthetic');
-    expect(getLocalGaussianSplatLoadersConfiguration()).toBeUndefined();
-
+  test('preserves the local checkout override', () => {
     installViewerWindow('?loaders=local&scene=fixture', {
       __lumaGaussianSplatsLocalLoadersRoot: '/checkouts/loaders.gl/'
     });
@@ -1407,14 +1460,14 @@ describe('published Gaussian splat viewer', () => {
     });
   });
 
-  test('keeps the parser fixture local and does not activate loading without a bundle', () => {
+  test('keeps the parser fixture local and selects a captured SPZ without a bundle', () => {
     installViewerWindow('?scene=fixture');
     expect(() => getLocalGaussianSplatLoadersConfiguration()).toThrow(
       'The lightweight parser fixture requires ?loaders=local.'
     );
 
     installViewerWindow('', {__lumaGaussianSplatsLoaderBundleUrl: undefined});
-    expect(getLocalGaussianSplatLoadersConfiguration()).toBeUndefined();
+    expect(getLocalGaussianSplatLoadersConfiguration().sceneId).toBe('cat');
   });
 });
 

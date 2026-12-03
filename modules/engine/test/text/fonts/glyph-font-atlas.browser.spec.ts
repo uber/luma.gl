@@ -4,7 +4,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {isBrowser} from 'probe.gl/env';
-import {ClipSpace} from '@luma.gl/engine';
+import {ClipSpace} from '@luma.gl/engine/api';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {GPUTextResources} from '../../../src/text/text-2d/gpu-text-resources';
 import {

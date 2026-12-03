@@ -19,12 +19,12 @@ storage usage. Use `VideoTexture` when a `Model` or `Material` should follow a l
 across draws.
 
 For the copied-versus-external texture tradeoff, see
-[Working With Video Textures](/docs/api-guide/gpu/video-textures).
+[Working With Video Textures](/docs/api-guide/gpu/gpu-textures#video-frames).
 
 ## Usage
 
 ```typescript
-import {Model, VideoTexture} from '@luma.gl/engine';
+import {Model, VideoTexture} from '@luma.gl/engine/api';
 
 const videoTexture = new VideoTexture(device, {source: video});
 
@@ -158,5 +158,5 @@ texture semantics are required.
   ordinary texture data.
 - [`ExternalTexture`](/docs/api-reference/core/resources/external-texture) is the low-level concrete
   one-shot WebGPU external binding.
-- Experimental [`WebXRCameraTexture`](/docs/api-reference/engine/experimental/webxr/webxr-camera-texture)
+- Experimental [`WebXRCameraTexture`](/docs/api-reference/engine/webxr/webxr-camera-texture)
   handles WebXR Raw Camera Access without making WebXR part of `VideoTexture`.

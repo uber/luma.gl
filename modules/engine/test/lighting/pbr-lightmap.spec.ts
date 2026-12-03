@@ -2,10 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry} from '@luma.gl/engine';
-import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
+import {Geometry} from '@luma.gl/engine/api';
+import {createPBRModel} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 test('standalone PBR receives linear irradiance with UV selection, transforms and independent emission', async context => {
   const webglDevice = await getWebGLTestDevice();

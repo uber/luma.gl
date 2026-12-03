@@ -4,7 +4,7 @@
 
 import type {SettingsSchema} from '@deck.gl-community/panels';
 import type {ArrowTextLayerProps} from '@deck.gl-community/arrow-layers';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import * as arrow from 'apache-arrow';
 import {
   createStreamingRecordBatchIterator,

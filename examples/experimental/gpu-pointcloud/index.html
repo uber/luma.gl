@@ -35,8 +35,8 @@
     <aside><details class="luma-example-infobox spatial-infobox" data-info-box-appearance="cinematic" open><summary><span class="eyebrow">luma.gl · WebGPU</span><h1>GPU Point Cloud · Cleanup Lab</h1></summary><div id="example-panel-host" data-example-panel-host=""></div></details></aside>
   </main>
   <script type="module">
-    import {luma} from '@luma.gl/core';
-    import {makeAnimationLoop} from '@luma.gl/engine';
+    import {luma} from '@luma.gl/core/api';
+    import {makeAnimationLoop} from '@luma.gl/engine/api';
     import {webgpuAdapter} from '@luma.gl/core/webgpu';
     import AnimationLoopTemplate from './app.ts';
     const device = await luma.createDevice({adapters: [webgpuAdapter], createCanvasContext: {canvas: 'spatial-canvas'}});

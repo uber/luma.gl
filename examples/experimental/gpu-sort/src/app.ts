@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
-import {Buffer, luma, type Device} from '@luma.gl/core';
+import {Buffer, luma, type Device} from '@luma.gl/core/api';
 import {GPUBatchSort, GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUSort, type GPUSortAlgorithm, type GPUSortDirection} from '@luma.gl/graph/gpu-primitives';

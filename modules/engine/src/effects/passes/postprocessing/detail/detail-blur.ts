@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {EffectPass} from '../../../../passes/effect-renderer';
-import type {EffectResource} from '../../../../passes/fullscreen-effect-module';
+import type {EffectPass} from '../../../../api/passes/effect-renderer';
+import type {EffectResource} from '../../../../api/passes/fullscreen-effect-module';
 import {gaussianBlur} from '../image-blur-filters/gaussianblur';
 
 /** Named targets used by the horizontal and vertical Gaussian passes. */

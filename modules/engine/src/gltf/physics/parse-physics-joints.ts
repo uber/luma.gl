@@ -5,7 +5,7 @@
 import {parseGLTFJointDeclarations} from '../parsers/parse-gltf-joints';
 import {Matrix4} from '@math.gl/core/matrix';
 import {makeRigidBodyJointsFromScenegraph} from '@luma.gl/engine/physics';
-import {GroupNode, JointController} from '@luma.gl/engine';
+import {GroupNode, JointController} from '@luma.gl/engine/scenegraph';
 import {readPhysicsRotation, readPhysicsVector} from './physics-transforms';
 import type {GLTFPhysicsDescription} from './physics-types';
 

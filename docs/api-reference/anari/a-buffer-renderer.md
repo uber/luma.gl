@@ -17,7 +17,7 @@ The renderer owns the per-frame linked-list buffers and runs two stages:
 import {
   Model,
   ShaderInputs
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {ABufferRenderer, aBuffer, aBufferPlugin} from '@luma.gl/anari';
 
 const shaderInputs = new ShaderInputs({aBuffer});

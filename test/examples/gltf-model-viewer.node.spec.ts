@@ -6,8 +6,9 @@ import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
+import {Matrix4} from '@math.gl/core/matrix';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';
 import GLTFViewer from '../../examples/tutorials/hello-gltf/app';
@@ -32,7 +33,10 @@ test('glTF viewer teardown releases the registered scenegraphs and notifies cont
 
   // Exercise teardown without starting browser input handlers or an asset fetch.
   const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  const canvas = {style: {opacity: '0.2'}};
   Object.assign(viewer, {
+    device: {getDefaultCanvasContext: () => ({canvas})},
+    originalCanvasOpacity: '',
     orbitControls: {destroy() {}},
     scenegraphsFromGLTF: scenegraphs,
     modelLights: [],
@@ -41,6 +45,7 @@ test('glTF viewer teardown releases the registered scenegraphs and notifies cont
 
   try {
     viewer.onFinalize();
+    expect(canvas.style.opacity).toBe('');
     expect(viewer.scenegraphsFromGLTF).toBeUndefined();
     expect(onUnload).toHaveBeenCalledTimes(1);
     expect(onUnload).toHaveBeenCalledWith(scenegraphs);
@@ -52,6 +57,186 @@ test('glTF viewer teardown releases the registered scenegraphs and notifies cont
     viewer.onFinalize();
     expect(onUnload).toHaveBeenCalledTimes(1);
   } finally {
+    device.destroy();
+  }
+});
+
+test('an inline glTF preview waits for a drawable primitive and reports terminal failures', () => {
+  const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  const device = new NullDevice({});
+  const failed = {
+    shaderInputs: {setProps() {}},
+    draw: () => false,
+    pipeline: {isErrored: true}
+  };
+  const pending = {
+    shaderInputs: {setProps() {}},
+    draw: vi.fn(() => false),
+    pipeline: {isErrored: false, isPending: true},
+    vertexArray: {getDrawValidationError: () => null}
+  };
+  const primitives = [failed, pending];
+  const scene = {
+    traverse(visit: (node: {model: typeof failed}, context: {worldMatrix: Matrix4}) => void) {
+      for (const model of primitives) visit({model}, {worldMatrix: new Matrix4()});
+    }
+  };
+  Object.assign(viewer, {
+    firstFrameStatus: 'loading',
+    scenegraphsFromGLTF: {scenes: [scene]},
+    viewerOptions: {animate: false},
+    orbitControls: {update() {}, distance: 4, getEyePosition: () => [0, 0, 4]},
+    cameraHeight: 0,
+    center: [0, 0, 0],
+    sceneRadius: 1,
+    modelLights: []
+  });
+  const frame = {device, aspect: 1, time: 0} as Parameters<GLTFViewer['onRender']>[0];
+  try {
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toBe('loading');
+    pending.draw.mockReturnValue(true);
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toBe('loading');
+    pending.pipeline.isPending = false;
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toBe('ready');
+    viewer.firstFrameStatus = 'loading';
+    // Production WebGL skips shader status queries after a successful draw.
+    Object.defineProperty(device, 'type', {value: 'webgl'});
+    pending.pipeline.isPending = true;
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toBe('ready');
+    viewer.firstFrameStatus = 'loading';
+    primitives.pop();
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toEqual(
+      new Error('The glTF render pipeline failed to initialize.')
+    );
+  } finally {
+    device.destroy();
+  }
+});
+
+test('glTF viewer releases the loading mesh when the asset has no scenes', () => {
+  const device = new NullDevice({});
+  const destroy = vi.fn();
+  const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  Object.assign(viewer, {
+    firstFrameStatus: 'loading',
+    scenegraphsFromGLTF: {scenes: []},
+    loadingModel: {destroy},
+    loadingVisualDrawn: true
+  });
+  const frame = {device, aspect: 1, time: 0} as Parameters<GLTFViewer['onRender']>[0];
+  try {
+    viewer.onRender(frame);
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toEqual(
+      new Error('The glTF asset contains no scene to render.')
+    );
+    expect(viewer.loadingVisualDrawn).toBe(false);
+    expect(destroy).toHaveBeenCalledOnce();
+  } finally {
+    device.destroy();
+  }
+});
+test('the inline glTF viewer captures zero-factor transmission materials and follows live edits', () => {
+  const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  const device = new NullDevice({});
+  const captureTexture = device.createTexture({width: 4, height: 4});
+  const target = device.createFramebuffer({
+    width: 4,
+    height: 4,
+    colorAttachments: [captureTexture]
+  });
+  // NullFramebuffer leaves its resolved attachment views empty.
+  target.colorAttachments = [captureTexture.view];
+  const beginPass = vi.spyOn(device, 'beginRenderPass');
+  const createTexture = vi.spyOn(device, 'createTexture');
+  let backdropFactor: number | undefined;
+  const backdrop = {
+    material: {
+      shaderInputs: {
+        getUniformValues: () => ({pbrMaterial: {transmissionFactor: backdropFactor}})
+      }
+    },
+    parameters: {blend: false},
+    shaderInputs: {setProps: vi.fn()},
+    draw: vi.fn(() => true),
+    pipeline: {isErrored: false, isPending: false}
+  };
+  const glass = {
+    ...backdrop,
+    material: {
+      shaderInputs: {getUniformValues: () => ({pbrMaterial: {transmissionFactor: 1}})}
+    },
+    shaderInputs: {setProps: vi.fn()},
+    draw: vi.fn(() => true)
+  };
+  const scene = {
+    traverse(
+      visit: (
+        node: {model: typeof backdrop; userData: {gltfTransmissionFramebuffer: boolean}},
+        context: {worldMatrix: Matrix4}
+      ) => void
+    ) {
+      for (const model of [backdrop, glass]) {
+        visit({model, userData: {gltfTransmissionFramebuffer: true}}, {worldMatrix: new Matrix4()});
+      }
+    }
+  };
+  Object.assign(viewer, {
+    device,
+    firstFrameStatus: 'loading',
+    getTransmissionTarget: () => target,
+    hasTransmission: true,
+    scenegraphsFromGLTF: {scenes: [scene]},
+    viewerOptions: {animate: false},
+    orbitControls: {update() {}, distance: 4, getEyePosition: () => [0, 0, 4]},
+    cameraHeight: 0,
+    center: [0, 0, 0],
+    sceneRadius: 1,
+    modelLights: []
+  });
+  const frame = {device, aspect: 1, time: 0} as Parameters<GLTFViewer['onRender']>[0];
+  try {
+    for (const factor of [undefined, 0, 0.5, 0]) {
+      backdropFactor = factor;
+      beginPass.mockClear();
+      backdrop.draw.mockClear();
+      backdrop.shaderInputs.setProps.mockClear();
+      glass.draw.mockClear();
+      glass.shaderInputs.setProps.mockClear();
+
+      viewer.onRender(frame);
+
+      const capturePass = beginPass.mock.results[0].value;
+      const surfacePass = beginPass.mock.results[1].value;
+      expect(beginPass.mock.calls[0][0]?.framebuffer).toBe(target);
+      expect(glass.draw.mock.calls).toEqual([[surfacePass]]);
+      expect(
+        glass.shaderInputs.setProps.mock.calls[0][0].pbrScene.pbr_transmissionFramebufferSampler
+      ).toBe(captureTexture);
+      if (factor === 0.5) {
+        expect(backdrop.draw.mock.calls).toEqual([[surfacePass]]);
+        expect(
+          backdrop.shaderInputs.setProps.mock.calls[0][0].pbrScene
+            .pbr_transmissionFramebufferSampler
+        ).toBe(captureTexture);
+      } else {
+        expect(backdrop.draw.mock.calls).toEqual([[capturePass], [surfacePass]]);
+        const binding =
+          backdrop.shaderInputs.setProps.mock.calls[0][0].pbrScene
+            .pbr_transmissionFramebufferSampler;
+        expect(binding).toBeDefined();
+        expect(binding).not.toBe(captureTexture);
+      }
+    }
+  } finally {
+    target.destroy();
+    createTexture.mock.results[0]?.value?.destroy();
+    captureTexture.destroy();
     device.destroy();
   }
 });

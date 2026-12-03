@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {QuerySet, QuerySetProps} from '@luma.gl/core';
+import {QuerySet, QuerySetProps} from '@luma.gl/core/api';
 import {NullDevice} from '../null-device';
 
 export class NullQuerySet extends QuerySet {

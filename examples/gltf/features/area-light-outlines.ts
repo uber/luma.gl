@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Matrix4} from '@math.gl/core/matrix';
-import type {AreaLight} from '@luma.gl/shaders';
+import type {AreaLight} from '@luma.gl/shaders/modules';
 
 /** Project diagnostic emitter outlines without adding geometry to the imported model. */
 export class AreaLightOutlines {

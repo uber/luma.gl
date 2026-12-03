@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {AnimationLoopTemplate, CubeGeometry, GroupNode} from '@luma.gl/engine';
-import type {AnimationProps} from '@luma.gl/engine';
-import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders';
+import {AnimationLoopTemplate, CubeGeometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {createPBRMesh, drawPBRScene} from '../../pbr-scene';
 

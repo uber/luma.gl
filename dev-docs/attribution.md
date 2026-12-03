@@ -1,7 +1,7 @@
 # Maintaining attribution
 
 Credit the people and projects whose work makes luma.gl possible. Update the
-[references and credits guide](../docs/references-and-credits.md) when adding a
+[attribution guide](../docs/references-and-credits.md) when adding a
 new foundation, algorithm, example, dataset, or asset.
 
 For adapted source, retain actual upstream copyright holders, license expressions,

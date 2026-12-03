@@ -14,24 +14,43 @@ the same `add`, `if`, and `loop` methods as the graph. Return the scope to captu
 its steps. Each control-flow method returns the enclosing graph or scope for chaining.
 
 ```ts
+const graph = new GPUGraph();
+const active = graph.compiler.scalar('active', 'uint32');
+const ready = graph.compiler.scalar('ready', 'uint32');
+const keepGoing = {id: 'active', source: 'gpu' as const, value: active};
+const hasUpdate = {id: 'ready', source: 'gpu' as const, value: ready};
+
 graph
-  .loop(
-    {id: 'solve', predicate: keepGoing, maximumIterations: 20},
-    scope =>
-      scope.if(hasUpdate, branch =>
-        branch
-          .add(gpuCopy, {input: 'next', target: 'state'})
-          .add(gpuCopy, {input: 'nextMetric', target: 'metric'})
-      )
-  )
-  .add(gpuCopy, {input: 'state', output: 'result'});
+  .add(gpuScalarLiteral, {output: active, value: 1})
+  .add(gpuScalarLiteral, {output: ready, value: 1})
+  .loop({id: 'solve', predicate: keepGoing, maximumIterations: 20}, scope =>
+    scope.if(hasUpdate, branch =>
+      branch.add(gpuScalarLiteral, {output: active, value: 0})
+    )
+  );
 ```
 
-Here `state` and `metric` are mutable vectors declared on the enclosing graph.
-`keepGoing` and `hasUpdate` refer to scalar values written by graph operations.
+The branch clears `active` when `ready` is nonzero, so the next iteration stops.
 The body callbacks run once when you add the control flow. During execution, the GPU
 evaluates the predicates and runs the captured steps. Use named resources from the
 enclosing graph inside any nested scope.
+
+### Build a body separately
+
+Use `graph.createScope()` to assemble a detached scope. Pass it to `if()` or `loop()`
+directly, or add it to the graph as a named group. Each use captures the steps present at
+that moment. Additional calls to `body.add()` affect subsequent captures. Create the
+scope from the same graph that will use it.
+
+```ts
+const body = graph.createScope({id: 'update'}).add(gpuScalarLiteral, {
+  output: active,
+  value: 0
+});
+
+graph.if(hasUpdate, body, {id: 'apply-if-ready'});
+graph.loop({id: 'repeat-update', predicate: keepGoing, maximumIterations: 4}, body);
+```
 
 <GPUOperationContract operation="gpu-control-flow-operation" />
 

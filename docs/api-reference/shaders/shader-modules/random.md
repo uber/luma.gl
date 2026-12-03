@@ -6,7 +6,7 @@ It does not define any uniforms or bindings.
 ## Usage
 
 ```ts
-import {random} from '@luma.gl/shaders';
+import {random} from '@luma.gl/shaders/modules';
 
 const modules = [random];
 ```

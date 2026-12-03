@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it, vi} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUGraphFrame} from '../../../src/gpu-core/gpu-graph-frame-history';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';

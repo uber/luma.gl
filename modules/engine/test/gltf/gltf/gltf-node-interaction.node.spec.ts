@@ -8,7 +8,7 @@ import {
   ScenegraphInteractionManager,
   getFirstScenegraphInteractionHit,
   isScenegraphInteractionEnabled
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {createScenegraphsFromGLTF, postProcessGLTF} from '@luma.gl/engine/gltf';
 

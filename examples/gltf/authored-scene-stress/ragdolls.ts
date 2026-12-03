@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {makeAnimationLoop} from '@luma.gl/engine';
+import {makeAnimationLoop} from '@luma.gl/engine/api';
 import MarionetteTheater from './ragdoll-app';
 
 /** Own the standalone WebGPU canvas and the theater app lifecycle. */

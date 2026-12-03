@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GL} from '../../../webgl-constants/index';
-import {VertexFormat, NormalizedDataType} from '../../../index';
+import {VertexFormat, NormalizedDataType} from '../../../api/index';
 
 type GLDataType =
   | GL.UNSIGNED_BYTE

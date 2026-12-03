@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 // SAMPLER FILTERS
-import {SamplerProps} from '../../../index';
+import {SamplerProps} from '../../../api/index';
 import {GL, GLSamplerParameters} from '../../../webgl-constants/index';
 import {convertCompareFunction} from './device-parameters';
 

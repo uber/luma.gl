@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
-import {createPBRMaterial, PBREnvironmentGenerator} from '@luma.gl/anari';
+import type {Device} from '@luma.gl/core/api';
+import {PBREnvironmentGenerator} from '@luma.gl/anari';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import type {GPURigidBody} from '@luma.gl/graph/gpu-physics';
 import {isDominoScene, type RigidBodyScene} from './scenes';
 import {WRECKING_BALL_BODY_INDEX} from './wrecking-ball';

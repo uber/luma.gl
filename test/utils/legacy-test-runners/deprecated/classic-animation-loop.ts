@@ -6,13 +6,13 @@
 
 // TODO - replace createGLContext, instrumentGLContext, resizeGLContext?
 // TODO - remove dependency on framebuffer (bundle size impact)
-import {luma, Device, DeviceProps, log} from '@luma.gl/core';
+import {luma, Device, DeviceProps, log} from '@luma.gl/core/api';
 import {
   requestAnimationFramePolyfill,
   cancelAnimationFramePolyfill,
   Timeline,
   AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {Stats, Stat} from 'probe.gl/stats';
 import {isBrowser} from 'probe.gl/env';
 

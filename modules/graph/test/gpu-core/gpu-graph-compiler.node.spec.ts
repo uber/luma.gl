@@ -50,9 +50,8 @@ describe('GPUGraphCompiler command lowering', () => {
     const device = createWebGPUDevice('unrolled-program-device');
     const program = new GPUGraph({id: 'unrolled-program'});
     const output = program.compiler.scalar('output', 'float32');
-    program.loop({id: 'bounded-loop', maximumIterations: 3}, scope =>
-      scope.add(new GPUGraphScalarLiteral({id: 'loop-write', output, value: 1}))
-    );
+    const body = program.createScope().add(gpuScalarLiteral, {id: 'loop-write', output, value: 1});
+    program.loop({id: 'bounded-loop', maximumIterations: 3}, body);
 
     try {
       const compilation = new GPUGraphCompiler(device).compile(program);
@@ -64,6 +63,33 @@ describe('GPUGraphCompiler command lowering', () => {
     } finally {
       device.destroy();
     }
+  });
+
+  test('captures independent snapshots of a detached scope', () => {
+    const graph = new GPUGraph();
+    const active = graph.compiler.scalar('active', 'uint32');
+    const predicate = {id: 'active', source: 'gpu' as const, value: active};
+    const body = graph
+      .createScope({id: 'body', metadata: {workload: {stages: 1}}})
+      .add(gpuScalarLiteral, {id: 'first', output: active, value: 1});
+
+    expect(graph.add(body)).toBe(graph);
+    body.add(gpuScalarLiteral, {id: 'second', output: active, value: 0});
+    graph.if(predicate, body, {id: 'branch'});
+    body.add(gpuScalarLiteral, {id: 'third', output: active, value: 1});
+    graph.loop({id: 'loop', maximumIterations: 2}, body);
+
+    expect(graph.operationTree).toMatchObject([
+      {id: 'body', metadata: {workload: {stages: 1}}, children: [{id: 'first'}]},
+      {id: 'branch', children: [{id: 'first'}, {id: 'second'}]},
+      {id: 'loop', children: [{id: 'first'}, {id: 'second'}, {id: 'third'}]}
+    ]);
+    expect(graph.operationTree.map(operation => operation.children?.length)).toEqual([1, 2, 3]);
+    const foreign = new GPUGraph().createScope();
+    expect(() => graph.add([body, foreign])).toThrow(/scope from the same graph/);
+    expect(() => graph.if(predicate, foreign)).toThrow(/scope from the same graph/);
+    expect(() => graph.add(graph)).toThrow(/scope from the same graph/);
+    expect(graph.operationTree).toHaveLength(3);
   });
 
   test('captures a body once, seals it, and chains on the enclosing graph', () => {

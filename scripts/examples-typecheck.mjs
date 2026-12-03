@@ -127,6 +127,8 @@ const SHARED_COMPILER_OPTIONS = {
     '@luma.gl/graph/*': [join(repoRoot, 'modules/graph/dist/*')],
     '@luma.gl/engine/splats': [join(repoRoot, 'modules/engine/src/splats/index.ts')],
     '@luma.gl/engine/splats/*': [join(repoRoot, 'modules/engine/src/splats/*')],
+    '@luma.gl/engine/splats/training': [join(repoRoot, 'modules/engine/src/splats/training/index.ts')],
+    '@luma.gl/engine/splats/training/*': [join(repoRoot, 'modules/engine/src/splats/training/*')],
   }
 };
 

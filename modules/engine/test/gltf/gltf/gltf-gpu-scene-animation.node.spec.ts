@@ -5,8 +5,9 @@
 import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
-import {GroupNode, ModelNode, AnimationTrack} from '@luma.gl/engine';
-import {Texture} from '@luma.gl/core';
+import {AnimationTrack} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
+import {Texture} from '@luma.gl/core/api';
 import {
   createScenegraphsFromGLTF,
   postProcessGLTF,

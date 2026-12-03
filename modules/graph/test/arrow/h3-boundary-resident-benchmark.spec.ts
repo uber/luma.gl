@@ -4,7 +4,7 @@
 
 import {it, expect} from 'vitest';
 import {convertDggsCellKeysToGPUPaths} from '@luma.gl/graph/arrow';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {cellToBoundary, gridDisk, latLngToCell} from 'h3-js';

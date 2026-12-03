@@ -4,7 +4,7 @@
 
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 
 const uniformBlock = /* glsl */ `\
 layout(std140) uniform pbrProjectionUniforms {

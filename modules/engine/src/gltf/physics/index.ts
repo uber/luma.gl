@@ -69,12 +69,12 @@ export {makeGLTFPhysicsProperties} from './property-bindings';
 /** Bind a fresh import/collider snapshot to stable render-scene node references for rebuilds. */
 export function makeGLTFPhysicsDefinition(
   description: GLTFPhysicsDescription,
-  nodes: ReadonlyMap<number, import('@luma.gl/engine').ScenegraphNode>,
+  nodes: ReadonlyMap<number, import('@luma.gl/engine/scenegraph').ScenegraphNode>,
   options: Omit<GPURigidBodyWorldProps, 'bodies'> = {}
 ): ScenegraphPhysicsDefinition {
   if (!description.supported || description.issues.length)
     throw new Error('Unsupported glTF physics description');
-  const bodies = new Map<import('@luma.gl/engine').ScenegraphNode, number>();
+  const bodies = new Map<import('@luma.gl/engine/scenegraph').ScenegraphNode, number>();
   for (const body of description.bodies)
     if (body.nodeIndex >= 0) {
       const node = nodes.get(body.nodeIndex);

@@ -1,11 +1,11 @@
 ---
-title: Choosing a package
+title: Package reference
 description: Find the curated and generated API references for every stable and experimental luma.gl package.
 ---
 
-# Overview
+# Package reference
 
-Explore the [packages](/docs/packages) for a visual overview of primary packages, smaller packages, and exploratory modules.
+For help choosing imports, see [Packages and backends](/docs/packages-and-backends). Explore the [packages](/docs/packages) for a visual overview of primary packages, smaller packages, and exploratory modules.
 
 luma.gl provides published, composable npm modules with stable and experimental APIs, alongside
 optional Arrow adapters and private deck.gl adapters under active development. Applications can choose the rendering,
@@ -55,7 +55,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 - [`@luma.gl/graph/gpu-models` and `/gpu-simulation`](/docs/api-reference/experimental) for path/polygon models and flow/fluid simulations.
 - [`@luma.gl/engine/gltf`][gltf] for standards-first glTF assets, physical materials, character animation, native extensions, and source-faithful `.gltf`/`.glb` interchange.
 - [`@luma.gl/core/webgl`][webgl] and [`@luma.gl/core/webgpu`][webgpu] for backend adapters used by `@luma.gl/core`.
-- [`@luma.gl/core/webgl-constants`](/docs/api-reference/webgl/constants) when you need raw numeric WebGL enums.
+- [`@luma.gl/core/webgl-constants`](/docs/api-reference/webgl#webgl-constants) when you need raw numeric WebGL enums.
 
 [webgl]: /docs/api-reference/webgl
 [webgpu]: /docs/api-reference/webgpu
@@ -63,7 +63,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 [anari]: /docs/api-reference/anari
 [shaders]: /docs/api-reference/shaders
 [slang]: /docs/api-reference/slang
-[engine/effects]: /docs/api-guide/shaders/shader-passes
+[engine/effects]: /docs/api-guide/engine/shader-passes
 [graph/gpu-simple-graph]: /docs/api-reference/graph/gpu-evaluation
 [graph]: /docs/api-reference/graph
 [gpu-data]: /docs/api-reference/graph/gpu-data

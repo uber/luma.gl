@@ -11,7 +11,7 @@ import {GPUGraphGroupAggregation, GPUGraphReduction} from './gpu-semantic-aggreg
 import {GPUGroupAggregation} from './gpu-group-aggregation';
 import {GPUReduction} from './gpu-reduction';
 
-import type {TextureFormat} from '@luma.gl/core';
+import type {TextureFormat} from '@luma.gl/core/api';
 import {getTextureBindingInfo, getBoundTextureViewProps} from './gpu-texture-plan';
 import type {
   GPUGraphBufferHandle,
@@ -20,7 +20,7 @@ import type {
 } from './gpu-command-graph';
 import {GPUGraphTextureViewRef, type GPUGraphTexture} from './gpu-graph-value';
 
-import {assert, Buffer, TextureView, type Device} from '@luma.gl/core';
+import {assert, Buffer, TextureView, type Device} from '@luma.gl/core/api';
 import {getGPUVectorFormatInfo, type GPUVectorInput} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphVectorFormat} from './gpu-graph-value';
 import {type GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';

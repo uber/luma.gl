@@ -18,7 +18,7 @@ try {
   await page.goto(url.href);
   const result = await page.evaluate(async ({root, count, samples}) => {
     const [{luma, Buffer}, {webgpuAdapter}, {GPUCommandGraph}, {GPUCommandGraphInspector}, {addRigidBodyPosePublication}] = await Promise.all([
-      import(`${root}/modules/core/src/index.ts`), import(`${root}/modules/core/src/webgpu/index.ts`),
+      import(`${root}/modules/core/src/api/index.ts`), import(`${root}/modules/core/src/webgpu/index.ts`),
       import(`${root}/modules/graph/src/gpu-core/gpu-command-graph.ts`), import(`${root}/modules/graph/src/gpu-core/gpu-command-graph-inspector.ts`),
       import(`${root}/modules/graph/src/gpu-physics/rigid-body-publication.ts`)
     ]);

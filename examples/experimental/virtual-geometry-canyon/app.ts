@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture, type Device} from '@luma.gl/core';
-import {AnimationLoopTemplate, Geometry, Model, type AnimationProps} from '@luma.gl/engine';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
+import {AnimationLoopTemplate, Geometry, Model, type AnimationProps} from '@luma.gl/engine/api';
 import {
   DrawCommandBuffer,
   GPUCommandGraph,

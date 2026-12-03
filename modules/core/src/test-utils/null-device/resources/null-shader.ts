@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Shader, ShaderProps, CompilerMessage} from '@luma.gl/core';
+import {Shader, ShaderProps, CompilerMessage} from '@luma.gl/core/api';
 import {NullDevice} from '../null-device';
 
 export class NullShader extends Shader {

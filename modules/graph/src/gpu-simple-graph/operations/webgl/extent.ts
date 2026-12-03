@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {RenderKernel} from '../../../execution/compute/render-kernel';
 import {getPlatformInfo} from '../../../execution/utils/get-platform-info';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';

@@ -5,7 +5,7 @@
 import {
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '../passes/scene-capture-pass';
+} from '../api/passes/scene-capture-pass';
 import type {
   Framebuffer,
   RenderPass,
@@ -13,8 +13,8 @@ import type {
   Sampler,
   Texture,
   TextureView
-} from '@luma.gl/core';
-import {Device, Texture as TextureResource} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Device, Texture as TextureResource} from '@luma.gl/core/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 import {SHADOW_QUALITY_SETTINGS} from './shadow-quality';

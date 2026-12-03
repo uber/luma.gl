@@ -1,5 +1,5 @@
 ---
-title: glTF
+title: "@luma.gl/engine/gltf"
 description: Load and render standards-first glTF scenes, materials, extensions, animation, crowds, and lossless interchange.
 ---
 
@@ -13,7 +13,7 @@ import {GLTFExample} from '@site/src/examples';
   <img src="/img/standards/gltf.svg" alt="glTF" width="180" />
 </a>
 
-# Overview
+# @luma.gl/engine/gltf
 
 <GltfDocsTabs active="overview" />
 
@@ -292,11 +292,9 @@ policies and filtering. This adapter creates a bounded WebGPU simulation; render
 scenegraph synchronization and automatic animation/behavior integration are later
 increments. Ordinary scenegraph loading does not start physics.
 
-## Explore engine features
+## Explore material properties
 
-Learn each material aspect and rendering capability through its API and a live sample in the
-[engine feature guide](/docs/api-guide/engine/features). glTF core and extension mappings are
-described within each feature page; this reference retains the format-specific contracts.
+The [Engine materials reference](/docs/api-reference/engine/materials) pairs each property with a live sample and describes its glTF mapping.
 
 See [`postProcessGLTF`](/docs/api-reference/gltf/post-process-gltf) for the input/output contract,
 resolved types, resource ownership, and migration from loaders.gl.

@@ -244,3 +244,85 @@ export {
   getShaderAttributeLocationMap,
   resolveLogicalAttributeMappings
 } from './adapter-utils/buffer-layout-utils';
+
+export {
+  makeShaderBlockLayout,
+  type ShaderBlockLayout,
+  type ShaderBlockLayoutEntry,
+  type ShaderBlockLayoutOptions
+} from '../shadertypes/index';
+
+export type {ExternalImage} from '../shadertypes/index';
+
+export {
+  type PrimitiveDataType,
+  type SignedDataType,
+  type NormalizedDataType,
+  type DataTypeInfo,
+  type PrimitiveDataTypeT,
+  type SignedDataTypeT,
+  type TypedArrayConstructorT,
+  type NormalizedTypedArrayConstructorT
+} from '../shadertypes/index';
+
+export {dataTypeDecoder} from '../shadertypes/index';
+
+export {
+  getDataTypeByteLength,
+  getDataTypeFromTypedArray,
+  getTypedArrayConstructor,
+  getTypedArrayFromDataType
+} from '../shadertypes/index';
+
+export {
+  type AttributeShaderTypeT,
+  type AttributeShaderType,
+  type ArrayShaderType,
+  type CompositeShaderType,
+  type StructShaderType,
+  type VariableShaderTypeT,
+  type VariableShaderType
+} from '../shadertypes/index';
+
+export {
+  shaderTypeDecoder,
+  getAttributeShaderTypeInfo,
+  getVariableShaderTypeInfo,
+  type AttributeShaderTypeInfo
+} from '../shadertypes/index';
+
+export {
+  type VertexFormat,
+  type VertexFormatDataTypeT
+} from '../shadertypes/index';
+
+export {vertexFormatDecoder} from '../shadertypes/index';
+
+export {
+  type TextureFormat,
+  type TextureFormatColor,
+  type TextureFormatDepthStencil,
+  type CompressedTextureFormat,
+  type TextureCompression,
+  type TextureFormatInfo,
+  type TextureFormatCapabilities,
+  type TextureMemoryLayout
+} from '../shadertypes/index';
+
+export {type TextureFormatDataTypeT} from '../shadertypes/index';
+
+export {
+  type TextureFormatDecoder,
+  textureFormatDecoder
+} from '../shadertypes/index';
+
+export {getTextureImageView, setTextureImageData} from '../shadertypes/index';
+
+export {type PixelData, readPixel, writePixel} from '../shadertypes/index';
+
+export {isExternalImage, getExternalImageSize} from '../shadertypes/index';
+
+export {
+  _getTextureFormatDefinition,
+  _getTextureFormatTable
+} from '../shadertypes/index';

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Device} from '@luma.gl/core';
+import {gpuGraphOperationConfiguration} from './gpu-operation-definition';
+import {assert, type Device} from '@luma.gl/core/api';
 import {CPUData, CPUVector, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {GPUGraph} from './gpu-graph';
 import {valueDescriptors} from './gpu-graph-value';
@@ -168,13 +169,11 @@ export class GPUCPUExecution {
       if (existing instanceof GPUVector) return existing;
       const view = await ensureCPU(name);
       const graph = new GPUGraph();
-      graph.add(
-        gpuUpload.bind({
-          output: name,
-          format: view.format,
-          data: view.chunks.map(chunk => chunk.values)
-        })
-      );
+      graph.add(gpuUpload, {
+        output: name,
+        format: view.format,
+        data: view.chunks.map(chunk => chunk.values)
+      });
       const compiled = this.compileStage(graph);
       try {
         const result = (await compiled.run({}))[name];
@@ -207,7 +206,7 @@ export class GPUCPUExecution {
             const result = outputs[name];
             assert(result);
             const arrays = 'chunks' in result ? result.chunks.map(chunk => chunk.values) : [result];
-            const upload = gpuUpload.bind({
+            const upload = gpuUpload[gpuGraphOperationConfiguration]({
               output: name,
               format: descriptor.format,
               data: arrays

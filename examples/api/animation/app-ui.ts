@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {ColumnPanel, type Panel, type SettingsSchema} from '@deck.gl-community/panels';
-import type {Timeline} from '@luma.gl/engine';
+import type {Timeline} from '@luma.gl/engine/api';
 import {ExampleSettingsPanelManager, makeHtmlCustomPanel} from '../../example-panels';
 
 export function makeAnimationPanel(

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {type GPUGraphOperation, gpuGraphOperationConfiguration} from './gpu-operation-definition';
 import {parse, type Expression} from '@math.gl/sql/expressions';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphScalarFormat} from './gpu-graph-value';
@@ -33,7 +33,7 @@ export class GPUExpressionOperation implements GPUGraphOperationInstance {
   readonly expression: string | GPUExpressionAST;
   readonly integerRounding: NonNullable<GPUExpressionProps['integerRounding']>;
 
-  /** @deprecated Use `graph.add(gpuExpression, props)` or `gpuExpression.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuExpression, props)`. */
   constructor(props: GPUExpressionProps) {
     this.id = props.id ?? `${props.output}-expression`;
     this.output = props.output;
@@ -359,7 +359,7 @@ export const gpuExpression = {
    * Creates an expression step with the expression, output name, and optional configuration
    * captured for later lowering.
    */
-  bind(props: GPUExpressionProps): GPUExpressionOperation {
+  [gpuGraphOperationConfiguration](props: GPUExpressionProps): GPUExpressionOperation {
     return new GPUExpressionOperation(props);
   }
 } as const satisfies GPUGraphOperation;

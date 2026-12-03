@@ -1,4 +1,5 @@
 ---
+sidebar_label: Scaling execution traces
 slug: /api-reference/experimental/gpu-trace-algorithms
 ---
 

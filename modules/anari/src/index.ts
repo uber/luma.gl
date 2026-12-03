@@ -71,12 +71,6 @@ export type {
 } from './animation-types';
 
 export {
-  type CreatePBRMaterialOptions,
-  type PBRMaterial,
-  type PBRMaterialResources,
-  createPBRMaterial,
-  createPBRMaterialFactory,
-  getPBRMaterialMapUniforms,
   type CreatePBRModelOptions,
   createPBRModel,
   getPBRGeometryDefines,

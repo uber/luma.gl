@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ComputeShaderLayout} from '@luma.gl/core';
+import type {ComputeShaderLayout} from '@luma.gl/core/api';
 
 export const VOLUMETRIC_FIRE_WORKGROUP_SIZE = 4;
 export const VOLUMETRIC_FIRE_MAX_EMITTERS = 4;

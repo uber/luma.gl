@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {SignedDataType, type TextureFormat, type VertexFormat} from '@luma.gl/core';
+import {SignedDataType, type TextureFormat, type VertexFormat} from '@luma.gl/core/api';
 
 export type QualifiedVectorSize = 1 | 2 | 3 | 4;
 

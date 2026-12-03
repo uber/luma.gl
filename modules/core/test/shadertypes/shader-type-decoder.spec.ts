@@ -7,7 +7,7 @@ import {
   type AttributeShaderType,
   type AttributeShaderTypeInfo,
   shaderTypeDecoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 // biome-ignore format: preserve layout
 const TEST_CASES: {format: AttributeShaderType | string, result: AttributeShaderTypeInfo}[] = [

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {OrbitControls} from '@luma.gl/engine';
+import type {OrbitControls} from '@luma.gl/engine/api';
 import {SPINE_POSITIONS, type Vector3} from './network';
 import {
   getNetworkStoryBeat,

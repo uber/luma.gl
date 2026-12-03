@@ -59,8 +59,8 @@ Use a distinct scene-color texture rather than sampling the current attachment d
 Optical materials shade the surface first; the transparency plugin captures the resulting color:
 
 ```ts
-import {ShaderInputs} from '@luma.gl/engine';
-import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
+import {ShaderInputs} from '@luma.gl/engine/api';
+import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/materials';
 import {aBuffer, aBufferPlugin} from '@luma.gl/anari';
 
 const shaderInputs = new ShaderInputs({glassMaterial, aBuffer});

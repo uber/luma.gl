@@ -9,7 +9,7 @@ import {
   type BufferAttributeLayout,
   type BufferLayout,
   type BufferProps
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {DynamicBuffer, type DynamicBufferProps} from '@luma.gl/core/dynamic';
 import {GPUData} from './gpu-data';
 import type {GPUVectorLike} from './gpu-vector-like';

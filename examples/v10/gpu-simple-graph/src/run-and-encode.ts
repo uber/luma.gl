@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
@@ -11,10 +11,9 @@ export async function runAndEncode(device: Device) {
   const graph = new GPUGraph();
   graph.addInput('values', {type: 'vector', format: 'float32'});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
-  graph.add([
-    gpuExpression.bind({output: 'scaled', expression: 'values * scale'}),
-    gpuExpression.bind({output: 'result', expression: 'scaled + 1'})
-  ]);
+  graph
+    .add(gpuExpression, {output: 'scaled', expression: 'values * scale'})
+    .add(gpuExpression, {output: 'result', expression: 'scaled + 1'});
   const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
   try {
     const values = new GPUVector({

@@ -1,4 +1,5 @@
 ---
+sidebar_label: WebGPU control-flow lowering
 slug: /api-reference/experimental/gpu-core/webgpu-runtime-control
 ---
 

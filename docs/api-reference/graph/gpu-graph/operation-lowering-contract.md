@@ -44,5 +44,5 @@ predicates using indirect dispatch and bounded loops using repeated commands; co
 remain unconditional.
 
 A producer can return child producers or nested arrays from `getCommandNodes(graph)`.
-Both builders expand these execution nodes in order. Use `composite.bind(...)` to preserve
-a named semantic hierarchy for inspection.
+Both builders expand these execution nodes in order. Use `graph.createScope({id})` and
+`graph.add(scope)` to preserve a named semantic hierarchy for inspection.

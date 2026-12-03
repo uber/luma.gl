@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
-import {Geometry, GroupNode} from '@luma.gl/engine';
+import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
+import {Geometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {DeferredSceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

@@ -1,12 +1,24 @@
 ---
-title: Graph
+title: "@luma.gl/graph"
 description: Describe GPU computations, bind data, and compose execution with rendering.
 ---
 
-# Graph
+import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
+
+# @luma.gl/graph
 
 `@luma.gl/graph` provides operations, GPU data, and execution infrastructure. Start with
 [Getting started with graphs](gpu-graph/getting-started.md) for a complete computation and cleanup example.
+
+## Feature card
+
+<ModuleFeatureCard features={[
+  {name: "Compose operations", outcome: "Connect named inputs and outputs and reuse the compiled computation on WebGPU.", href: "/docs/api-reference/graph/getting-started"},
+  {name: "Keep data on the GPU", outcome: "Share vectors and tables across operations.", href: "/docs/api-reference/graph/entry-points/gpu-data"},
+  {name: "Control execution", outcome: "Branch or repeat work using GPU-resident scalar predicates.", href: "/docs/api-reference/experimental/gpu-core/gpu-graph#control-flow"},
+]} />
+
+[Compare GPU data and compute support](/docs/capabilities/gpu-data-compute).
 
 ## Choose an import
 
@@ -18,9 +30,9 @@ These are the imports used for each task in this guide.
 | Author and execute a reusable WebGPU program | `/gpu-graph` | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry. |
 | Implement a lowering or encode concrete passes | [`/gpu-graph`](gpu-graph/README.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
 | Inspect, capture, or tune graph execution | `/gpu-graph/diagnostics` | `GPUCommandGraphInspector`, `GPUBufferCapture`, `GPUCommandGraphAutotuner`, `GPUCommandGraphSubmissionPacer` |
-| Dispatch a standalone compute or render kernel | `/gpu-graph` | `Kernel`, `RenderKernel` |
+| Dispatch a standalone compute or render kernel | [`/gpu-graph`](gpu-graph/kernels.md) | `Kernel`, `RenderKernel` |
 | Use a built-in numerical primitive | `/gpu-primitives` | `GPUMatVec` and `GPUMatMul` |
-| Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
+| Supply storage or convert Arrow data | [`/gpu-data`](gpu-data/README.md), [`/arrow`](arrow/README.mdx) | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
 | Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](gpu-simple-graph/README.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |
 | Analyze vertices and edges | `/gpu-graph-algorithms` | Graph topology and analytics. Other domain entries are listed below. |
 
@@ -83,6 +95,7 @@ the graph package does not imply every algorithm accepts the reusable expression
 |  `gpu-primitives` | Standalone buffer algorithms, including scan, sort, and reduction |
 | `gpu-graph-algorithms` | Graph topology, analytics, and layouts |
 | `gpu-parse` | Encoded columnar page decoding |
+| [`gpu-sfm`](./gpu-sfm/README.md) | Calibrated two-view structure from motion |
 | `gpu-vector-search` | Similarity search and clustering |
 | `gpu-dggs`, `gpu-h3`, `gpu-a5`, `gpu-geospatial`, `gpu-project` | Spatial indexing and coordinate processing |
 | `gpu-physics`, `gpu-geometry`, `gpu-pointcloud`, `gpu-timeseries` | Physics and domain computations |

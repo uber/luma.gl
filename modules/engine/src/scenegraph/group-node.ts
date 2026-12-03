@@ -4,7 +4,7 @@
 
 import {Matrix4, Vector3} from '@math.gl/core/matrix';
 import type {NumericArray} from '@math.gl/core/types';
-import {assert, log} from '@luma.gl/core';
+import {assert, log} from '@luma.gl/core/api';
 import {ScenegraphNode, ScenegraphNodeProps} from './scenegraph-node';
 import {
   areScenegraphBoundsDefined,
@@ -68,7 +68,8 @@ export class GroupNode extends ScenegraphNode {
   }
 
   override destroy(): void {
-    this.children.forEach(child => child.destroy());
+    // A child can detach itself during destruction. Visit the original children.
+    for (const child of [...this.children]) child.destroy();
     this.removeAll();
     super.destroy();
   }

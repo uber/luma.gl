@@ -1,4 +1,4 @@
-import {UniformStore} from '@luma.gl/core';
+import {UniformStore} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,
@@ -7,8 +7,8 @@ import {
   Timeline,
   KeyFrames,
   makeRandomGenerator
-} from '@luma.gl/engine';
-import {dirlight} from '@luma.gl/shaders';
+} from '@luma.gl/engine/api';
+import {dirlight} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type SettingsChangeDescriptor} from '@deck.gl-community/panels';
 import {
@@ -18,7 +18,7 @@ import {
   makeExamplePanelHostHtml
 } from '../../example-panels';
 import {makeAnimationPanel, makeAnimationSettingsSchema} from './app-ui';
-import type {VariableShaderType} from '@luma.gl/core';
+import type {VariableShaderType} from '@luma.gl/core/api';
 
 const {app, source, vs, fs} = getShaderSources();
 

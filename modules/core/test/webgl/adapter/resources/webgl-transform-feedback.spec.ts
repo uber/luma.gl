@@ -4,8 +4,8 @@
 
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
-import {Device, Buffer} from '@luma.gl/core';
-import {Model} from '@luma.gl/engine';
+import {Device, Buffer} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
 import {expect, it} from 'vitest';
 
 const VS = /* glsl */ `\

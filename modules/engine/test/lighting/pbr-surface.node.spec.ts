@@ -3,12 +3,9 @@
 
 import {expect, test} from 'vitest';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry} from '@luma.gl/engine';
-import {
-  createPBRMaterial,
-  createPBRSurfaceModel,
-  PBR_MODEL_WGSL_SHADER
-} from '@luma.gl/engine/lighting';
+import {Geometry} from '@luma.gl/engine/api';
+import {createPBRSurfaceModel, PBR_MODEL_WGSL_SHADER} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {pbrMaterial, pbrScene, pbrSurface, skin, WGSLShaderAssembler} from '@luma.gl/shaders';
 
 const platformInfo = {

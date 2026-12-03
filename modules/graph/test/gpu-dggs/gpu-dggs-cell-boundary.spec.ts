@@ -9,7 +9,7 @@ import {
   GPUH3CellBoundaryOffsets,
   GPUH3CompactCellBoundary
 } from '@luma.gl/graph/gpu-h3';
-import {Texture, Buffer} from '@luma.gl/core';
+import {Texture, Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUDGGSCellBoundary,

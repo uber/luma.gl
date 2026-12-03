@@ -3,8 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
-import {makeDepthIntervalPlugin, Model} from '@luma.gl/engine';
+import {Buffer, Texture} from '@luma.gl/core/api';
+import {Model} from '@luma.gl/engine/api';
+import {multisampledDepthInterval} from '@luma.gl/shaders/modules';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {makeGPUSplatData, SplatRenderer, type SplatDepthInterval} from '@luma.gl/engine/splats';
 
@@ -165,9 +166,9 @@ struct FragmentOutput {
   @builtin(sample_mask) coverage: u32,
 };
 @fragment fn fragmentMain(@builtin(position) position: vec4f) -> FragmentOutput {
-  return FragmentOutput(vec4f(1.0), filterDepthInterval(vec2i(position.xy), position.z, 5u));
+  return FragmentOutput(vec4f(1.0), depthInterval_filterCoverageMask(vec2i(position.xy), position.z, 5u));
 }`,
-              plugins: [makeDepthIntervalPlugin(samples)],
+              modules: [multisampledDepthInterval],
               bindings: {depthIntervalBound: bound, depthIntervalCompare: comparison},
               vertexCount: 3,
               depthStencilAttachmentFormat: 'depth32float',

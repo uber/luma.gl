@@ -68,7 +68,7 @@ type GPUTextureHistoryProps<Format extends TextureFormat = TextureFormat> = {
 ## Using retained history with a command graph
 
 ```ts
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 
 const descriptor = {
@@ -122,7 +122,7 @@ A temporal renderer can keep radiance and hit metadata in separate texture pairs
 compiled graph:
 
 ```ts
-compiled.encode(commandEncoder, {
+compiledGraph.encode(commandEncoder, {
   parameters,
   textures: {
     ...radianceHistory.getBindings('previous-radiance', 'current-radiance'),

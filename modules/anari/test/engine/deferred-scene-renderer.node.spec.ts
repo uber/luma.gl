@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Texture} from '@luma.gl/core';
-import {Geometry} from '@luma.gl/engine';
+import type {Texture} from '@luma.gl/core/api';
+import {Geometry} from '@luma.gl/engine/api';
 import {
   DeferredSceneRenderer,
   MAX_DEFERRED_POINT_LIGHTS,

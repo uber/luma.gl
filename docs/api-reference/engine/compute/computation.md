@@ -16,7 +16,7 @@ It plays the same role for compute work that [`Model`](/docs/api-reference/engin
 ## Usage
 
 ```typescript
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 
 const computation = await Computation.createAsync(device, {
   source: COMPUTE_SHADER_SOURCE,

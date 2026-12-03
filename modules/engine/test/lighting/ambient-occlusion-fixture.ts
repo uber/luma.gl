@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Device, Texture, type TextureFormatDepthStencil} from '@luma.gl/core';
-import {ClipSpace} from '@luma.gl/engine';
+import {type Device, Texture, type TextureFormatDepthStencil} from '@luma.gl/core/api';
+import {ClipSpace} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 
 /** Two parallel planes with a foreground rectangle and a flat, unoccluded border. */

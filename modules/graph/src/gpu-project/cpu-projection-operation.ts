@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import type {Projection} from '@math.gl/geospatial/projection-types';
 import {GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
 

@@ -32,10 +32,10 @@ const billboards = scenegraphs.billboards!;
 Alternatively, construct a controller separately using `parseGLTFBillboards`:
 
 ```ts
-import {BillboardController} from '@luma.gl/engine';
+import {BillboardController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFBillboards} from '@luma.gl/engine/gltf';
 
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 const billboards = new BillboardController(parseGLTFBillboards(scenegraphs));
 

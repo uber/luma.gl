@@ -1,8 +1,8 @@
 <!doctype html>
 <script type="module">
   import {WebGLDevice} from '@luma.gl/core/webgl';
-  import {luma} from '@luma.gl/core';
-  import {makeAnimationLoop} from '@luma.gl/engine';
+  import {luma} from '@luma.gl/core/api';
+  import {makeAnimationLoop} from '@luma.gl/engine/api';
   import AppAnimationLoop from './app.ts';
   luma.registerDevices([WebGLDevice]);
   const animationLoop = makeAnimationLoop(AppAnimationLoop);

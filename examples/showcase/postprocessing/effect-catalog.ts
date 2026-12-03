@@ -42,8 +42,8 @@ import {
   vignette,
   zoomBlur
 } from '@luma.gl/engine/effects';
-import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {EffectDefinition} from '@luma.gl/engine/api';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 export type EffectCategory =
   | 'Color & Tone'

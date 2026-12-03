@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect, resolveEffectOptions} from '../../../src/passes/effect-renderer';
+import {resolveEffect, resolveEffectOptions} from '../../../src/api/passes/effect-renderer';
 import {expect, it} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
-import {EffectRenderer} from '@luma.gl/engine';
-import {FullscreenEffectExecutor} from '../../../src/passes/fullscreen-effect-executor';
+import {Buffer, Texture} from '@luma.gl/core/api';
+import {EffectRenderer} from '@luma.gl/engine/api';
+import {FullscreenEffectExecutor} from '../../../src/api/passes/fullscreen-effect-executor';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   multiscaleBloomEffect,

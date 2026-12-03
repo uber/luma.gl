@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {BufferLayout} from '@luma.gl/core';
+import {BufferLayout} from '@luma.gl/core/api';
 import {runTransformKernel} from './common/transform-kernel';
 import {ShaderModule} from '@luma.gl/shaders';
 import {OperationHandler} from '../../operation/operation';

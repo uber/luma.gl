@@ -25,12 +25,22 @@ export type PublicPackageDocumentation = {
 export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[] = [
   {
     packageName: '@luma.gl/core',
-    entryPoint: 'modules/core/src/index.ts',
+    entryPoint: 'modules/core/src/api/index.ts',
     documentation: {kind: 'generated', routePrefix: '/docs/api-reference/generated/core'}
   },
   {
     packageName: '@luma.gl/engine',
-    entryPoint: 'modules/engine/src/index.ts',
+    entryPoint: 'modules/engine/src/api/index.ts',
+    documentation: {kind: 'generated', routePrefix: '/docs/api-reference/generated/engine'}
+  },
+  {
+    packageName: '@luma.gl/engine/materials',
+    entryPoint: 'modules/engine/src/materials/index.ts',
+    documentation: {kind: 'curated', defaultRoute: '/docs/api-reference/engine/materials'}
+  },
+  {
+    packageName: '@luma.gl/engine/scenegraph',
+    entryPoint: 'modules/engine/src/scenegraph/index.ts',
     documentation: {kind: 'generated', routePrefix: '/docs/api-reference/generated/engine'}
   },
   {
@@ -41,7 +51,7 @@ export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[]
   {
     packageName: '@luma.gl/core/webgl-constants',
     entryPoint: 'modules/core/src/webgl-constants/index.ts',
-    documentation: {kind: 'curated', defaultRoute: '/docs/api-reference/constants'}
+    documentation: {kind: 'curated', defaultRoute: '/docs/api-reference/webgl'}
   },
   {
     packageName: '@luma.gl/engine/effects',
@@ -50,7 +60,7 @@ export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[]
       kind: 'curated',
       defaultRoute: '/docs/api-reference/effects',
       routesBySourcePrefix: {
-        'passes/postprocessing': '/docs/api-reference/shaders/shader-passes/image-processing',
+        'passes/postprocessing': '/docs/api-reference/effects/passes/image-processing',
         'passes/screen-space': '/docs/api-reference/effects'
       }
     }

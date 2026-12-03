@@ -46,7 +46,7 @@ camera up axis; enabling panning lets two fingers move the orbit target. Update 
 before deriving the view matrix, then invalidate the view only when its state changes.
 
 ```ts
-import {OrbitControls} from '@luma.gl/engine';
+import {OrbitControls} from '@luma.gl/engine/api';
 
 const controls = new OrbitControls(canvas, {
   target: [0, 0, 0],

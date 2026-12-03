@@ -66,10 +66,11 @@ for await (const batch of makeGPUSplatDataFromArrowStream(device, arrowBatchStre
 
 Arrow conversion recognizes GraphDECO-style `POSITION`, `scale_0` through `scale_2`, `rot_0`
 through `rot_3`, `opacity`, optional `f_dc_0` through `f_dc_2` columns, higher-order `f_rest_*`
-coefficients, and common semantic-class columns. Set `maxSphericalHarmonicsDegree` to cap decoded
-bands or `semanticColumn` to select an explicit semantic field. Native RAD/SPZ basis-major RGB and
-KSPLAT band-major, channel-major layouts are normalized into renderer-ready RGB basis triplets, and
-valid degree-four SPZ sources are safely capped at supported degree three. Field metadata selects
+coefficients, and common semantic-class columns. The adapter retains spherical harmonics through
+degree four, including the fourth band from SPZ. Set `maxSphericalHarmonicsDegree: 3` to skip that
+band during GPU upload, or set `semanticColumn` to select an explicit semantic field. Native RAD/SPZ
+basis-major RGB and KSPLAT band-major, channel-major layouts are normalized into renderer-ready RGB
+basis triplets. Field metadata selects
 linear versus logarithmic scales and linear versus logit opacity. SH DC colors remain unclamped
 linear `float32x4` radiance rather than being prematurely quantized into bytes. Each Arrow record
 batch becomes one independently owned `GPUSplatData` object with stable source batch and row

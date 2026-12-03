@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUClockCorrelation, TimestampQuerySnapshot} from '../../../index';
+import type {GPUClockCorrelation, TimestampQuerySnapshot} from '../../../api/index';
 import type {WebGPUDevice} from '../webgpu-device';
 import type {WebGPUQuerySet} from './webgpu-query-set';
 

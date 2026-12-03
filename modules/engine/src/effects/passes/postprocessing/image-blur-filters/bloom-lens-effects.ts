@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Texture} from '@luma.gl/core';
-import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
+import type {Texture} from '@luma.gl/core/api';
+import type {FullscreenEffectModule} from '../../../../api/passes/fullscreen-effect-module';
 
 export const MAX_BLOOM_LENS_GHOSTS = 6;
 export const MAX_BLOOM_LENS_SPIKES = 8;

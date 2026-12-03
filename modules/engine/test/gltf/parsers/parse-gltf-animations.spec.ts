@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GLTFPostprocessed} from '@luma.gl/engine/gltf';
-import {log} from '@luma.gl/core';
+import {log} from '@luma.gl/core/api';
 import {parseGLTFAnimations} from '@luma.gl/engine/gltf/parsers/parse-gltf-animations';
 import {expect, it} from 'vitest';
 

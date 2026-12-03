@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {afterEach, describe, expect, test, vi} from 'vitest';
-import {Device, type DeviceProps} from '@luma.gl/core';
+import {Device, type DeviceProps} from '@luma.gl/core/api';
 import {
   getWebGPURequestAdapterOptions,
   WebGPUAdapter

@@ -25,8 +25,8 @@ import type {
   TransformFeedbackProps,
   QuerySetProps,
   DeviceLostInfo
-} from '@luma.gl/core';
-import {Device, DeviceFeatures} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Device, DeviceFeatures} from '@luma.gl/core/api';
 import type {NullCommandBuffer} from './resources/null-command-buffer';
 
 import {NullDeviceInfo} from './null-device-info';

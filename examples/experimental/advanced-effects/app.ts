@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
+import {Device} from '@luma.gl/core/api';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   type EffectDefinition,
   type EffectRendererProps,
@@ -13,7 +13,7 @@ import {
   OrbitControls,
   ShaderInputs,
   EffectRenderer
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   motionBlur,
   outlines,
@@ -23,10 +23,10 @@ import {
   volumetricFog,
   depthAwareBlurEffect
 } from '@luma.gl/engine/effects';
-import {ComparisonSplitter} from '@luma.gl/engine/experimental-controls';
+import {ComparisonSplitter} from '@luma.gl/engine/controls';
 import {contactShadows} from '@luma.gl/engine/lighting';
 import {GBuffer, shadow, ShadowMapRenderer, type ShadowShaderProps} from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {

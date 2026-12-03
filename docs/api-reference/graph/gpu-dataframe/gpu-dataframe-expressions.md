@@ -1,4 +1,5 @@
 ---
+sidebar_label: Expressions and filtering
 slug: /api-reference/experimental/gpu-dataframe-expressions
 title: GPU Dataframe expressions and filtering
 description: Plan filters and nullable derived columns, then compile reusable GPU-resident results.

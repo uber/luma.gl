@@ -168,7 +168,7 @@ or incorrectly indexed draws.
 Generated model nodes expose the same underlying instance data:
 
 ```ts
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 scenegraphs.scenes[0].traverse(node => {
   if (node instanceof ModelNode && node.model.isInstanced) {

@@ -2,10 +2,10 @@
 slug: /api-reference/graph/gpu-simple-graph
 ---
 
-# GPUSimpleGraph
+# @luma.gl/graph/gpu-simple-graph
 
 `@luma.gl/graph/gpu-simple-graph` provides portable expression and transfer execution and the lazy evaluator
-API on WebGL and WebGPU. Evaluator operations and their fusion/caching behavior remain available.
+API on WebGL and WebGPU. Use [GPU Evaluators](./gpu-data-evaluator.md) to transform a single data chunk with `GPUDataEvaluator` or apply the same transform to the chunks of a column with `GPUVectorEvaluator`.
 
 For a reusable WebGPU program that mixes expressions and custom lowerings, see the
 [GPUGraph walkthrough](../gpu-graph/getting-started.md).
@@ -30,8 +30,8 @@ to declare external inputs, add a
 Expressions and shared [upload/copy operations](../gpu-graph/gpu-transfer-operations.md) infer their results; callers need not declare intermediates.
 On WebGPU, reusable programs also support [texture bindings](../gpu-graph/gpu-graph-textures.md) and
 [fullscreen shader passes](../gpu-graph/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs
-report `compiled.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
-Supply actual inputs with `compiled.run({inputs})`. Vector lengths can change between runs.
+report `compiledGraph.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
+Supply actual inputs with `compiledGraph.run({inputs})`. Vector lengths can change between runs.
 See [Graph inputs, results, and state](../gpu-graph/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
 The expression reference documents the shared interface with `GPUGraph`, supported syntax,
 and caller-owned output results. The evaluator-based APIs below remain available unchanged.
@@ -87,7 +87,7 @@ graph.addValue('scaled', chunks);
 ```
 
 Use `new GPUSimpleGraphValueOperation({id, value})` when composing with operation arrays
-or shared composite groups. `compiled.outputs` and `addEvaluator()` remain compatibility
+or shared composite groups. `compiledGraph.outputs` and `addEvaluator()` remain compatibility
 interfaces for existing evaluator users; new consumers use the GPUVectors returned by `run()`.
 Evaluator exports remain supported. Evaluator recipes can invalidate changed input contents
 and rebind render resources without rebuilding; changing evaluator input layouts still requires
@@ -120,7 +120,7 @@ Upload inputs use the existing array layout rules: optional `type`, `size`, `nor
 and byte `offset`/`stride`. Typed arrays are borrowed until materialization;
 plain arrays are converted during compilation. Compilation allocates no GPU storage.
 Repeated runs use cached results. After editing a borrowed typed array, call
-`compiled.invalidate([inputId])` before the next run. Plain arrays are copied at compilation;
+`compiledGraph.invalidate([inputId])` before the next run. Plain arrays are copied at compilation;
 rebuild for changes to those arrays or to the input layout. Uploads can issue immediate queue writes even
 inside a scope; cancellation does not undo those writes.
 
@@ -184,10 +184,10 @@ API does not yet register evaluator passes as full GPUCommandGraph resource-awar
 
 ## Inspection and composition
 
-`compiled.nodes` is built from GPGPU's evaluator inspection snapshots, with named output
+`compiledGraph.nodes` is built from GPGPU's evaluator inspection snapshots, with named output
 IDs and vector collection nodes added by SimpleGraph. Shared dependencies appear once,
 formats come from the shared decoder, and inspection never executes or reads back GPU
-work. `compiled.outputNodes` maps selected names to nodes. `operationTree` retains authored
+work. `compiledGraph.outputNodes` maps selected names to nodes. `operationTree` retains authored
 semantic groups; fused evaluator dependencies can differ from that authored tree.
 
 Existing `GPUSimpleGraphOperation` and `addEvaluator()` remain available for wrapping
@@ -205,14 +205,14 @@ existing CPU/GPU input, transfer and execution contracts. Render primitives can 
 their passes to `GPUCommandGraph`.
 
 `gpuRender` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render
-nodes. Add it to a SimpleGraph with `graph.add(operation)`, or add the same operation
-to a WebGPU `GPUCommandGraph` or an authored `GPUGraph`. Its factory is called for each compilation;
+nodes. Use `graph.add(gpuRender, props)` with SimpleGraph or `GPUGraph`.
+The returned node definitions also work with `GPUCommandGraph.add()`. The callback runs for each compilation;
 create logical resources in the factory and shaders/models in each node's `compile`
 callback. The full graph sees each pass and its declared resource accesses, rather
 than an opaque operation that submits another graph.
 
 ```typescript
-const clear = gpuRender.bind({
+simpleGraph.add(gpuRender, {
   id: 'clear',
   createNodes: graph => {
     const target = graph.importTexture({
@@ -229,7 +229,6 @@ const clear = gpuRender.bind({
     }];
   }
 });
-simpleGraph.add(clear);
 const compiledGraph = simpleGraph.compile();
 compiledGraph.runSync(); // WebGL; asynchronous run() also supports WebGPU
 ```
@@ -267,7 +266,7 @@ backend imports. Render-only graphs do not need evaluator backend registration.
 Publish an input with `addValue('positions', GPUSimpleGraphValue.upload(typedArray))`
 or `GPUSimpleGraphValue.fromGPUData(chunk)`, then reference that value from your
 expressions. After changing the original typed array or writing to the borrowed GPU
-buffer, call `compiled.invalidate(['positions'])`. The next run recomputes only the
+buffer, call `compiledGraph.invalidate(['positions'])`. The next run recomputes only the
 reachable dependent results. Unrelated cached outputs keep their existing buffers.
 External semantic vector bindings are addressable by their GPUGraph input IDs too.
 
@@ -292,7 +291,7 @@ bindings affect render passes, not evaluator input vectors or `outputTargets`.
 
 ```typescript
 const graph = new GPUSimpleGraph<{weightsChanged: boolean}>(device);
-const operation = gpuRender.bind<{weightsChanged: boolean}>({
+graph.add(gpuRender, {
   id: 'aggregate',
   createNodes: resources => {
     // Import buffers/textures and construct ordinary render nodes here.
@@ -302,7 +301,6 @@ const operation = gpuRender.bind<{weightsChanged: boolean}>({
     return createAggregationRenderNodes(resources);
   }
 });
-graph.add(operation);
 const compiledGraph = graph.compile();
 await compiledGraph.run({
   parameters: {weightsChanged: true},
@@ -311,24 +309,20 @@ await compiledGraph.run({
 });
 ```
 
-Typed parameters are required when the graph declares a non-void parameter type.
-A render step bound without an explicit parameter type is parameter-independent
-(`unknown`) and can be mixed with parameterized passes in either graph API.
-`add()` checks render-operation parameter types through inferred arrays and shared
-groups created with `composite.bind()`. Keep the inferred group type rather
-than widening it to the general `GPUGraphOperationInstance` interface, which erases that information.
+When the graph declares a non-void parameter type, pass those parameters to each run.
+The graph's parameter type also applies to nodes returned by `createNodes`. A render
+callback that ignores parameters can be used alongside parameterized callbacks.
 WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are
 explicit: rebinding a resource does not automatically mark a channel dirty. A skipped
 producer must leave valid data for any consumer that still runs. Use imported storage
 for persistent channel results; transient allocation lifetimes do not promise that
 skipped-pass results survive reuse by other passes.
 
-The same parameterized render step can be added to a compatible full WebGPU
-graph. No deck.gl migration is part of this API change.
+Use the same render-node definitions when writing a custom WebGPU command graph.
 
 ## CPU callbacks and dynamically sized results
 
-Reusable SimpleGraph programs accept a step from `cpuCallback.bind(props)`. Import `cpuCallback` from `@luma.gl/graph`.
+Add a host operation with `graph.add(cpuCallback, props)`. Import `cpuCallback` from `@luma.gl/graph`.
 The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution
 through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
@@ -338,7 +332,7 @@ import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = new GPUSimpleGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32x2'});
-graph.add(cpuCallback.bind({
+graph.add(cpuCallback, {
   id: 'tessellate',
   inputs: {positions: 'positions'},
   outputs: {
@@ -351,8 +345,8 @@ graph.add(cpuCallback.bind({
     const mesh = await tessellate(positions.pack()); // Application-provided CPU algorithm.
     return {meshPositions: mesh.positions, meshIndices: mesh.indices};
   }
-}));
-graph.add(gpuExpression.bind({output: 'scaled', expression: 'meshPositions * 2'}));
+});
+graph.add(gpuExpression, {output: 'scaled', expression: 'meshPositions * 2'});
 const compiledGraph = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
 const results = await compiledGraph.run({inputs: {positions: positionsVector}});
 ```
@@ -403,7 +397,7 @@ SimpleGraph render operations and render operations lowered from an authored `GP
 It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
 
 ```typescript
-const operation = gpuRender.bind({
+graph.add(gpuRender, {
   id: 'draw',
   createNodes: resources => {
     const positions = resources.importBuffer(positionDescriptor, positionBuffer);

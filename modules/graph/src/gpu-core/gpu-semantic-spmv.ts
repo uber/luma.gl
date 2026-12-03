@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
 import type {GPUGraphVector} from './gpu-graph-value';
@@ -86,7 +86,7 @@ export class GPUGraphSpMV implements GPUGraphOperationInstance {
   readonly id: string;
   /** Diagnostic workload describing rows, columns, and known nonzero count. */
   readonly metadata: GPUGraphOperationMetadata;
-  /** @deprecated Use `graph.add(gpuSparseMatVec, props)` or `gpuSparseMatVec.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuSparseMatVec, props)`. */
   constructor(
     /** Configured matrix, input vector, output vector, and strategy hint for this occurrence. */
     readonly props: GPUSparseMatVecProps
@@ -107,11 +107,4 @@ export class GPUGraphSpMV implements GPUGraphOperationInstance {
 }
 
 /** Describe sparse matrix-vector multiplication over a CSR matrix. */
-export const gpuSparseMatVec = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'spmv',
-  /** Creates a semantic CSR matrix-vector product for the specified input and output vectors. */
-  bind(props: GPUSparseMatVecProps): GPUGraphSpMV {
-    return new GPUGraphSpMV(props);
-  }
-} as const satisfies GPUGraphOperation;
+export const gpuSparseMatVec = defineGPUGraphOperationFromClass('spmv', GPUGraphSpMV);

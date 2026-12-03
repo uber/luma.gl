@@ -2,7 +2,7 @@
 // @ts-nocheck
 /* eslint-disable */
 
-import {Buffer, RenderPipelineParameters} from '@luma.gl/core';
+import {Buffer, RenderPipelineParameters} from '@luma.gl/core/api';
 import {Model, WebGPUDevice} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core';
 

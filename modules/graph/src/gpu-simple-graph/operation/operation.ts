@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Buffer} from '@luma.gl/core';
+import type {Device, Buffer} from '@luma.gl/core/api';
 import type {TypedArray} from '@math.gl/core/types';
 import {GPUDataEvaluator} from './gpu-data-evaluator';
 import {backendRegistry} from './backend-registry';

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Texture} from '@luma.gl/core';
+import {assert, type Texture} from '@luma.gl/core/api';
 import type {PBRSceneUniforms} from '@luma.gl/shaders';
 
 /** Scene-level lighting controls; rotation is around the vertical axis in radians. */

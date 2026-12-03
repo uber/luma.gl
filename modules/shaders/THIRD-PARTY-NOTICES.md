@@ -3,7 +3,7 @@
 Shader composition by vis.gl contributors; historical Khronos PBR shaders, three.js half-float conversion, and Uber geospatial shader contributions.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## Khronos glTF-WebGL-PBR
