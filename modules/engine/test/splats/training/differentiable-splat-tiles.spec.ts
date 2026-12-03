@@ -5,7 +5,7 @@
 import {
   addSparseTileCounts,
   addSparseTileScatter
-} from '../../src/splat-training/sparse-tile-layout';
+} from '../../../src/splats/training/sparse-tile-layout';
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -15,7 +15,7 @@ import {
   addPerspectiveSplatTiles,
   trainSplatScene,
   binDifferentiableSplatTiles
-} from '@luma.gl/engine/splat-training';
+} from '@luma.gl/engine/splats/training';
 
 const WIDTH = 23;
 const HEIGHT = 17;

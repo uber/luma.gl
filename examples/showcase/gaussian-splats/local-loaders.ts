@@ -329,40 +329,20 @@ export const GAUSSIAN_SPLAT_SOURCE_CATALOG: readonly GaussianSplatSourceCatalogE
 export function getLocalGaussianSplatLoadersConfiguration(
   defaultScene?: GaussianSplatSourceCatalogEntry['id'],
   defaultRADResidentSplatCount = DEFAULT_RAD_RESIDENT_SPLAT_COUNT
-): LocalGaussianSplatLoadersConfiguration | undefined {
-  if (typeof window === 'undefined') {
-    return undefined;
-  }
-
-  const parameters = new URLSearchParams(window.location.search);
+): LocalGaussianSplatLoadersConfiguration {
+  const browserWindow = typeof window === 'undefined' ? undefined : window;
+  const parameters = new URLSearchParams(browserWindow?.location.search);
   const requestedLoaderMode = parameters.get('loaders');
-  if (requestedLoaderMode === 'synthetic' || parameters.get('mode') === 'synthetic') {
-    return undefined;
-  }
-
-  const loadersRoot = window.__lumaGaussianSplatsLocalLoadersRoot?.replace(/\/+$/, '') || '';
-  const loaderBundleUrl = window.__lumaGaussianSplatsLoaderBundleUrl;
-  const sceneId = parameters.get('scene') || defaultScene || 'train';
+  const loadersRoot =
+    browserWindow?.__lumaGaussianSplatsLocalLoadersRoot?.replace(/\/+$/, '') || '';
+  const loaderBundleUrl = browserWindow?.__lumaGaussianSplatsLoaderBundleUrl;
+  const defaultCapture = loaderBundleUrl || requestedLoaderMode === 'local' ? 'train' : 'cat';
+  const sceneId = parameters.get('scene') || defaultScene || defaultCapture;
   const customSourceUrl = parameters.get('source');
-  const customSourcePath = customSourceUrl
-    ? new URL(customSourceUrl, window.location.href).pathname.toLowerCase()
-    : '';
   const loaderMode: LocalGaussianSplatLoadersConfiguration['loaderMode'] =
     requestedLoaderMode === 'local' ? 'local' : 'bundled';
-  if (loaderMode === 'local') {
-    if (!loadersRoot) {
-      throw new Error('Start the showcase with VITE_LOADERS_GL_ROOT=/path/to/loaders.gl.');
-    }
-  } else if (
-    !loaderBundleUrl &&
-    sceneId !== 'gltf-fixture' &&
-    !GAUSSIAN_SPLAT_SOURCE_CATALOG.some(
-      scene => scene.id === sceneId && scene.sourceUrl.endsWith('.spz')
-    ) &&
-    !customSourcePath.endsWith('.glb') &&
-    !customSourcePath.endsWith('.spz')
-  ) {
-    return undefined;
+  if (loaderMode === 'local' && !loadersRoot) {
+    throw new Error('Start the showcase with VITE_LOADERS_GL_ROOT=/path/to/loaders.gl.');
   }
 
   if (customSourceUrl) {

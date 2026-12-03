@@ -5,8 +5,8 @@
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph/diagnostics';
-import {trainSplatScene} from '@luma.gl/engine/splat-training';
-import {trainingViews} from '../../src/splat-training/training-order';
+import {trainSplatScene} from '@luma.gl/engine/splats/training';
+import {trainingViews} from '../../../src/splats/training/training-order';
 
 it('visits each training view once per seeded epoch', () => {
   const ids = ['first', 'second', 'third', 'fourth'];

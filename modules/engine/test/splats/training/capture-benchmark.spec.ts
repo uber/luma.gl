@@ -5,8 +5,8 @@
 import {load} from '@loaders.gl/core';
 import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {trainSplatScene} from '@luma.gl/engine/splat-training';
-import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
+import {trainSplatScene} from '@luma.gl/engine/splats/training';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splats/training/colmap';
 import {expect, it} from 'vitest';
 import {estimateTrainingPair} from './estimated-capture';
 

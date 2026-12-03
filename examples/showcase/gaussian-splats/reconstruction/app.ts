@@ -7,7 +7,7 @@ import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
 import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {makeGPUSplatData, SplatRenderer} from '@luma.gl/engine/splats';
-import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splats/training/colmap';
 import type {SparseCamera} from '@luma.gl/graph/gpu-sfm';
 import {makeOrbit} from './orbit';
 import {alignReferenceCamera, fitScene, getViewProjection, recoverScene} from './pipeline';

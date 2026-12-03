@@ -1436,18 +1436,6 @@
       },
       {
         "type": "category",
-        "label": "/webxr",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/webxr/README"
-        },
-        "items": [
-          "api-reference/engine/webxr/webxr-camera-texture",
-          "api-reference/engine/webxr/webxr-manager"
-        ]
-      },
-      {
-        "type": "category",
         "label": "/gltf",
         "items": [
           "api-reference/gltf/post-process-gltf",
@@ -1558,19 +1546,19 @@
         }
       },
       {
-        "type": "doc",
-        "id": "api-reference/engine/splat-training",
-        "label": "/splat-training 🧪"
-      },
-      {
         "type": "category",
-        "label": "/splats 🧪",
+        "label": "/splats",
         "items": [
           "api-reference/splats/renderers",
           "api-reference/splats/data-and-shading",
           "api-reference/splats/streaming-and-residency",
           "api-reference/splats/picking-and-scenes",
-          "api-reference/splats/formats-and-loaders"
+          "api-reference/splats/formats-and-loaders",
+          {
+            "type": "doc",
+            "label": "Training 🧪",
+            "id": "api-reference/splats/training"
+          }
         ],
         "link": {
           "type": "doc",
@@ -1613,6 +1601,18 @@
         "type": "doc",
         "label": "/text-fonts",
         "id": "api-reference/engine/entry-points/text-fonts"
+      },
+      {
+        "type": "category",
+        "label": "/webxr",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/engine/webxr/README"
+        },
+        "items": [
+          "api-reference/engine/webxr/webxr-camera-texture",
+          "api-reference/engine/webxr/webxr-manager"
+        ]
       }
     ],
     "link": {

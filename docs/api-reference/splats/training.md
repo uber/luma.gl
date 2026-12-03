@@ -4,7 +4,7 @@
 
 ```ts
 import {reconstructImagePair} from '@luma.gl/graph/gpu-sfm';
-import {trainSplatScene} from '@luma.gl/engine/splat-training';
+import {trainSplatScene} from '@luma.gl/engine/splats/training';
 
 const reconstruction = await reconstructImagePair(device, width, height, [
   {imageId: 'left', intrinsics: leftIntrinsics, gray: leftGray},
@@ -28,13 +28,13 @@ The trainer initializes scale and color from observed training pixels and fits p
 
 ## Load a COLMAP capture
 
-The optional `@luma.gl/engine/splat-training/colmap` adapter uses loaders.gl 5.0.4 or later. Use IDs from `source.model.images` to select registered views. It supports undistorted `PINHOLE` and `SIMPLE_PINHOLE` models. Supply full-frame photographs corresponding to the calibration, including proportionally resized copies. Cropped or reoriented images require updated calibration. The adapter resizes the images and observations to the training resolution and converts sRGB pixels to linear RGB in a browser or worker with `OffscreenCanvas`.
+The optional `@luma.gl/engine/splats/training/colmap` adapter uses loaders.gl 5.0.4 or later. Use IDs from `source.model.images` to select registered views. It supports undistorted `PINHOLE` and `SIMPLE_PINHOLE` models. Supply full-frame photographs corresponding to the calibration, including proportionally resized copies. Cropped or reoriented images require updated calibration. The adapter resizes the images and observations to the training resolution and converts sRGB pixels to linear RGB in a browser or worker with `OffscreenCanvas`.
 
 ```ts
 import {load} from '@loaders.gl/core';
 import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
-import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
-import {trainSplatScene} from '@luma.gl/engine/splat-training';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splats/training/colmap';
+import {trainSplatScene} from '@luma.gl/engine/splats/training';
 
 const source = await COLMAPSource.open(camerasUrl, {imageBaseUrl}, {load});
 const {reconstruction, photos} = await loadCOLMAPTrainingInputs(source, {
@@ -62,7 +62,7 @@ Specify `seed` to shuffle the selected training image IDs once per epoch. Withou
 `peakBufferBytes` counts owned training buffers and physical transient graph buffers. It excludes driver allocations and CPU staging memory. To accumulate GPU milliseconds per graph stage over optimizer updates, enable `profile` on a device with timestamp queries. Timestamp readback synchronizes the device. The optional capture benchmark reports this time separately from end-to-end elapsed time.
 
 ```sh
-VITE_SPLAT_CAPTURE='{"camerasUrl":"http://localhost:8000/sparse/0/cameras.bin","imageBaseUrl":"http://localhost:8000/images","imageIds":[1,2,3],"trainingImageIds":[1,3],"width":48,"height":32,"iterations":100,"maxSplats":48,"seed":73}' LUMA_TEST_BROWSER_BENCHMARKS=true yarn test-headless --reporter=verbose modules/engine/test/splat-training/capture-benchmark.spec.ts
+VITE_SPLAT_CAPTURE='{"camerasUrl":"http://localhost:8000/sparse/0/cameras.bin","imageBaseUrl":"http://localhost:8000/images","imageIds":[1,2,3],"trainingImageIds":[1,3],"width":48,"height":32,"iterations":100,"maxSplats":48,"seed":73}' LUMA_TEST_BROWSER_BENCHMARKS=true yarn test-headless --reporter=verbose modules/engine/test/splats/training/capture-benchmark.spec.ts
 ```
 
 ### Bounded densification and pruning

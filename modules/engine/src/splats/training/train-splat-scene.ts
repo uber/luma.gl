@@ -12,7 +12,7 @@ import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import type {SparseReconstruction} from '@luma.gl/graph/gpu-sfm';
 import {addSparseTileCounts, addSparseTileScatter} from './sparse-tile-layout';
 import {addPerspectiveSplatTiles} from './differentiable-splat-projection';
-import type {SplatSource} from '../splats/splat-data';
+import type {SplatSource} from '../splat-data';
 
 /** Pixel coordinates and intrinsics must refer to this exact resolution. RGB is linear, alpha unused. */
 export type SplatTrainingPhoto = {

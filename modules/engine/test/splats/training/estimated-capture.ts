@@ -8,7 +8,7 @@ import {
   type SparseCamera,
   type SparseReconstruction
 } from '@luma.gl/graph/gpu-sfm';
-import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splats/training/colmap';
 
 /** Express a reference camera in the first camera frame, with translations in estimated baseline units. */
 function relativePose(first: SparseCamera, second: SparseCamera, baseline: number) {

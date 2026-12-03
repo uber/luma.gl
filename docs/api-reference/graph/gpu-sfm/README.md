@@ -6,7 +6,7 @@ The returned `SparseReconstruction` contains cameras and points with their image
 
 Pass `{pyramidLevels: 3, maxDisplacementPixels: 96}` as the last argument to `matchImagePair` or `reconstructImagePair` to compare binary descriptors across power-of-two image scales. Each direction searches the cells inside a square displacement window measured in original-image pixels. Set the bound from the expected motion. Features outside the window cannot match. Pixel coordinates and camera intrinsics stay in the original image frame. The default is single-level exhaustive matching.
 
-[Train Gaussian splats from a reconstruction](../../engine/splat-training.md)
+[Train Gaussian splats from a reconstruction](../../splats/training.md)
 
 ## Evaluating a registered image pair
 

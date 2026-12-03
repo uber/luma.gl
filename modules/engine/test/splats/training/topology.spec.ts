@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {adaptSplatTopology} from '../../src/splat-training/splat-topology';
-import {trainSplatScene} from '@luma.gl/engine/splat-training';
+import {adaptSplatTopology} from '../../../src/splats/training/splat-topology';
+import {trainSplatScene} from '@luma.gl/engine/splats/training';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('compacts surviving Adam histories and splits along the rotated major axis within capacity', () => {

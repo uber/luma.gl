@@ -3,18 +3,18 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {adaptSplatTopology} from '../../src/splat-training/splat-topology';
+import {adaptSplatTopology} from '../../../src/splats/training/splat-topology';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {makeGPUSplatData, SplatRenderer} from '@luma.gl/engine/splats';
-import {trainSplatScene} from '@luma.gl/engine/splat-training';
+import {trainSplatScene} from '@luma.gl/engine/splats/training';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   addSphericalHarmonicTraining,
   copyAppearanceRows
-} from '../../src/splat-training/spherical-harmonic-training';
-import {addSplatComputePass} from '../../src/splat-training/splat-compute-pass';
-import {evaluateSplatSphericalHarmonics} from '../../src/splats/splat-spherical-harmonics';
+} from '../../../src/splats/training/spherical-harmonic-training';
+import {addSplatComputePass} from '../../../src/splats/training/splat-compute-pass';
+import {evaluateSplatSphericalHarmonics} from '../../../src/splats/splat-spherical-harmonics';
 
 it('matches renderer RGB and differentiates the exported SH layout and camera-to-splat direction', async () => {
   const device = await getWebGPUTestDevice('core-max');

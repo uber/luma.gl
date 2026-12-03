@@ -9,6 +9,9 @@ Import `Material`, `MaterialFactory`, the PBR material factories, and their type
 `@luma.gl/engine/materials`. This replaces their previous imports from the Engine root,
 `@luma.gl/engine/api`, `@luma.gl/engine/lighting`, and `@luma.gl/anari`.
 
+Import splat training from `@luma.gl/engine/splats/training` and its COLMAP adapter from
+`@luma.gl/engine/splats/training/colmap`. These replace the former `/splat-training` paths.
+
 ## Upgrading to v10.0
 
 Update the luma.gl packages together and regenerate your lockfile. Most v9 applications should start with their imports.

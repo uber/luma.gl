@@ -4,7 +4,7 @@
 
 import {COLMAPSource} from '@loaders.gl/scene/colmap/source';
 import type {COLMAPSparseModel} from '@loaders.gl/scene/colmap';
-import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splat-training/colmap';
+import {loadCOLMAPTrainingInputs} from '@luma.gl/engine/splats/training/colmap';
 import {expect, it} from 'vitest';
 
 /** 90-degree rotation around Z, noncontiguous IDs, one untriangulated observation. */

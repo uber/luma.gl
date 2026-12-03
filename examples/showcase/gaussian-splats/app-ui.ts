@@ -2,20 +2,17 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GAUSSIAN_SPLAT_BATCH_COUNT} from './gaussian-splat-scene';
-
 export function makeGaussianSplatInfoHtml(): string {
   return `
 <section data-gaussian-splats-panel style="display:grid;gap:13px;min-width:248px;max-width:310px">
   <div data-gaussian-splats-description style="font-size:12px;line-height:1.55;opacity:.8">
-    Four independent GPU batches reveal a chromatic observatory of rotated, anisotropic Gaussians.
     Drag to orbit; pinch to zoom and twist to roll.
   </div>
   <div style="display:flex;justify-content:space-between;font-size:12px">
     <span>Visible splats</span><strong data-gaussian-splats-count>0 / 0</strong>
   </div>
   <div style="display:flex;justify-content:space-between;font-size:12px">
-    <span>Source batches</span><strong data-gaussian-splats-batches>0 / ${GAUSSIAN_SPLAT_BATCH_COUNT}</strong>
+    <span>Source batches</span><strong data-gaussian-splats-batches>0</strong>
   </div>
   <div style="display:flex;justify-content:space-between;font-size:12px">
     <span>Backend</span><strong data-gaussian-splats-backend>Detecting…</strong>
@@ -25,7 +22,7 @@ export function makeGaussianSplatInfoHtml(): string {
   </div>
   <div data-gaussian-splats-pipeline-error hidden role="status" style="font-size:11px;line-height:1.45;color:#ffd08a"></div>
   <div style="display:flex;justify-content:space-between;font-size:12px">
-    <span>Source</span><strong data-gaussian-splats-source>Synthetic</strong>
+    <span>Source</span><strong data-gaussian-splats-source>Loading…</strong>
   </div>
   <label data-gaussian-splats-execution-control hidden style="gap:5px;font-size:12px">
     <span>Execution pipeline</span>
