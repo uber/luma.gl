@@ -58,10 +58,6 @@ export type {
   /** @deprecated Import from `@luma.gl/engine/api`. */
   ModelProps,
   /** @deprecated Import from `@luma.gl/engine/api`. */
-  MaterialProps,
-  /** @deprecated Import from `@luma.gl/engine/api`. */
-  MaterialFactoryProps,
-  /** @deprecated Import from `@luma.gl/engine/api`. */
   BufferTransformProps,
   /** @deprecated Import from `@luma.gl/engine/api`. */
   TextureTransformProps,
@@ -292,10 +288,6 @@ export {
   OrbitControls,
   /** @deprecated Import from `@luma.gl/engine/api`. */
   Model,
-  /** @deprecated Import from `@luma.gl/engine/api`. */
-  Material,
-  /** @deprecated Import from `@luma.gl/engine/api`. */
-  MaterialFactory,
   /** @deprecated Import from `@luma.gl/engine/api`. */
   BufferTransform,
   /** @deprecated Import from `@luma.gl/engine/api`. */

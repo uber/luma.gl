@@ -78,7 +78,7 @@ const nodeOnlyTestPatterns = [
   'modules/core/test/test-utils/null-device/**/*.spec.{ts,js}',
   'modules/graph/test/geospatial/geospatial-types.spec.{ts,js}',
   'modules/engine/test/experimental/textures/packed-pixels.spec.{ts,js}',
-  'modules/engine/test/experimental/webxr/webxr-animation-frame-provider.spec.{ts,js}',
+  'modules/engine/test/webxr/webxr-animation-frame-provider.spec.{ts,js}',
   'modules/shaders/test/api/preprocessor/**/*.spec.{ts,js}',
   'modules/shaders/test/api/shader-generator/**/*.spec.{ts,js}',
   'modules/shaders/test/glsl/**/*.spec.{ts,js}',

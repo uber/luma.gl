@@ -8,13 +8,12 @@ import {
   type AnimationProps,
   CubeGeometry,
   loadImageBitmap,
-  type Material,
-  MaterialFactory,
   Model,
   OrbitControls,
   ShaderInputs,
   SphereGeometry
 } from '@luma.gl/engine/api';
+import {type Material, MaterialFactory} from '@luma.gl/engine/materials';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {
   floatColors,

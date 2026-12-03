@@ -11,10 +11,10 @@ import {
   GPUGeometry,
   GPUVectorGeometry,
   GPUVectorModel,
-  MaterialFactory,
   Model,
   ShaderInputs
 } from '../../../src/api/index';
+import {MaterialFactory} from '@luma.gl/engine/materials';
 import type {ShaderModule} from '@luma.gl/shaders';
 
 const VERTEX_SHADER =

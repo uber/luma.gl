@@ -1,7 +1,11 @@
-# Materials
+# @luma.gl/engine/materials
+
+`MaterialFactory` defines a binding schema and creates `Material` instances that models can share.
 
 Explore each PBR material property with an inline example, its parameters, and texture bindings.
-Create materials with `createPBRMaterial` from `@luma.gl/engine/lighting`. See [PBR materials](../lighting/pbr-material.md) for factory options and resource ownership.
+Create materials with `createPBRMaterial` from `@luma.gl/engine/materials`. See [PBR materials](./pbr-material.md) for factory options and resource ownership.
+
+The optical plugins implement [refractive glass](./glass-material.md) and [reflective surfaces](./reflective-material.md).
 
 | Capability | Pages |
 | --- | --- |

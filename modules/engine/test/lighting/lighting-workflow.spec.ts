@@ -12,7 +12,6 @@ import {
   LightmapBaker,
   ClusteredLightGrid,
   ShadowMapRenderer,
-  createPBRMaterial,
   createPBRModel,
   createPBRSurfaceModel,
   createPBRLightmapModel,
@@ -21,6 +20,7 @@ import {
   getPBREnvironmentUniforms,
   type LightmapBakeResult
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 
 function createGeometry() {

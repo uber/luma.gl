@@ -1,12 +1,12 @@
 # PBR Materials
 
-The optional `@luma.gl/engine/lighting` entry point creates reusable physically based
+The optional `@luma.gl/engine/materials` entry point creates reusable physically based
 materials using the canonical `pbrMaterial` shader module. A `PBRMaterial` is a typed
 `Material`, with material resources in binding group 3. Shader equations remain in
 `@luma.gl/shaders`.
 
 ```typescript
-import {createPBRMaterial, createPBRMaterialFactory} from '@luma.gl/engine/lighting';
+import {createPBRMaterial, createPBRMaterialFactory} from '@luma.gl/engine/materials';
 
 const factory = createPBRMaterialFactory(device);
 const material = createPBRMaterial(device, {
@@ -54,7 +54,7 @@ a shared factory, other materials, or models. Dispose dependent models before re
 material, then release application-owned textures after all consumers are finished.
 
 Environment textures are shared lighting resources in group 2; keep them separate from
-material maps. See [PBR environment bindings](./pbr-environment.md).
+material maps. See [PBR environment bindings](../lighting/pbr-environment.md).
 
 ## Baked lightmaps
 

@@ -11,7 +11,7 @@ import type {
   TextureView
 } from '@luma.gl/core/api';
 import {expect, it} from 'vitest';
-import {WebXRManager} from '../../../src/experimental/webxr/webxr-manager';
+import {WebXRManager} from '../../src/webxr/webxr-manager';
 
 type MockTextureHandle = GPUTexture & {destroyCount: number};
 type MockTexture = Texture & {destroyCount: number};

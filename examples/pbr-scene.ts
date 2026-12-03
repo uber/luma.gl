@@ -6,7 +6,8 @@ import type {Buffer, Device, RenderPass, TextureFormatColor} from '@luma.gl/core
 import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import type {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {Geometry} from '@luma.gl/engine/api';
-import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
+import {createPBRModel} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import type {PBRMaterialUniforms} from '@luma.gl/shaders/modules';
 import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';

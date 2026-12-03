@@ -14,14 +14,8 @@ import {
   Texture,
   TextureView
 } from '@luma.gl/core/api';
-import {
-  Geometry,
-  Material,
-  MaterialFactory,
-  Model,
-  type ModelProps,
-  type MorphTargetAttributes
-} from '@luma.gl/engine/api';
+import {Geometry, Model, type ModelProps, type MorphTargetAttributes} from '@luma.gl/engine/api';
+import {Material, MaterialFactory} from '@luma.gl/engine/materials';
 import {ModelNode, type ScenegraphBounds} from '@luma.gl/engine/scenegraph';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {gpuAnimation, pbrMaterial, skin} from '@luma.gl/shaders';

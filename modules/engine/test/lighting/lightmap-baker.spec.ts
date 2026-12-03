@@ -5,7 +5,8 @@ import {expect, test, vi} from 'vitest';
 import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {Geometry, type AnimationProps} from '@luma.gl/engine/api';
-import {LightmapBaker, createPBRMaterial, createPBRLightmapModel} from '@luma.gl/engine/lighting';
+import {LightmapBaker, createPBRLightmapModel} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 async function getDevices() {
   const webgl = await getWebGLTestDevice();

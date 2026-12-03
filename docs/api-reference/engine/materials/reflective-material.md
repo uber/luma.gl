@@ -1,5 +1,8 @@
 import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-tabs';
 
+import {PacketSprayingExample} from '@site/src/examples';
+import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-example';
+
 # Reflective Material
 
 <ExperimentalDocsTabs active="reflective-material" />
@@ -13,8 +16,14 @@ opacity is clamped to the full zero-to-one range, allowing translucent links and
 metallic surfaces to share the same material.
 
 ```ts
-import {reflectiveMaterial, reflectiveMaterialPlugin, type ReflectiveMaterialProps, type ReflectiveMaterialUniforms} from '@luma.gl/engine/experimental-materials';
+import {reflectiveMaterial, reflectiveMaterialPlugin, type ReflectiveMaterialProps, type ReflectiveMaterialUniforms} from '@luma.gl/engine/materials';
 ```
+
+## Example
+
+<ClientOnlyLiveExample activationLabel="Run the glass and reflection example">
+  <PacketSprayingExample embedded showStats={false} />
+</ClientOnlyLiveExample>
 
 ## Properties
 
@@ -47,7 +56,7 @@ behavior when dynamic local lighting is unnecessary.
 
 ```ts
 import {Model, ShaderInputs} from '@luma.gl/engine/api';
-import {reflectiveMaterial, reflectiveMaterialPlugin} from '@luma.gl/engine/experimental-materials';
+import {reflectiveMaterial, reflectiveMaterialPlugin} from '@luma.gl/engine/materials';
 
 const shaderInputs = new ShaderInputs({reflectiveMaterial});
 
@@ -69,5 +78,5 @@ const model = new Model(device, {
 ```
 
 For refractive surfaces and transparency composition, see
-[`glassMaterial`](/docs/api-reference/engine/experimental/glass-material) and
+[`glassMaterial`](/docs/api-reference/engine/materials/glass-material) and
 [Glass Effects](/docs/api-guide/shaders/glass-effects).

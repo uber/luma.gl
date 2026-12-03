@@ -5,7 +5,8 @@
 import {expect, test} from 'vitest';
 import {Matrix4} from '@math.gl/core/matrix';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {MaterialFactory, Model} from '../../src/api/index';
+import {Model} from '../../src/api/index';
+import {MaterialFactory} from '@luma.gl/engine/materials';
 import {
   AreaLightController,
   BillboardController,

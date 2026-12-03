@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type Device} from '@luma.gl/core/api';
-import type {Material} from '../api/material/material';
+import type {Material} from '../materials/material';
 import {Model, type ModelProps} from '../api/model/model';
 import {
   pbrMaterial,

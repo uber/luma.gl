@@ -4,7 +4,7 @@
 
 import type {InteractivityPropertyAdapter} from '../interactivity/interactivity';
 import type {AnimationBinding} from './animation-track';
-import type {Material} from '../material/material';
+import type {Material} from '../../materials/material';
 import {getTextureTransformDeltaMatrix, type PBRTextureTransform} from './texture-transform';
 
 export type MaterialAnimationTarget = {property: string; component?: number};

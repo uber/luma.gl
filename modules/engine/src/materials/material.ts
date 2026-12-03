@@ -24,9 +24,9 @@ import {
   isTextureBindingSource,
   type TextureBindingSource
 } from '@luma.gl/core/dynamic';
-import {ShaderInputs} from '../shader-inputs';
-import {shaderModuleHasUniforms} from '../utils/shader-module-utils';
-import {uid} from '../utils/uid';
+import {ShaderInputs} from '../api/shader-inputs';
+import {shaderModuleHasUniforms} from '../api/utils/shader-module-utils';
+import {uid} from '../api/utils/uid';
 import {
   getModuleNameFromUniformBinding,
   MATERIAL_BIND_GROUP,

@@ -62,6 +62,7 @@
       "@luma.gl/core/*": ["./modules/core/src/*"],
       "@luma.gl/core/test/*": ["./modules/core/test/*"],
       "@luma.gl/engine/lighting": ["./modules/engine/src/lighting/index.ts"],
+      "@luma.gl/engine/materials": ["./modules/engine/src/materials/index.ts"],
       "@luma.gl/engine/effects": ["./modules/engine/src/effects/index.ts"],
       "@luma.gl/engine/physics": ["./modules/engine/src/graph/physics/index.ts"],
       "@luma.gl/engine/tables": ["./modules/engine/src/graph/tables/index.ts"],

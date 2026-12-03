@@ -3,11 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {
-  getWebXRInputRay,
-  getWebXRInputRayPlaneIntersection
-} from '../../../src/experimental/webxr/webxr-input';
-import type {WebXRInputState} from '../../../src/experimental/webxr/webxr-manager';
+import {getWebXRInputRay, getWebXRInputRayPlaneIntersection} from '../../src/webxr/webxr-input';
+import type {WebXRInputState} from '../../src/webxr/webxr-manager';
 
 it('webxr#getWebXRInputRay resolves origin and normalized target-ray direction', () => {
   const matrix = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, -3, 4, 0, 2, 5, 7, 1]);

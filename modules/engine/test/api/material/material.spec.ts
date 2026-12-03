@@ -7,12 +7,8 @@ import type {ShaderModule} from '@luma.gl/shaders';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {waterMaterial} from '../../../../shaders/src/modules/lighting/water-material/water-material';
 import {Buffer, Texture, type ShaderLayout} from '../../../../core/src/index';
-import {
-  DynamicBuffer,
-  DynamicTexture,
-  MaterialFactory,
-  type TextureBindingSource
-} from '../../../src/api/index';
+import {DynamicBuffer, DynamicTexture, type TextureBindingSource} from '../../../src/api/index';
+import {MaterialFactory} from '@luma.gl/engine/materials';
 
 const defaultUniformMaterial: ShaderModule<{value: number}> = {
   name: 'defaultUniformMaterial',

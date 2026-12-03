@@ -221,8 +221,8 @@ export const EXPERIMENTAL_DOCS_TAB_GROUPS: readonly DocsTabGroup<ExperimentalDoc
     label: 'Materials and transparency',
     tabs: [
       {id: 'spectral-caustics-renderer', label: 'Spectral Caustics', href: '/docs/api-reference/anari/spectral-caustics-renderer'},
-      {id: 'glass-material', label: 'Glass', href: '/docs/api-reference/engine/experimental/glass-material'},
-      {id: 'reflective-material', label: 'Reflective', href: '/docs/api-reference/engine/experimental/reflective-material'},
+      {id: 'glass-material', label: 'Glass', href: '/docs/api-reference/engine/materials/glass-material'},
+      {id: 'reflective-material', label: 'Reflective', href: '/docs/api-reference/engine/materials/reflective-material'},
       {id: 'a-buffer-renderer', label: 'A-Buffer', href: '/docs/api-reference/anari/a-buffer-renderer'},
       {id: 'wboit-renderer', label: 'WBOIT', href: '/docs/api-reference/anari/wboit-renderer'}
     ]

@@ -20,13 +20,15 @@ import {
   AmbientOcclusionPass,
   type AmbientOcclusionMode,
   createPBRShadowModel,
-  createPBRMaterial,
-  createPBRMaterialFactory,
   ShadowMapRenderer,
-  type PBRMaterial,
   type ShadowRenderView,
   type ShadowShaderProps
 } from '@luma.gl/engine/lighting';
+import {
+  createPBRMaterial,
+  createPBRMaterialFactory,
+  type PBRMaterial
+} from '@luma.gl/engine/materials';
 import type {Light} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {

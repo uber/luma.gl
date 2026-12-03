@@ -20,6 +20,7 @@ export default defineConfig({
       '@luma.gl/graph/gpu-simple-graph/webgl': `${__dirname}/../../../modules/graph/src/gpu-simple-graph/operations/webgl`,
       '@luma.gl/graph/gpu-simple-graph/webgpu': `${__dirname}/../../../modules/graph/src/gpu-simple-graph/operations/webgpu`,
 
+      '@luma.gl/engine/materials': `${__dirname}/../../../modules/engine/src/materials`,
       '@luma.gl/engine/lighting': `${__dirname}/../../../modules/engine/src/lighting`,
       '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/models`,
       '@luma.gl/engine/physics': `${__dirname}/../../../modules/engine/src/graph/physics`,

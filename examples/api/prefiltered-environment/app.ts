@@ -11,15 +11,17 @@ import {
 } from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
-  createPBRMaterial,
-  createPBRMaterialFactory,
   createPBRModel,
   createPrefilteredEnvironment,
   getPBREnvironmentBindings,
   getPBREnvironmentUniforms,
-  type PBRMaterial,
   type PrefilteredEnvironment
 } from '@luma.gl/engine/lighting';
+import {
+  createPBRMaterial,
+  createPBRMaterialFactory,
+  type PBRMaterial
+} from '@luma.gl/engine/materials';
 import {toHalfFloat} from '@luma.gl/shaders/modules';
 import {ExamplePanelManager, makeExamplePanelHostHtml} from '../../example-panels';
 import {makeEnvironmentPanel} from './app-ui';

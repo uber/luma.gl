@@ -3,11 +3,11 @@
 
 import {AnimationLoopTemplate, OrbitControls, type AnimationProps} from '@luma.gl/engine/api';
 import {
-  createPBRMaterial,
   createPBRModel,
   createLightmapFromData,
   type LightmapBakeResult
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 import {Matrix4} from '@math.gl/core/matrix';
 import {loadCornellScene, prepareCornellAtlas} from '../lightmap-baking/cornell-scene';
 import {

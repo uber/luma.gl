@@ -4,18 +4,15 @@
 
 import type {Binding, BindingsByGroup, Device} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
-import type {TextureBindingSource} from '@luma.gl/core/dynamic';
-import {ShaderInputs} from '../shader-inputs';
+import type {DynamicBuffer, DynamicBufferRange, TextureBindingSource} from '@luma.gl/core/dynamic';
+import {ShaderInputs} from '../api/shader-inputs';
 import type {Material, MaterialProps} from './material';
 import {Material as MaterialClass} from './material';
 
 type MaterialModuleProps = Partial<Record<string, Record<string, unknown>>>;
 type MaterialBindings = Record<
   string,
-  | Binding
-  | TextureBindingSource
-  | import('../dynamic-buffer/dynamic-buffer').DynamicBuffer
-  | import('../dynamic-buffer/dynamic-buffer').DynamicBufferRange
+  Binding | TextureBindingSource | DynamicBuffer | DynamicBufferRange
 >;
 
 /** Logical bind-group slot reserved for material-owned bindings. */

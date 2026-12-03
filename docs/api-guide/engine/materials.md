@@ -30,12 +30,12 @@ and [ANARI materials](/docs/api-reference/anari/anari-materials-and-lights) for 
 
 ## Using PBR materials
 
-Use `createPBRMaterial` from `@luma.gl/engine/lighting` to create a material backed by the
+Use `createPBRMaterial` from `@luma.gl/engine/materials` to create a material backed by the
 shared `pbrMaterial` shader module. Pass it to a compatible `Model` through its `material` prop.
 Models that share the material see the same uniform updates.
 
 ```ts
-import {createPBRMaterial} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 const material = createPBRMaterial(device, {
   uniforms: {metallicRoughnessValues: [0, 0.4]}

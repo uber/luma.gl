@@ -1,4 +1,4 @@
-# @luma.gl/engine/experimental-controls
+# @luma.gl/engine/controls
 
 Use the comparison splitter, flat-view controls, and rectangle selection.
 

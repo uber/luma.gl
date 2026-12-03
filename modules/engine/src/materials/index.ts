@@ -2,6 +2,18 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+export type {MaterialProps} from './material';
+export {Material} from './material';
+export type {MaterialFactoryProps} from './material-factory';
+export {MaterialFactory} from './material-factory';
+
+export {
+  createPBRMaterial,
+  createPBRMaterialFactory,
+  getPBRMaterialMapUniforms
+} from './pbr-material';
+export type {CreatePBRMaterialOptions, PBRMaterial, PBRMaterialResources} from './pbr-material';
+
 export {opticalLighting} from './optical-lighting';
 export type {
   OpticalCausticLens,

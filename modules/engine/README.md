@@ -4,6 +4,11 @@ This is the engine layer of luma.gl
 
 See [luma.gl](http://luma.gl) for documentation.
 
+## Materials
+
+Import `Material`, `MaterialFactory`, and `createPBRMaterial` from `@luma.gl/engine/materials`.
+The [materials reference](../../docs/api-reference/engine/materials/README.md) covers the available properties and texture bindings.
+
 ## Graph integrations
 
 Engine builds on `@luma.gl/graph` and `@luma.gl/graph/gpu-simple-graph`. Execution primitives remain

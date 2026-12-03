@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
-import {WebXRCameraTexture} from '@luma.gl/engine/experimental-webxr';
+import {WebXRCameraTexture} from '@luma.gl/engine/webxr';
 
 const TEXTURE_BINDING = {
   type: 'texture',

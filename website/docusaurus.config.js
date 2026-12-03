@@ -219,37 +219,37 @@ const config = getDocusaurusConfig({
             "from": [
               "/docs/api-reference/experimental/comparison-splitter"
             ],
-            "to": "/docs/api-reference/engine/experimental/comparison-splitter"
+            "to": "/docs/api-reference/engine/controls/comparison-splitter"
           },
           {
             "from": [
               "/docs/api-reference/experimental/glass-material"
             ],
-            "to": "/docs/api-reference/engine/experimental/glass-material"
+            "to": "/docs/api-reference/engine/materials/glass-material"
           },
           {
             "from": [
               "/docs/api-reference/experimental/reflective-material"
             ],
-            "to": "/docs/api-reference/engine/experimental/reflective-material"
+            "to": "/docs/api-reference/engine/materials/reflective-material"
           },
           {
             "from": [
               "/docs/api-reference/experimental/webxr"
             ],
-            "to": "/docs/api-reference/engine/experimental/webxr"
+            "to": "/docs/api-reference/engine/webxr"
           },
           {
             "from": [
               "/docs/api-reference/experimental/webxr/webxr-camera-texture"
             ],
-            "to": "/docs/api-reference/engine/experimental/webxr/webxr-camera-texture"
+            "to": "/docs/api-reference/engine/webxr/webxr-camera-texture"
           },
           {
             "from": [
               "/docs/api-reference/experimental/webxr/webxr-manager"
             ],
-            "to": "/docs/api-reference/engine/experimental/webxr/webxr-manager"
+            "to": "/docs/api-reference/engine/webxr/webxr-manager"
           },
           {
             "from": [
@@ -277,10 +277,6 @@ const config = getDocusaurusConfig({
           }
         ],
         createRedirects(existingPath) {
-          const materialPath = existingPath.replace(/\/$/, '');
-          if (materialPath.startsWith('/docs/api-reference/engine/materials/')) {
-            return [materialPath.replace('/api-reference/engine/materials/', '/api-guide/engine/features/')];
-          }
           if (existingPath.startsWith('/docs/api-reference/effects/passes/')) {
             return ['shaders', 'shadertools'].map(packageName =>
               existingPath.replace('effects/passes', packageName + '/shader-passes')

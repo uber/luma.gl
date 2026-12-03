@@ -6,12 +6,11 @@ import {Buffer, Texture} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {ClipSpace, ShaderInputs} from '@luma.gl/engine/api';
 import {
-  createPBRMaterial,
-  createPBRMaterialFactory,
   createPrefilteredEnvironment,
   getPBREnvironmentBindings,
   getPBREnvironmentUniforms
 } from '@luma.gl/engine/lighting';
+import {createPBRMaterial, createPBRMaterialFactory} from '@luma.gl/engine/materials';
 import {pbrMaterial, pbrScene} from '@luma.gl/shaders';
 
 test('shared PBR materials and environment bindings render on both backends', async context => {
