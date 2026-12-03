@@ -4,6 +4,7 @@
 
 import type {ExampleSupportDefinition} from '../../../example-support';
 
+/** WebGPU and mobile workload metadata for the reconstruction showcase. */
 const exampleSupport = {
   id: 'showcase/gaussian-splats/reconstruction',
   mobileMode: 'reduced',

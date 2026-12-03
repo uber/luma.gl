@@ -11,6 +11,7 @@ import {
   type SparseReconstruction
 } from '@luma.gl/graph/gpu-sfm';
 
+/** Calibration at the feature-matching resolution, without a supplied pose. */
 type CameraInput = Pick<SparseCamera, 'imageId' | 'intrinsics'>;
 
 /** Convert matching-resolution calibration and observations to the training raster. */
@@ -63,6 +64,7 @@ export function alignReferenceCamera(
   };
 }
 
+/** Match calibrated grayscale views, report each completed pair, and rescale recovered observations to the training raster. */
 export async function recoverScene(
   device: Device,
   photos: SplatTrainingPhoto[],
@@ -105,6 +107,7 @@ export async function recoverScene(
   };
 }
 
+/** Fit against registered photos at the training resolution and report each completed optimizer update. */
 export function fitScene(
   device: Device,
   scene: SparseReconstruction,
