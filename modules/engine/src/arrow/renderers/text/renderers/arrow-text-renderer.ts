@@ -29,7 +29,7 @@ import {
   getFontAtlasShaderProps,
   getTextRendererModel,
   supportsGpuTextExpansion
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {
   type ArrowTextSourceVectors,
   type ArrowUtf8TextVector,

@@ -1,4 +1,4 @@
-# @luma.gl/engine/text-fonts
+# @luma.gl/engine/text/fonts
 
 Load fonts and prepare glyph data for rendering.
 

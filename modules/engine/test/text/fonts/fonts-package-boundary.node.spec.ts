@@ -9,7 +9,7 @@ import {describe, expect, test} from 'vitest';
 import * as fontsModule from '../../../src/text/fonts/index';
 import * as textModule from '../../../src/text/index';
 
-describe('@luma.gl/engine/text-fonts package boundary', () => {
+describe('@luma.gl/engine/text/fonts package boundary', () => {
   test('publishes the existing side-effect-free ESM, CommonJS, and types subpath', () => {
     const packageJson = JSON.parse(
       readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')
@@ -19,7 +19,7 @@ describe('@luma.gl/engine/text-fonts package boundary', () => {
     };
 
     expect(packageJson.sideEffects).toBe(false);
-    expect(packageJson.exports?.['./text-fonts']).toEqual({
+    expect(packageJson.exports?.['./text/fonts']).toEqual({
       types: './dist/text/fonts/index.d.ts',
       import: './dist/text/fonts/index.js',
       require: './dist/text/fonts/index.cjs'

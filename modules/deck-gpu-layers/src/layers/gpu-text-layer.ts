@@ -12,7 +12,7 @@ import {
 import type {RenderPass} from '@luma.gl/core/api';
 import type {Model, ModelProps} from '@luma.gl/engine/api';
 import {TextRenderer, type GPUTextData} from '@luma.gl/engine/text';
-import {getTextRendererModel} from '@luma.gl/engine/text-experimental';
+import {getTextRendererModel} from '@luma.gl/engine/text/experimental';
 import type {GPUVectorLayerPickingInfo} from './gpu-vector-layer-utils';
 
 /** GPU-native prepared text props. Input text batches and atlas resources are borrowed. */

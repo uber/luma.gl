@@ -13,7 +13,7 @@ import {
   TEXT_ATTRIBUTE_GPU_INPUT_SCHEMA,
   TEXT_DICTIONARY_GPU_INPUT_SCHEMA,
   TEXT_STORAGE_GPU_INPUT_SCHEMA
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 

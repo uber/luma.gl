@@ -5,7 +5,7 @@
 import type {Device} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
 import {_resolveLoadFileUrl, AnimationLoopTemplate, OrbitControls} from '@luma.gl/engine/api';
-import {parseFont, type Text3DBounds} from '@luma.gl/engine/text-3d';
+import {parseFont, type Text3DBounds} from '@luma.gl/engine/text/3d';
 import {
   buildBitmapFontAtlas,
   buildGlyphFontAtlas,
@@ -14,7 +14,7 @@ import {
   helvetiker,
   loadMsdfFontAtlas,
   type FontAtlas
-} from '@luma.gl/engine/text-fonts';
+} from '@luma.gl/engine/text/fonts';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   ExamplePanelManager,

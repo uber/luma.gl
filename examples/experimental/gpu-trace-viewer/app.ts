@@ -61,7 +61,7 @@ import {
   gpuTraceTimeBuckets
 } from '@luma.gl/graph/gpu-trace';
 import {buildSdfFontAtlas} from '@luma.gl/engine/text';
-import {DictionaryTextRenderer} from '@luma.gl/engine/text-experimental';
+import {DictionaryTextRenderer} from '@luma.gl/engine/text/experimental';
 import {
   FillPattern,
   type FillPatternType,

@@ -5,7 +5,7 @@
 import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core/api';
 import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
-import {TextGeometry, type TextGeometryOptions} from '@luma.gl/engine/text-3d';
+import {TextGeometry, type TextGeometryOptions} from '@luma.gl/engine/text/3d';
 import {
   IDENTITY_MATRIX,
   type TextSpaceCrawlRenderer,

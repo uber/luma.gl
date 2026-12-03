@@ -31,7 +31,7 @@ import {
   makeTextGlyphAlphaGlsl,
   supportsGpuTextExpansion,
   type TextGlyphAlphaShaderSettings
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {GPUVector, type GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-data';
 import {Vector} from 'apache-arrow';
 import {

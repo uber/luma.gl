@@ -74,7 +74,7 @@ import {
   type TextStorageInputProps,
   type TextStorageRenderBatchState,
   type TextStorageState
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {
   buildArrowGlyphLayout,
   buildGpuTextDictionaryCompressedStream,

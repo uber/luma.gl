@@ -7,7 +7,7 @@ import {DataType} from 'apache-arrow';
 import type {
   TextDictionaryModelProps,
   TextDictionaryState
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {
   createArrowTextDictionaryStorageState,
   type ArrowTextDictionaryStorageInputProps

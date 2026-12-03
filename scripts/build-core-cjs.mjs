@@ -223,10 +223,16 @@ for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferent
 
 // Optional text subpaths share engine constructors without widening the root API.
 const textApi = require('@luma.gl/engine/text');
-const textFontsApi = require('@luma.gl/engine/text-fonts');
-const textGeometryApi = require('@luma.gl/engine/text-3d');
-const textExperimentalApi = require('@luma.gl/engine/text-experimental');
-const textEsm = await import('../modules/engine/dist/text/index.js');
+const textFontsApi = require('@luma.gl/engine/text/fonts');
+const textGeometryApi = require('@luma.gl/engine/text/3d');
+const textExperimentalApi = require('@luma.gl/engine/text/experimental');
+const textEsm = await import('@luma.gl/engine/text');
+const textFontsEsm = await import('@luma.gl/engine/text/fonts');
+const textGeometryEsm = await import('@luma.gl/engine/text/3d');
+const textExperimentalEsm = await import('@luma.gl/engine/text/experimental');
+assert.equal(textEsm.buildSdfFontAtlas, textFontsEsm.buildSdfFontAtlas);
+assert(textGeometryEsm.TextGeometry.prototype instanceof engineEsm.Geometry);
+assert(textExperimentalEsm.TextStorageModel.prototype instanceof engineEsm.Model);
 assert.equal(typeof textApi.TextRenderer, 'function');
 assert.equal(typeof textEsm.TextRenderer, 'function');
 assert.equal(textApi.buildSdfFontAtlas, textFontsApi.buildSdfFontAtlas);

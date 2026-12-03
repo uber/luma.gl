@@ -33,7 +33,7 @@ import {
   TextAttributeModel,
   TextDictionaryModel,
   TextStorageModel
-} from '@luma.gl/engine/text-experimental';
+} from '@luma.gl/engine/text/experimental';
 import {NullDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 
