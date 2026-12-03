@@ -21,9 +21,9 @@ import {
   AnimationLoopTemplate,
   CubeGeometry,
   loadImageBitmap,
-  MaterialFactory,
   EffectRenderer
 } from '@luma.gl/engine/api';
+import {MaterialFactory} from '@luma.gl/engine/materials';
 import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {depthOfField} from '@luma.gl/engine/effects';
 import {type ShaderModule} from '@luma.gl/shaders/api';

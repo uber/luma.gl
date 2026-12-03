@@ -62,7 +62,7 @@ Defined in: [modules/engine/src/api/animation/scenegraph-gpu-animation.ts:29](ht
 
 ### animationFrames[​](#animationframes "Direct link to animationFrames")
 
-> `readonly` **animationFrames**: `Texture` | `Buffer`
+> `readonly` **animationFrames**: `Buffer` | `Texture`
 
 Defined in: [modules/engine/src/api/animation/scenegraph-gpu-animation.ts:23](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/scenegraph-gpu-animation.ts#L23)
 
@@ -154,7 +154,7 @@ Defined in: [modules/engine/src/api/animation/scenegraph-gpu-animation.ts:83](ht
 
 ###### gpuAnimationFrames[​](#gpuanimationframes "Direct link to gpuAnimationFrames")
 
-> **gpuAnimationFrames**: `Texture` | `Buffer`
+> **gpuAnimationFrames**: `Buffer` | `Texture`
 
 ***
 

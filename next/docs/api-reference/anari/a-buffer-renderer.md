@@ -1,6 +1,6 @@
 # ABufferRenderer
 
-[Spectral Caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)[Glass](https://luma.gl/next/docs/api-reference/engine/experimental/glass-material.md)[Reflective](https://luma.gl/next/docs/api-reference/engine/experimental/reflective-material.md)[A-Buffer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)[WBOIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)
+[Spectral Caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)[Glass](https://luma.gl/next/docs/api-reference/engine/materials/glass-material.md)[Reflective](https://luma.gl/next/docs/api-reference/engine/materials/reflective-material.md)[A-Buffer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)[WBOIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)
 
 `ABufferRenderer` provides experimental WebGPU-only order-independent transparency for models that append final fragment colors into the `aBuffer` shader module.
 

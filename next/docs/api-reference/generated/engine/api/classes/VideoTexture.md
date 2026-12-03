@@ -130,7 +130,7 @@ Whether the source can resolve a concrete binding for the current draw.
 
 #### Get Signature[​](#get-signature-2 "Direct link to Get Signature")
 
-> **get** **source**(): `HTMLVideoElement` | `VideoFrame`
+> **get** **source**(): `VideoFrame` | `HTMLVideoElement`
 
 Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L55)
 
@@ -138,7 +138,7 @@ Current caller-owned live video source.
 
 ##### Returns[​](#returns-3 "Direct link to Returns")
 
-`HTMLVideoElement` | `VideoFrame`
+`VideoFrame` | `HTMLVideoElement`
 
 ***
 
@@ -240,7 +240,7 @@ Replaces the caller-owned video source and invalidates resolved bindings.
 
 ##### source[​](#source-1 "Direct link to source")
 
-`HTMLVideoElement` | `VideoFrame`
+`VideoFrame` | `HTMLVideoElement`
 
 Next caller-owned video source to follow.
 

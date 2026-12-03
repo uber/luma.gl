@@ -1,6 +1,6 @@
 # SpectralCausticsRenderer
 
-[Spectral Caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)[Glass](https://luma.gl/next/docs/api-reference/engine/experimental/glass-material.md)[Reflective](https://luma.gl/next/docs/api-reference/engine/experimental/reflective-material.md)[A-Buffer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)[WBOIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)
+[Spectral Caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)[Glass](https://luma.gl/next/docs/api-reference/engine/materials/glass-material.md)[Reflective](https://luma.gl/next/docs/api-reference/engine/materials/reflective-material.md)[A-Buffer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)[WBOIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)
 
 `SpectralCausticsRenderer` is an experimental WebGPU-only photon-caustics renderer. It captures the front and back surfaces of one closed convex refractor from a light view, traces six wavelength bands through those surfaces, and additively splats the resulting energy into an HDR D65 XYZ texture. The companion `spectralCaustics` shader module samples that map on one planar receiver and converts XYZ to linear sRGB at the receiver shading boundary.
 

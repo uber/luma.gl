@@ -10,7 +10,7 @@ Binds resolved material instances, including inactive material variants.
 
 ### materials[​](#materials "Direct link to materials")
 
-readonly [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`>\[]
+readonly [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`>\[]
 
 ### target[​](#target "Direct link to target")
 

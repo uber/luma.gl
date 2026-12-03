@@ -308,7 +308,7 @@ Use instanced rendering
 
 ### material[​](#material "Direct link to material")
 
-> **material**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`> | `null`
+> **material**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`> | `null`
 
 Defined in: [modules/engine/src/api/model/model.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/model/model.ts#L35)
 
@@ -508,7 +508,7 @@ Defined in: [modules/engine/src/api/model/model.ts:30](https://github.com/visgl/
 
 ##### material[​](#material-1 "Direct link to material")
 
-> **material**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md)
+> **material**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md)
 
 #### Overrides[​](#overrides-1 "Direct link to Overrides")
 
@@ -1420,7 +1420,7 @@ Defined in: [modules/engine/src/api/model/model.ts:115](https://github.com/visgl
 
 ##### material[​](#material-2 "Direct link to material")
 
-[`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`> | `null`
+[`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`> | `null`
 
 #### Returns[​](#returns-38 "Direct link to Returns")
 

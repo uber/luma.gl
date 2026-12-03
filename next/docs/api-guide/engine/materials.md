@@ -14,30 +14,16 @@ For scenegraph-specific guidance, see the [Scenegraph guide](https://luma.gl/nex
 
 luma.gl owns the material implementations described here. The glTF converter maps authored factors, textures, and extensions onto those shared materials; retained ANARI scenes use the same PBR shader implementation.
 
-## Material capabilities[​](#material-capabilities "Direct link to Material capabilities")
-
-Each capability page explains the native material inputs and includes an existing glTF asset example. Core material features are documented alongside advanced surface and volume effects.
-
-| Capability                       | Pages                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surface color and coverage       | [Base color](https://luma.gl/next/docs/api-guide/engine/features/base-color.md), [opacity](https://luma.gl/next/docs/api-guide/engine/features/opacity.md), [double-sided surfaces](https://luma.gl/next/docs/api-guide/engine/features/double-sided.md)                                                                      |
-| Metallic and rough surfaces      | [Metallic](https://luma.gl/next/docs/api-guide/engine/features/metallic.md), [roughness](https://luma.gl/next/docs/api-guide/engine/features/roughness.md)                                                                                                                                                                         |
-| Self-emission                    | [Emission](https://luma.gl/next/docs/api-guide/engine/features/emission.md), [emissive strength](https://luma.gl/next/docs/api-guide/engine/features/emissive-strength.md)                                                                                                                                                         |
-| Surface detail                   | [Normal mapping](https://luma.gl/next/docs/api-guide/engine/features/normal-mapping.md), [bump mapping](https://luma.gl/next/docs/api-guide/engine/features/bump-mapping.md), [ambient occlusion](https://luma.gl/next/docs/api-guide/engine/features/occlusion.md)                                                           |
-| Light response                   | [Unlit](https://luma.gl/next/docs/api-guide/engine/features/unlit.md), [specular](https://luma.gl/next/docs/api-guide/engine/features/specular.md), [index of refraction](https://luma.gl/next/docs/api-guide/engine/features/index-of-refraction.md)                                                                         |
-| Layered and directional response | [Clearcoat](https://luma.gl/next/docs/api-guide/engine/features/clearcoat.md), [sheen](https://luma.gl/next/docs/api-guide/engine/features/sheen.md), [anisotropy](https://luma.gl/next/docs/api-guide/engine/features/anisotropy.md), [iridescence](https://luma.gl/next/docs/api-guide/engine/features/iridescence.md) |
-| Transmission and volumes         | [Transmission](https://luma.gl/next/docs/api-guide/engine/features/transmission.md), [thickness and attenuation](https://luma.gl/next/docs/api-guide/engine/features/volume.md), [dispersion](https://luma.gl/next/docs/api-guide/engine/features/dispersion.md)                                                              |
-| Translucency and scattering      | [Diffuse transmission](https://luma.gl/next/docs/api-guide/engine/features/diffuse-transmission.md), [volume scattering](https://luma.gl/next/docs/api-guide/engine/features/volume-scattering.md), [thin-wall scattering](https://luma.gl/next/docs/api-guide/engine/features/thin-wall-scattering.md)                       |
-| Texture inputs and lighting      | [Coordinates and transforms](https://luma.gl/next/docs/api-guide/engine/features/texture-coordinates.md), [lightmaps](https://luma.gl/next/docs/api-guide/engine/features/lightmaps.md), [environment lighting](https://luma.gl/next/docs/api-reference/anari/pbr-environment.md)                                             |
+Explore the [material property reference](https://luma.gl/next/docs/api-reference/engine/materials.md) for parameters, texture bindings, and inline examples.
 
 See [glTF material conversion](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) for importer contracts and [ANARI materials](https://luma.gl/next/docs/api-reference/anari/anari-materials-and-lights.md) for retained parameters.
 
 ## Using PBR materials[​](#using-pbr-materials "Direct link to Using PBR materials")
 
-Use `createPBRMaterial` from `@luma.gl/engine/lighting` to create a material backed by the shared `pbrMaterial` shader module. Pass it to a compatible `Model` through its `material` prop. Models that share the material see the same uniform updates.
+Use `createPBRMaterial` from `@luma.gl/engine/materials` to create a material backed by the shared `pbrMaterial` shader module. Pass it to a compatible `Model` through its `material` prop. Models that share the material see the same uniform updates.
 
 ```
-import {createPBRMaterial} from '@luma.gl/engine/lighting';
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 
 
@@ -128,7 +114,3 @@ In the current luma.gl convention:
 * group `3` holds material state
 
 That means a material is the natural owner of per-surface uniform buffers, textures, and samplers that can be reused across many draws, while scene-level state like lighting stays outside the material itself.
-
-## Explore engine features[​](#explore-engine-features "Direct link to Explore engine features")
-
-Learn each material aspect and rendering capability through its API and a live sample in the [engine feature guide](https://luma.gl/next/docs/api-guide/engine/features.md). glTF core and extension mappings are described within each feature page; the Materials section is organized by shading capability rather than source format.

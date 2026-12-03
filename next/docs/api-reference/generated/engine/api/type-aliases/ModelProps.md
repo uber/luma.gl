@@ -16,6 +16,6 @@ Geometry adapted into GPU attributes, buffer layouts, topology, and draw counts.
 
 ### material?[​](#material "Direct link to material?")
 
-> `optional` **material?**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md)
+> `optional` **material?**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md)
 
 Material-owned group-3 bindings and uniforms.

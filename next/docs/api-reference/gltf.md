@@ -259,8 +259,8 @@ See [glTF asset interchange](https://luma.gl/next/docs/api-reference/gltf/gltf-i
 
 The optional `@luma.gl/engine/gltf-physics` entry point provides `parseGLTFPhysics(rawJSON)` and `createGLTFPhysicsWorld(description)`. Install the optional `@luma.gl/graph` peer when using it. The importer implements a pinned sphere/box subset of the unratified rigid-body and implicit-shape drafts, with explicit per-asset capability issues. It supports compound ownership, authored mass properties, kinematics, material policies and filtering. This adapter creates a bounded WebGPU simulation; render scenegraph synchronization and automatic animation/behavior integration are later increments. Ordinary scenegraph loading does not start physics.
 
-## Explore engine features[​](#explore-engine-features "Direct link to Explore engine features")
+## Explore material properties[​](#explore-material-properties "Direct link to Explore material properties")
 
-Learn each material aspect and rendering capability through its API and a live sample in the [engine feature guide](https://luma.gl/next/docs/api-guide/engine/features.md). glTF core and extension mappings are described within each feature page; this reference retains the format-specific contracts.
+The [Engine materials reference](https://luma.gl/next/docs/api-reference/engine/materials.md) pairs each property with a live sample and describes its glTF mapping.
 
 See [`postProcessGLTF`](https://luma.gl/next/docs/api-reference/gltf/post-process-gltf.md) for the input/output contract, resolved types, resource ownership, and migration from loaders.gl.

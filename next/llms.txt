@@ -126,38 +126,11 @@ Build rendered applications around Model, then add updates, redraw, interaction,
 - [Engine features](https://luma.gl/next/docs/api-guide/engine/features.md): Explore surface appearance and rendering capabilities through public APIs and live glTF samples.
 - [Animated crowds and levels of detail](https://luma.gl/next/docs/api-guide/engine/features/animated-crowds.md): Render independently animated characters with shared GPU geometry and select mesh detail by projected screen size.
 - [Animation and deformation](https://luma.gl/next/docs/api-guide/engine/features/animation.md): Animation combines clip playback, skeletal deformation, and morph targets to bring characters and scene objects to life.
-- [Anisotropic reflection](https://luma.gl/next/docs/api-guide/engine/features/anisotropy.md): Anisotropic reflection stretches highlights along a surface direction, useful for brushed metal and directional surface finishes.
 - [Compressed geometry and textures](https://luma.gl/next/docs/api-guide/engine/features/asset-compression.md): Compressed geometry and textures reduce asset transfer size and can reduce GPU texture storage when the device supports the resulting format.
-- [Base color](https://luma.gl/next/docs/api-guide/engine/features/base-color.md): Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
-- [Bump Mapping](https://luma.gl/next/docs/api-guide/engine/features/bump-mapping.md): Bump mapping derives small normal perturbations from a height texture without moving mesh vertices.
-- [Clearcoat](https://luma.gl/next/docs/api-guide/engine/features/clearcoat.md): Clearcoat adds a secondary glossy layer over a base surface, useful for varnish, lacquer, and automotive paint.
-- [Diffuse transmission and scattering](https://luma.gl/next/docs/api-guide/engine/features/diffuse-transmission.md): Diffuse transmission lets light emerge from the opposite side of a thin or scattering surface, useful for leaves, paper, and translucent ceramics.
-- [Dispersion](https://luma.gl/next/docs/api-guide/engine/features/dispersion.md): Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
-- [Double-sided surfaces](https://luma.gl/next/docs/api-guide/engine/features/double-sided.md): Double-sided materials render both faces of thin surfaces and orient their shading normals for the visible face.
-- [Emissive surfaces](https://luma.gl/next/docs/api-guide/engine/features/emission.md): Emission makes a surface contribute its own visible radiance, including values above the display white level.
-- [Emissive strength](https://luma.gl/next/docs/api-guide/engine/features/emissive-strength.md): Emissive strength scales a surface’s emitted radiance beyond the core emissive color range for HDR highlights and bright displays.
-- [Index of refraction](https://luma.gl/next/docs/api-guide/engine/features/index-of-refraction.md): Index of refraction controls the optical contrast at a dielectric boundary and influences reflection and transmitted light.
 - [Mesh instancing](https://luma.gl/next/docs/api-guide/engine/features/instancing.md): Instancing draws many placements of shared geometry with one draw per compatible primitive instead of duplicating models.
-- [Iridescence](https://luma.gl/next/docs/api-guide/engine/features/iridescence.md): Thin-film interference produces view-dependent colors, useful for coated glass, soap films, and decorative finishes.
 - [Punctual lighting](https://luma.gl/next/docs/api-guide/engine/features/lighting.md): Directional, point, and spot lights provide explicit scene illumination with controllable direction, intensity, and color.
-- [Lightmaps](https://luma.gl/next/docs/api-guide/engine/features/lightmaps.md): A lightmap stores the light arriving at a static surface. During rendering, the
 - [Material variants](https://luma.gl/next/docs/api-guide/engine/features/material-variants.md): Material variants switch authored surface appearances while preserving the scene hierarchy and model identities.
-- [Metallic](https://luma.gl/next/docs/api-guide/engine/features/metallic.md): Metallic controls the transition between a dielectric surface, such as plastic, and a conductor, such as bare metal.
-- [Metallic and rough surfaces](https://luma.gl/next/docs/api-guide/engine/features/metallic-roughness.md): Base color, metallic response, and roughness describe surfaces ranging from matte dielectrics to polished metals.
-- [Normal mapping](https://luma.gl/next/docs/api-guide/engine/features/normal-mapping.md): A normal map changes the direction used for lighting to reveal fine surface detail while preserving the mesh silhouette.
-- [Ambient occlusion](https://luma.gl/next/docs/api-guide/engine/features/occlusion.md): An occlusion texture darkens creases and cavities using precomputed visibility, adding local surface shading without additional geometry.
-- [Opacity and cutouts](https://luma.gl/next/docs/api-guide/engine/features/opacity.md): Material alpha supports partially transparent surfaces and binary cutouts such as foliage, fences, and decals.
-- [Roughness](https://luma.gl/next/docs/api-guide/engine/features/roughness.md): Roughness controls the spread of microfacet reflections, from sharp polished highlights to broad matte reflections.
-- [Sheen](https://luma.gl/next/docs/api-guide/engine/features/sheen.md): Sheen adds a soft grazing-angle response for fabric, velvet, and other surfaces with fine fibers.
-- [Specular reflection](https://luma.gl/next/docs/api-guide/engine/features/specular.md): Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
-- [Normal and bump mapping](https://luma.gl/next/docs/api-guide/engine/features/surface-detail.md): Normal and height textures add apparent fine surface detail without increasing mesh tessellation.
-- [Texture coordinates and transforms](https://luma.gl/next/docs/api-guide/engine/features/texture-coordinates.md): Independent texture coordinate sets and transforms let each surface map use its own placement, rotation, and scale.
-- [Thin-Wall Scattering](https://luma.gl/next/docs/api-guide/engine/features/thin-wall-scattering.md): Thin-wall scattering divides transmitted light between specular transmission and diffuse
-- [Transmission, volume, and dispersion](https://luma.gl/next/docs/api-guide/engine/features/transmission.md): Transparent materials transmit light through a surface; thickness, absorption, and wavelength separation describe glass and colored volumes.
-- [Unlit surfaces](https://luma.gl/next/docs/api-guide/engine/features/unlit.md): Unlit surfaces preserve their surface color without evaluating scene lighting, useful for signs, diagrams, and baked artwork.
 - [Scene visibility](https://luma.gl/next/docs/api-guide/engine/features/visibility.md): Hide a scene subtree while preserving its hierarchy and resources for later reuse.
-- [Volume absorption](https://luma.gl/next/docs/api-guide/engine/features/volume.md): Volume thickness and absorption tint transmitted light according to the distance it travels through a material.
-- [Volume Scattering](https://luma.gl/next/docs/api-guide/engine/features/volume-scattering.md): Volume scattering approximates light redirected inside a material using local thickness and a directional phase response.
 - [GPU picking](https://luma.gl/next/docs/api-guide/engine/gpu-picking.md): GPU picking renders object identities into an offscreen framebuffer, then reads the identity
 - [Interaction, picking, and highlighting](https://luma.gl/next/docs/api-guide/engine/interactivity.md): Route browser input into camera controls or GPU picking, then use the selected identity to drive ordinary render-state highlighting.
 - [Combining Lighting, Shadows, and Ambient Occlusion](https://luma.gl/next/docs/api-guide/engine/lighting-effects.md): Start with a physically based material and explicit lighting. Add shadow maps for light
@@ -416,12 +389,12 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Computation](https://luma.gl/next/docs/api-reference/engine/compute/computation.md): WebGPU supported
 - [Swap](https://luma.gl/next/docs/api-reference/engine/compute/swap.md): Swap is a small double-buffering helper for pairs of GPU resources.
 - [TextureTransform](https://luma.gl/next/docs/api-reference/engine/compute/texture-transform.md): TextureTransform is the engine helper for texture-to-texture transform passes.
+- [@luma.gl/engine/controls](https://luma.gl/next/docs/api-reference/engine/controls.md): Use the comparison splitter, flat-view controls, and rectangle selection.
+- [ComparisonSplitter](https://luma.gl/next/docs/api-reference/engine/controls/comparison-splitter.md): ComparisonSplitter provides a reusable, accessible divider for comparing two views of the same
 - [DynamicBuffer](https://luma.gl/next/docs/api-reference/engine/dynamic-buffer.md): This resource convenience is now documented under Core dynamic resources. The engine compatibility export remains available.
 - [DynamicTexture](https://luma.gl/next/docs/api-reference/engine/dynamic-texture.md): This resource convenience is now documented under Core dynamic resources. The engine compatibility export remains available.
 - [@luma.gl/engine/api](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md): Use Engine to build and draw models on a luma.gl device. A Model brings geometry, shader inputs, and pipeline state together. Keep the model across frames and draw it into a render pass when the scene changes.
 - [@luma.gl/engine/arrow](https://luma.gl/next/docs/api-reference/engine/entry-points/arrow.md): Adapt Arrow data for engine rendering.
-- [@luma.gl/engine/experimental-controls](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-controls.md): Use the comparison splitter, flat-view controls, and rectangle selection.
-- [@luma.gl/engine/experimental-materials](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-materials.md): Compose experimental material and optical lighting plugins.
 - [@luma.gl/engine/experimental-textures](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-textures.md): Work with HTML textures and packed pixel data.
 - [@luma.gl/engine/gltf-physics](https://luma.gl/next/docs/api-reference/engine/entry-points/gltf-physics.md): Attach physics bodies and colliders to glTF scenes.
 - [@luma.gl/engine/lighting](https://luma.gl/next/docs/api-reference/engine/entry-points/lighting.md): Use reusable lighting and environment bindings.
@@ -432,12 +405,6 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [@luma.gl/engine/text-experimental](https://luma.gl/next/docs/api-reference/engine/entry-points/text-experimental.md): Try experimental text layout and rendering APIs.
 - [@luma.gl/engine/text-fonts](https://luma.gl/next/docs/api-reference/engine/entry-points/text-fonts.md): Load fonts and prepare glyph data for rendering.
 - [Experimental Engine utilities](https://luma.gl/next/docs/api-reference/engine/experimental.md): These opt-in subpaths expose evolving utilities without adding them to the Engine root API.
-- [ComparisonSplitter](https://luma.gl/next/docs/api-reference/engine/experimental/comparison-splitter.md): ComparisonSplitter provides a reusable, accessible divider for comparing two views of the same
-- [Glass Material](https://luma.gl/next/docs/api-reference/engine/experimental/glass-material.md): glassMaterial is an experimental cross-backend shader module for refractive translucent surfaces.
-- [Reflective Material](https://luma.gl/next/docs/api-reference/engine/experimental/reflective-material.md): reflectiveMaterial is a lightweight cross-backend shader module for glossy surfaces. It combines
-- [@luma.gl/engine/experimental-webxr](https://luma.gl/next/docs/api-reference/engine/experimental/webxr.md): From v10
-- [WebXRCameraTexture](https://luma.gl/next/docs/api-reference/engine/experimental/webxr/webxr-camera-texture.md): From v10
-- [WebXRManager](https://luma.gl/next/docs/api-reference/engine/experimental/webxr/webxr-manager.md): From v10
 - [Geometry](https://luma.gl/next/docs/api-reference/engine/geometry.md): Geometry is a compatibility adapter over the CPU-side container from @math.gl/geometry/primitives.
 - [Built-in Geometries](https://luma.gl/next/docs/api-reference/engine/geometry/geometries.md): @luma.gl/engine exports several ready-made geometry classes. All of them extend Geometry and populate standard glTF mesh attribute semantics such as POSITION, NORMAL, and TEXCOORD_0.
 - [GPUGeometry](https://luma.gl/next/docs/api-reference/engine/geometry/gpu-geometry.md): GPUGeometry is the GPU-backed counterpart to Geometry.
@@ -447,13 +414,43 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Directional Contact Shadows](https://luma.gl/next/docs/api-reference/engine/lighting/contact-shadows.md): ContactShadowPass from @luma.gl/engine/lighting traces short screen-space rays through
 - [Progressive lightmap baking](https://luma.gl/next/docs/api-reference/engine/lighting/lightmap-baker.md): LightmapBaker records texture-space lighting samples and accumulates their arithmetic mean.
 - [PBR Environment Bindings](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-environment.md): PBRLightingEnvironment describes a complete set of borrowed lighting textures and
-- [PBR Materials](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-material.md): The optional @luma.gl/engine/lighting entry point creates reusable physically based
 - [Standalone PBR Models](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-model.md): createPBRModel from @luma.gl/engine/lighting builds a native Model using the canonical
 - [PBR Shadows](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-shadows.md): Standalone PBR models can cast and receive directional, spot, and point-light shadows on
 - [PBR Surface Prepass](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-surface-pass.md): PBRSurfacePass and createPBRSurfaceModel from @luma.gl/engine/lighting prepare camera
 - [PrefilteredEnvironment](https://luma.gl/next/docs/api-reference/engine/lighting/prefiltered-environment.md): PrefilteredEnvironment prepares image-based lighting (IBL) from an equirectangular
 - [ShadowMapRenderer](https://luma.gl/next/docs/api-reference/engine/lighting/shadow-map-renderer.md): ShadowMapRenderer from @luma.gl/engine/lighting owns shadow-map resources and records
 - [loadImageBitmap](https://luma.gl/next/docs/api-reference/engine/load-image-bitmap.md): A simple small utility to load images from URLs. The loaded ImageBitmaps can be used to create textures.
+- [@luma.gl/engine/materials](https://luma.gl/next/docs/api-reference/engine/materials.md): MaterialFactory defines a binding schema and creates Material instances that models can share.
+- [Anisotropic reflection](https://luma.gl/next/docs/api-reference/engine/materials/anisotropy.md): Anisotropic reflection stretches highlights along a surface direction, useful for brushed metal and directional surface finishes.
+- [Base color](https://luma.gl/next/docs/api-reference/engine/materials/base-color.md): Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
+- [Bump Mapping](https://luma.gl/next/docs/api-reference/engine/materials/bump-mapping.md): Bump mapping derives small normal perturbations from a height texture without moving mesh vertices.
+- [Clearcoat](https://luma.gl/next/docs/api-reference/engine/materials/clearcoat.md): Clearcoat adds a secondary glossy layer over a base surface, useful for varnish, lacquer, and automotive paint.
+- [Diffuse transmission and scattering](https://luma.gl/next/docs/api-reference/engine/materials/diffuse-transmission.md): Diffuse transmission lets light emerge from the opposite side of a thin or scattering surface, useful for leaves, paper, and translucent ceramics.
+- [Dispersion](https://luma.gl/next/docs/api-reference/engine/materials/dispersion.md): Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
+- [Double-sided surfaces](https://luma.gl/next/docs/api-reference/engine/materials/double-sided.md): Double-sided materials render both faces of thin surfaces and orient their shading normals for the visible face.
+- [Emissive surfaces](https://luma.gl/next/docs/api-reference/engine/materials/emission.md): Emission makes a surface contribute its own visible radiance, including values above the display white level.
+- [Emissive strength](https://luma.gl/next/docs/api-reference/engine/materials/emissive-strength.md): Emissive strength scales a surface’s emitted radiance beyond the core emissive color range for HDR highlights and bright displays.
+- [Glass Material](https://luma.gl/next/docs/api-reference/engine/materials/glass-material.md): glassMaterial is an experimental cross-backend shader module for refractive translucent surfaces.
+- [Index of refraction](https://luma.gl/next/docs/api-reference/engine/materials/index-of-refraction.md): Index of refraction controls the optical contrast at a dielectric boundary and influences reflection and transmitted light.
+- [Iridescence](https://luma.gl/next/docs/api-reference/engine/materials/iridescence.md): Thin-film interference produces view-dependent colors, useful for coated glass, soap films, and decorative finishes.
+- [Lightmaps](https://luma.gl/next/docs/api-reference/engine/materials/lightmaps.md): A lightmap stores the light arriving at a static surface. During rendering, the
+- [Metallic](https://luma.gl/next/docs/api-reference/engine/materials/metallic.md): Metallic controls the transition between a dielectric surface, such as plastic, and a conductor, such as bare metal.
+- [Metallic and rough surfaces](https://luma.gl/next/docs/api-reference/engine/materials/metallic-roughness.md): Base color, metallic response, and roughness describe surfaces ranging from matte dielectrics to polished metals.
+- [Normal mapping](https://luma.gl/next/docs/api-reference/engine/materials/normal-mapping.md): A normal map changes the direction used for lighting to reveal fine surface detail while preserving the mesh silhouette.
+- [Ambient occlusion](https://luma.gl/next/docs/api-reference/engine/materials/occlusion.md): An occlusion texture darkens creases and cavities using precomputed visibility, adding local surface shading without additional geometry.
+- [Opacity and cutouts](https://luma.gl/next/docs/api-reference/engine/materials/opacity.md): Material alpha supports partially transparent surfaces and binary cutouts such as foliage, fences, and decals.
+- [PBR Materials](https://luma.gl/next/docs/api-reference/engine/materials/pbr-material.md): The optional @luma.gl/engine/materials entry point creates reusable physically based
+- [Reflective Material](https://luma.gl/next/docs/api-reference/engine/materials/reflective-material.md): reflectiveMaterial is a lightweight cross-backend shader module for glossy surfaces. It combines
+- [Roughness](https://luma.gl/next/docs/api-reference/engine/materials/roughness.md): Roughness controls the spread of microfacet reflections, from sharp polished highlights to broad matte reflections.
+- [Sheen](https://luma.gl/next/docs/api-reference/engine/materials/sheen.md): Sheen adds a soft grazing-angle response for fabric, velvet, and other surfaces with fine fibers.
+- [Specular reflection](https://luma.gl/next/docs/api-reference/engine/materials/specular.md): Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
+- [Normal and bump mapping](https://luma.gl/next/docs/api-reference/engine/materials/surface-detail.md): Normal and height textures add apparent fine surface detail without increasing mesh tessellation.
+- [Texture coordinates and transforms](https://luma.gl/next/docs/api-reference/engine/materials/texture-coordinates.md): Independent texture coordinate sets and transforms let each surface map use its own placement, rotation, and scale.
+- [Thin-Wall Scattering](https://luma.gl/next/docs/api-reference/engine/materials/thin-wall-scattering.md): Thin-wall scattering divides transmitted light between specular transmission and diffuse
+- [Transmission, volume, and dispersion](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md): Transparent materials transmit light through a surface; thickness, absorption, and wavelength separation describe glass and colored volumes.
+- [Unlit surfaces](https://luma.gl/next/docs/api-reference/engine/materials/unlit.md): Unlit surfaces preserve their surface color without evaluating scene lighting, useful for signs, diagrams, and baked artwork.
+- [Volume absorption](https://luma.gl/next/docs/api-reference/engine/materials/volume.md): Volume thickness and absorption tint transmitted light according to the distance it travels through a material.
+- [Volume Scattering](https://luma.gl/next/docs/api-reference/engine/materials/volume-scattering.md): Volume scattering approximates light redirected inside a material using local thickness and a directional phase response.
 - [Model](https://luma.gl/next/docs/api-reference/engine/model.md): Model is the main engine-level rendering class in luma.gl.
 - [OrbitControls](https://luma.gl/next/docs/api-reference/engine/orbit-controls.md): OrbitControls adds pointer-driven orbiting, optional two-finger camera roll, wheel and pinch zoom, optional panning, automatic orbiting, and configurable camera bounds to an HTML canvas. The controls maintain a camera position and up direction around a target without depending on a specific renderer, scene graph, or GPU backend.
 - [EffectRenderer](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md): EffectRenderer runs fullscreen effects from @luma.gl/engine. It allocates each
@@ -467,11 +464,13 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Interaction](https://luma.gl/next/docs/api-reference/engine/sections/interaction-and-scenegraphs.md): - OrbitControls
 - [Scene capabilities](https://luma.gl/next/docs/api-reference/engine/sections/scene-capabilities.md): - Scene visibility
 - [ShaderInputs](https://luma.gl/next/docs/api-reference/engine/shader-inputs.md): ShaderInputs stores per-module uniform values and binding values for shader modules.
-- [Two-view reconstruction and splat training](https://luma.gl/next/docs/api-reference/engine/splat-training.md): @luma.gl/graph/gpu-sfm estimates a sparse scene from two overlapping, equally sized, undistorted grayscale images with known pinhole intrinsics. WebGPU extracts one Shi–Tomasi corner per 10-pixel cell, computes binary patch descriptors, and matches them in both directions. A CPU solver estimates an essential matrix with eight-point RANSAC, refines the relative pose, and triangulates positive-depth points with measurable parallax.
 - [TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md): TableTransform executes WebGL transform feedback over GPU table batches. It consumes a
 - [@luma.gl/engine/text](https://luma.gl/next/docs/api-reference/engine/text.md): Install @luma.gl/engine to use these optional subpaths. Text APIs are not exported from the
 - [@luma.gl/engine/text-3d](https://luma.gl/next/docs/api-reference/engine/text-3d.md): 3D text geometry helpers are exposed from the dedicated @luma.gl/engine/text-3d entry point.
 - [VideoTexture](https://luma.gl/next/docs/api-reference/engine/video-texture.md): From v9.4
+- [@luma.gl/engine/webxr](https://luma.gl/next/docs/api-reference/engine/webxr.md): From v10
+- [WebXRCameraTexture](https://luma.gl/next/docs/api-reference/engine/webxr/webxr-camera-texture.md): From v10
+- [WebXRManager](https://luma.gl/next/docs/api-reference/engine/webxr/webxr-manager.md): From v10
 
 #### experimental
 
@@ -863,8 +862,6 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: Interactivity](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Interactivity.md): Defined in128
 - [Class: KeyFrames<T>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/KeyFrames.md): Defined in9
 - [Class: LegacyPickingManager](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/LegacyPickingManager.md): Defined in13
-- [Class: Material<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md): Defined in84
-- [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/MaterialFactory.md): Defined in66
 - [Class: MixerAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/MixerAnimationClip.md): Defined in104
 - [Class: Model](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Model.md): Defined in29
 - [Class: OrbitControls](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/OrbitControls.md): Defined in66
@@ -992,8 +989,6 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: MakeEdgeGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MakeEdgeGeometryOptions.md): MakeEdgeGeometryOptions = object
 - [Type Alias: MakeInterleavedGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MakeInterleavedGeometryOptions.md): MakeInterleavedGeometryOptions = object
 - [Type Alias: MaterialAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialAnimationTarget.md): MaterialAnimationTarget = object
-- [Type Alias: MaterialFactoryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialFactoryProps.md): MaterialFactoryProps = object
-- [Type Alias: MaterialProps<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialProps.md): MaterialProps\ = object
 - [Type Alias: MaterialTextureTransformState](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialTextureTransformState.md): MaterialTextureTransformState = Map\\>\>
 - [Type Alias: MeshSimplificationAttribute](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MeshSimplificationAttribute.md): MeshSimplificationAttribute = object
 - [Type Alias: MeshSimplificationOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MeshSimplificationOptions.md): MeshSimplificationOptions = object
@@ -1052,6 +1047,50 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Variable: legacyColorPicking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/legacyColorPicking.md): const legacyColorPicking: object = shadersPicking
 - [Variable: picking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/picking.md): const picking: object
 - [Variable: resolvePickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/resolvePickingBackend.md): const resolvePickingBackend: (deviceType, mode, indexPickingSupported) => ResolvedPickingMode = resolvePickingMode
+- [materials](https://luma.gl/next/docs/api-reference/generated/engine/materials.md): Classes
+- [Class: Material<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md): Defined in84
+- [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/MaterialFactory.md): Defined in63
+- [Function: createPBRMaterial()](https://luma.gl/next/docs/api-reference/generated/engine/materials/functions/createPBRMaterial.md): createPBRMaterial(device, options?): PBRMaterial
+- [Function: createPBRMaterialFactory()](https://luma.gl/next/docs/api-reference/generated/engine/materials/functions/createPBRMaterialFactory.md): createPBRMaterialFactory(device): MaterialFactory\
+- [Function: getPBRMaterialMapUniforms()](https://luma.gl/next/docs/api-reference/generated/engine/materials/functions/getPBRMaterialMapUniforms.md): getPBRMaterialMapUniforms(bindings): Partial\
+- [Type Alias: CreatePBRMaterialOptions](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/CreatePBRMaterialOptions.md): CreatePBRMaterialOptions = object
+- [Type Alias: EmissiveMaterialProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/EmissiveMaterialProps.md): EmissiveMaterialProps = object
+- [Type Alias: EmissiveMaterialUniforms](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/EmissiveMaterialUniforms.md): EmissiveMaterialUniforms = Required\
+- [Type Alias: GlassMaterialBindings](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/GlassMaterialBindings.md): GlassMaterialBindings = object
+- [Type Alias: GlassMaterialProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/GlassMaterialProps.md): GlassMaterialProps = object
+- [Type Alias: GlassMaterialUniforms](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/GlassMaterialUniforms.md): GlassMaterialUniforms = object
+- [Type Alias: GlassTransmissionBindings](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/GlassTransmissionBindings.md): GlassTransmissionBindings = object
+- [Type Alias: GlassTransmissionProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/GlassTransmissionProps.md): GlassTransmissionProps = object
+- [Type Alias: GlassTransmissionUniforms](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/GlassTransmissionUniforms.md): GlassTransmissionUniforms = object
+- [Type Alias: MaterialFactoryProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/MaterialFactoryProps.md): MaterialFactoryProps = object
+- [Type Alias: MaterialProps<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/MaterialProps.md): MaterialProps\ = object
+- [Type Alias: OpticalCausticLens](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalCausticLens.md): OpticalCausticLens = object
+- [Type Alias: OpticalCausticLensUniform](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalCausticLensUniform.md): OpticalCausticLensUniform = object
+- [Type Alias: OpticalCausticsProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalCausticsProps.md): OpticalCausticsProps = object
+- [Type Alias: OpticalCausticsUniforms](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalCausticsUniforms.md): OpticalCausticsUniforms = object
+- [Type Alias: OpticalPointLight](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalPointLight.md): OpticalPointLight = object
+- [Type Alias: OpticalPointLightsProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalPointLightsProps.md): OpticalPointLightsProps = object
+- [Type Alias: OpticalPointLightsUniforms](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalPointLightsUniforms.md): OpticalPointLightsUniforms = object
+- [Type Alias: OpticalPointLightUniform](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/OpticalPointLightUniform.md): OpticalPointLightUniform = object
+- [Type Alias: PBRMaterial](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/PBRMaterial.md): PBRMaterial = Material\
+- [Type Alias: PBRMaterialResources](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/PBRMaterialResources.md): PBRMaterialResources = Record\
+- [Type Alias: ReflectiveMaterialProps](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/ReflectiveMaterialProps.md): ReflectiveMaterialProps = object
+- [Type Alias: ReflectiveMaterialUniforms](https://luma.gl/next/docs/api-reference/generated/engine/materials/type-aliases/ReflectiveMaterialUniforms.md): ReflectiveMaterialUniforms = Required\
+- [Variable: emissiveMaterial](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/emissiveMaterial.md): const emissiveMaterial: object
+- [Variable: emissiveMaterialPlugin](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/emissiveMaterialPlugin.md): const emissiveMaterialPlugin: object
+- [Variable: glassMaterial](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/glassMaterial.md): const glassMaterial: object
+- [Variable: glassMaterialPlugin](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/glassMaterialPlugin.md): const glassMaterialPlugin: object
+- [Variable: glassTransmission](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/glassTransmission.md): const glassTransmission: object
+- [Variable: glassTransmissionPlugin](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/glassTransmissionPlugin.md): const glassTransmissionPlugin: object
+- [Variable: MAX_OPTICAL_CAUSTIC_LENSES](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/MAX_OPTICAL_CAUSTIC_LENSES.md): const MAX\_OPTICAL\_CAUSTIC\_LENSES: 8 = 8
+- [Variable: MAX_OPTICAL_POINT_LIGHTS](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/MAX_OPTICAL_POINT_LIGHTS.md): const MAX\_OPTICAL\_POINT\_LIGHTS: 16 = 16
+- [Variable: opticalCaustics](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/opticalCaustics.md): const opticalCaustics: object
+- [Variable: opticalCausticsPlugin](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/opticalCausticsPlugin.md): const opticalCausticsPlugin: object
+- [Variable: opticalLighting](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/opticalLighting.md): const opticalLighting: object
+- [Variable: opticalPointLights](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/opticalPointLights.md): const opticalPointLights: object
+- [Variable: opticalPointLightsPlugin](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/opticalPointLightsPlugin.md): const opticalPointLightsPlugin: object
+- [Variable: reflectiveMaterial](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/reflectiveMaterial.md): const reflectiveMaterial: object
+- [Variable: reflectiveMaterialPlugin](https://luma.gl/next/docs/api-reference/generated/engine/materials/variables/reflectiveMaterialPlugin.md): const reflectiveMaterialPlugin: object
 - [scenegraph](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph.md): Classes
 - [Class: AreaLightController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/AreaLightController.md): Defined in31
 - [Class: AudioController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/AudioController.md): Defined in113
@@ -1069,7 +1108,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md): Defined in32
 - [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SceneMetadata.md): Defined in6
 - [Class: SkinController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SkinController.md): Defined in33
-- [Function: createSkinJointPaletteResource()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/createSkinJointPaletteResource.md): createSkinJointPaletteResource(device, id, jointMatrices): Texture \| Buffer
+- [Function: createSkinJointPaletteResource()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/createSkinJointPaletteResource.md): createSkinJointPaletteResource(device, id, jointMatrices): Buffer \| Texture
 - [Function: decomposePhysicsTransform()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/decomposePhysicsTransform.md): decomposePhysicsTransform(matrix): object
 - [Function: getFirstScenegraphInteractionHit()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/getFirstScenegraphInteractionHit.md): getFirstScenegraphInteractionHit\(hits, kind): Hit \| undefined
 - [Function: isScenegraphInteractionEnabled()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/isScenegraphInteractionEnabled.md): isScenegraphInteractionEnabled(path, kind): boolean
@@ -1486,6 +1525,7 @@ GPU-native Gaussian splat rendering, streaming, shading, picking, and formats in
 - [Gaussian splat picking and scenes](https://luma.gl/next/docs/api-reference/splats/picking-and-scenes.md): GPU picking and mixed mesh-and-splat scene integration.
 - [Gaussian splat renderers](https://luma.gl/next/docs/api-reference/splats/renderers.md): Prepared, command-graph, segmented, and paged Gaussian splat rendering contracts.
 - [Gaussian splat streaming and residency](https://luma.gl/next/docs/api-reference/splats/streaming-and-residency.md): Bounded residency, hierarchical paging, and foveated level of detail.
+- [Two-view reconstruction and splat training](https://luma.gl/next/docs/api-reference/splats/training.md): @luma.gl/graph/gpu-sfm estimates a sparse scene from two overlapping, equally sized, undistorted grayscale images with known pinhole intrinsics. WebGPU extracts one Shi–Tomasi corner per 10-pixel cell, computes binary patch descriptors, and matches them in both directions. A CPU solver estimates an essential matrix with eight-point RANSAC, refines the relative pose, and triangulates positive-depth points with measurable parallax.
 
 #### test-utils
 
@@ -1596,9 +1636,9 @@ Plain-language definitions for the GPU, rendering, shader, and command-graph ter
 
 ### upgrade-guide
 
-Upgrading to v10.0
+Engine controls, materials, and WebXR imports
 
-- [Upgrading](https://luma.gl/next/docs/upgrade-guide.md): Upgrading to v10.0
+- [Upgrading](https://luma.gl/next/docs/upgrade-guide.md): Engine controls, materials, and WebXR imports
 
 ### whats-new
 

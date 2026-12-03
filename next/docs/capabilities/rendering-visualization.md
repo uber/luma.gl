@@ -230,18 +230,18 @@ View captured scenes in the [Gaussian Splat Viewer](https://luma.gl/next/example
 
 ### Simulation and immersive presentation[​](#simulation-and-immersive-presentation "Direct link to Simulation and immersive presentation")
 
-| Feature                                 | Status       | Backend         | Package                              | Details                                                                                             |
-| --------------------------------------- | ------------ | --------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Three-dimensional fire and smoke        | Experimental | WebGPU          | `@luma.gl/graph/gpu-simulation`      | Evolve three-dimensional fire velocity, pressure, fuel, heat, smoke, and solid obstacles.           |
-| Spectral ocean simulation               | Experimental | WebGPU          | `@luma.gl/graph/gpu-simulation`      | Generate GPU Fourier-displaced waves, normals, and compression-derived whitecaps.                   |
-| Two-dimensional MLS-MPM liquids         | Experimental | WebGPU          | `@luma.gl/graph/gpu-simulation`      | Simulate supported two-dimensional MLS-MPM particle and grid transfers.                             |
-| Full three-dimensional particle liquids | Opportunity  | WebGPU          | `@luma.gl/graph/gpu-simulation`      | The existing liquid solver is two-dimensional rather than a general three-dimensional fluid system. |
-| Cloth and soft-body simulation          | Opportunity  | WebGPU          | `@luma.gl/graph/gpu-simulation`      | Deformable-body simulation is not part of the current framework.                                    |
-| WebXR frame integration                 | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/experimental-webxr` | Drive compatible immersive frames from WebXR session scheduling.                                    |
-| Immersive AR and VR                     | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/experimental-webxr` | Render supported per-eye immersive AR and VR views with explicit viewports.                         |
-| Native WebGPU XR layers                 | Experimental | WebGPU          | `@luma.gl/engine/experimental-webxr` | Use projection layers only when the browser, XR session, and adapter support them.                  |
-| Raw AR camera textures                  | Experimental | WebGL2          | `@luma.gl/engine/experimental-webxr` | Bind compatible raw-camera access through the WebGL immersive path.                                 |
-| Advanced XR spatial features            | Opportunity  | WebGPU + WebGL2 | `@luma.gl/engine/experimental-webxr` | Hit testing, anchors, hand tracking, depth sensing, and WebGPU camera textures remain absent.       |
+| Feature                                 | Status       | Backend         | Package                         | Details                                                                                             |
+| --------------------------------------- | ------------ | --------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Three-dimensional fire and smoke        | Experimental | WebGPU          | `@luma.gl/graph/gpu-simulation` | Evolve three-dimensional fire velocity, pressure, fuel, heat, smoke, and solid obstacles.           |
+| Spectral ocean simulation               | Experimental | WebGPU          | `@luma.gl/graph/gpu-simulation` | Generate GPU Fourier-displaced waves, normals, and compression-derived whitecaps.                   |
+| Two-dimensional MLS-MPM liquids         | Experimental | WebGPU          | `@luma.gl/graph/gpu-simulation` | Simulate supported two-dimensional MLS-MPM particle and grid transfers.                             |
+| Full three-dimensional particle liquids | Opportunity  | WebGPU          | `@luma.gl/graph/gpu-simulation` | The existing liquid solver is two-dimensional rather than a general three-dimensional fluid system. |
+| Cloth and soft-body simulation          | Opportunity  | WebGPU          | `@luma.gl/graph/gpu-simulation` | Deformable-body simulation is not part of the current framework.                                    |
+| WebXR frame integration                 | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/webxr`         | Drive compatible immersive frames from WebXR session scheduling.                                    |
+| Immersive AR and VR                     | Experimental | WebGPU + WebGL2 | `@luma.gl/engine/webxr`         | Render supported per-eye immersive AR and VR views with explicit viewports.                         |
+| Native WebGPU XR layers                 | Experimental | WebGPU          | `@luma.gl/engine/webxr`         | Use projection layers only when the browser, XR session, and adapter support them.                  |
+| Raw AR camera textures                  | Experimental | WebGL2          | `@luma.gl/engine/webxr`         | Bind compatible raw-camera access through the WebGL immersive path.                                 |
+| Advanced XR spatial features            | Opportunity  | WebGPU + WebGL2 | `@luma.gl/engine/webxr`         | Hit testing, anchors, hand tracking, depth sensing, and WebGPU camera textures remain absent.       |
 
 Try [Volumetric Fire Forge](https://luma.gl/next/examples/experimental/volumetric-fire-forge), [Tempest Ocean](https://luma.gl/next/examples/showcase/tempest-ocean), and [Fluid Foundry](https://luma.gl/next/examples/experimental/fluid-foundry).
 

@@ -64,4 +64,4 @@ This module has no props, uniforms, textures, samplers, bind groups, or dependen
 
 Lambert, Phong, Gouraud, and PBR also support `{unlit: true}`. Keep that flag when switching lighting on and off at runtime within the same shader. The dedicated module avoids those material and lighting dependencies when the surface is always unlit. Switching material modules requires a matching shader/pipeline variant. No frame-rate improvement is implied; GPU compilers may optimize lit shader branches, and other modules may still require lighting resources.
 
-See the [Materials guide](https://luma.gl/next/docs/api-guide/engine/materials.md) for the stock material comparison and [unlit surfaces](https://luma.gl/next/docs/api-guide/engine/features/unlit.md) for imported PBR/glTF materials, which retain their existing unlit flag.
+See the [Materials guide](https://luma.gl/next/docs/api-guide/engine/materials.md) for the stock material comparison and [unlit surfaces](https://luma.gl/next/docs/api-reference/engine/materials/unlit.md) for imported PBR/glTF materials, which retain their existing unlit flag.

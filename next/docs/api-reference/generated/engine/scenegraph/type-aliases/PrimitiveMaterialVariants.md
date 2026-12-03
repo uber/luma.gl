@@ -10,7 +10,7 @@ Material and pipeline state captured for one source primitive.
 
 ### defaultMaterial[​](#defaultmaterial "Direct link to defaultMaterial")
 
-> **defaultMaterial**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md) | `null`
+> **defaultMaterial**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md) | `null`
 
 Defined in: [modules/engine/src/scenegraph/controllers/material-variants.ts:25](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/controllers/material-variants.ts#L25)
 
@@ -26,6 +26,6 @@ Defined in: [modules/engine/src/scenegraph/controllers/material-variants.ts:26](
 
 ### mappings[​](#mappings "Direct link to mappings")
 
-> **mappings**: `ReadonlyMap`<`number`, { `material`: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md); `parameters`: `RenderPipelineParameters`; }>
+> **mappings**: `ReadonlyMap`<`number`, { `material`: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md); `parameters`: `RenderPipelineParameters`; }>
 
 Defined in: [modules/engine/src/scenegraph/controllers/material-variants.ts:27](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/controllers/material-variants.ts#L27)

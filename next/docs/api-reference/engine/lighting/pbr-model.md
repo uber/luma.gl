@@ -5,7 +5,9 @@
 ```
 import {SphereGeometry} from '@luma.gl/engine/api';
 
-import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
+import {createPBRModel} from '@luma.gl/engine/lighting';
+
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
 
 

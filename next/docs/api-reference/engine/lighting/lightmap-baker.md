@@ -80,7 +80,7 @@ Use `directionToLight` to prepare a directional shadow map before drawing each s
 
 LML1 consists of four little-endian uint32 words (magic `0x314c4d4c`, width, height, UV set), followed by tightly packed little-endian float32 RGBA. Rows follow increasing texture V, starting at V=0. It is a luma-specific transport format, not an EXR or Radiance HDR image. Geometry, chart transforms, scene identity and bake settings remain application metadata; reloading requires matching UVs.
 
-Start with the [lightmaps guide](https://luma.gl/next/docs/api-guide/engine/features/lightmaps.md) for a bake-and-reload walkthrough and quality settings.
+Start with the [lightmaps guide](https://luma.gl/next/docs/api-reference/engine/materials/lightmaps.md) for a bake-and-reload walkthrough and quality settings.
 
 ## Preparing atlas UVs[​](#preparing-atlas-uvs "Direct link to Preparing atlas UVs")
 

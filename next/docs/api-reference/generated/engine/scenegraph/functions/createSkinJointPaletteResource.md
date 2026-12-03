@@ -1,6 +1,6 @@
 # Function: createSkinJointPaletteResource()
 
-> **createSkinJointPaletteResource**(`device`, `id`, `jointMatrices`): `Texture` | `Buffer`
+> **createSkinJointPaletteResource**(`device`, `id`, `jointMatrices`): `Buffer` | `Texture`
 
 Defined in: [modules/engine/src/scenegraph/controllers/skin-controller.ts:119](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/controllers/skin-controller.ts#L119)
 
@@ -20,4 +20,4 @@ Defined in: [modules/engine/src/scenegraph/controllers/skin-controller.ts:119](h
 
 ## Returns[​](#returns "Direct link to Returns")
 
-`Texture` | `Buffer`
+`Buffer` | `Texture`

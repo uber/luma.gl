@@ -98,7 +98,7 @@ Defined in: [modules/engine/src/api/animation-loop/animation-loop.ts:90](https:/
 
 ### canvas[​](#canvas "Direct link to canvas")
 
-> **canvas**: `HTMLCanvasElement` | `OffscreenCanvas` | `null` = `null`
+> **canvas**: `OffscreenCanvas` | `HTMLCanvasElement` | `null` = `null`
 
 Defined in: [modules/engine/src/api/animation-loop/animation-loop.ts:87](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation-loop/animation-loop.ts#L87)
 

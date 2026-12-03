@@ -8,7 +8,7 @@
 
 Experimental APIsWebGPU features available
 
-Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Controls, material plugins, texture helpers, and WebXR APIs live under `@luma.gl/engine/experimental-*`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
+Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Engine exposes [controls](https://luma.gl/next/docs/api-reference/engine/controls.md), [materials](https://luma.gl/next/docs/api-reference/engine/materials.md), [WebXR](https://luma.gl/next/docs/api-reference/engine/webxr.md), and `@luma.gl/engine/experimental-textures`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
 
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 
@@ -76,14 +76,14 @@ The following APIs are owned by `@luma.gl/anari`.
 
 ### Materials and transparency[​](#materials-and-transparency "Direct link to Materials and transparency")
 
-| Module                                                                                                         | Use it for                                                               |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [A-buffer renderer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)                   | Accurate bounded per-pixel fragment storage, sorting, and compositing.   |
-| [Weighted blended OIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)                   | Portable approximate order-independent transparency without sorting.     |
-| [Glass material](https://luma.gl/next/docs/api-reference/engine/experimental/glass-material.md)           | Screen-space refraction, Fresnel reflection, dispersion, and absorption. |
-| [Reflective material](https://luma.gl/next/docs/api-reference/engine/experimental/reflective-material.md) | Lightweight glossy environment reflection.                               |
-| [Spectral caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)          | Geometry-derived multi-wavelength planar caustic lighting.               |
-| [Comparison splitter](https://luma.gl/next/docs/api-reference/engine/experimental/comparison-splitter.md) | Accessible before-and-after canvas comparisons.                          |
+| Module                                                                                                      | Use it for                                                               |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [A-buffer renderer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)                | Accurate bounded per-pixel fragment storage, sorting, and compositing.   |
+| [Weighted blended OIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)                | Portable approximate order-independent transparency without sorting.     |
+| [Glass material](https://luma.gl/next/docs/api-reference/engine/materials/glass-material.md)           | Screen-space refraction, Fresnel reflection, dispersion, and absorption. |
+| [Reflective material](https://luma.gl/next/docs/api-reference/engine/materials/reflective-material.md) | Lightweight glossy environment reflection.                               |
+| [Spectral caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)       | Geometry-derived multi-wavelength planar caustic lighting.               |
+| [Comparison splitter](https://luma.gl/next/docs/api-reference/engine/controls/comparison-splitter.md)  | Accessible before-and-after canvas comparisons.                          |
 
 ### Simulation and immersive input[​](#simulation-and-immersive-input "Direct link to Simulation and immersive input")
 
@@ -92,7 +92,7 @@ The following APIs are owned by `@luma.gl/anari`.
 | [MLS-MPM fluid](https://luma.gl/next/docs/api-reference/experimental/mls-mpm-fluid-simulation.md)     | Fixed-capacity two-dimensional particle/grid fluid simulation. |
 | [Spectral ocean](https://luma.gl/next/docs/api-reference/experimental/spectral-ocean-simulation.md)   | Deterministic FFT-based ocean displacement and foam.           |
 | [Volumetric fire](https://luma.gl/next/docs/api-reference/experimental/volumetric-fire-simulation.md) | GPU-resident volumetric combustion and rendering.              |
-| [WebXR](https://luma.gl/next/docs/api-reference/engine/experimental/webxr.md)                         | Experimental WebGPU/WebGL session, frame, and camera helpers.  |
+| [WebXR](https://luma.gl/next/docs/api-reference/engine/webxr.md)                                      | Experimental WebGPU/WebGL session, frame, and camera helpers.  |
 
 ## Core concepts[​](#core-concepts "Direct link to Core concepts")
 

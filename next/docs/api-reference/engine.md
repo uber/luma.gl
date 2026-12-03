@@ -4,7 +4,9 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`@luma.gl/engine` turns common rendering patterns into reusable classes. `Geometry` describes CPU-side attributes, `ShaderInputs` manages shader-module values, and `Model` connects them to Core resources, pipelines, bindings, and draw calls while tracking redraw needs. Import the rendering API from [`@luma.gl/engine/api`](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md) and scene nodes and controllers from [`@luma.gl/engine/scenegraph`](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md). The [generated Engine reference](https://luma.gl/next/docs/api-reference/generated/engine.md) lists the exports from both entry points with links to their source.
+`@luma.gl/engine` turns common rendering patterns into reusable classes. `Geometry` describes CPU-side attributes, `ShaderInputs` manages shader-module values, and `Model` connects them to Core resources, pipelines, bindings, and draw calls while tracking redraw needs. Import the rendering API from [`@luma.gl/engine/api`](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md) and scene nodes and controllers from [`@luma.gl/engine/scenegraph`](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md). The [generated Engine reference](https://luma.gl/next/docs/api-reference/generated/engine.md) lists the exports from the rendering, materials, and scenegraph entry points with links to their source.
+
+Explore the [Materials reference](https://luma.gl/next/docs/api-reference/engine/materials.md) for surface properties and inline examples.
 
 ## Feature card[​](#feature-card "Direct link to Feature card")
 
@@ -134,7 +136,7 @@ The [generated <!-- -->Engine<!-- --> API index](https://luma.gl/next/docs/api-r
 
 * Use [standalone PBR models](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-model.md) to render native or loaded meshes with explicit transforms and lighting.
 
-* Use [PBR materials](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-material.md) and [environment bindings](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-environment.md) for shared physical materials and lighting resources.
+* Use [PBR materials](https://luma.gl/next/docs/api-reference/engine/materials/pbr-material.md) and [environment bindings](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-environment.md) for shared physical materials and lighting resources.
 
 * Use [PrefilteredEnvironment](https://luma.gl/next/docs/api-reference/engine/lighting/prefiltered-environment.md) for reusable image-based lighting.
 

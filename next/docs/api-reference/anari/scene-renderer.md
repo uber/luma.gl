@@ -548,7 +548,9 @@ Changing only `material.version` does not force a structural rebuild. Increment 
 The same canonical shaders can also be composed below the scene-descriptor layer:
 
 ```
-import {createPBRMaterial, createPBRMaterialFactory, createPBRModel, getPBRGeometryDefines, getPBRMaterialMapUniforms, getPBRTextureDefines} from '@luma.gl/anari';
+import {createPBRModel, getPBRGeometryDefines, getPBRTextureDefines} from '@luma.gl/anari';
+
+import {createPBRMaterial, createPBRMaterialFactory, getPBRMaterialMapUniforms} from '@luma.gl/engine/materials';
 
 
 
