@@ -69,6 +69,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   isFinalized = false;
   loadingVisualDrawn = false;
   private transmissionTarget?: Framebuffer;
+  /** Safe texture for a transmission-capable shader drawn outside the glass pass. */
+  private inactiveTransmissionTexture?: Texture;
   private hasTransmission = false;
   private loadingModel?: Spinner3DModel;
   private loadingVisualFailed = false;
@@ -116,6 +118,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.modelLights = [];
     this.transmissionTarget?.destroy();
     this.transmissionTarget = undefined;
+    this.inactiveTransmissionTexture?.destroy();
+    this.inactiveTransmissionTexture = undefined;
     this.hasTransmission = false;
     try {
       if (scenegraphs) {
@@ -263,6 +267,17 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     return this.transmissionTarget;
   }
 
+  /** Keep the shader binding valid without sampling the current capture attachment. */
+  private getInactiveTransmissionTexture(): Texture {
+    this.inactiveTransmissionTexture ??= this.device.createTexture({
+      width: 1,
+      height: 1,
+      format: 'rgba8unorm',
+      usage: Texture.SAMPLE
+    });
+    return this.inactiveTransmissionTexture;
+  }
+
   onRender({aspect, device, time}: AnimationProps): void {
     if (!this.scenegraphsFromGLTF?.scenes?.length) {
       const renderPass = device.beginRenderPass({clearColor: this.getClearColor(), clearDepth: 1});
@@ -307,7 +322,12 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     ) => {
       scene.traverse((node, {worldMatrix: modelMatrix}) => {
         const {model} = node as ModelNode;
-        const transmissive = target && Boolean(node.userData['gltfTransmissionFramebuffer']);
+        const transmissionCapable = Boolean(target && node.userData['gltfTransmissionFramebuffer']);
+        // Animation or material edits can change the factor without changing shader capability.
+        const factor = transmissionCapable
+          ? model.material?.shaderInputs.getUniformValues().pbrMaterial?.transmissionFactor
+          : undefined;
+        const transmissive = typeof factor === 'number' && factor > 0;
         if (
           (phase === 'glass') !== Boolean(transmissive) ||
           (target && !transmissive && (phase === 'blend') !== Boolean(model.parameters.blend))
@@ -322,12 +342,14 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
           pbrScene: {
             toneMapMode: 0,
             outputEncoding: phase === 'capture' ? 0 : 1,
-            ...(target && transmissive
+            ...(target && transmissionCapable
               ? {
                   projectionMatrix,
                   viewMatrix,
                   framebufferSize: [target.width, target.height],
-                  pbr_transmissionFramebufferSampler: target.colorAttachments[0].texture
+                  pbr_transmissionFramebufferSampler: transmissive
+                    ? target.colorAttachments[0].texture
+                    : this.getInactiveTransmissionTexture()
                 }
               : {})
           },
