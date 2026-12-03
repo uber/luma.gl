@@ -18,7 +18,6 @@ const captureRoot =
   'https://huggingface.co/datasets/nvs-bench/mipnerf360/resolve/2e0758f7f5d2bf82d5a29c795d3cbfb64af35474/bonsai';
 /** URL options for local mirrors and the initial experiment. */
 const query = new URLSearchParams(location.search);
-// The canvas stores composited linear RGB. Apply the display transfer once after blending.
 /** Linear-to-sRGB transfer applied after blending on the canvas. */
 const displayTransfer = Array.from({length: 256}, (_, index) => {
   const linear = index / 255;
@@ -179,7 +178,8 @@ function resetOrbit() {
   if (!camera) throw new Error('Select a registered camera.');
   const url = sourcePhotoURLs.get(camera.imageId)!;
   if (sourcePhoto.getAttribute('src') !== url) sourcePhoto.src = url;
-  sourceCaption.textContent = `Source · ${view.selectedOptions[0].text}`;
+  const score = current.fit.heldOutPSNR[camera.imageId];
+  sourceCaption.textContent = `Source · ${view.selectedOptions[0].text}${score === undefined ? '' : ` · ${score.toFixed(2)} dB`}`;
   document.querySelector<HTMLElement>('#timings')!.textContent =
     `${current.fit.measuredSubmissions} measured GPU submissions · longest queue completion ${current.fit.peakQueueMilliseconds.toFixed(1)} ms · interactive target 4 ms`;
   orbit = makeOrbit(camera, current.fit.splats.positions);
@@ -244,6 +244,8 @@ canvas.addEventListener(
 
 /** Displays completed fits and selects the initial reconstruction and camera. */
 async function show(preferred?: string, reconstructionIndex = 0) {
+  reportPhase('Rendering reconstruction');
+  document.querySelector<HTMLElement>('#preview')!.hidden = true;
   result.hidden = false;
   method.replaceChildren(...results.map(item => new Option(item.name)));
   method.selectedIndex = reconstructionIndex;
@@ -280,65 +282,63 @@ view.addEventListener('change', () => {
   requestDraw();
 });
 
-/** Progress through the candidate photo pairs. */
-const pairProgress = document.querySelector<HTMLProgressElement>('#pairs')!;
-/** Optimizer progress across all fits in the run. */
-const stepProgress = document.querySelector<HTMLProgressElement>('#steps')!;
-/** Text equivalent of the pair matching progress. */
-const pairCount = document.querySelector<HTMLElement>('#pairs-count')!;
-/** Text equivalent of the optimizer progress. */
-const stepCount = document.querySelector<HTMLElement>('#steps-count')!;
+const progressPanel = document.querySelector<HTMLElement>('#progress')!;
+const phaseBar = document.querySelector<HTMLProgressElement>('#phase-progress')!;
+const phaseLabel = document.querySelector<HTMLElement>('#phase-label')!;
+const phaseCount = document.querySelector<HTMLElement>('#phase-count')!;
 
-/** Tracks model initialization and image decoding. */
-const loadingProgress = document.querySelector<HTMLProgressElement>('#loading')!;
-/** Names the dataset currently being decoded. */
-const loadingCount = document.querySelector<HTMLElement>('#loading-count')!;
-/** Initializes one decoding phase and returns its photo completion callback. */
+/** Starts an indeterminate phase or reports work completed within a measured phase. */
+function reportPhase(label: string, completed?: number, total?: number, unit = '') {
+  phaseLabel.textContent = label;
+  if (completed === undefined || !total) {
+    phaseBar.removeAttribute('value');
+    phaseCount.textContent = '';
+    return;
+  }
+  phaseBar.max = total;
+  phaseBar.value = completed;
+  phaseCount.textContent = `${completed} / ${total} ${unit}`;
+}
+
 function beginLoading(label: string, total: number) {
-  loadingProgress.max = total;
-  const report = (completed: number) => {
-    loadingProgress.value = completed;
-    loadingCount.textContent = `${label} · ${completed} / ${total} photos`;
-  };
+  const report = (completed: number) => reportPhase(label, completed, total, 'photos');
   report(0);
   return report;
 }
 
-/** Displays how many candidate pairs have been matched. */
 function reportPairs(completed: number, total: number) {
-  pairProgress.max = total;
-  pairProgress.value = completed;
-  pairCount.textContent = `${completed} / ${total} image pairs`;
+  reportPhase('Recovering camera poses', completed, total, 'image pairs');
 }
 
-/** Advances cumulative progress after a training update. */
-function reportIteration() {
-  stepProgress.value++;
-  stepCount.textContent = `${stepProgress.value} / ${stepProgress.max} updates`;
+/** Each fit starts a fresh progress range, including comparison runs with multiple fits. */
+function beginTraining() {
+  const total = Number(iterationControl.value);
+  reportPhase('Preparing splat fit');
+  return {
+    onIteration: (completed: number) => reportPhase('Training splats', completed, total, 'updates'),
+    onEvaluationProgress: (phase: 'initial' | 'final', completed: number, photoCount: number) =>
+      reportPhase(
+        phase === 'initial' ? 'Scoring initial fit' : 'Scoring trained fit',
+        completed,
+        photoCount,
+        'photos'
+      )
+  };
 }
 
 /** Serializes training actions and restores the controls after success or failure. */
-async function run(action: () => Promise<void>, fits = 1) {
+async function run(action: () => Promise<void>) {
   if (busy) return;
   busy = true;
-  document.querySelector<HTMLElement>('#progress')!.hidden = false;
-  pairProgress.value = 0;
-  loadingProgress.removeAttribute('value');
-  loadingCount.textContent = 'Starting WebGPU…';
-  pairCount.textContent = 'Queued';
-  stepProgress.max = fits * Number(iterationControl.value);
-  stepProgress.value = 0;
-  stepCount.textContent = `0 / ${stepProgress.max} updates`;
+  progressPanel.hidden = false;
+  reportPhase('Starting WebGPU');
   updateControls();
   try {
     await action();
   } catch (error) {
-    if (!loadingProgress.hasAttribute('value')) {
-      loadingProgress.value = 0;
-      loadingCount.textContent = 'Stopped';
-    }
     status.textContent = error instanceof Error ? error.message : String(error);
   } finally {
+    progressPanel.hidden = true;
     busy = false;
     updateControls();
   }
@@ -347,166 +347,225 @@ async function run(action: () => Promise<void>, fits = 1) {
 runDefault.addEventListener(
   'click',
   () =>
-    void run(
-      async () => {
-        status.textContent = 'Starting WebGPU…';
-        const device = await getDevice();
-        loadingCount.textContent = 'Opening COLMAP model…';
-        status.textContent = 'Loading Bonsai calibration and sparse points…';
-        const source = await COLMAPSource.open(
-          query.get('cameras') ?? `${captureRoot}/sparse/0/cameras.bin`,
-          {
-            imageBaseUrl: query.get('images') ?? `${captureRoot}/images`
-          },
-          {load}
+    void run(async () => {
+      status.textContent = 'Starting WebGPU…';
+      const device = await getDevice();
+      reportPhase('Opening COLMAP model');
+      status.textContent = 'Loading Bonsai calibration and sparse points…';
+      const root =
+        experiment.value === 'full'
+          ? (import.meta.env.VITE_FULL_BONSAI_CAPTURE_ROOT ?? captureRoot)
+          : captureRoot;
+      const source = await COLMAPSource.open(
+        query.get('cameras') ?? `${root}/sparse/0/cameras.bin`,
+        {
+          imageBaseUrl: query.get('images') ?? `${root}/images`
+        },
+        {load}
+      );
+      const width = Number(resolutionControl.value);
+      const height = Math.round((width * 2) / 3);
+      const iterations = Number(iterationControl.value);
+      const selectedBudget = Number(budgetControl.value);
+      if (experiment.value === 'full') {
+        const ordered = [...source.model.images.values()].sort((first, second) =>
+          first.name.localeCompare(second.name)
         );
-        const width = Number(resolutionControl.value);
-        const height = Math.round((width * 2) / 3);
-        const iterations = Number(iterationControl.value);
-        const selectedBudget = Number(budgetControl.value);
-        const imageIds = Array.from({length: 13}, (_, index) => index + 1);
-        const candidateIds = imageIds.filter(imageId => imageId !== 2);
-        status.textContent = 'Preparing photographs…';
-        const reference = await loadCOLMAPTrainingInputs(source, {
-          imageIds,
-          onPhotoDecoded: beginLoading('Training images', imageIds.length),
+        const training = ordered
+          .filter((_, index) => index % 8 !== 0)
+          .map(image => String(image.id));
+        const evaluation = ordered
+          .filter((_, index) => index % 8 === 0)
+          .map(image => String(image.id));
+        const subset = Array.from(
+          {length: 11},
+          (_, index) => training[Math.round((index * (training.length - 1)) / 10)]
+        );
+        const inputs = await loadCOLMAPTrainingInputs(source, {
+          imageIds: ordered.map(image => image.id),
+          width,
+          height,
+          onPhotoDecoded: beginLoading('Full capture', ordered.length)
+        });
+        const comparisons: typeof results = [];
+        for (const selected of [subset, training]) {
+          const visible = new Set([...selected, ...evaluation]);
+          status.textContent = `Training splats from ${selected.length} COLMAP cameras…`;
+          const fit = await fitScene(
+            device,
+            inputs.reconstruction,
+            inputs.photos.filter(photo => visible.has(photo.imageId)),
+            selected,
+            selectedBudget,
+            iterations,
+            beginTraining(),
+            0.3
+          );
+          comparisons.push({
+            name: `COLMAP · ${selected.length} training photos`,
+            cameras: inputs.reconstruction.cameras.filter(camera => visible.has(camera.imageId)),
+            fit
+          });
+        }
+        replaceSourcePhotos(
+          new Map(ordered.map(image => [String(image.id), source.getImageURL(image.id)]))
+        );
+        results = comparisons;
+        trainingSize = [width, height];
+        metrics.textContent =
+          comparisons
+            .map(({name, fit}) => {
+              const mean =
+                evaluation.reduce((sum, imageId) => sum + fit.heldOutPSNR[imageId], 0) /
+                evaluation.length;
+              return `${name}: ${mean.toFixed(2)} dB`;
+            })
+            .join(' · ') +
+          ` (mean over ${evaluation.length} held-out photos). ${evaluation.filter(imageId => comparisons[1].fit.heldOutPSNR[imageId] > comparisons[0].fit.heldOutPSNR[imageId]).length} views improved.`;
+        await show(evaluation[0], 1);
+        status.textContent = `Bonsai comparison ready. ${training.length} training photos, ${evaluation.length} held out, ${selectedBudget} splats and ${iterations} updates per fit.`;
+        return;
+      }
+      const imageIds = Array.from({length: 13}, (_, index) => index + 1);
+      const candidateIds = imageIds.filter(imageId => imageId !== 2);
+      status.textContent = 'Preparing photographs…';
+      const reference = await loadCOLMAPTrainingInputs(source, {
+        imageIds,
+        onPhotoDecoded: beginLoading('Training images', imageIds.length),
+        width,
+        height
+      });
+      const matching = await loadCOLMAPTrainingInputs(source, {
+        imageIds: candidateIds,
+        onPhotoDecoded: beginLoading('Matching images', candidateIds.length),
+        width: 640,
+        height: 426
+      });
+      status.textContent = 'Recovering poses from 12 training photos…';
+      const {scene} = await recoverScene(
+        device,
+        matching.photos,
+        matching.reconstruction.cameras,
+        width,
+        height,
+        reportPairs
+      );
+      const trainingIds = scene.cameras.map(camera => camera.imageId);
+      if (experiment.value === 'coverage') {
+        // Farthest-point sampling of Bonsai's COLMAP camera centers, starting at photo 1.
+        const spread = [1, 149, 71, 202, 35, 287, 110, 165, 24, 247, 9].map(String);
+        const evaluation = ['2', '148', '72', '201'];
+        const coverageImageIds = [...new Set([...trainingIds, ...spread, ...evaluation])];
+        const inputs = await loadCOLMAPTrainingInputs(source, {
+          imageIds: coverageImageIds.map(Number),
+          onPhotoDecoded: beginLoading('Coverage images', coverageImageIds.length),
           width,
           height
         });
-        const matching = await loadCOLMAPTrainingInputs(source, {
-          imageIds: candidateIds,
-          onPhotoDecoded: beginLoading('Matching images', candidateIds.length),
-          width: 640,
-          height: 426
-        });
-        status.textContent = 'Recovering poses from 12 training photos…';
-        const {scene} = await recoverScene(
-          device,
-          matching.photos,
-          matching.reconstruction.cameras,
-          width,
-          height,
-          reportPairs
-        );
-        const trainingIds = scene.cameras.map(camera => camera.imageId);
-        if (experiment.value === 'coverage') {
-          // Farthest-point sampling of Bonsai's COLMAP camera centers, starting at photo 1.
-          const spread = [1, 149, 71, 202, 35, 287, 110, 165, 24, 247, 9].map(String);
-          const evaluation = ['2', '148', '72', '201'];
-          const coverageImageIds = [...new Set([...trainingIds, ...spread, ...evaluation])];
-          const inputs = await loadCOLMAPTrainingInputs(source, {
-            imageIds: coverageImageIds.map(Number),
-            onPhotoDecoded: beginLoading('Coverage images', coverageImageIds.length),
-            width,
-            height
+        const comparisons = [];
+        const budget = selectedBudget;
+        for (const [index, selected] of [trainingIds, spread].entries()) {
+          const name = index === 0 ? 'Nearby cameras' : 'Distributed cameras';
+          status.textContent = `Training COLMAP · ${name}…`;
+          const visible = new Set([...selected, ...evaluation]);
+          const fit = await fitScene(
+            device,
+            inputs.reconstruction,
+            inputs.photos.filter(photo => visible.has(photo.imageId)),
+            selected,
+            budget,
+            iterations,
+            beginTraining()
+          );
+          comparisons.push({
+            name,
+            fit,
+            cameras: inputs.reconstruction.cameras.filter(camera => visible.has(camera.imageId))
           });
-          const comparisons = [];
-          const budget = selectedBudget;
-          for (const [index, selected] of [trainingIds, spread].entries()) {
-            const name = index === 0 ? 'Nearby cameras' : 'Distributed cameras';
-            status.textContent = `Training COLMAP · ${name}…`;
-            const visible = new Set([...selected, ...evaluation]);
-            const fit = await fitScene(
-              device,
-              inputs.reconstruction,
-              inputs.photos.filter(photo => visible.has(photo.imageId)),
-              selected,
-              budget,
-              iterations,
-              reportIteration
-            );
-            comparisons.push({
-              name,
-              fit,
-              cameras: inputs.reconstruction.cameras.filter(camera => visible.has(camera.imageId))
-            });
-          }
-          replaceSourcePhotos(
-            new Map(coverageImageIds.map(id => [id, source.getImageURL(Number(id))]))
-          );
-          results = comparisons;
-          trainingSize = [width, height];
-          metrics.textContent = comparisons
-            .map(
-              ({name, fit}) =>
-                `${name} · ${evaluation.map(id => `photo ${id}: ${fit.heldOutPSNR[id].toFixed(2)} dB`).join(', ')}`
-            )
-            .join(' | ');
-          await show('2');
-          status.textContent = `Bonsai comparison ready. COLMAP coverage comparison at ${budget} splats, ${iterations} updates.`;
-          return;
         }
-        const [first, second] = scene.cameras.map(
-          camera => reference.reconstruction.cameras.find(item => item.imageId === camera.imageId)!
+        replaceSourcePhotos(
+          new Map(coverageImageIds.map(id => [id, source.getImageURL(Number(id))]))
         );
-        const relative = alignReferenceCamera(first, second, 1).worldToCamera;
-        const baseline = Math.hypot(relative[3], relative[7], relative[11]);
-        const heldOut = reference.reconstruction.cameras.find(camera => camera.imageId === '2')!;
-        scene.cameras.push(alignReferenceCamera(first, heldOut, baseline));
-        const predicted = scene.cameras[1].worldToCamera;
-        const cosine =
-          (relative.reduce(
-            (sum, value, index) => sum + (index % 4 === 3 ? 0 : value * predicted[index]),
-            0
-          ) -
-            1) /
-          2;
-        const rotation = (Math.acos(Math.max(-1, Math.min(1, cosine))) * 180) / Math.PI;
-        const directionCosine =
-          (relative[3] * predicted[3] + relative[7] * predicted[7] + relative[11] * predicted[11]) /
-          (baseline * Math.hypot(predicted[3], predicted[7], predicted[11]));
-        const directionError =
-          (Math.acos(Math.max(-1, Math.min(1, directionCosine))) * 180) / Math.PI;
-        const comparisonPhotos = reference.photos.filter(
-          photo => trainingIds.includes(photo.imageId) || photo.imageId === '2'
-        );
-        const fits = [];
-        const budgets = experiment.value === 'compare' ? [256, 1024] : [selectedBudget];
-        for (const budget of budgets) {
-          status.textContent = `Training COLMAP with ${budget} splats…`;
-          fits.push(
-            await fitScene(
-              device,
-              reference.reconstruction,
-              comparisonPhotos,
-              trainingIds,
-              budget,
-              iterations,
-              reportIteration
-            )
-          );
-        }
-        const winner =
-          fits.length > 1 && fits[1].heldOutPSNR['2'] > fits[0].heldOutPSNR['2'] ? 1 : 0;
-        const budget = budgets[winner];
-        status.textContent = `Training GPU SfM with a budget of ${budget} splats…`;
-        const estimated = await fitScene(
-          device,
-          scene,
-          comparisonPhotos,
-          trainingIds,
-          budget,
-          iterations,
-          reportIteration
-        );
-        replaceSourcePhotos(new Map(imageIds.map(id => [String(id), source.getImageURL(id)])));
-        results = [
-          {name: 'GPU SfM', cameras: scene.cameras, fit: estimated},
-          ...fits.map(fit => ({
-            name: `COLMAP · ${fit.splats.opacities.length} splats`,
-            cameras: reference.reconstruction.cameras.filter(camera =>
-              comparisonPhotos.some(photo => photo.imageId === camera.imageId)
-            ),
-            fit
-          }))
-        ];
+        results = comparisons;
         trainingSize = [width, height];
-        metrics.textContent = `Held-out photo 2 · GPU SfM ${estimated.heldOutPSNR['2'].toFixed(2)} dB · ${fits.map(fit => `COLMAP (${fit.splats.opacities.length} splats) ${fit.heldOutPSNR['2'].toFixed(2)} dB`).join(' · ')}. Relative rotation error ${rotation.toFixed(2)}°, translation direction error ${directionError.toFixed(2)}°.`;
-        await show('2', 1 + winner);
-        status.textContent = `Bonsai comparison ready. Registered and trained on ${trainingIds.length} of 12 photos. ${estimated.splats.opacities.length} fitted splats at ${width} × ${height}, ${iterations} updates.`;
-      },
-      experiment.value === 'compare' ? 3 : 2
-    )
+        metrics.textContent = comparisons
+          .map(
+            ({name, fit}) =>
+              `${name} · ${evaluation.map(id => `photo ${id}: ${fit.heldOutPSNR[id].toFixed(2)} dB`).join(', ')}`
+          )
+          .join(' | ');
+        await show('2');
+        status.textContent = `Bonsai comparison ready. COLMAP coverage comparison at ${budget} splats, ${iterations} updates.`;
+        return;
+      }
+      const [first, second] = scene.cameras.map(
+        camera => reference.reconstruction.cameras.find(item => item.imageId === camera.imageId)!
+      );
+      const relative = alignReferenceCamera(first, second, 1).worldToCamera;
+      const baseline = Math.hypot(relative[3], relative[7], relative[11]);
+      const heldOut = reference.reconstruction.cameras.find(camera => camera.imageId === '2')!;
+      scene.cameras.push(alignReferenceCamera(first, heldOut, baseline));
+      const predicted = scene.cameras[1].worldToCamera;
+      const cosine =
+        (relative.reduce(
+          (sum, value, index) => sum + (index % 4 === 3 ? 0 : value * predicted[index]),
+          0
+        ) -
+          1) /
+        2;
+      const rotation = (Math.acos(Math.max(-1, Math.min(1, cosine))) * 180) / Math.PI;
+      const directionCosine =
+        (relative[3] * predicted[3] + relative[7] * predicted[7] + relative[11] * predicted[11]) /
+        (baseline * Math.hypot(predicted[3], predicted[7], predicted[11]));
+      const directionError =
+        (Math.acos(Math.max(-1, Math.min(1, directionCosine))) * 180) / Math.PI;
+      const comparisonPhotos = reference.photos.filter(
+        photo => trainingIds.includes(photo.imageId) || photo.imageId === '2'
+      );
+      const fits = [];
+      const budgets = experiment.value === 'compare' ? [256, 1024] : [selectedBudget];
+      for (const budget of budgets) {
+        status.textContent = `Training COLMAP with ${budget} splats…`;
+        fits.push(
+          await fitScene(
+            device,
+            reference.reconstruction,
+            comparisonPhotos,
+            trainingIds,
+            budget,
+            iterations,
+            beginTraining()
+          )
+        );
+      }
+      const winner = fits.length > 1 && fits[1].heldOutPSNR['2'] > fits[0].heldOutPSNR['2'] ? 1 : 0;
+      const budget = budgets[winner];
+      status.textContent = `Training GPU SfM with a budget of ${budget} splats…`;
+      const estimated = await fitScene(
+        device,
+        scene,
+        comparisonPhotos,
+        trainingIds,
+        budget,
+        iterations,
+        beginTraining()
+      );
+      replaceSourcePhotos(new Map(imageIds.map(id => [String(id), source.getImageURL(id)])));
+      results = [
+        {name: 'GPU SfM', cameras: scene.cameras, fit: estimated},
+        ...fits.map(fit => ({
+          name: `COLMAP · ${fit.splats.opacities.length} splats`,
+          cameras: reference.reconstruction.cameras.filter(camera =>
+            comparisonPhotos.some(photo => photo.imageId === camera.imageId)
+          ),
+          fit
+        }))
+      ];
+      trainingSize = [width, height];
+      metrics.textContent = `Held-out photo 2 · GPU SfM ${estimated.heldOutPSNR['2'].toFixed(2)} dB · ${fits.map(fit => `COLMAP (${fit.splats.opacities.length} splats) ${fit.heldOutPSNR['2'].toFixed(2)} dB`).join(' · ')}. Relative rotation error ${rotation.toFixed(2)}°, translation direction error ${directionError.toFixed(2)}°.`;
+      await show('2', 1 + winner);
+      status.textContent = `Bonsai comparison ready. Registered and trained on ${trainingIds.length} of 12 photos. ${estimated.splats.opacities.length} fitted splats at ${width} × ${height}, ${iterations} updates.`;
+    })
 );
 
 /** Resamples an uploaded image and converts its color channels to linear RGB. */
@@ -585,7 +644,7 @@ document.querySelector('form')!.addEventListener('submit', event => {
       scene.cameras.map(camera => camera.imageId),
       Number(budgetControl.value),
       Number(iterationControl.value),
-      reportIteration
+      beginTraining()
     );
     replaceSourcePhotos(
       new Map(selected.map((file, index) => [String(index + 1), URL.createObjectURL(file)]))
