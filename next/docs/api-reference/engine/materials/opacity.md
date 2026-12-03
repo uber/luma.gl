@@ -2,8 +2,6 @@
 
 Material alpha supports partially transparent surfaces and binary cutouts such as foliage, fences, and decals.
 
-**AlphaBlendModeTest** and **CompareAlphaCoverage** place opaque, masked, and blended surfaces side by side.
-
 Sample model
 
 <!-- -->
@@ -28,23 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Compare the edges of the cutout shapes with the blended transparent surfaces.
 
-| Field                | Type                                | Default        | Description                                                                 |
-| -------------------- | ----------------------------------- | -------------- | --------------------------------------------------------------------------- |
-| `baseColorFactor`    | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | Alpha multiplies texture and vertex alpha.                                  |
-| `alphaCutoffEnabled` | `boolean`                           | `false`        | Enables the cutoff uniform in compatible shader paths.                      |
-| `alphaCutoff`        | `number`                            | `0.5`          | Discard fragments below this alpha threshold when ALPHA\_CUTOFF is defined. |
-
-### Model render state[​](#model-render-state "Direct link to Model render state")
-
-`Model.parameters` controls blending and depth writes. `Model.defines.ALPHA_CUTOFF` compiles alpha rejection into the shader. Alpha blending is distinct from [light transmission](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md), which models light passing through a dielectric.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -122,10 +108,20 @@ const cutoutModel = new Model(device, {
 
 Render blended geometry after opaque geometry and sort it from back to front; blend parameters alone do not solve overlapping transparent surfaces.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF `alphaMode` selects `OPAQUE` (default), `MASK`, or `BLEND`. `MASK` uses `alphaCutoff`; `BLEND` uses base-color alpha. The importer configures shader defines and blend parameters, but its simple scenegraph draw path does not sort transparent meshes. Alpha coverage samples can also be used to inspect edge aliasing; this viewer does not automatically enable alpha-to-coverage.
+| Parameter            | Default        | Description                                                                 |
+| -------------------- | -------------- | --------------------------------------------------------------------------- |
+| `baseColorFactor`    | `[1, 1, 1, 1]` | Alpha multiplies texture and vertex alpha.                                  |
+| `alphaCutoffEnabled` | `false`        | Enables the cutoff uniform in compatible shader paths.                      |
+| `alphaCutoff`        | `0.5`          | Discard fragments below this alpha threshold when ALPHA\_CUTOFF is defined. |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+### Model render state[​](#model-render-state "Direct link to Model render state")
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+`Model.parameters` controls blending and depth writes. `Model.defines.ALPHA_CUTOFF` compiles alpha rejection into the shader. Alpha blending is distinct from [light transmission](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md), which models light passing through a dielectric.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF `alphaMode` selects `OPAQUE` (default), `MASK`, or `BLEND`. Masked materials use `alphaCutoff`; blended materials use base-color alpha.

@@ -222,7 +222,7 @@ Initializing device...
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Supercompressed Textures[​](#supercompressed-textures "Direct link to Supercompressed Textures")
 

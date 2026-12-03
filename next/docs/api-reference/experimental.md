@@ -36,7 +36,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Module catalog[​](#module-catalog "Direct link to Module catalog")
 

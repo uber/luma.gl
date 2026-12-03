@@ -4,7 +4,7 @@ Reconstruct previous-frame image coordinates from scene depth and camera transfo
 
 [ANARI Scene Lab](/next/standalone-examples/scene/playground.html)
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## At a Glance[​](#at-a-glance "Direct link to At a Glance")
 

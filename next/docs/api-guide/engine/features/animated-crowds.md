@@ -22,7 +22,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## API[​](#api "Direct link to API")
 

@@ -86,7 +86,7 @@ using compiledGraph = graph.compile();
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Operations and API index[​](#operations-and-api-index "Direct link to Operations and API index")
 

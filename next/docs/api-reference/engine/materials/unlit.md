@@ -20,29 +20,15 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
+
+The unlit surfaces retain their base color as you orbit the scene.
 
 ## Always-unlit shaders[​](#always-unlit-shaders "Direct link to Always-unlit shaders")
 
 For raster imagery and custom shaders that never need lighting, use [`unlitMaterial`](https://luma.gl/next/docs/api-reference/shaders/shader-modules/unlit-material.md) from `@luma.gl/shaders`. It preserves RGBA without lighting dependencies or material uniforms. Texture sampling remains application-owned. The existing PBR unlit path below retains its material schema and texture processing for imported assets.
 
-## Material properties[​](#material-properties "Direct link to Material properties")
-
-| Field                 | Type                                | Default        | Description                                                                |
-| --------------------- | ----------------------------------- | -------------- | -------------------------------------------------------------------------- |
-| `unlit`               | `boolean`                           | `false`        | Bypasses the lighting response while retaining the material surface color. |
-| `baseColorFactor`     | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled.         |
-| `baseColorMapEnabled` | `boolean`                           | `false`        | Enables base-color texture sampling.                                       |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                  | Model define             | Description                                |
-| ---------------------- | ------------------------ | ------------------------------------------ |
-| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | Texture resource for the `baseColor` slot. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
@@ -66,8 +52,22 @@ const material: PBRMaterial = createPBRMaterial(device, {
 // Pass material to a compatible Model through its material prop.
 ```
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_unlit` selects unlit shading on imported materials. It does not require a separate engine material family.
+| Parameter             | Default        | Description                                                                |
+| --------------------- | -------------- | -------------------------------------------------------------------------- |
+| `unlit`               | `false`        | Bypasses the lighting response while retaining the material surface color. |
+| `baseColorFactor`     | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled.         |
+| `baseColorMapEnabled` | `false`        | Enables base-color texture sampling.                                       |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
+
+| Field                  | Model define             | Description                                |
+| ---------------------- | ------------------------ | ------------------------------------------ |
+| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | Texture resource for the `baseColor` slot. |
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_unlit`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_unlit) selects unlit shading on imported materials.

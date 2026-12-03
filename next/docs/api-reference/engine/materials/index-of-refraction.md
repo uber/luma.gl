@@ -2,8 +2,6 @@
 
 Index of refraction controls the optical contrast at a dielectric boundary and influences reflection and transmitted light.
 
-Both spheres transmit light. The left sphere is thin. The right sphere has IOR 2.42 and a volume thickness of 1. Follow a checkerboard edge through each sphere to see the difference.
-
 ### Index of Refraction
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
@@ -22,19 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Follow a checkerboard edge through both spheres. The thin sphere is on the left. The right sphere has a refractive index of 2.42 and a thickness of 1.
 
-| Field | Type     | Default | Description                                     |
-| ----- | -------- | ------- | ----------------------------------------------- |
-| `ior` | `number` | `1.5`   | Index of refraction of the dielectric material. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -70,8 +60,16 @@ const model = new Model(device, {
 });
 ```
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_ior` maps the authored index into `ior`. It composes with specular reflection and transmission; declaring an IOR does not itself enable transmission.
+| Parameter | Default | Description                                     |
+| --------- | ------- | ----------------------------------------------- |
+| `ior`     | `1.5`   | Index of refraction of the dielectric material. |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_ior`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_ior) supplies the `ior` scalar. Use [`KHR_materials_transmission`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_transmission) for glass that transmits light.

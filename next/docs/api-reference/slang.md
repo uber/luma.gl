@@ -36,7 +36,7 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 [Open the sculpture example](https://luma.gl/next/examples/tutorials/slang-shaders), or explore the [WebGPU particle vortex](https://luma.gl/next/examples/tutorials/slang-particles), which shares one Slang source across compute, vertex and fragment stages.
 

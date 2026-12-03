@@ -22,7 +22,7 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Parallel Times[​](#parallel-times "Direct link to Parallel Times")
 

@@ -30,7 +30,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 [Open the full Gaussian splat showcase](https://luma.gl/next/examples/showcase/gaussian-splats).
 

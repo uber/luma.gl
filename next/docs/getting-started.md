@@ -198,7 +198,7 @@ npm run dev
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Follow the frame[​](#follow-the-frame "Direct link to Follow the frame")
 

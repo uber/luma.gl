@@ -20,7 +20,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Choosing an Effect[​](#choosing-an-effect "Direct link to Choosing an Effect")
 

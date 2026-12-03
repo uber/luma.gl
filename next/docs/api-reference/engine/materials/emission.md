@@ -2,8 +2,6 @@
 
 Emission makes a surface contribute its own visible radiance, including values above the display white level.
 
-**BoomBox** and **DamagedHelmet** use core emissive textures.
-
 Sample model
 
 <!-- -->
@@ -28,25 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Look for the emissive details on the boom box and helmet.
 
-| Field                | Type                                | Default     | Description                                                                   |
-| -------------------- | ----------------------------------- | ----------- | ----------------------------------------------------------------------------- |
-| `emissiveFactor`     | `Readonly<Vector3 \| NumberArray3>` | `[0, 0, 0]` | RGB color of the emitted radiance.                                            |
-| `emissiveStrength`   | `number`                            | `1`         | Multiplier for emissive radiance; values above 1 support bright HDR emission. |
-| `emissiveMapEnabled` | `boolean`                           | `false`     | Enables emissive texture sampling.                                            |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                 | Model define            | Description                               |
-| --------------------- | ----------------------- | ----------------------------------------- |
-| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | Texture resource for the `emissive` slot. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
@@ -74,8 +58,22 @@ See [emissive strength](https://luma.gl/next/docs/api-reference/engine/materials
 
 Emission alone does not create a scene light or illuminate nearby geometry. Bloom is a separate rendering effect.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF supplies emissive color and texture. `KHR_materials_emissive_strength` scales emission beyond the core range.
+| Parameter            | Default     | Description                                                                   |
+| -------------------- | ----------- | ----------------------------------------------------------------------------- |
+| `emissiveFactor`     | `[0, 0, 0]` | RGB color of the emitted radiance.                                            |
+| `emissiveStrength`   | `1`         | Multiplier for emissive radiance; values above 1 support bright HDR emission. |
+| `emissiveMapEnabled` | `false`     | Enables emissive texture sampling.                                            |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
+
+| Field                 | Model define            | Description                               |
+| --------------------- | ----------------------- | ----------------------------------------- |
+| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | Texture resource for the `emissive` slot. |
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF supplies emissive color and texture. [`KHR_materials_emissive_strength`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_emissive_strength) scales emission beyond the core range.

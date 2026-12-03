@@ -20,27 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Compare the exposed metal and painted surfaces of the helmet.
 
-| Field                         | Type                                | Default        | Description                                                        |
-| ----------------------------- | ----------------------------------- | -------------- | ------------------------------------------------------------------ |
-| `baseColorFactor`             | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled. |
-| `metallicRoughnessValues`     | `Readonly<Vector2 \| NumberArray2>` | `[1, 1]`       | Metallic factor followed by roughness, each in the range 0–1.      |
-| `baseColorMapEnabled`         | `boolean`                           | `false`        | Enables base-color texture sampling.                               |
-| `metallicRoughnessMapEnabled` | `boolean`                           | `false`        | Enables metallic-roughness texture sampling.                       |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                          | Model define                  | Description                                        |
-| ------------------------------ | ----------------------------- | -------------------------------------------------- |
-| `pbr_baseColorSampler`         | `HAS_BASECOLORMAP: true`      | Texture resource for the `baseColor` slot.         |
-| `pbr_metallicRoughnessSampler` | `HAS_METALROUGHNESSMAP: true` | Texture resource for the `metallicRoughness` slot. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
@@ -66,12 +50,24 @@ const material: PBRMaterial = createPBRMaterial(device, {
 
 See [base color](https://luma.gl/next/docs/api-reference/engine/materials/base-color.md), [ambient occlusion](https://luma.gl/next/docs/api-reference/engine/materials/occlusion.md), and [opacity and cutouts](https://luma.gl/next/docs/api-reference/engine/materials/opacity.md) for independent surface inputs.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF `pbrMetallicRoughness` supplies these values without an extension. The adapter maps `metallicFactor` and `roughnessFactor` into the canonical pair. The metallic-roughness texture uses blue for metallic and green for roughness. Legacy `KHR_materials_pbrSpecularGlossiness` data is preserved by the loader but is not converted into this shader path.
+| Parameter                     | Default        | Description                                                        |
+| ----------------------------- | -------------- | ------------------------------------------------------------------ |
+| `baseColorFactor`             | `[1, 1, 1, 1]` | RGBA base color multiplied by the base-color texture when enabled. |
+| `metallicRoughnessValues`     | `[1, 1]`       | Metallic factor followed by roughness, each in the range 0–1.      |
+| `baseColorMapEnabled`         | `false`        | Enables base-color texture sampling.                               |
+| `metallicRoughnessMapEnabled` | `false`        | Enables metallic-roughness texture sampling.                       |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-## Focused capability pages[​](#focused-capability-pages "Direct link to Focused capability pages")
+| Field                          | Model define                  | Description                                        |
+| ------------------------------ | ----------------------------- | -------------------------------------------------- |
+| `pbr_baseColorSampler`         | `HAS_BASECOLORMAP: true`      | Texture resource for the `baseColor` slot.         |
+| `pbr_metallicRoughnessSampler` | `HAS_METALROUGHNESSMAP: true` | Texture resource for the `metallicRoughness` slot. |
 
-[Metallic](https://luma.gl/next/docs/api-reference/engine/materials/metallic.md) and [Roughness](https://luma.gl/next/docs/api-reference/engine/materials/roughness.md) provide dedicated explanations and examples.
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF supplies `metallicFactor`, `roughnessFactor`, and the optional `metallicRoughnessTexture` in `pbrMetallicRoughness`. The texture stores [roughness](https://luma.gl/next/docs/api-reference/engine/materials/roughness.md) in green and [metallic](https://luma.gl/next/docs/api-reference/engine/materials/metallic.md) in blue.

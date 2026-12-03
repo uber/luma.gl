@@ -22,7 +22,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Author a pass[​](#author-a-pass "Direct link to Author a pass")
 

@@ -20,20 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Follow the texture pattern to see where its scale, offset, and rotation change.
 
-| Field                  | Type                                | Default           | Description                                                   |
-| ---------------------- | ----------------------------------- | ----------------- | ------------------------------------------------------------- |
-| `baseColorUVSet`       | `number`                            | `0`               | Selects UV set 0 or 1 for the base-color texture.             |
-| `baseColorUVTransform` | `Readonly<NumberArray9 \| Matrix3>` | `Identity matrix` | Column-major 3×3 transform of base-color texture coordinates. |
-
-Each supported texture slot has its own `UVSet` and `UVTransform` fields, including `normalUVSet`, `normalUVTransform`, `metallicRoughnessUVSet`, and `metallicRoughnessUVTransform`. Transforms and coordinate-set selection are independent per slot.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/engine/materials';
@@ -59,8 +50,17 @@ const material: PBRMaterial = createPBRMaterial(device, {
 
 The example matrix doubles texture tiling and offsets U by 0.25. Runtime transforms must not be combined with duplicate loader-side UV baking. Animated texture-set switches and `TEXCOORD_2+` slots are unsupported.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF texture `texCoord` selects a coordinate set. `KHR_texture_transform` supplies offset, rotation, scale, and an optional coordinate-set override. Supported material slots retain independent transforms. `KHR_animation_pointer` can animate supported transform components.
+| Parameter              | Default           | Description                                                   |
+| ---------------------- | ----------------- | ------------------------------------------------------------- |
+| `baseColorUVSet`       | `0`               | Selects UV set 0 or 1 for the base-color texture.             |
+| `baseColorUVTransform` | `Identity matrix` | Column-major 3×3 transform of base-color texture coordinates. |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+Each supported texture slot has its own `UVSet` and `UVTransform` fields, including `normalUVSet`, `normalUVTransform`, `metallicRoughnessUVSet`, and `metallicRoughnessUVTransform`. Transforms and coordinate-set selection are independent per slot.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF `texCoord` selects a UV set for each texture. [`KHR_texture_transform`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_texture_transform) adds offset, rotation, scale, and an optional UV set override.

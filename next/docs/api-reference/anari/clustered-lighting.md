@@ -30,7 +30,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Cluster contract[​](#cluster-contract "Direct link to Cluster contract")
 

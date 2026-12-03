@@ -22,7 +22,7 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 The authored animation changes morph weights. An active animation track can overwrite weights set manually in a subsequent frame.
 

@@ -2,8 +2,6 @@
 
 Double-sided materials render both faces of thin surfaces and orient their shading normals for the visible face.
 
-**TwoSidedPlane** shows a textured sheet from both sides; **AlphaBlendModeTest** includes double-sided transparent geometry.
-
 Sample model
 
 <!-- -->
@@ -28,18 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Model settings[​](#model-settings "Direct link to Model settings")
+Orbit the sheet to see the texture from both sides.
 
-| Setting                | Type                          | Default  | Description                                                                                            |
-| ---------------------- | ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| `defines.DOUBLE_SIDED` | `boolean`                     | `false`  | Enables back-face normal correction in the PBR shader.                                                 |
-| `parameters.cullMode`  | `'none' \| 'front' \| 'back'` | `'none'` | Device render-state default; the glTF importer explicitly chooses `'back'` for single-sided materials. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -79,10 +70,15 @@ const model = new Model(device, {
 
 Disabling culling keeps back faces visible. `DOUBLE_SIDED` also flips back-facing shading normals; use both settings together. This does not add thickness to the mesh.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF `material.doubleSided` defaults to `false`. The material parser maps `true` to `cullMode: 'none'` and `DOUBLE_SIDED: true`. It can be combined with opaque, masked, or blended materials without an extension.
+| Parameter              | Default  | Description                                                                                                                                   |
+| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defines.DOUBLE_SIDED` | `false`  | Enables back-face normal correction in the PBR shader.                                                                                        |
+| `parameters.cullMode`  | `'none'` | Device render-state default; the glTF importer explicitly chooses `'back'` for single-sided materials. Values: `'none' \| 'front' \| 'back'`. |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF `material.doubleSided` defaults to `false`. The importer maps `true` to `cullMode: 'none'` and `DOUBLE_SIDED: true`.

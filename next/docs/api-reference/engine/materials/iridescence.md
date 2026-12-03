@@ -20,29 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Orbit the surfaces to see the reflected colors change with the viewing angle.
 
-| Field                       | Type                                | Default      | Description                                           |
-| --------------------------- | ----------------------------------- | ------------ | ----------------------------------------------------- |
-| `iridescenceFactor`         | `number`                            | `0`          | Strength of the thin-film response, in the range 0–1. |
-| `iridescenceIor`            | `number`                            | `1.3`        | Index of refraction of the thin film.                 |
-| `iridescenceThicknessRange` | `Readonly<Vector2 \| NumberArray2>` | `[100, 400]` | Minimum and maximum film thickness in nanometers.     |
-| `iridescenceMapEnabled`     | `boolean`                           | `false`      | Enables iridescence-strength texture sampling.        |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                             | Model define                        | Description                                           |
-| --------------------------------- | ----------------------------------- | ----------------------------------------------------- |
-| `pbr_iridescenceSampler`          | `HAS_IRIDESCENCEMAP: true`          | Texture resource for the `iridescence` slot.          |
-| `pbr_iridescenceThicknessSampler` | `HAS_IRIDESCENCETHICKNESSMAP: true` | Texture resource for the `iridescenceThickness` slot. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -82,8 +64,26 @@ const model = new Model(device, {
 
 The stock shader uses a view-dependent thin-film approximation rather than a complete spectral simulation.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_iridescence` supplies film factors and optional intensity and thickness maps.
+| Parameter                   | Default      | Description                                           |
+| --------------------------- | ------------ | ----------------------------------------------------- |
+| `iridescenceFactor`         | `0`          | Strength of the thin-film response, in the range 0–1. |
+| `iridescenceIor`            | `1.3`        | Index of refraction of the thin film.                 |
+| `iridescenceThicknessRange` | `[100, 400]` | Minimum and maximum film thickness in nanometers.     |
+| `iridescenceMapEnabled`     | `false`      | Enables iridescence-strength texture sampling.        |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
+
+| Field                             | Model define                        | Description                                           |
+| --------------------------------- | ----------------------------------- | ----------------------------------------------------- |
+| `pbr_iridescenceSampler`          | `HAS_IRIDESCENCEMAP: true`          | Texture resource for the `iridescence` slot.          |
+| `pbr_iridescenceThicknessSampler` | `HAS_IRIDESCENCETHICKNESSMAP: true` | Texture resource for the `iridescenceThickness` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_iridescence`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_iridescence) supplies film factors and optional intensity and thickness maps.

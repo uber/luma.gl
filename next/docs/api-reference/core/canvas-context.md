@@ -137,7 +137,7 @@ Initializing device...
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ### Additional canvas contexts[​](#additional-canvas-contexts "Direct link to Additional canvas contexts")
 

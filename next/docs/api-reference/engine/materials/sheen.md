@@ -20,29 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Look along the edges of the spheres for the soft fabric highlight.
 
-| Field                      | Type                                | Default     | Description                                     |
-| -------------------------- | ----------------------------------- | ----------- | ----------------------------------------------- |
-| `sheenColorFactor`         | `Readonly<Vector3 \| NumberArray3>` | `[0, 0, 0]` | RGB contribution of the sheen layer.            |
-| `sheenRoughnessFactor`     | `number`                            | `0`         | Roughness of the sheen layer, in the range 0–1. |
-| `sheenColorMapEnabled`     | `boolean`                           | `false`     | Enables sheen-color texture sampling.           |
-| `sheenRoughnessMapEnabled` | `boolean`                           | `false`     | Enables sheen-roughness texture sampling.       |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                       | Model define                  | Description                                     |
-| --------------------------- | ----------------------------- | ----------------------------------------------- |
-| `pbr_sheenColorSampler`     | `HAS_SHEENCOLORMAP: true`     | Texture resource for the `sheenColor` slot.     |
-| `pbr_sheenRoughnessSampler` | `HAS_SHEENROUGHNESSMAP: true` | Texture resource for the `sheenRoughness` slot. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -78,8 +60,26 @@ const model = new Model(device, {
 });
 ```
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_sheen` maps color, roughness, and their optional textures into the shared sheen lobe.
+| Parameter                  | Default     | Description                                     |
+| -------------------------- | ----------- | ----------------------------------------------- |
+| `sheenColorFactor`         | `[0, 0, 0]` | RGB contribution of the sheen layer.            |
+| `sheenRoughnessFactor`     | `0`         | Roughness of the sheen layer, in the range 0–1. |
+| `sheenColorMapEnabled`     | `false`     | Enables sheen-color texture sampling.           |
+| `sheenRoughnessMapEnabled` | `false`     | Enables sheen-roughness texture sampling.       |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
+
+| Field                       | Model define                  | Description                                     |
+| --------------------------- | ----------------------------- | ----------------------------------------------- |
+| `pbr_sheenColorSampler`     | `HAS_SHEENCOLORMAP: true`     | Texture resource for the `sheenColor` slot.     |
+| `pbr_sheenRoughnessSampler` | `HAS_SHEENROUGHNESSMAP: true` | Texture resource for the `sheenRoughness` slot. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_sheen`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_sheen) maps color, roughness, and their optional textures into the shared sheen lobe.

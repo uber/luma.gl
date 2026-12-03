@@ -20,34 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Light passing through the leaves illuminates their shaded faces.
 
-| Field                                | Type                                | Default     | Description                                                                     |
-| ------------------------------------ | ----------------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| `diffuseTransmissionFactor`          | `number`                            | `0`         | Fraction of dielectric diffuse energy transmitted into the opposite hemisphere. |
-| `diffuseTransmissionColorFactor`     | `Readonly<Vector3 \| NumberArray3>` | `[1, 1, 1]` | RGB tint of transmitted diffuse light.                                          |
-| `diffuseTransmissionMapEnabled`      | `boolean`                           | `false`     | Enables diffuse-transmission factor texture sampling.                           |
-| `diffuseTransmissionColorMapEnabled` | `boolean`                           | `false`     | Enables diffuse-transmission color texture sampling.                            |
-| `thicknessFactor`                    | `number`                            | `0`         | Volume thickness scale in model-space units.                                    |
-| `multiscatterColorFactor`            | `Readonly<Vector3 \| NumberArray3>` | `[0, 0, 0]` | Experimental volume-scattering albedo.                                          |
-| `multiscatterColorMapEnabled`        | `boolean`                           | `false`     | Enables scattering-albedo texture sampling.                                     |
-| `scatterAnisotropy`                  | `number`                            | `0`         | Henyey–Greenstein scattering anisotropy, ranging from -1 to 1.                  |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                                 | Model define                            | Description                                               |
-| ------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
-| `pbr_diffuseTransmissionSampler`      | `HAS_DIFFUSETRANSMISSIONMAP: true`      | Texture resource for the `diffuseTransmission` slot.      |
-| `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | Texture resource for the `diffuseTransmissionColor` slot. |
-| `pbr_multiscatterColorSampler`        | `HAS_MULTISCATTERCOLORMAP: true`        | Texture resource for the `multiscatterColor` slot.        |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -91,12 +68,31 @@ const model = new Model(device, {
 
 Scattering is a local, thickness-aware single-scattering approximation. Screen-space diffusion and random-walk multiple scattering are not implemented.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_diffuse_transmission` is a release candidate rather than a ratified extension. The unratified `KHR_materials_volume_scatter` draft requires `KHR_materials_volume`. The plant sample demonstrates diffuse transmission; ScatteringSkull is a separate sample for the scattering draft.
+| Parameter                            | Default     | Description                                                                     |
+| ------------------------------------ | ----------- | ------------------------------------------------------------------------------- |
+| `diffuseTransmissionFactor`          | `0`         | Fraction of dielectric diffuse energy transmitted into the opposite hemisphere. |
+| `diffuseTransmissionColorFactor`     | `[1, 1, 1]` | RGB tint of transmitted diffuse light.                                          |
+| `diffuseTransmissionMapEnabled`      | `false`     | Enables diffuse-transmission factor texture sampling.                           |
+| `diffuseTransmissionColorMapEnabled` | `false`     | Enables diffuse-transmission color texture sampling.                            |
+| `thicknessFactor`                    | `0`         | Volume thickness scale in model-space units.                                    |
+| `multiscatterColorFactor`            | `[0, 0, 0]` | Experimental volume-scattering albedo.                                          |
+| `multiscatterColorMapEnabled`        | `false`     | Enables scattering-albedo texture sampling.                                     |
+| `scatterAnisotropy`                  | `0`         | Henyey–Greenstein scattering anisotropy, ranging from -1 to 1.                  |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-## Focused capability pages[​](#focused-capability-pages "Direct link to Focused capability pages")
+| Field                                 | Model define                            | Description                                               |
+| ------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
+| `pbr_diffuseTransmissionSampler`      | `HAS_DIFFUSETRANSMISSIONMAP: true`      | Texture resource for the `diffuseTransmission` slot.      |
+| `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | Texture resource for the `diffuseTransmissionColor` slot. |
+| `pbr_multiscatterColorSampler`        | `HAS_MULTISCATTERCOLORMAP: true`        | Texture resource for the `multiscatterColor` slot.        |
 
-[Volume scattering](https://luma.gl/next/docs/api-reference/engine/materials/volume-scattering.md) and [Thin-wall scattering](https://luma.gl/next/docs/api-reference/engine/materials/thin-wall-scattering.md) provide dedicated explanations and examples.
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_diffuse_transmission`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_diffuse_transmission) supplies the diffuse transmission factor, color, and their textures.

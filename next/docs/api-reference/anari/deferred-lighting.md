@@ -24,7 +24,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Material attachment contract[​](#material-attachment-contract "Direct link to Material attachment contract")
 

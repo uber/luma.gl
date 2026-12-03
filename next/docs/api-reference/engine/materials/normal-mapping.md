@@ -2,8 +2,6 @@
 
 A normal map changes the direction used for lighting to reveal fine surface detail while preserving the mesh silhouette.
 
-**CompareNormal** contrasts a plain surface with normal mapping; the tangent tests exercise authored tangents and mirrored UVs.
-
 Sample model
 
 <!-- -->
@@ -28,24 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Compare the highlights on the smooth sphere and the normal-mapped sphere.
 
-| Field              | Type      | Default | Description                                         |
-| ------------------ | --------- | ------- | --------------------------------------------------- |
-| `normalScale`      | `number`  | `1`     | Scales the tangent-space X and Y normal components. |
-| `normalMapEnabled` | `boolean` | `false` | Enables normal-map sampling.                        |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Binding             | Model define          | Description                                     |
-| ------------------- | --------------------- | ----------------------------------------------- |
-| `pbr_normalSampler` | `HAS_NORMALMAP: true` | Linear tangent-space XYZ normal encoded in RGB. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -93,12 +78,23 @@ const model = new Model(device, {
 });
 ```
 
-This constant normal illustrates texture binding. Replace it with a linear tangent-space normal map for a detailed surface. The model needs UVs and a compatible tangent basis; the glTF importer can use authored tangents. See [normal and bump mapping](https://luma.gl/next/docs/api-reference/engine/materials/surface-detail.md) for height-derived perturbations.
+This constant normal illustrates texture binding. Replace it with a linear tangent-space normal map for a detailed surface. The model needs UVs and a compatible tangent basis; the glTF importer can use authored tangents. See [bump mapping](https://luma.gl/next/docs/api-reference/engine/materials/bump-mapping.md) for height-derived perturbations.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF `normalTexture` supplies linear tangent-space normal data. Its `scale` maps to `normalScale`. A neutral texel is approximately `[128, 128, 255]`. `KHR_texture_transform` and texture coordinate selection are preserved per slot. No normal-mapping material extension is required.
+| Parameter          | Default | Description                                         |
+| ------------------ | ------- | --------------------------------------------------- |
+| `normalScale`      | `1`     | Scales the tangent-space X and Y normal components. |
+| `normalMapEnabled` | `false` | Enables normal-map sampling.                        |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+| Binding             | Model define          | Description                                     |
+| ------------------- | --------------------- | ----------------------------------------------- |
+| `pbr_normalSampler` | `HAS_NORMALMAP: true` | Linear tangent-space XYZ normal encoded in RGB. |
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF `normalTexture` supplies tangent-space normals. Its `scale` maps to `normalScale`.

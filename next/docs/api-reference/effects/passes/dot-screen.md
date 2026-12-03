@@ -20,7 +20,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## At a Glance[​](#at-a-glance "Direct link to At a Glance")
 

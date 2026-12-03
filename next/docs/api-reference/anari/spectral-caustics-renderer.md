@@ -24,7 +24,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Usage[​](#usage "Direct link to Usage")
 

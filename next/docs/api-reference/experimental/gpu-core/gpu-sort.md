@@ -53,7 +53,7 @@ The live example switches between one packed Arrow column and preserved Arrow ch
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ```
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';

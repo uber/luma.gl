@@ -212,7 +212,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## ExternalImage[​](#externalimage "Direct link to ExternalImage")
 

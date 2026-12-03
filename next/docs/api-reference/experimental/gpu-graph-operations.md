@@ -36,7 +36,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 The graph inspector opens automatically and lets you compare five real GPU-backed color modes:
 

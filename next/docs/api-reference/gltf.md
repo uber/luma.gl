@@ -28,7 +28,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 The glTF runtime is an optional engine subpath; it is not loaded by the engine root. Use `@luma.gl/engine/gltf-physics` for its physics integration.
 

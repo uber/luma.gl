@@ -150,7 +150,7 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 * The two colors are first multiplied with chosen factors (controlled by "blend function" parameters).
 * The two colors are then either added, subtracted, or the min or max color is used per the "blend operation" parameter.

@@ -2,8 +2,6 @@
 
 Volume thickness and absorption tint transmitted light according to the distance it travels through a material.
 
-**CompareVolume** contrasts thin transmission with volume; **DragonAttenuation** supplies colored absorbing volumes.
-
 Sample model
 
 <!-- -->
@@ -28,30 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-Compare the background through the thin and thick materials. The thick material displaces the background and absorbs light along the transmitted ray.
+Compare the background through the thin and thick materials. A longer path through the volume absorbs more light.
 
-## Material properties[​](#material-properties "Direct link to Material properties")
-
-| Field                 | Type                                | Default     | Description                                                                              |
-| --------------------- | ----------------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
-| `transmissionFactor`  | `number`                            | `0`         | Fraction of light transmitted through the surface.                                       |
-| `thicknessFactor`     | `number`                            | `0`         | Volume thickness in model-space units; 0 describes a thin surface.                       |
-| `attenuationColor`    | `Readonly<Vector3 \| NumberArray3>` | `[1, 1, 1]` | Color transmitted after the attenuation distance.                                        |
-| `attenuationDistance` | `number`                            | `1e9`       | Distance associated with attenuationColor; the large default approximates no absorption. |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Binding                | Model define             | Description                                          |
-| ---------------------- | ------------------------ | ---------------------------------------------------- |
-| `pbr_thicknessSampler` | `HAS_THICKNESSMAP: true` | Linear green-channel multiplier for thicknessFactor. |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -95,10 +74,25 @@ const model = new Model(device, {
 
 See [transmission](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md) for the scene-color capture used by this viewer.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_volume` supplies thickness, attenuation color, attenuation distance, and an optional thickness texture (green channel). It complements `KHR_materials_transmission`. The adapter converts glTF’s infinite attenuation-distance default into the shader’s large finite default.
+| Parameter             | Default     | Description                                                                              |
+| --------------------- | ----------- | ---------------------------------------------------------------------------------------- |
+| `transmissionFactor`  | `0`         | Fraction of light transmitted through the surface.                                       |
+| `thicknessFactor`     | `0`         | Volume thickness in model-space units; 0 describes a thin surface.                       |
+| `attenuationColor`    | `[1, 1, 1]` | Color transmitted after the attenuation distance.                                        |
+| `attenuationDistance` | `1e9`       | Distance associated with attenuationColor; the large default approximates no absorption. |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+| Binding                | Model define             | Description                                          |
+| ---------------------- | ------------------------ | ---------------------------------------------------- |
+| `pbr_thicknessSampler` | `HAS_THICKNESSMAP: true` | Linear green-channel multiplier for thicknessFactor. |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_volume`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_volume) supplies thickness, a thickness texture (green channel), attenuation color, and attenuation distance. The importer represents infinite attenuation distance as `1e9`.

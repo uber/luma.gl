@@ -2,8 +2,6 @@
 
 Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
 
-**CompareDispersion** compares authored dispersion settings; **DispersionTest** and **DragonDispersion** provide additional refractive assets.
-
 Sample model
 
 <!-- -->
@@ -28,23 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-Look through the glass at a high-contrast edge. Dispersion samples the opaque background at different positions for red, green, and blue.
+Look through the glass at a high-contrast edge to see the colors separate.
 
-## Material properties[​](#material-properties "Direct link to Material properties")
-
-| Field                | Type     | Default | Description                                                                  |
-| -------------------- | -------- | ------- | ---------------------------------------------------------------------------- |
-| `dispersion`         | `number` | `0`     | Chromatic spread, expressed as 20 divided by the Abbe number; 0 disables it. |
-| `transmissionFactor` | `number` | `0`     | Transmitted light fraction; dispersion requires transmission.                |
-| `ior`                | `number` | `1.5`   | Base dielectric index of refraction.                                         |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -88,10 +74,18 @@ const model = new Model(device, {
 
 The inline viewer supplies the opaque scene-color texture used by the shader. See [transmission](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md) and [volume absorption](https://luma.gl/next/docs/api-reference/engine/materials/volume.md).
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_dispersion.dispersion` maps to the shared dispersion scalar. The extension is used with `KHR_materials_transmission`, and commonly `KHR_materials_volume` and `KHR_materials_ior`. This property has no texture slot.
+| Parameter            | Default | Description                                                                  |
+| -------------------- | ------- | ---------------------------------------------------------------------------- |
+| `dispersion`         | `0`     | Chromatic spread, expressed as 20 divided by the Abbe number; 0 disables it. |
+| `transmissionFactor` | `0`     | Transmitted light fraction; dispersion requires transmission.                |
+| `ior`                | `1.5`   | Base dielectric index of refraction.                                         |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_dispersion`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_dispersion) supplies the `dispersion` scalar for transmissive materials.

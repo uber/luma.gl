@@ -22,7 +22,7 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 The authored SimpleSkin animation moves the skeleton while the mesh follows its joint weights. This demonstrates deformation, rather than a physical constraint or rigid-body simulation.
 

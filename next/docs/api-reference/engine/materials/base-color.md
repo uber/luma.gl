@@ -2,8 +2,6 @@
 
 Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
 
-**CompareBaseColor** contrasts authored colors, **BoxTextured** supplies a color texture, and **BoxVertexColors** supplies vertex colors.
-
 Sample model
 
 <!-- -->
@@ -28,24 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Compare the base color supplied by a factor, a texture, and vertex colors.
 
-| Field                 | Type                                | Default        | Description                                         |
-| --------------------- | ----------------------------------- | -------------- | --------------------------------------------------- |
-| `baseColorFactor`     | `Readonly<Vector4 \| NumberArray4>` | `[1, 1, 1, 1]` | Linear RGBA multiplier, including opacity in alpha. |
-| `baseColorMapEnabled` | `boolean`                           | `false`        | Enables the base-color texture slot.                |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Binding                | Model define             | Description                      |
-| ---------------------- | ------------------------ | -------------------------------- |
-| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | sRGB RGB color and linear alpha. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -79,10 +64,21 @@ const model = new Model(device, {
 });
 ```
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF `pbrMetallicRoughness.baseColorFactor` and `baseColorTexture` map directly to these inputs. Base-color texture RGB is decoded from sRGB; alpha is linear. `COLOR_0` multiplies the factor and texture. No material extension is required. See [opacity and cutouts](https://luma.gl/next/docs/api-reference/engine/materials/opacity.md) for alpha handling.
+| Parameter             | Default        | Description                                         |
+| --------------------- | -------------- | --------------------------------------------------- |
+| `baseColorFactor`     | `[1, 1, 1, 1]` | Linear RGBA multiplier, including opacity in alpha. |
+| `baseColorMapEnabled` | `false`        | Enables the base-color texture slot.                |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+| Binding                | Model define             | Description                      |
+| ---------------------- | ------------------------ | -------------------------------- |
+| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | sRGB RGB color and linear alpha. |
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF supplies `pbrMetallicRoughness.baseColorFactor` and `baseColorTexture`. Vertex colors from `COLOR_0` multiply both.

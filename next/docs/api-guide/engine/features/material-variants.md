@@ -2,8 +2,6 @@
 
 Material variants switch authored surface appearances while preserving the scene hierarchy and model identities.
 
-Use **Material variant** to switch appearances without reloading the model.
-
 ### Material variants
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
@@ -22,15 +20,17 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
+
+Use the material variant selector to change the shoe’s appearance.
 
 ## API[​](#api "Direct link to API")
 
-`MaterialVariants` from `@luma.gl/engine` accepts named variants and explicit per-model material/parameter mappings. See [scene controllers](https://luma.gl/next/docs/api-guide/engine/scene-controllers.md) for the source-independent construction API.
+`MaterialVariants` from `@luma.gl/engine/scenegraph` accepts named variants and explicit per-model material/parameter mappings. See [scene controllers](https://luma.gl/next/docs/api-guide/engine/scene-controllers.md) for the source-independent construction API.
 
 For imported assets, `createScenegraphsFromGLTF()` exposes a `variants` controller. Read `names` to discover choices, call `selectVariant(name)` to apply one, and `resetVariant()` to restore authored defaults. The controller updates materials and pipeline state on existing models.
 
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {MaterialVariants} from '@luma.gl/engine/scenegraph';
@@ -70,7 +70,7 @@ variants.resetVariant();
 
 Alternate materials must remain compatible with the original shader feature layout. Selecting a variant does not rebuild the model shader to add previously absent texture or alpha-cutoff defines.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+### Imported variants[​](#imported-variants "Direct link to Imported variants")
 
 The importer supplies the same engine controller with source variant names and resolved primitive mappings:
 
@@ -94,8 +94,6 @@ if (variantName) {
 scenegraphs.variants.resetVariant();
 ```
 
-`KHR_materials_variants` defines named primitive-to-material mappings. Unmapped primitives return to their default materials when switching. See [native glTF extensions](https://luma.gl/next/docs/api-reference/gltf/gltf-native-extensions.md).
+## Remarks[​](#remarks "Direct link to Remarks")
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md), [glTF animation](https://luma.gl/next/docs/api-reference/gltf/gltf-animation.md), and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for adapter details and current support limits.
-
-[All engine features](https://luma.gl/next/docs/api-guide/engine/features.md)
+* [`KHR_materials_variants`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_variants) maps primitives to named materials. Unmapped primitives return to their default material when switching variants.

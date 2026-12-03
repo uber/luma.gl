@@ -2,8 +2,6 @@
 
 Emissive strength scales a surface’s emitted radiance beyond the core emissive color range for HDR highlights and bright displays.
 
-**CompareEmissiveStrength** compares emission levels; **EmissiveStrengthTest** increases the multiplier across a row of cubes.
-
 Sample model
 
 <!-- -->
@@ -28,25 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Compare the brightness of the emissive surfaces across the row.
 
-| Field                | Type                                | Default     | Description                                                |
-| -------------------- | ----------------------------------- | ----------- | ---------------------------------------------------------- |
-| `emissiveFactor`     | `Readonly<Vector3 \| NumberArray3>` | `[0, 0, 0]` | Linear RGB emissive color.                                 |
-| `emissiveStrength`   | `number`                            | `1`         | Nonnegative multiplier; values above 1 allow HDR emission. |
-| `emissiveMapEnabled` | `boolean`                           | `false`     | Enables emissive texture sampling.                         |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Binding               | Model define            | Description                                           |
-| --------------------- | ----------------------- | ----------------------------------------------------- |
-| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | sRGB emissive RGB, multiplied by factor and strength. |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -82,10 +66,22 @@ const model = new Model(device, {
 
 Emission is visible without a scene light, but does not illuminate nearby objects in this raster viewer. Bloom is a separate effect; tone mapping and display headroom affect the apparent difference between high strengths. See [emissive surfaces](https://luma.gl/next/docs/api-reference/engine/materials/emission.md) for core emissive textures.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_emissive_strength.emissiveStrength` multiplies core `emissiveFactor` and `emissiveTexture`. When the extension or its scalar is absent, the multiplier is 1. A value of 0 disables the emissive contribution; values above 1 preserve HDR emission until output color management. The emissive texture is interpreted in sRGB and multiplied in linear space. The glTF specification excludes this extension on materials using `KHR_materials_unlit`. The importer passes the scalar to the shared `PBRMaterial` shader; it does not require `USE_MATERIAL_EXTENSIONS`. A `KHR_animation_pointer` targeting the scalar updates the material and its instances.
+| Parameter            | Default     | Description                                                |
+| -------------------- | ----------- | ---------------------------------------------------------- |
+| `emissiveFactor`     | `[0, 0, 0]` | Linear RGB emissive color.                                 |
+| `emissiveStrength`   | `1`         | Nonnegative multiplier; values above 1 allow HDR emission. |
+| `emissiveMapEnabled` | `false`     | Enables emissive texture sampling.                         |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+| Binding               | Model define            | Description                                           |
+| --------------------- | ----------------------- | ----------------------------------------------------- |
+| `pbr_emissiveSampler` | `HAS_EMISSIVEMAP: true` | sRGB emissive RGB, multiplied by factor and strength. |
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_emissive_strength`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_emissive_strength) scales the core emissive factor and texture. The multiplier defaults to `1` and can be animated through [`KHR_animation_pointer`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_animation_pointer).

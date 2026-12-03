@@ -94,7 +94,7 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 #### Texture Wrapping[​](#texture-wrapping "Direct link to Texture Wrapping")
 

@@ -45,7 +45,7 @@ This example composes reduction, histogram, and grid-binning nodes in one reusab
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ```
 const graph = new GPUCommandGraph<{time: number}>(device, {id: 'simulation'});

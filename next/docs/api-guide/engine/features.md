@@ -1,6 +1,6 @@
 # Engine features
 
-Choose a material aspect or rendering capability, learn its public API, and explore it in a live glTF sample. These features belong to the engine and shared shader modules; glTF is one way to author and exchange them. Each page describes glTF core or extension support separately.
+Choose a material aspect or rendering capability, learn its public API, and explore it in a live glTF sample. These features belong to the engine and shared shader modules; glTF is one way to author and exchange them. The remarks on each material page describe its glTF support.
 
 ## Surface appearance[​](#surface-appearance "Direct link to Surface appearance")
 

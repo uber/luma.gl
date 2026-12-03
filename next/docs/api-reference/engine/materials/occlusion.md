@@ -2,8 +2,6 @@
 
 An occlusion texture darkens creases and cavities using precomputed visibility, adding local surface shading without additional geometry.
 
-**CompareAmbientOcclusion** compares baked occlusion with the unoccluded surface; **DamagedHelmet** uses an occlusion map on a detailed prop.
-
 Sample model
 
 <!-- -->
@@ -28,24 +26,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Compare the shading in the creases with and without baked occlusion.
 
-| Field                 | Type      | Default | Description                                                     |
-| --------------------- | --------- | ------- | --------------------------------------------------------------- |
-| `occlusionStrength`   | `number`  | `1`     | Blend between unoccluded shading (0) and sampled occlusion (1). |
-| `occlusionMapEnabled` | `boolean` | `false` | Enables occlusion-map sampling.                                 |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Binding                | Model define             | Description                                        |
-| ---------------------- | ------------------------ | -------------------------------------------------- |
-| `pbr_occlusionSampler` | `HAS_OCCLUSIONMAP: true` | Linear red-channel occlusion (1 means unoccluded). |
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -95,10 +80,21 @@ const model = new Model(device, {
 
 The one-pixel map above shows the binding and strength adjustment. Supply a spatially varying baked map for cavities on a real model. This is separate from screen-space ambient occlusion and dynamic shadows. The current shared PBR shader applies this factor to its accumulated surface color.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-Core glTF `occlusionTexture` uses the red channel of a linear texture. `strength` maps to `occlusionStrength`. A packed occlusion/roughness/metallic image can be shared across slots: occlusion reads red, roughness green, and metallic blue. The slot preserves its own texture coordinates and `KHR_texture_transform` when present.
+| Parameter             | Default | Description                                                     |
+| --------------------- | ------- | --------------------------------------------------------------- |
+| `occlusionStrength`   | `1`     | Blend between unoccluded shading (0) and sampled occlusion (1). |
+| `occlusionMapEnabled` | `false` | Enables occlusion-map sampling.                                 |
 
-See [glTF materials and textures](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md) and the [extension support matrix](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md) for import details.
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+| Binding                | Model define             | Description                                        |
+| ---------------------- | ------------------------ | -------------------------------------------------- |
+| `pbr_occlusionSampler` | `HAS_OCCLUSIONMAP: true` | Linear red-channel occlusion (1 means unoccluded). |
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* Core glTF `occlusionTexture` stores visibility in the red channel. Its `strength` maps to `occlusionStrength`.

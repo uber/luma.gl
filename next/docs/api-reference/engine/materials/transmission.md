@@ -20,32 +20,11 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Material properties[​](#material-properties "Direct link to Material properties")
+Look through the surfaces to compare how much of the background is visible.
 
-| Field                    | Type                                | Default     | Description                                                                |
-| ------------------------ | ----------------------------------- | ----------- | -------------------------------------------------------------------------- |
-| `transmissionFactor`     | `number`                            | `0`         | Fraction of light transmitted through the surface, in the range 0–1.       |
-| `transmissionMapEnabled` | `boolean`                           | `false`     | Enables transmission texture sampling.                                     |
-| `ior`                    | `number`                            | `1.5`       | Index of refraction of the dielectric material.                            |
-| `thicknessFactor`        | `number`                            | `0`         | Volume thickness scale in model-space units.                               |
-| `attenuationColor`       | `Readonly<Vector3 \| NumberArray3>` | `[1, 1, 1]` | RGB transmittance color at the attenuation distance.                       |
-| `attenuationDistance`    | `number`                            | `1e9`       | Distance through the volume associated with the attenuation color.         |
-| `dispersion`             | `number`                            | `0`         | Chromatic transmission spread, expressed as 20 divided by the Abbe number. |
-
-### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
-
-| Field                     | Model define                | Description                                   |
-| ------------------------- | --------------------------- | --------------------------------------------- |
-| `pbr_transmissionSampler` | `HAS_TRANSMISSIONMAP: true` | Texture resource for the `transmission` slot. |
-| `pbr_thicknessSampler`    | `HAS_THICKNESSMAP: true`    | Texture resource for the `thickness` slot.    |
-
-Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
-
-See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
-
-## Usage[​](#usage "Direct link to Usage")
+## Configuration[​](#configuration "Direct link to Configuration")
 
 ```
 import {Model} from '@luma.gl/engine/api';
@@ -95,8 +74,29 @@ The inline viewer captures opaque scene color before drawing transmissive surfac
 
 See the focused guides for [volume absorption](https://luma.gl/next/docs/api-reference/engine/materials/volume.md) and [dispersion](https://luma.gl/next/docs/api-reference/engine/materials/dispersion.md) for separate reference tables and curated sample subsets.
 
-## glTF support[​](#gltf-support "Direct link to glTF support")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`KHR_materials_transmission`, `KHR_materials_volume`, and `KHR_materials_dispersion` map to these shared material inputs. Volume thickness and attenuation tint transmitted light; dispersion separates transmitted RGB wavelengths in the shared experimental renderer and ANARI.
+| Parameter                | Default     | Description                                                                |
+| ------------------------ | ----------- | -------------------------------------------------------------------------- |
+| `transmissionFactor`     | `0`         | Fraction of light transmitted through the surface, in the range 0–1.       |
+| `transmissionMapEnabled` | `false`     | Enables transmission texture sampling.                                     |
+| `ior`                    | `1.5`       | Index of refraction of the dielectric material.                            |
+| `thicknessFactor`        | `0`         | Volume thickness scale in model-space units.                               |
+| `attenuationColor`       | `[1, 1, 1]` | RGB transmittance color at the attenuation distance.                       |
+| `attenuationDistance`    | `1e9`       | Distance through the volume associated with the attenuation color.         |
+| `dispersion`             | `0`         | Chromatic transmission spread, expressed as 20 divided by the Abbe number. |
 
-[All material properties](https://luma.gl/next/docs/api-reference/engine/materials.md)
+### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
+
+| Field                     | Model define                | Description                                   |
+| ------------------------- | --------------------------- | --------------------------------------------- |
+| `pbr_transmissionSampler` | `HAS_TRANSMISSIONMAP: true` | Texture resource for the `transmission` slot. |
+| `pbr_thicknessSampler`    | `HAS_THICKNESSMAP: true`    | Texture resource for the `thickness` slot.    |
+
+Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
+
+See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.md#using-pbr-materials) for material setup.
+
+## Remarks[​](#remarks "Direct link to Remarks")
+
+* [`KHR_materials_transmission`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_transmission) supplies the transmission factor and texture. [`KHR_materials_volume`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_volume) adds thickness and absorption, and [`KHR_materials_dispersion`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_dispersion) adds wavelength-dependent refraction.

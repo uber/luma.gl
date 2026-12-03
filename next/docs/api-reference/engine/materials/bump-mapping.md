@@ -1,10 +1,8 @@
-# Bump Mapping
+# Bump mapping
 
-Bump mapping derives small normal perturbations from a height texture without moving mesh vertices.
+A bump map stores surface heights. Shaders use differences between neighboring heights to change how light falls on surfaces. Bump maps are typically used to increase 3D detail in a scene without adding excessively detailed geometry.
 
-## Example[​](#example "Direct link to Example")
-
-### Bump Mapping
+### Bump mapping
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
@@ -22,37 +20,60 @@ Mobile
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
-## Configure the material[​](#configure-the-material "Direct link to Configure the material")
+Both spheres have the same shape and material color. The sphere on the right adds a bump map.
 
-The following fields update an existing PBR material; see [Materials guide](https://luma.gl/next/docs/api-guide/engine/materials.md).
+## Configuration[​](#configuration "Direct link to Configuration")
+
+Bind a bump map when creating the material. This example takes single-channel height data in a `Uint8Array` and geometry with normals and UV coordinates.
 
 ```
-material.setProps({
+import {createPBRModel} from '@luma.gl/engine/lighting';
 
-  pbrMaterial: {
+import {createPBRMaterial} from '@luma.gl/engine/materials';
 
-    bumpMapEnabled: true,
 
-    bumpFactor: 0.8
 
-  }
+const bumpTexture = device.createTexture({
+
+  width,
+
+  height,
+
+  format: 'r8unorm',
+
+  data: heightPixels
 
 });
+
+
+
+const material = createPBRMaterial(device, {
+
+  bindings: {pbr_bumpSampler: bumpTexture},
+
+  uniforms: {bumpFactor: 0.8}
+
+});
+
+
+
+const model = createPBRModel(device, {geometry, material});
 ```
 
-## Parameters and textures[​](#parameters-and-textures "Direct link to Parameters and textures")
+## Parameters[​](#parameters "Direct link to Parameters")
 
-`pbr_bumpSampler` uses a linear red-channel height map, scaled by `bumpFactor`. It composes with normal mapping and has its own UV selection and transform. It changes shading rather than silhouette, geometry, or parallax. The corresponding glTF mapping is experimental; treat it as an evolving interoperability path.
+| Parameter         | Default         | Description                                            |
+| ----------------- | --------------- | ------------------------------------------------------ |
+| `bumpMapEnabled`  | `false`         | Set automatically when a bump map is bound.            |
+| `pbr_bumpSampler` | Required        | Bump map with linear height values in the red channel. |
+| `bumpFactor`      | `1`             | Bump strength. Zero disables the effect.               |
+| `bumpUVSet`       | `0`             | UV set index (`0` or `1`).                             |
+| `bumpUVTransform` | Identity matrix | 3×3 transform for bump-map UVs.                        |
+| `HAS_BUMPMAP`     | `false`         | Compiles height sampling into the shader.              |
 
-## Model integration[​](#model-integration "Direct link to Model integration")
+## Remarks[​](#remarks "Direct link to Remarks")
 
-Bind `pbr_bumpSampler` and enable `HAS_BUMPMAP: true` in the compatible model's `defines`. Uniform updates do not add shader features or texture resources. The glTF converter supplies the matching defines and bindings when importing these material inputs.
-
-## Related capabilities[​](#related-capabilities "Direct link to Related capabilities")
-
-* [Normal Mapping](https://luma.gl/next/docs/api-reference/engine/materials/normal-mapping.md)
-* [Textures and UV Coordinates](https://luma.gl/next/docs/api-reference/engine/materials/texture-coordinates.md)
-
-See [Textures and UV coordinates](https://luma.gl/next/docs/api-reference/engine/materials/texture-coordinates.md) for binding names, map enablement, and color handling.
+* When a material also has a [normal map](https://luma.gl/next/docs/api-reference/engine/materials/normal-mapping.md), the bump map perturbs the mapped normal.
+* glTF bump maps are supported, see [`EXT_materials_bump`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#EXT_materials_bump).

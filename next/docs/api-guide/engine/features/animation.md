@@ -24,7 +24,7 @@ Mobile quality
 
 s
 
-Scroll page · Ctrl/⌘ + scroll to interact
+Scroll to move the page
 
 ## Engine playback API[​](#engine-playback-api "Direct link to Engine playback API")
 
