@@ -80,7 +80,7 @@ using compiledGraph = graph.compile();
 
 [Open full page](https://luma.gl/next/examples/experimental/gpu-data-analysis)[View source](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-data-analysis)[Inspect graph](https://luma.gl/next/examples/experimental/gpu-data-analysis?panel=graph)
 
-0
+0.0
 
 <!-- -->
 

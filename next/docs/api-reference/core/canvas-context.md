@@ -131,7 +131,7 @@ A single device can present into multiple canvases. On WebGPU each canvas is bac
 
 Initializing device...
 
-0
+0.0
 
 <!-- -->
 

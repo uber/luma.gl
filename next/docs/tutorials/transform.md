@@ -6,7 +6,7 @@ This tutorial uses `BufferTransform` to update per-instance data on the GPU and 
 
 <!-- -->
 
-0
+0.0
 
 <!-- -->
 

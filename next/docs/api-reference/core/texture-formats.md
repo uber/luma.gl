@@ -216,7 +216,7 @@ Hover a preview for upload, format, and memory details.
 
 Initializing device...
 
-0
+0.0
 
 <!-- -->
 

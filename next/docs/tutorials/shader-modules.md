@@ -6,7 +6,7 @@ This tutorial shows how to build reusable shader functionality with luma.gl's sh
 
 <!-- -->
 
-0
+0.0
 
 <!-- -->
 

@@ -39,7 +39,7 @@ For changing batch topology, [GPUIncrementalExecution](https://luma.gl/next/docs
 
 This example composes reduction, histogram, and grid-binning nodes in one reusable graph:
 
-0
+0.0
 
 <!-- -->
 

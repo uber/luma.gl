@@ -6,7 +6,7 @@ Injection targets identify where plugins can add shader code. This example decla
 
 <!-- -->
 
-0
+0.0
 
 <!-- -->
 

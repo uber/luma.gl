@@ -99,6 +99,34 @@ renderer.renderToScreen({sourceTexture: sceneColorTexture});
 
 Each subpass is another draw and may allocate intermediate textures. Call `renderer.destroy()` with its owner.
 
+## Draw a loading indicator in a view[​](#draw-a-loading-indicator-in-a-view "Direct link to Draw a loading indicator in a view")
+
+Create a `Spinner3DModel` on the view's device while an asset loads. Three interlocking ribbons draw in the current render pass.
+
+```
+import {Spinner3DModel} from '@luma.gl/engine/models';
+
+
+
+const spinner = new Spinner3DModel(device);
+
+
+
+// In the render loop:
+
+spinner.setTime(prefersReducedMotion ? 0 : elapsedSeconds);
+
+spinner.draw(renderPass);
+
+
+
+// When the asset appears or the view is disposed:
+
+spinner.destroy();
+```
+
+The default transform centers the spinner in clip space. Use `spinner.setViewProjectionMatrix(matrix)` to position it with the scene camera.
+
 ## Related pages[​](#related-pages "Direct link to Related pages")
 
 * [Engine programming guide](https://luma.gl/next/docs/api-guide/engine.md)

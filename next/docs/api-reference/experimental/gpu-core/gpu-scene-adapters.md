@@ -23,7 +23,7 @@ Mobile quality
 // Loading source…
 ```
 
-0
+0.0
 
 <!-- -->
 

@@ -6,7 +6,7 @@ A textured cube uses a physically based material and luma.gl's ambient, directio
 
 <!-- -->
 
-0
+0.0
 
 <!-- -->
 

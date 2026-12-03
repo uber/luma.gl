@@ -8,7 +8,7 @@ Every rendered world starts somewhere. This live example turns one `Model` into 
 
 <!-- -->
 
-0
+0.0
 
 <!-- -->
 

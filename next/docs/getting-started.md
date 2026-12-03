@@ -192,7 +192,7 @@ Keep Vite's `index.html` with its `<div id="app"></div>` and `<script type="modu
 npm run dev
 ```
 
-0
+0.0
 
 <!-- -->
 

@@ -72,7 +72,7 @@ Read [GPU Raster concepts](https://luma.gl/next/docs/api-reference/experimental/
 
 Preparing GPU experience**GPURaster: Satellite Raster Lab**Loading synthetic satellite bands and the GPU-native raster-analysis graph.
 
-0
+0.0
 
 <!-- -->
 

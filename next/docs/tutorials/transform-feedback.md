@@ -6,7 +6,7 @@ This tutorial demonstrates animating geometry using transform feedback via the `
 
 <!-- -->
 
-0
+0.0
 
 <!-- -->
 
