@@ -40,6 +40,8 @@ export async function trainSplatScene(
     pixelVariance?: number;
     /** Split submissions at graph-node boundaries and calibrate subsequent executions. */
     executionBudgetController?: GPUCommandGraphExecutionBudgetController;
+    /** Reports completed camera views during the scoring passes before and after optimization. */
+    onEvaluationProgress?: (phase: 'initial' | 'final', completed: number, total: number) => void;
     onIteration?: (iteration: number) => void | Promise<void>;
     /** Fit the first non-DC renderer SH band. Defaults to constant RGB. */
     sphericalHarmonicsDegree?: 0 | 1;
@@ -473,9 +475,10 @@ export async function trainSplatScene(
         );
         await submit(compiled, iteration);
       }
-      async function evaluate() {
+      async function evaluate(phase: 'initial' | 'final') {
         const errors: Record<string, number> = Object.create(null);
-        for (const photo of photos) {
+        options.onEvaluationProgress?.(phase, 0, photos.length);
+        for (const [index, photo] of photos.entries()) {
           await step(photo.imageId, 0);
           const bytes = await image.readAsync();
           const prediction = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
@@ -483,10 +486,11 @@ export async function trainSplatScene(
           for (let index = 0; index < prediction.length; index++)
             if (index % 4 !== 3) sum += (prediction[index] - photo.rgba[index]) ** 2;
           errors[photo.imageId] = sum / (3 * pixelCount);
+          options.onEvaluationProgress?.(phase, index + 1, photos.length);
         }
         return errors;
       }
-      const initialMeanSquaredError = await evaluate();
+      const initialMeanSquaredError = await evaluate('initial');
       const schedule = trainingViews(training, options.seed);
       let splitCount = 0,
         prunedCount = 0;
@@ -532,7 +536,7 @@ export async function trainSplatScene(
         }
         if (options.onIteration) await options.onIteration(iteration);
       }
-      const finalMeanSquaredError = await evaluate();
+      const finalMeanSquaredError = await evaluate('final');
       const bytes = await world.readAsync();
       const trained = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
       const splats: SplatSource = {

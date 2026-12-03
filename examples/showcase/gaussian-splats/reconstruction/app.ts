@@ -313,9 +313,17 @@ function reportPairs(completed: number, total: number) {
 /** Each fit starts a fresh progress range, including comparison runs with multiple fits. */
 function beginTraining() {
   const total = Number(iterationControl.value);
-  const report = (completed: number) => reportPhase('Training splats', completed, total, 'updates');
-  report(0);
-  return report;
+  reportPhase('Preparing splat fit');
+  return {
+    onIteration: (completed: number) => reportPhase('Training splats', completed, total, 'updates'),
+    onEvaluationProgress: (phase: 'initial' | 'final', completed: number, photoCount: number) =>
+      reportPhase(
+        phase === 'initial' ? 'Scoring initial fit' : 'Scoring trained fit',
+        completed,
+        photoCount,
+        'photos'
+      )
+  };
 }
 
 /** Serializes training actions and restores the controls after success or failure. */

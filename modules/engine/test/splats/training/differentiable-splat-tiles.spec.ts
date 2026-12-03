@@ -172,7 +172,7 @@ function makeWorldFixture(front: number): Float32Array {
 }
 
 // Build the full 3x3 world covariance, then apply the two rows of the pixel Jacobian.
-function projectWorldReference(world: number[], camera = CAMERA) {
+function projectWorldReference(world: number[], camera = CAMERA, pixelVariance = 0) {
   const screen: number[] = [];
   const depths = [];
   const dot = (left: number[], right: number[]) =>
@@ -210,9 +210,9 @@ function projectWorldReference(world: number[], camera = CAMERA) {
         left,
         covariance.map(row => dot(row, right))
       );
-    const varianceX = projectCovariance(pixelX, pixelX);
+    const varianceX = projectCovariance(pixelX, pixelX) + pixelVariance;
     const mixed = projectCovariance(pixelX, pixelY);
-    const varianceY = projectCovariance(pixelY, pixelY);
+    const varianceY = projectCovariance(pixelY, pixelY) + pixelVariance;
     const determinant = varianceX * varianceY - mixed ** 2;
     screen.push(
       (camera[12] * horizontal) / depth + camera[14],
@@ -226,15 +226,19 @@ function projectWorldReference(world: number[], camera = CAMERA) {
   return {screen, depths};
 }
 
-for (const front of [0, 1]) {
-  it(`backpropagates a perspective image to world parameters with splat ${front} in front`, async ({
+for (const [front, pixelVariance] of [
+  [0, 0],
+  [1, 0],
+  [0, 3]
+]) {
+  it(`backpropagates a perspective image to world parameters with splat ${front} in front and pixel variance ${pixelVariance}`, async ({
     annotate
   }) => {
     const {device, graph, buffers, importBuffer} = await makeTestGraph('perspective-splat-test');
     try {
       const fixture = makeWorldFixture(front);
       const world = Array.from(fixture);
-      const {screen, depths} = projectWorldReference(world);
+      const {screen, depths} = projectWorldReference(world, CAMERA, pixelVariance);
       const {tileOffsets, splatIndices} = binDifferentiableSplatTiles(
         WIDTH,
         HEIGHT,
@@ -258,7 +262,9 @@ for (const front of [0, 1]) {
         cameraBuffer.handle,
         boundsBuffer.handle,
         orderBuffer.handle,
-        offsetsBuffer.handle
+        offsetsBuffer.handle,
+        undefined,
+        pixelVariance
       );
       addSparseTileScatter(
         graph,
@@ -274,6 +280,7 @@ for (const front of [0, 1]) {
         width: WIDTH,
         height: HEIGHT,
         splatCount: 2,
+        pixelVariance,
         entryCount: (tileOffsets.length - 1) * 2,
         camera: cameraBuffer.handle,
         worldParameters: worldBuffer.handle,
@@ -311,9 +318,9 @@ for (const front of [0, 1]) {
           const step = 1e-6;
           const perturbed = world.slice();
           perturbed[index] = value + step;
-          const plus = loss(projectWorldReference(perturbed).screen, front);
+          const plus = loss(projectWorldReference(perturbed, CAMERA, pixelVariance).screen, front);
           perturbed[index] = value - step;
-          const minus = loss(projectWorldReference(perturbed).screen, front);
+          const minus = loss(projectWorldReference(perturbed, CAMERA, pixelVariance).screen, front);
           const numerical = (plus - minus) / (2 * step);
           const error = Math.abs(actualGradients[index] - numerical);
           const component = index % WORLD_STRIDE;
