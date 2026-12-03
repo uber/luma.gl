@@ -260,7 +260,7 @@ export class SplatRenderer {
       modelViewProjectionMatrix: toSplatMatrix(props.modelViewProjectionMatrix),
       viewportSize: [...(props.viewportSize ?? [1, 1])],
       cameraPosition: [...(props.cameraPosition ?? [0, 0, 0])],
-      sphericalHarmonicsDegree: props.sphericalHarmonicsDegree ?? 3,
+      sphericalHarmonicsDegree: props.sphericalHarmonicsDegree ?? 4,
       semanticFilter: props.semanticFilter,
       sortMode: props.sortMode ?? 'global',
       depthConvention: props.depthConvention ?? 'standard',

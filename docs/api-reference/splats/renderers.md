@@ -133,7 +133,7 @@ indirect instance counter. Each active batch slot projects its original position
 scales, rotations, colors, and opacity; culls invalid, transparent, offscreen, or clipped splats;
 writes a valid depth key from `0` through `65534`; and atomically increments the visible instance
 count. A separate bounded-storage feature pass evaluates camera-dependent degree-one through
-degree-three coefficients and applies source semantic visibility before sorting. Keeping this pass
+degree-four coefficients and applies source semantic visibility before sorting. Keeping this pass
 separate preserves the baseline WebGPU guarantee of eight storage bindings per shader stage.
 Inactive source slots do not dispatch projection or feature work. One stable GPU radix sort orders
 every active batch together, leaving invalid padding at the end; one indirect draw consumes only
@@ -299,7 +299,7 @@ next `setFrontier` call, and resubmit it after changing its contents. Camera-onl
 camera uniforms without copying or uploading unchanged row indices. Adding or removing source
 segments can still rebuild the GPU graph; this is not an incremental graph-compilation API.
 Each sparse source segment projects only its selected rows, evaluates degree-one through
-degree-three directional harmonics, and applies GPU semantic include/exclude selections. Source
+degree-four directional harmonics, and applies GPU semantic include/exclude selections. Source
 bindings, including large harmonic columns, are split into legal device-sized ranges while every
 compute shader stays within the standard eight-storage-binding WebGPU guarantee.
 

@@ -26,6 +26,7 @@ export type GaussianSplatSourceCatalogEntry = {
     | 'truck'
     | 'coit'
     | 'cat'
+    | 'sparkling-water'
     | 'train-github'
     | 'fixture'
     | 'gltf-fixture';
@@ -238,6 +239,16 @@ export const GAUSSIAN_SPLAT_SOURCE_CATALOG: readonly GaussianSplatSourceCatalogE
     up: [0, 0, 1]
   },
   {
+    id: 'sparkling-water',
+    label: 'Sparkling Water (Degree 4)',
+    // CC0 capture from raymondyfei/SharedTestModels, converted to SPZ v4 by Radix.
+    sourceUrl:
+      'https://storage.googleapis.com/forge-dev-public/asundqui/radix/261015/spz/sparkling_water_v4.spz',
+    expectedSplatCount: 67_390,
+    upAxis: 'y',
+    up: [0, 1, 0]
+  },
+  {
     id: 'train',
     label: 'HF Voxel51 Train 7K',
     sourceUrl: `${HUGGING_FACE_GAUSSIAN_SPLAT_BASE_URL}/train/point_cloud/iteration_7000/point_cloud.ply`,
@@ -332,6 +343,10 @@ export function getLocalGaussianSplatLoadersConfiguration(
   const loadersRoot = window.__lumaGaussianSplatsLocalLoadersRoot?.replace(/\/+$/, '') || '';
   const loaderBundleUrl = window.__lumaGaussianSplatsLoaderBundleUrl;
   const sceneId = parameters.get('scene') || defaultScene || 'train';
+  const customSourceUrl = parameters.get('source');
+  const customSourcePath = customSourceUrl
+    ? new URL(customSourceUrl, window.location.href).pathname.toLowerCase()
+    : '';
   const loaderMode: LocalGaussianSplatLoadersConfiguration['loaderMode'] =
     requestedLoaderMode === 'local' ? 'local' : 'bundled';
   if (loaderMode === 'local') {
@@ -341,13 +356,15 @@ export function getLocalGaussianSplatLoadersConfiguration(
   } else if (
     !loaderBundleUrl &&
     sceneId !== 'gltf-fixture' &&
-    sceneId !== 'cat' &&
-    !parameters.get('source')?.toLowerCase().split('?')[0].endsWith('.glb')
+    !GAUSSIAN_SPLAT_SOURCE_CATALOG.some(
+      scene => scene.id === sceneId && scene.sourceUrl.endsWith('.spz')
+    ) &&
+    !customSourcePath.endsWith('.glb') &&
+    !customSourcePath.endsWith('.spz')
   ) {
     return undefined;
   }
 
-  const customSourceUrl = parameters.get('source');
   if (customSourceUrl) {
     const sourceFormat = getGaussianSplatSourceFormat(customSourceUrl);
     return {
@@ -1165,11 +1182,7 @@ async function loadLocalGaussianSplatLoaderModules(
     configuration.sourceFormat === 'RAD'
       ? 'RADSourceLoader'
       : `${configuration.sourceFormat}Loader`;
-  if (
-    configuration.loaderMode === 'bundled' &&
-    configuration.sceneId === 'cat' &&
-    !configuration.loaderBundleUrl
-  ) {
+  if (configuration.loaderMode === 'bundled' && configuration.sourceFormat === 'SPZ') {
     const [coreModule, {SPZLoader}] = await Promise.all([
       import('@loaders.gl/core'),
       import('@loaders.gl/splats/spz/bundled')
@@ -1237,7 +1250,7 @@ function getExpectedGaussianSplatBatchCount(
   scene: GaussianSplatSourceCatalogEntry,
   maxResidentSplatCount?: number
 ): number {
-  if (scene.id === 'cat') {
+  if (scene.sourceUrl.endsWith('.spz')) {
     return 1;
   }
   if (scene.id === 'train-github') {

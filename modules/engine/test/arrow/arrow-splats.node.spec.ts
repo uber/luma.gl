@@ -245,7 +245,7 @@ it('makeGPUSplatDataFromArrow preserves basis-major RGB coefficients from RAD an
   void 0;
 });
 
-it('makeGPUSplatDataFromArrow safely caps valid degree-four SPZ coefficients', () => {
+it('makeGPUSplatDataFromArrow preserves degree-four SPZ coefficients and allows a lower upload cap', () => {
   const device = new NullDevice({});
   const sourceCoefficients = Array.from(
     {length: 72},
@@ -259,25 +259,22 @@ it('makeGPUSplatDataFromArrow safely caps valid degree-four SPZ coefficients', (
 
   const supportedBands = makeGPUSplatDataFromArrow(device, recordBatch)[0]!;
   const requestedBands = makeGPUSplatDataFromArrow(device, recordBatch, {
-    maxSphericalHarmonicsDegree: 2
+    maxSphericalHarmonicsDegree: 3
   })[0]!;
 
-  expect(
-    supportedBands.sphericalHarmonicsDegree,
-    'caps valid degree-four SPZ at degree three'
-  ).toBe(3);
+  expect(supportedBands.sphericalHarmonicsDegree, 'retains degree four by default').toBe(4);
   expect(
     Array.from(supportedBands.source.sphericalHarmonics!),
     'retains all supported RGB basis coefficients without scrambling the native source layout'
-  ).toEqual(sourceCoefficients.slice(0, 45));
+  ).toEqual(sourceCoefficients);
   expect(
     requestedBands.sphericalHarmonicsDegree,
     'honors a narrower caller-selected band cap'
-  ).toBe(2);
+  ).toBe(3);
   expect(
     Array.from(requestedBands.source.sphericalHarmonics!),
-    'drops unsupported and unrequested higher-order SPZ coefficients'
-  ).toEqual(sourceCoefficients.slice(0, 24));
+    'drops only the fourth SPZ band'
+  ).toEqual(sourceCoefficients.slice(0, 45));
 
   supportedBands.destroy();
   requestedBands.destroy();

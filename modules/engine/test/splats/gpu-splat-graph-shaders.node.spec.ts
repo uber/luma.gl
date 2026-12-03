@@ -142,8 +142,8 @@ it('GPU Gaussian enhancement evaluates harmonics and semantic filters within Web
   ).toMatch(/depthKeys\[projectedRowIndex\]\s*=\s*INVALID_FEATURE_DEPTH_KEY/);
   expect(
     GPU_SPLAT_FEATURE_SHADER,
-    'evaluates every Khronos/GraphDECO spherical-harmonic basis through degree three'
-  ).toMatch(/case 14u:[\s\S]*?-0\.5900435899266435/);
+    'evaluates the GraphDECO spherical-harmonic basis through degree four'
+  ).toMatch(/case 23u:[\s\S]*?0\.6258357354491761/);
   void 0;
 });
 

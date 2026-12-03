@@ -7,6 +7,7 @@ import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {
   GPUSplatGraphMixedRenderer,
   GPUSplatGraphRenderer,
+  evaluateSplatSphericalHarmonics,
   makeGPUSplatData,
   type SplatSource
 } from '@luma.gl/engine/splats';
@@ -368,6 +369,61 @@ it('GPUSplatGraphRenderer grows unknown stream capacity geometrically', async ()
   void 0;
 });
 
+it('evaluates all fourth-band terms against an independent off-axis reference', async () => {
+  // Real normalized SH from associated Legendre polynomials at (2, 3, 6) / 7,
+  // in order m = -4 through +4 with the Condon–Shortley phase.
+  const expectedBasis = [
+    -0.0312787539583, -0.0398113542558, 0.4799836649033, -0.5266547135874, -0.0157290463343,
+    -0.3511031423916, -0.1999931937097, 0.2034802550851, -0.0310180976753
+  ];
+  const coefficientCount = 72;
+  const firstFourthBandCoefficient = 45;
+  const baseColor = [1, 0, 0, 1] as const;
+  const source = makeBrowserGraphSplatSource(
+    expectedBasis.map(() => 0.5),
+    0
+  );
+  source.colors = Float32Array.from(expectedBasis.flatMap(() => baseColor));
+  const coefficients = new Float32Array(expectedBasis.length * coefficientCount);
+  source.sphericalHarmonics = coefficients;
+  source.sphericalHarmonicsDegree = 4;
+  for (const [index, expected] of expectedBasis.entries()) {
+    const start = index * coefficientCount;
+    coefficients[start + firstFourthBandCoefficient + index * 3] = 1;
+    const [red] = evaluateSplatSphericalHarmonics(
+      baseColor,
+      coefficients.subarray(start, start + coefficientCount),
+      [2, 3, 6]
+    );
+    expect(red - 1, `CPU basis m = ${index - 4}`).toBeCloseTo(expected, 6);
+  }
+
+  const device = await getWebGPUTestDevice();
+  expect(device).toBeTruthy();
+  if (!device || isSoftwareBackedGraphDevice(device)) return;
+  const batch = makeGPUSplatData(device, source);
+  const renderer = new GPUSplatGraphRenderer(device, {
+    data: batch,
+    cameraPosition: [-2, -3, -5.5],
+    viewportSize: [16, 16]
+  });
+  try {
+    renderer.encode(device.commandEncoder);
+    device.submit();
+    const bytes = await renderer.projectedRecordBuffer!.readAsync();
+    const projectedRecords = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+    for (const [index, expected] of expectedBasis.entries()) {
+      expect(projectedRecords[index * 12 + 8] - 1, `WGSL basis m = ${index - 4}`).toBeCloseTo(
+        expected,
+        5
+      );
+    }
+  } finally {
+    renderer.destroy();
+    batch.destroy();
+  }
+});
+
 it('GPUSplatGraphRenderer evaluates higher-order spherical harmonics on real WebGPU buffers', async () => {
   const devices = await getTestDevices(['webgpu']);
   expect(Boolean(devices.length > 0), 'a browser WebGPU adapter is available').toBe(true);
@@ -380,11 +436,12 @@ it('GPUSplatGraphRenderer evaluates higher-order spherical harmonics on real Web
 
     const source = makeBrowserGraphSplatSource([0.5], 0);
     source.colors = new Float32Array([0.5, 0.25, 0.25, 1]);
-    source.sphericalHarmonics = new Float32Array(45);
+    source.sphericalHarmonics = new Float32Array(72);
     source.sphericalHarmonics[2 * 3] = 0.75;
     source.sphericalHarmonics[5 * 3 + 1] = 0.5;
     source.sphericalHarmonics[11 * 3 + 2] = 0.5;
-    source.sphericalHarmonicsDegree = 3;
+    source.sphericalHarmonics[19 * 3 + 2] = 0.5;
+    source.sphericalHarmonicsDegree = 4;
     const batch = makeGPUSplatData(device, source);
     const sourceCoefficientBuffer = batch.sphericalHarmonics!.data[0].buffer;
     const renderer = new GPUSplatGraphRenderer(device, {
@@ -519,6 +576,16 @@ it('GPUSplatGraphRenderer evaluates higher-order spherical harmonics on real Web
       Boolean(thirdDegreeRecord[10] > 0.6),
       'evaluates the complete third-order zonal blue basis'
     ).toBe(true);
+    renderer.setProps({sphericalHarmonicsDegree: 4});
+    renderer.encode(device.commandEncoder);
+    device.submit();
+    const fourthDegreeBytes = await renderer.projectedRecordBuffer!.readAsync();
+    const fourthDegreeRecord = new Float32Array(
+      fourthDegreeBytes.buffer,
+      fourthDegreeBytes.byteOffset,
+      fourthDegreeBytes.byteLength / Float32Array.BYTES_PER_ELEMENT
+    );
+    expect(fourthDegreeRecord[10] - thirdDegreeRecord[10]).toBeCloseTo(0.4231421877, 5);
     expect(renderer.compiledGraph, 'changes SH degree without recompiling the graph').toBe(
       initialGraph
     );

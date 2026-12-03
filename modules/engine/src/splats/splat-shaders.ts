@@ -4,6 +4,7 @@
 
 import type {ShaderLayout} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
+import {SPLAT_SPHERICAL_HARMONIC_BASIS_WGSL} from './splat-spherical-harmonics';
 
 /** Shared camera, size, and opacity controls consumed by Gaussian splat shaders. */
 export type SplatUniforms = {
@@ -256,29 +257,7 @@ ${SPLAT_WGSL_SHARED}
 @group(0) @binding(auto) var<storage, read> splatSortedIndices : array<u32>;
 @group(0) @binding(auto) var<storage, read> splatSphericalHarmonics : array<f32>;
 
-fn getSplatSphericalHarmonicBasis(basisIndex : u32, direction : vec3<f32>) -> f32 {
-  let directionXX = direction.x * direction.x;
-  let directionYY = direction.y * direction.y;
-  let directionZZ = direction.z * direction.z;
-  switch basisIndex {
-    case 0u: { return -0.4886025119029199 * direction.y; }
-    case 1u: { return 0.4886025119029199 * direction.z; }
-    case 2u: { return -0.4886025119029199 * direction.x; }
-    case 3u: { return 1.0925484305920792 * direction.x * direction.y; }
-    case 4u: { return -1.0925484305920792 * direction.y * direction.z; }
-    case 5u: { return 0.31539156525252005 * (2.0 * directionZZ - directionXX - directionYY); }
-    case 6u: { return -1.0925484305920792 * direction.x * direction.z; }
-    case 7u: { return 0.5462742152960396 * (directionXX - directionYY); }
-    case 8u: { return -0.5900435899266435 * direction.y * (3.0 * directionXX - directionYY); }
-    case 9u: { return 2.890611442640554 * direction.x * direction.y * direction.z; }
-    case 10u: { return -0.4570457994644658 * direction.y * (4.0 * directionZZ - directionXX - directionYY); }
-    case 11u: { return 0.3731763325901154 * direction.z * (2.0 * directionZZ - 3.0 * directionXX - 3.0 * directionYY); }
-    case 12u: { return -0.4570457994644658 * direction.x * (4.0 * directionZZ - directionXX - directionYY); }
-    case 13u: { return 1.445305721320277 * direction.z * (directionXX - directionYY); }
-    case 14u: { return -0.5900435899266435 * direction.x * (directionXX - 3.0 * directionYY); }
-    default: { return 0.0; }
-  }
-}
+${SPLAT_SPHERICAL_HARMONIC_BASIS_WGSL}
 
 fn evaluateSplatSphericalHarmonics(
   color : vec3<f32>,
