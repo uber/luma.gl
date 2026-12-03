@@ -20,6 +20,16 @@ type CaptureOptions = {
   iterations: number;
   maxSplats: number;
   seed: number;
+  /** Optional common evaluation ceilings and candidate step counts for adaptive versus fixed fitting. */
+  comparison?: {
+    maxMilliseconds: number;
+    maxBufferBytes: number;
+    iterations: number[];
+    initialSplats: number;
+    interval: number;
+    pruneOpacity: number;
+    splitGradient: number;
+  };
   matchingWidth?: number;
   matchingHeight?: number;
 };
@@ -46,6 +56,72 @@ it.skipIf(!configuration)(
           matchingHeight: options.matchingHeight
         })
       });
+    if (options.comparison) {
+      const budget = options.comparison;
+      // Warm pipelines and compare only completed candidates that fit both common ceilings.
+      for (const scene of scenes) {
+        for (const adaptive of [false, true]) {
+          const adaptation = adaptive
+            ? {
+                initialSplats: budget.initialSplats,
+                interval: budget.interval,
+                pruneOpacity: budget.pruneOpacity,
+                splitGradient: budget.splitGradient
+              }
+            : undefined;
+          const settings = {
+            ...options,
+            trainingImageIds: options.trainingImageIds.map(String),
+            adaptation,
+            profile: false
+          };
+          await trainSplatScene(device, scene.reconstruction, photos, {...settings, iterations: 1});
+          let best:
+            | {
+                iterations: number;
+                elapsedMilliseconds: number;
+                peakBufferBytes: number;
+                heldOutPSNR: Record<string, number>;
+                splats: number;
+                split: number;
+                pruned: number;
+              }
+            | undefined;
+          for (const iterations of [...budget.iterations].sort((first, second) => first - second)) {
+            const started = performance.now();
+            const result = await trainSplatScene(device, scene.reconstruction, photos, {
+              ...settings,
+              iterations
+            });
+            const elapsedMilliseconds = performance.now() - started;
+            if (
+              elapsedMilliseconds <= budget.maxMilliseconds &&
+              result.peakBufferBytes <= budget.maxBufferBytes
+            )
+              best = {
+                iterations,
+                elapsedMilliseconds,
+                peakBufferBytes: result.peakBufferBytes,
+                heldOutPSNR: result.heldOutPSNR,
+                splats: result.splats.opacities.length,
+                split: result.splitCount,
+                pruned: result.prunedCount
+              };
+          }
+          expect(best).toBeDefined();
+          await annotate(
+            JSON.stringify({
+              reconstruction: scene.name,
+              adaptive,
+              maxMilliseconds: budget.maxMilliseconds,
+              maxBufferBytes: budget.maxBufferBytes,
+              ...best
+            })
+          );
+        }
+      }
+      return;
+    }
     for (const scene of scenes) {
       const start = performance.now();
       const result = await trainSplatScene(device, scene.reconstruction, photos, {

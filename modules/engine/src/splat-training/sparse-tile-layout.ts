@@ -18,7 +18,8 @@ export function addSparseTileCounts(
   camera: GPUGraphBufferHandle,
   bounds: GPUGraphBufferHandle,
   ordered: GPUGraphBufferHandle,
-  offsets: GPUGraphBufferHandle
+  offsets: GPUGraphBufferHandle,
+  populationControl?: GPUGraphBufferHandle
 ) {
   const columns = Math.ceil(width / 8),
     rows = Math.ceil(height / 8),
@@ -44,14 +45,17 @@ export function addSparseTileCounts(
   addSplatComputePass(
     graph,
     'count-tile-overlaps',
-    {worldParameters: world, camera},
+    populationControl
+      ? {worldParameters: world, camera, populationControl}
+      : {worldParameters: world, camera},
     {bounds, ordered, counts},
     [Math.ceil(splatCount / 64), 1],
     common +
       `
-@group(0) @binding(2) var<storage,read_write> bounds:array<vec4u>;
-@group(0) @binding(3) var<storage,read_write> ordered:array<u32>;
-@group(0) @binding(4) var<storage,read_write> counts:array<atomic<u32>>;
+${populationControl ? '@group(0) @binding(2) var<storage,read> populationControl:array<f32>;' : ''}
+@group(0) @binding(${populationControl ? 3 : 2}) var<storage,read_write> bounds:array<vec4u>;
+@group(0) @binding(${populationControl ? 4 : 3}) var<storage,read_write> ordered:array<u32>;
+@group(0) @binding(${populationControl ? 5 : 4}) var<storage,read_write> counts:array<atomic<u32>>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) invocation:vec3u){
  ${loadCenter}
  var rank=0u;
@@ -62,6 +66,7 @@ export function addSparseTileCounts(
  }
  ordered[rank]=index;
  bounds[index]=vec4u(0);
+ ${populationControl ? 'if(index>=u32(populationControl[8])){return;}' : ''}
  if(center.z<=0.){return;}
  ${setup}
  var variance=vec2f(0.);
