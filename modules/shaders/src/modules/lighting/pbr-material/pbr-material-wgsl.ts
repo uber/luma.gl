@@ -510,7 +510,13 @@ fn getTBN(uv: vec2f) -> mat3x3f
 #ifdef HAS_NORMALS
   ng = normalize(fragmentInputs.pbr_vNormal);
 #endif
-  t = normalize(t - ng * dot(ng, t));
+  t = t - ng * dot(ng, t);
+  // The fallback derivative can be parallel to an authored shading normal.
+  if (uvDeterminant == 0.0 && dot(t, t) == 0.0) {
+    let axis = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(ng.x) < 0.5);
+    t = cross(ng, axis);
+  }
+  t = normalize(t);
   var b: vec3f = normalize(cross(ng, t));
   var tbn: mat3x3f = mat3x3f(t, b, ng);
 #ifdef HAS_TANGENTS

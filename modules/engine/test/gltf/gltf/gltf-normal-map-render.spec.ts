@@ -17,7 +17,8 @@ import {createScenegraphsFromGLTF} from '../../../src/gltf/gltf/create-scenegrap
  */
 function makeScene(
   normalMap: boolean,
-  textureCoordinates: Float32Array | undefined
+  textureCoordinates: Float32Array | undefined,
+  normalAlongScreenX: boolean
 ): GLTFPostprocessed {
   const material = {
     id: normalMap ? 'flat-normal-map' : 'untextured',
@@ -50,7 +51,12 @@ function makeScene(
             min: [-1, -1, 0],
             max: [1, 1, 0]
           },
-          NORMAL: {components: 3, value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1])},
+          NORMAL: {
+            components: 3,
+            value: new Float32Array(
+              normalAlongScreenX ? [1, 0, 0, 1, 0, 0, 1, 0, 0] : [0, 0, 1, 0, 0, 1, 0, 0, 1]
+            )
+          },
           ...(textureCoordinates ? {TEXCOORD_0: {components: 2, value: textureCoordinates}} : {})
         }
       }
@@ -76,9 +82,10 @@ function makeScene(
 }
 
 test.each([
-  ['without TEXCOORD_0', undefined],
-  ['with collapsed TEXCOORD_0', new Float32Array(6)]
-] as const)('a flat normal map %s shades like the vertex normal on WebGL and WebGPU', async (_, textureCoordinates) => {
+  ['without TEXCOORD_0', undefined, false],
+  ['with collapsed TEXCOORD_0', new Float32Array(6), false],
+  ['with collapsed TEXCOORD_0 and a screen-aligned normal', new Float32Array(6), true]
+] as const)('a flat normal map %s shades like the vertex normal on WebGL and WebGPU', async (_, textureCoordinates, normalAlongScreenX) => {
   const [webgl, webgpu] = await Promise.all([getWebGLTestDevice(), getTestDevices(['webgpu'])]);
   const devices = webgl ? [webgl, ...webgpu] : webgpu;
   expect(devices.length).toBeGreaterThan(0);
@@ -108,9 +115,13 @@ test.each([
       usage: Buffer.COPY_DST | Buffer.MAP_READ
     });
     const render = async (normalMap: boolean): Promise<number[]> => {
-      const scene = createScenegraphsFromGLTF(device, makeScene(normalMap, textureCoordinates), {
-        modelOptions: {modules: [pbrMaterial, skin]}
-      });
+      const scene = createScenegraphsFromGLTF(
+        device,
+        makeScene(normalMap, textureCoordinates, normalAlongScreenX),
+        {
+          modelOptions: {modules: [pbrMaterial, skin]}
+        }
+      );
       try {
         const pass = device.beginRenderPass({framebuffer, clearColor: [0, 0, 0, 0], clearDepth: 1});
         scene.scenes[0].traverse(node => {
@@ -118,7 +129,12 @@ test.each([
           node.model.shaderInputs.setProps({
             lighting: {
               lights: [
-                {type: 'directional', direction: [0, 0, -1], color: [1, 1, 1], intensity: 1}
+                {
+                  type: 'directional',
+                  direction: normalAlongScreenX ? [-1, 0, 0] : [0, 0, -1],
+                  color: [1, 1, 1],
+                  intensity: 1
+                }
               ],
               useByteColors: false
             },
@@ -126,7 +142,7 @@ test.each([
               modelMatrix: new Matrix4(),
               modelViewProjectionMatrix: new Matrix4(),
               normalMatrix: new Matrix4(),
-              camera: [0, 0, 3]
+              camera: normalAlongScreenX ? [3, 0, 3] : [0, 0, 3]
             }
           });
           node.model.draw(pass);

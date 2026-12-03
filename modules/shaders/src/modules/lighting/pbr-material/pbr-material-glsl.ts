@@ -359,7 +359,13 @@ mat3 getTBN(vec2 uv)
   vec3 ng = cross(pos_dx, pos_dy);
 #endif
 
-  t = normalize(t - ng * dot(ng, t));
+  t = t - ng * dot(ng, t);
+  // The fallback derivative can be parallel to an authored shading normal.
+  if (uvDeterminant == 0.0 && dot(t, t) == 0.0) {
+    vec3 axis = abs(ng.x) < 0.5 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+    t = cross(ng, axis);
+  }
+  t = normalize(t);
   vec3 b = normalize(cross(ng, t));
   mat3 tbn = mat3(t, b, ng);
 #else // HAS_TANGENTS
