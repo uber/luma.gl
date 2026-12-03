@@ -684,6 +684,11 @@ function resolveTextureTransformAnimationTarget(
     }
   }
 
+  // The material parser and the animation both apply the whole transform in the texture info to
+  // the UVs of the selected UV set. GLTFLoader leaves that transform in place when
+  // `options.gltf.excludeExtensions` excludes KHR_texture_transform. Otherwise the loader writes
+  // the transformed UVs to a new UV set and removes the transform from the texture info, so the
+  // animation starts from the identity and applies on top of the baked UVs.
   return {
     type: 'textureTransform',
     textureSlot: textureSlotDefinition.slot,

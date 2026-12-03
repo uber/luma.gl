@@ -5,7 +5,7 @@
 import type {InteractivityPropertyAdapter} from '../interactivity/interactivity';
 import type {AnimationBinding} from './animation-track';
 import type {Material} from '../../materials/material';
-import {getTextureTransformDeltaMatrix, type PBRTextureTransform} from './texture-transform';
+import {getTextureTransformMatrix, type PBRTextureTransform} from './texture-transform';
 
 export type MaterialAnimationTarget = {property: string; component?: number};
 export type TextureTransformAnimationTarget = {
@@ -13,6 +13,10 @@ export type TextureTransformAnimationTarget = {
   uniform: string;
   path: 'offset' | 'rotation' | 'scale';
   component?: number;
+  /**
+   * The authored transform of the texture, which the animation starts from. Its components that
+   * the channel does not animate keep their authored values.
+   */
   baseTransform: PBRTextureTransform;
 };
 export type MaterialTextureTransformState = Map<
@@ -35,7 +39,10 @@ export function makeMaterialAnimationBinding(
   };
 }
 
-/** Animates texture transforms relative to the authored UV transform. */
+/**
+ * Animates a texture transform. Each update writes the matrix of the whole current transform, the
+ * same matrix that the glTF material parser writes for a static transform.
+ */
 export function makeTextureTransformAnimationBinding(
   materials: readonly Material[],
   target: TextureTransformAnimationTarget,
@@ -161,7 +168,7 @@ function applyTextureTransformAnimationValue(
 
   material.setProps({
     pbrMaterial: {
-      [channel.uniform]: getTextureTransformDeltaMatrix(channel.baseTransform, currentTransform)
+      [channel.uniform]: getTextureTransformMatrix(currentTransform)
     }
   });
 }

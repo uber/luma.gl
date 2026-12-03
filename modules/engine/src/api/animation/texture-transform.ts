@@ -52,6 +52,11 @@ export function getTextureTransformMatrix(transform: PBRTextureTransform): numbe
   return Array.from(translationMatrix.multiplyRight(rotationMatrix).multiplyRight(scaleMatrix));
 }
 
+/**
+ * Returns the matrix that takes UVs that already carry `baseTransform` to `currentTransform`.
+ * Texture transform animation does not use it, because luma.gl applies the whole transform to UVs
+ * that do not carry it.
+ */
 export function getTextureTransformDeltaMatrix(
   baseTransform: PBRTextureTransform,
   currentTransform: PBRTextureTransform
