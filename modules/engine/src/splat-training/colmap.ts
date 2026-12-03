@@ -41,6 +41,8 @@ export type COLMAPTrainingOptions = {
   width: number;
   /** Output height in pixels. */
   height: number;
+  /** Reports the number of photos decoded to the requested raster. */
+  onPhotoDecoded?: (completed: number) => void;
   /** Cancels outstanding photograph requests. */
   signal?: AbortSignal;
 };
@@ -153,6 +155,7 @@ export async function loadCOLMAPTrainingInputs(
         index % 4 === 3 ? byte / 255 : linearizeChannel(byte)
       );
       photos.push({imageId: String(id), width, height, rgba});
+      options.onPhotoDecoded?.(photos.length);
     } finally {
       bitmap.close();
     }
