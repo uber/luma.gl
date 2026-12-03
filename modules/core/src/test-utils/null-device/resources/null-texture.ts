@@ -10,8 +10,6 @@ import {
   type CopyImageDataOptions,
   type TextureReadOptions,
   type TextureWriteOptions,
-  type Sampler,
-  type SamplerProps,
   Buffer,
   Texture
 } from '@luma.gl/core/api';
@@ -34,11 +32,10 @@ export class NullTexture extends Texture {
     // const data = props.data;
     // this.setImageData(props);
 
-    if (props.sampler) {
-      this.setSampler(props.sampler);
-    }
-
-    this.sampler = new NullSampler(this.device, this.props.sampler);
+    this.sampler =
+      props.sampler instanceof NullSampler
+        ? props.sampler
+        : new NullSampler(this.device, this.props.sampler);
 
     this.view = new NullTextureView(this.device, {
       ...props,
@@ -47,7 +44,7 @@ export class NullTexture extends Texture {
       arrayLayerCount: 1
     });
 
-    this.sampler.transferOwnershipTo(this);
+    if (this.sampler !== props.sampler) this.takeOwnershipOf(this.sampler);
     this.view.transferOwnershipTo(this);
 
     this.trackAllocatedMemory(this.getAllocatedByteLength(), 'Texture');
@@ -65,10 +62,6 @@ export class NullTexture extends Texture {
 
   copyElementImage(options: CopyElementImageOptions): {width: number; height: number} {
     return {width: options.width, height: options.height};
-  }
-
-  override setSampler(sampler?: Sampler | SamplerProps): void {
-    // ignore
   }
 
   override copyImageData(options: CopyImageDataOptions): void {

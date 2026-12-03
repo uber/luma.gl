@@ -5,6 +5,8 @@
 // biome-ignore format: preserve layout
 // / <reference types="@webgpu/types" />
 
+import {createOwnedTexture} from '../../api/adapter/resources/texture';
+import {createOwnedFramebuffer} from '../../api/adapter/resources/framebuffer';
 import {GPUClockCorrelator} from './helpers/gpu-clock-correlator';
 import type {
   Bindings,
@@ -21,10 +23,10 @@ import type {
   BufferProps,
   SamplerProps,
   ShaderProps,
-  TextureProps,
+  CreateTextureProps,
   Texture,
   ExternalTextureProps,
-  FramebufferProps,
+  CreateFramebufferProps,
   RenderPipelineProps,
   ComputePipelineProps,
   VertexArrayProps,
@@ -237,8 +239,8 @@ export class WebGPUDevice extends Device {
     return new WebGPUBuffer(this, newProps);
   }
 
-  createTexture(props: TextureProps): WebGPUTexture {
-    return new WebGPUTexture(this, props);
+  createTexture(props: CreateTextureProps): WebGPUTexture {
+    return createOwnedTexture(props, resolved => new WebGPUTexture(this, resolved));
   }
 
   createExternalTexture(props: ExternalTextureProps): WebGPUExternalTexture {
@@ -270,8 +272,8 @@ export class WebGPUDevice extends Device {
     return await WebGPURenderPipeline.createAsync(this, props);
   }
 
-  createFramebuffer(props: FramebufferProps): WebGPUFramebuffer {
-    return new WebGPUFramebuffer(this, props);
+  createFramebuffer(props: CreateFramebufferProps): WebGPUFramebuffer {
+    return createOwnedFramebuffer(props, resolved => new WebGPUFramebuffer(this, resolved));
   }
 
   createComputePipeline(props: ComputePipelineProps): WebGPUComputePipeline {

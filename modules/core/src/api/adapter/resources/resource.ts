@@ -5,6 +5,12 @@
 import {assert} from '../../utils/assert';
 import {DISPOSE_SYMBOL} from '../../utils/disposal-symbols';
 
+/** A supplied resource is borrowed unless its recipient explicitly claims it. */
+export type ResourceInput<T extends Resource> =
+  | T
+  | {readonly borrow: T; readonly own?: never}
+  | {readonly own: T; readonly borrow?: never};
+
 /** A device-independent lifetime with exclusive ownership and deterministic cleanup. */
 export abstract class Resource {
   private _owner: Resource | null = null;
@@ -26,6 +32,19 @@ export abstract class Resource {
   /** Whether destruction has completed, including when cleanup reported an error. */
   get destroyed(): boolean {
     return this._state === 'destroyed';
+  }
+
+  /** Move a live child into this resource's lifetime. */
+  takeOwnershipOf<T extends Resource>(child: T): T {
+    child.transferOwnershipTo(this);
+    return child;
+  }
+
+  /** Return a direct child to caller-managed lifetime. */
+  releaseOwnershipOf<T extends Resource>(child: T): T {
+    assert(child.owner === this);
+    child.transferOwnershipTo(null);
+    return child;
   }
 
   /** Transfer exclusive ownership, or return lifetime responsibility to the caller with null. */
@@ -155,5 +174,36 @@ export abstract class Resource {
       this._ownedResources.clear();
       this._destroyingOwnedResources = false;
     }
+  }
+}
+
+/** Resolve resource inputs before mutating ownership, then publish the completed resource. */
+export function createWithResourceInputs<T extends Resource>(
+  owner: Resource | undefined,
+  prepare: (resolve: <R extends Resource>(input: ResourceInput<R>) => R) => () => T
+): T {
+  const claims = new Set<Resource>();
+  let accepted = false;
+  let result: T | undefined;
+  function resolve<R extends Resource>(input: ResourceInput<R>): R {
+    if (input instanceof Resource) return input;
+    if (input.borrow) return input.borrow;
+    const child = input.own!;
+    assert(!child.owner && !child.destroyed);
+    claims.add(child);
+    return child;
+  }
+  try {
+    assert(!owner?.destroyed);
+    const create = prepare(resolve);
+    accepted = true;
+    result = create();
+    for (const child of claims) result.takeOwnershipOf(child);
+    owner?.takeOwnershipOf(result);
+    return result;
+  } catch (error) {
+    result?.destroy();
+    if (accepted) for (const child of claims) if (!child.owner) child.destroy();
+    throw error;
   }
 }

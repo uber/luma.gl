@@ -4,6 +4,7 @@
 
 import type {NumberArray4, NumberArray6, TypedArray} from '@math.gl/core/types';
 import {
+  Resource,
   type RenderPipelineProps,
   type RenderPipelineParameters,
   type BufferLayout,
@@ -213,7 +214,7 @@ export type GPUVectorModelProps = Omit<RenderPipelineProps, 'vs' | 'fs' | 'bindi
  * - Accepts textures, samplers and uniform buffers as bindings, including texture binding sources.
  * - Provides detailed debug logging and optional shader source inspection.
  */
-export class GPUVectorModel {
+export class GPUVectorModel extends Resource {
   /** Creates a model while allowing the backend to compile its render pipeline asynchronously. */
   static async createAsync<ModelType extends GPUVectorModel, Props = GPUVectorModelProps>(
     this: new (
@@ -394,11 +395,12 @@ export class GPUVectorModel {
     return 'Model';
   }
 
-  toString(): string {
+  override toString(): string {
     return `Model(${this.id})`;
   }
 
   constructor(device: Device, props: GPUVectorModelProps) {
+    super();
     this.constructorDrawOffsets = {firstVertex: props.firstVertex, firstIndex: props.firstIndex};
     const defaultProps = (this.constructor as typeof GPUVectorModel).defaultProps;
     this.constructorDrawCounts = {
@@ -620,7 +622,7 @@ export class GPUVectorModel {
     if (props.transformFeedback) this.transformFeedback = props.transformFeedback;
   }
 
-  destroy(): void {
+  protected override onBeforeDestroy(): void {
     if (!this._destroyed) {
       // Release pipeline before we destroy the shaders used by the pipeline
       if (this.pipeline) {

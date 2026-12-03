@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createOwnedTexture} from '../../api/adapter/resources/texture';
+import {createOwnedFramebuffer} from '../../api/adapter/resources/framebuffer';
 import type {TypedArray} from '@math.gl/core/types';
 import type {
   DeviceProps,
@@ -19,9 +21,9 @@ import type {
   ShaderProps,
   // Sampler,
   SamplerProps,
-  TextureProps,
+  CreateTextureProps,
   ExternalTextureProps,
-  FramebufferProps,
+  CreateFramebufferProps,
   // RenderPipeline,
   RenderPipelineProps,
   SharedRenderPipeline,
@@ -338,9 +340,9 @@ export class WebGLDevice extends Device {
     return new WEBGLBuffer(this, newProps);
   }
 
-  createTexture(props: TextureProps): WEBGLTexture {
+  createTexture(props: CreateTextureProps): WEBGLTexture {
     this._assertContext();
-    return new WEBGLTexture(this, props);
+    return createOwnedTexture(props, resolved => new WEBGLTexture(this, resolved));
   }
 
   createExternalTexture(_props: ExternalTextureProps): never {
@@ -364,8 +366,8 @@ export class WebGLDevice extends Device {
     }
   }
 
-  createFramebuffer(props: FramebufferProps): WEBGLFramebuffer {
-    return new WEBGLFramebuffer(this, props);
+  createFramebuffer(props: CreateFramebufferProps): WEBGLFramebuffer {
+    return createOwnedFramebuffer(props, resolved => new WEBGLFramebuffer(this, resolved));
   }
 
   createVertexArray(props: VertexArrayProps): VertexArray {

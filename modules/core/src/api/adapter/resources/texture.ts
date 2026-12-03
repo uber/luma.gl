@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type TypedArray} from '@math.gl/core/types';
+import {Resource, type ResourceInput, createWithResourceInputs} from './resource';
 import {type Device} from '../device';
 import {
   type TextureFormat,
@@ -321,12 +322,12 @@ export abstract class Texture extends DeviceResource<TextureProps> {
    * @note Textures are immutable and cannot be resized after creation, but we can create a similar texture with the same parameters but a new size.
    * @note Does not copy contents of the texture
    */
-  clone(size?: {width: number; height: number}): Texture {
+  clone(size?: {width?: number; height?: number; owner?: Resource}): Texture {
     return this.device.createTexture({...this.props, ...size});
   }
 
   /** Set sampler props associated with this texture */
-  setSampler(sampler: Sampler | SamplerProps): void {
+  setSampler(sampler: ResourceInput<Sampler> | SamplerProps): void {
     setTextureSampler(this, sampler);
   }
 
@@ -806,4 +807,25 @@ export abstract class Texture extends DeviceResource<TextureProps> {
     mipLevel: 0,
     aspect: 'all'
   };
+}
+
+export type CreateTextureProps = Omit<TextureProps, 'sampler'> & {
+  owner?: Resource;
+  sampler?: ResourceInput<Sampler> | SamplerProps;
+};
+
+export function createOwnedTexture<T extends Texture>(
+  props: CreateTextureProps,
+  create: (props: TextureProps) => T
+): T {
+  const {owner, sampler, ...rest} = props;
+  return createWithResourceInputs(owner, resolve => {
+    const resolvedProps = {
+      ...rest,
+      ...(sampler && {
+        sampler: 'borrow' in sampler || 'own' in sampler ? resolve<Sampler>(sampler) : sampler
+      })
+    };
+    return () => create(resolvedProps);
+  });
 }

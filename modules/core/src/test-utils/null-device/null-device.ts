@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createOwnedTexture} from '../../api/adapter/resources/texture';
+import {createOwnedFramebuffer} from '../../api/adapter/resources/framebuffer';
 import type {
   DeviceProps,
   CanvasContextProps,
@@ -12,9 +14,9 @@ import type {
   BufferProps,
   ShaderProps,
   SamplerProps,
-  TextureProps,
+  CreateTextureProps,
   ExternalTextureProps,
-  FramebufferProps,
+  CreateFramebufferProps,
   RenderPipelineProps,
   RenderBundleEncoderProps,
   ComputePipeline,
@@ -107,8 +109,8 @@ export class NullDevice extends Device {
     return new NullRenderPass(this, {});
   }
 
-  createTexture(props: TextureProps): NullTexture {
-    return new NullTexture(this, props);
+  createTexture(props: CreateTextureProps): NullTexture {
+    return createOwnedTexture(props, resolved => new NullTexture(this, resolved));
   }
 
   createExternalTexture(_props: ExternalTextureProps): never {
@@ -123,8 +125,8 @@ export class NullDevice extends Device {
     return new NullShader(this, props);
   }
 
-  createFramebuffer(props: FramebufferProps): NullFramebuffer {
-    return new NullFramebuffer(this, props);
+  createFramebuffer(props: CreateFramebufferProps): NullFramebuffer {
+    return createOwnedFramebuffer(props, resolved => new NullFramebuffer(this, resolved));
   }
 
   createVertexArray(props: VertexArrayProps): VertexArray {

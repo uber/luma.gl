@@ -241,3 +241,40 @@ it.each([
   expect(parent.ownedResources).toEqual([]);
   expect(() => parent.destroy()).not.toThrow();
 });
+
+it('keeps framebuffer claims atomic and requires explicit reparenting', () => {
+  using device = new NullDevice({});
+  using asset = new TestResource();
+  const shared = device.createTexture({width: 1, height: 1, owner: asset});
+  const scratch = device.createTexture({width: 1, height: 1});
+  expect(() =>
+    device.createFramebuffer({colorAttachments: [{own: scratch}, {own: shared}]})
+  ).toThrow();
+  expect(shared.owner).toBe(asset);
+  expect(scratch.owner).toBeNull();
+  const framebuffer = device.createFramebuffer({
+    colorAttachments: [{borrow: shared}, {own: scratch}]
+  });
+  expect(scratch.owner).toBe(framebuffer);
+  framebuffer.takeOwnershipOf(shared);
+  expect(() => asset.releaseOwnershipOf(shared)).toThrow();
+  framebuffer.releaseOwnershipOf(shared);
+  framebuffer.destroy();
+  expect(scratch.destroyed).toBe(true);
+  expect(shared.destroyed).toBe(false);
+  shared.destroy();
+});
+
+it('borrows samplers, claims on same-handle assignment, and clones without inheriting ownership', () => {
+  using device = new NullDevice({});
+  using asset = new TestResource();
+  const sampler = device.createSampler({});
+  const texture = device.createTexture({width: 1, height: 1, owner: asset, sampler});
+  expect(sampler.owner).toBeNull();
+  texture.setSampler({own: sampler});
+  expect(sampler.owner).toBe(texture);
+  using clone = texture.clone();
+  expect(clone.owner).toBeNull();
+  texture.destroy();
+  expect(sampler.destroyed).toBe(true);
+});

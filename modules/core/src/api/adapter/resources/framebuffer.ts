@@ -7,6 +7,7 @@ import type {
   TextureFormatDepthStencil,
   TextureFormat
 } from '../../../shadertypes/texture-types/texture-formats';
+import {Resource, type ResourceInput, createWithResourceInputs} from './resource';
 import type {Device} from '../device';
 import {DeviceResource, DeviceResourceProps} from './device-resource';
 import {Texture} from './texture';
@@ -69,9 +70,9 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
    * Create a copy of this framebuffer with new attached textures, with same props but of the specified size.
    * @note Does not copy contents of the attached textures.
    */
-  clone(size?: {width: number; height: number}): Framebuffer {
+  clone(size?: {width?: number; height?: number; owner?: Resource}): Framebuffer {
     const colorAttachments = this.colorAttachments.map(colorAttachment =>
-      colorAttachment.texture.clone(size)
+      colorAttachment.texture.clone(size && {width: size.width, height: size.height})
     );
 
     // Backend-owned storage may have no texture view. Preserve the requested format so
@@ -79,7 +80,9 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
     const depthStencilAttachment =
       this.props.samples === 4
         ? this.props.depthStencilAttachment
-        : (this.depthStencilAttachment?.texture.clone(size) ??
+        : (this.depthStencilAttachment?.texture.clone(
+            size && {width: size.width, height: size.height}
+          ) ??
           (typeof this.props.depthStencilAttachment === 'string'
             ? this.props.depthStencilAttachment
             : null));
@@ -227,4 +230,34 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
     colorAttachments: [], // ['rgba8unorm'],
     depthStencilAttachment: null // 'depth24plus-stencil8'
   };
+}
+
+export type CreateFramebufferProps = Omit<
+  FramebufferProps,
+  'colorAttachments' | 'depthStencilAttachment'
+> & {
+  owner?: Resource;
+  colorAttachments?: (ResourceInput<Texture> | TextureView | TextureFormatColor)[];
+  depthStencilAttachment?: ResourceInput<Texture> | TextureView | TextureFormatDepthStencil | null;
+};
+
+export function createOwnedFramebuffer<T extends Framebuffer>(
+  props: CreateFramebufferProps,
+  create: (props: FramebufferProps) => T
+): T {
+  const {owner, colorAttachments, depthStencilAttachment, ...rest} = props;
+  return createWithResourceInputs(owner, resolve => {
+    const normalize = <F extends string>(attachment: ResourceInput<Texture> | TextureView | F) =>
+      typeof attachment === 'string' || attachment instanceof TextureView
+        ? attachment
+        : resolve<Texture>(attachment);
+    const resolvedProps = {
+      ...rest,
+      ...(colorAttachments && {colorAttachments: colorAttachments.map(value => normalize(value))}),
+      ...(depthStencilAttachment !== undefined && {
+        depthStencilAttachment: depthStencilAttachment && normalize(depthStencilAttachment)
+      })
+    };
+    return () => create(resolvedProps);
+  });
 }

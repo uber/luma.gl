@@ -21,9 +21,9 @@ import type {SharedRenderPipeline} from './resources/shared-render-pipeline';
 import type {ComputePipeline, ComputePipelineProps} from './resources/compute-pipeline';
 import type {Sampler, SamplerProps} from './resources/sampler';
 import type {Shader, ShaderProps} from './resources/shader';
-import type {Texture, TextureProps} from './resources/texture';
+import type {Texture, CreateTextureProps} from './resources/texture';
 import type {ExternalTexture, ExternalTextureProps} from './resources/external-texture';
-import type {Framebuffer, FramebufferProps} from './resources/framebuffer';
+import type {Framebuffer, CreateFramebufferProps} from './resources/framebuffer';
 import type {RenderPass, RenderPassProps} from './resources/render-pass';
 import type {RenderBundleEncoder, RenderBundleEncoderProps} from './resources/render-bundle';
 import type {ComputePass, ComputePassProps} from './resources/compute-pass';
@@ -830,7 +830,7 @@ or create a device with the 'debug: true' prop.`;
   abstract createBuffer(props: BufferProps | ArrayBuffer | ArrayBufferView): Buffer;
 
   /** Create a texture */
-  abstract createTexture(props: TextureProps): Texture;
+  abstract createTexture(props: CreateTextureProps): Texture;
 
   /** Create a temporary external texture binding when available on this backend. */
   abstract createExternalTexture(props: ExternalTextureProps): ExternalTexture;
@@ -839,7 +839,7 @@ or create a device with the 'debug: true' prop.`;
   abstract createSampler(props: SamplerProps): Sampler;
 
   /** Create a Framebuffer. Must have at least one attachment. */
-  abstract createFramebuffer(props: FramebufferProps): Framebuffer;
+  abstract createFramebuffer(props: CreateFramebufferProps): Framebuffer;
 
   /** Create a shader */
   abstract createShader(props: ShaderProps): Shader;

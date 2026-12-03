@@ -4,7 +4,7 @@
 
 import {expect, it, vi} from 'vitest';
 import type {Device} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine/api';
+import {Model, CubeGeometry, makeGPUGeometry} from '@luma.gl/engine/api';
 import {GLSLShaderAssembler, WGSLShaderAssembler, type ShaderAssembler} from '@luma.gl/shaders';
 import {NullDevice} from '@luma.gl/core/test-utils';
 
@@ -344,3 +344,19 @@ function makeWebGPUDevice(): Device {
 
   return webgpuDevice;
 }
+
+it('shares uploaded geometry between models and requires explicit transfer from its owner', () => {
+  using device = makeWebGPUDevice();
+  const geometry = makeGPUGeometry(device, new CubeGeometry());
+  const first = new Model(device, {source: WGSL_SOURCE, geometry});
+  const second = new Model(device, {source: WGSL_SOURCE, geometry: {borrow: geometry}});
+  first.setGeometry({own: geometry});
+  expect(geometry.owner).toBe(first);
+  expect(() => second.setGeometry({own: geometry})).toThrow();
+  second.takeOwnershipOf(geometry);
+  first.destroy();
+  expect(geometry.destroyed).toBe(false);
+  second.destroy();
+  expect(geometry.destroyed).toBe(true);
+  expect(geometry.indices?.destroyed).toBe(true);
+});
