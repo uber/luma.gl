@@ -54,6 +54,8 @@ export type ParseGLTFOptions = {
   modelOptions?: Partial<ModelProps>;
   /** @internal Resolved atlas layout for ordinary scenegraph playback. */
   scenegraphGPUAnimation?: ScenegraphGPUAnimationModelOptions | null;
+  /** Compile transmissive materials to sample opaque scene color supplied by the renderer. */
+  transmissionFramebuffer?: boolean;
   /** Enables shader-level PBR debug output. */
   pbrDebug?: boolean;
   /**
@@ -76,6 +78,7 @@ export type ParseGLTFOptions = {
 };
 
 type ParseGLTFInternalOptions = Required<ParseGLTFOptions> & {
+  textureCache: Map<object, Texture>;
   generatedTextures: Set<Texture>;
   materialInstances: Map<number, Material[]>;
   validateAttributes?: boolean;
@@ -91,6 +94,7 @@ const defaultOptions: Required<ParseGLTFOptions> = {
   modelOptions: {},
   scenegraphGPUAnimation: null,
   pbrDebug: false,
+  transmissionFramebuffer: false,
   imageBasedLightingEnvironment: undefined!,
   lights: true,
   useTangents: false,
@@ -128,6 +132,7 @@ export function parseGLTF(
     ...defaultOptions,
     ...options,
     generatedTextures,
+    textureCache: new Map(),
     materialInstances
   };
   const materialFactory = new MaterialFactory(device, {modules: [pbrMaterial]});
@@ -476,6 +481,10 @@ function createNodeForGLTFPrimitive({
       usesLargeSkinPalette(gltfPrimitive.attributes.JOINTS_0, gltfPrimitive.attributes.JOINTS_1),
     morphTargets: morphTargetState?.targets
   });
+
+  if (parsedPPBRMaterial.defines['USE_TRANSMISSION_FRAMEBUFFER']) {
+    modelNode.userData['gltfTransmissionFramebuffer'] = true;
+  }
 
   if (gltfPrimitive.material && modelNode.model.material) {
     const sourceIndex = gltf.materials.findIndex(

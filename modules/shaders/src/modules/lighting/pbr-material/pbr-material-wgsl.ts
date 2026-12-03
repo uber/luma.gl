@@ -1402,37 +1402,39 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
     let NdotV = clamp(abs(dot(n, v)), 0.001, 1.0);
     var useExtendedPBR = false;
     #ifdef USE_MATERIAL_EXTENSIONS
+    // These tests only read uniforms. Boolean | avoids the deeply nested short-circuit
+    // control flow that stalls WebKit shader compilation for extended materials.
     useExtendedPBR =
-      pbrMaterial.specularColorMapEnabled != 0 ||
-      pbrMaterial.specularIntensityMapEnabled != 0 ||
-      abs(pbrMaterial.specularIntensityFactor - 1.0) > 0.0001 ||
-      maxComponent(abs(pbrMaterial.specularColorFactor - vec3f(1.0))) > 0.0001 ||
-      abs(pbrMaterial.ior - 1.5) > 0.0001 ||
-      pbrMaterial.dispersion > 0.0001 ||
-      pbrMaterial.transmissionMapEnabled != 0 ||
-      pbrMaterial.transmissionFactor > 0.0001 ||
-      pbrMaterial.diffuseTransmissionMapEnabled != 0 ||
-      pbrMaterial.diffuseTransmissionColorMapEnabled != 0 ||
-      pbrMaterial.diffuseTransmissionFactor > 0.0001 ||
-      pbrMaterial.multiscatterColorMapEnabled != 0 ||
-      maxComponent(pbrMaterial.multiscatterColorFactor) > 0.0001 ||
-      pbrMaterial.clearcoatMapEnabled != 0 ||
-      pbrMaterial.clearcoatRoughnessMapEnabled != 0 ||
-      pbrMaterial.clearcoatFactor > 0.0001 ||
-      pbrMaterial.clearcoatRoughnessFactor > 0.0001 ||
-      pbrMaterial.sheenColorMapEnabled != 0 ||
-      pbrMaterial.sheenRoughnessMapEnabled != 0 ||
-      maxComponent(pbrMaterial.sheenColorFactor) > 0.0001 ||
-      pbrMaterial.sheenRoughnessFactor > 0.0001 ||
-      pbrMaterial.iridescenceMapEnabled != 0 ||
-      pbrMaterial.iridescenceFactor > 0.0001 ||
-      abs(pbrMaterial.iridescenceIor - 1.3) > 0.0001 ||
-      abs(pbrMaterial.iridescenceThicknessRange.x - 100.0) > 0.0001 ||
-      abs(pbrMaterial.iridescenceThicknessRange.y - 400.0) > 0.0001 ||
-      pbrMaterial.anisotropyMapEnabled != 0 ||
-      pbrMaterial.anisotropyStrength > 0.0001 ||
-      abs(pbrMaterial.anisotropyRotation) > 0.0001 ||
-      length(pbrMaterial.anisotropyDirection - vec2f(1.0, 0.0)) > 0.0001;
+      (pbrMaterial.specularColorMapEnabled != 0) |
+      (pbrMaterial.specularIntensityMapEnabled != 0) |
+      (abs(pbrMaterial.specularIntensityFactor - 1.0) > 0.0001) |
+      (maxComponent(abs(pbrMaterial.specularColorFactor - vec3f(1.0))) > 0.0001) |
+      (abs(pbrMaterial.ior - 1.5) > 0.0001) |
+      (pbrMaterial.dispersion > 0.0001) |
+      (pbrMaterial.transmissionMapEnabled != 0) |
+      (pbrMaterial.transmissionFactor > 0.0001) |
+      (pbrMaterial.diffuseTransmissionMapEnabled != 0) |
+      (pbrMaterial.diffuseTransmissionColorMapEnabled != 0) |
+      (pbrMaterial.diffuseTransmissionFactor > 0.0001) |
+      (pbrMaterial.multiscatterColorMapEnabled != 0) |
+      (maxComponent(pbrMaterial.multiscatterColorFactor) > 0.0001) |
+      (pbrMaterial.clearcoatMapEnabled != 0) |
+      (pbrMaterial.clearcoatRoughnessMapEnabled != 0) |
+      (pbrMaterial.clearcoatFactor > 0.0001) |
+      (pbrMaterial.clearcoatRoughnessFactor > 0.0001) |
+      (pbrMaterial.sheenColorMapEnabled != 0) |
+      (pbrMaterial.sheenRoughnessMapEnabled != 0) |
+      (maxComponent(pbrMaterial.sheenColorFactor) > 0.0001) |
+      (pbrMaterial.sheenRoughnessFactor > 0.0001) |
+      (pbrMaterial.iridescenceMapEnabled != 0) |
+      (pbrMaterial.iridescenceFactor > 0.0001) |
+      (abs(pbrMaterial.iridescenceIor - 1.3) > 0.0001) |
+      (abs(pbrMaterial.iridescenceThicknessRange.x - 100.0) > 0.0001) |
+      (abs(pbrMaterial.iridescenceThicknessRange.y - 400.0) > 0.0001) |
+      (pbrMaterial.anisotropyMapEnabled != 0) |
+      (pbrMaterial.anisotropyStrength > 0.0001) |
+      (abs(pbrMaterial.anisotropyRotation) > 0.0001) |
+      (length(pbrMaterial.anisotropyDirection - vec2f(1.0, 0.0)) > 0.0001);
     #endif
 
     if (!useExtendedPBR) {
