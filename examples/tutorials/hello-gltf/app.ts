@@ -146,12 +146,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         lights: true,
         pbrDebug: false,
         transmissionFramebuffer: true,
-        modelOptions: {
-          defines: {
-            USE_SCENE_COLOR_MANAGEMENT:
-              processedGLTF.extensionsUsed?.includes('KHR_materials_transmission') ?? false
-          }
-        },
+        modelOptions: {defines: {USE_SCENE_COLOR_MANAGEMENT: true}},
         useTangents: true
       });
 
@@ -324,20 +319,18 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
         model.shaderInputs.setProps({
           lighting,
-          ...(target
-            ? {
-                pbrScene: {
+          pbrScene: {
+            toneMapMode: 0,
+            outputEncoding: phase === 'capture' ? 0 : 1,
+            ...(target && transmissive
+              ? {
                   projectionMatrix,
                   viewMatrix,
                   framebufferSize: [target.width, target.height],
-                  toneMapMode: 0,
-                  outputEncoding: phase === 'capture' ? 0 : 1,
-                  ...(transmissive
-                    ? {pbr_transmissionFramebufferSampler: target.colorAttachments[0].texture}
-                    : {})
+                  pbr_transmissionFramebufferSampler: target.colorAttachments[0].texture
                 }
-              }
-            : {}),
+              : {})
+          },
           pbrProjection: {
             camera: cameraPos,
             modelViewProjectionMatrix,
