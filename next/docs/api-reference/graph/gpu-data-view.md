@@ -11,7 +11,7 @@ From v9.4Experimental API
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUDataView, makeGPUDataViewFromAttribute} from '@luma.gl/graph/gpu-data';
+import {GPUDataView, makeGPUDataViewFromAttribute} from '@luma.gl/graph/api';
 
 
 

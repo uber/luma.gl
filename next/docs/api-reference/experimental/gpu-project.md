@@ -17,7 +17,7 @@ Use GPU Project when many GPU-resident coordinates share a bounded source region
 Pass a prepared `CompiledProjection` to `gpuProjectCoordinates`. The operation preserves row and chunk boundaries, and the graph allocates the projected coordinates and any requested validity mask. Later operations can refer to those values by name.
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/api';
 
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 
@@ -95,7 +95,7 @@ Retrieve the views before compiling and pass them to downstream commands on the 
 Set `programParameter` to the name of a projection passed at encoding. The initial `program` determines the shader, input format, and output layout. Its parameters are used when the named value is absent.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {gpuProjectCoordinates, type CompiledProjection} from '@luma.gl/graph/gpu-project';
 
@@ -185,7 +185,7 @@ These measurements describe your browser, adapter, workload, and thermal state; 
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {compileProjectionPlan, compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 
@@ -480,7 +480,7 @@ Hardware tests compare retained CPU, double-single table output and actual inlin
 `ProjectionTableTransform` from `@luma.gl/graph/gpu-project-crs` uses a ready `prepareCRSProjection()` result for explicit CPU or GPU execution. This first table adapter is strictly 2D and requires the default raw-binary64 input format (`uint32x4` on GPU). It retains the prepared CPU transform, original spatial references and sampled GPU error metadata. Keep the prepared transform and its program unchanged while using the consumer.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {gpuProjectTable, type GPUProjectTableResult} from '@luma.gl/graph/gpu-project';
 

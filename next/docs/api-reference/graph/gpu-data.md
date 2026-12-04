@@ -4,7 +4,7 @@
 
 From v9.4Experimental API
 
-`GPUData` describes one GPU buffer plus typed row metadata. It is the lowest-level storage object in `@luma.gl/graph/gpu-data`: each `GPUData` owns or borrows its own `Buffer` or `DynamicBuffer`, and higher-level table objects refer to buffers through `GPUData`.
+`GPUData` describes one GPU buffer plus typed row metadata. It is the lowest-level storage object in `@luma.gl/graph/api`: each `GPUData` owns or borrows its own `Buffer` or `DynamicBuffer`, and higher-level table objects refer to buffers through `GPUData`.
 
 General-purpose CPU and Arrow uploads and packed table columns default to flexible WebGPU buffers with storage, vertex, index, uniform, indirect, query resolve, and copy usage. WebGL keeps the portable vertex buffer defaults because index buffers use a separate native target. A `GPUData` created around an existing buffer uses that buffer's original usage flags.
 
@@ -13,7 +13,7 @@ General-purpose CPU and Arrow uploads and packed table columns default to flexib
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 
 
 
@@ -35,7 +35,7 @@ const gpuData = new GPUData({
 Interleaved rows can use a physical struct format. Field declarations use the same fixed-width format strings as `GPUVectorFormat`:
 
 ```
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 
 
 
@@ -153,7 +153,7 @@ Use `getBufferLayoutFromGPUDataStructFormat(name, format, options?)` to lower a 
 Offsets are local to one `GPUData` chunk. When a `GPUVector` preserves several source batches, every chunk starts its own offsets at zero; the vector does not concatenate, rebase, or repack them.
 
 ```
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 
 
 

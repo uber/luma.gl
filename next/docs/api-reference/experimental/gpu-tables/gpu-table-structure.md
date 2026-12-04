@@ -4,7 +4,7 @@
 
 From v9.4Experimental API
 
-This page describes the `@luma.gl/graph/gpu-data` object model used by Arrow adapters, table-backed rendering, and table-oriented compute helpers. The diagram is adapted from the loaders.gl ArrowJS table-structure docs, but the focus here is the GPU resource model: `GPUTable`, `GPURecordBatch`, `GPUVector`, and `GPUData`, plus table-wide `GPUConstant` columns.
+This page describes the `@luma.gl/graph/api` object model used by Arrow adapters, table-backed rendering, and table-oriented compute helpers. The diagram is adapted from the loaders.gl ArrowJS table-structure docs, but the focus here is the GPU resource model: `GPUTable`, `GPURecordBatch`, `GPUVector`, and `GPUData`, plus table-wide `GPUConstant` columns.
 
 ## GPUTable
 
@@ -145,7 +145,7 @@ The API shape mirrors Arrow enough to make table adapters predictable, but the s
 
 The strongest similarity is structural: a table is a matrix of batches by columns. In Arrow JS, each cell is a CPU `Data` chunk. In luma.gl, each cell is a `GPUData` chunk that describes a GPU buffer.
 
-The strongest difference is operational: Arrow JS optimizes for zero-copy CPU views and immutable columnar data, while `@luma.gl/graph/gpu-data` optimizes for GPU binding, explicit ownership, batch-local draw/dispatch, and deterministic resource release.
+The strongest difference is operational: Arrow JS optimizes for zero-copy CPU views and immutable columnar data, while `@luma.gl/graph/api` optimizes for GPU binding, explicit ownership, batch-local draw/dispatch, and deterministic resource release.
 
 ## GPU Memory Management[​](#gpu-memory-management "Direct link to GPU Memory Management")
 

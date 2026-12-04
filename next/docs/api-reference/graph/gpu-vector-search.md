@@ -30,7 +30,7 @@ Arrow FixedSizeList<Float32>[768]
     -> exact search, clustering, or IVF-flat graph passes
 ```
 
-`GPUData` owns or borrows one underlying buffer, `GPUVector` preserves its ordered chunks, and `GPUTable` preserves source batches and column ownership. `GraphEmbeddingMatrix` is only a non-owning, graph-specific description of those existing rows; it neither uploads values nor adds another lifetime to destroy. This keeps Apache Arrow in `@luma.gl/graph/arrow`, generic storage in `@luma.gl/graph/gpu-data` and `@luma.gl/graph/gpu-data`, and similarity algorithms in this optional subpath.
+`GPUData` owns or borrows one underlying buffer, `GPUVector` preserves its ordered chunks, and `GPUTable` preserves source batches and column ownership. `GraphEmbeddingMatrix` is only a non-owning, graph-specific description of those existing rows; it neither uploads values nor adds another lifetime to destroy. This keeps Apache Arrow in `@luma.gl/graph/arrow`, generic storage in `@luma.gl/graph/api`, and similarity algorithms in this optional subpath.
 
 ### Stable identifiers, logical rows, and validity serve different purposes[​](#stable-identifiers-logical-rows-and-validity-serve-different-purposes "Direct link to Stable identifiers, logical rows, and validity serve different purposes")
 
@@ -145,7 +145,7 @@ GPU query measurements include command encoding, submission, and an explicit com
 High-dimensional values such as 384-, 768-, or 1,536-component embeddings are not GPU vertex formats: a format such as `float32x768` does not exist. They are ordinary row-aligned GPU table columns whose canonical memory format describes a fixed number of scalar elements:
 
 ```
-import {GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/api';
 
 
 
@@ -243,7 +243,7 @@ The explicit format also preserves the precise `GPUVector<FixedSizeList<'float32
 Declare each embedding column with its stored format. Bind the existing GPU vectors at execution, including any row-aligned validity, stable IDs, or selection masks. The search uses the input chunks and their row strides directly.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
 
@@ -287,7 +287,7 @@ The result buffers are sized from the query row count at execution. IDs and scor
 ## Encode an exact nearest-neighbor search[​](#encode-an-exact-nearest-neighbor-search "Direct link to Encode an exact nearest-neighbor search")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {
 
@@ -559,7 +559,7 @@ When `probeCount` is smaller than `listCount`, results are **approximate** becau
 Build an index into its default caller-owned buffers and submit the build once. Then use `importGPUIVFFlatIndex` to borrow those buffers in a reusable search graph on the same WebGPU device. The build graph can be destroyed after submission. Keep the embedding and index buffers alive while the search graph uses them.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {gpuCrossfilterSelection} from '@luma.gl/graph/gpu-crossfilter';
 

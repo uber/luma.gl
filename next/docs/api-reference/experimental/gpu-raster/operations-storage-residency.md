@@ -95,9 +95,9 @@ Use an ordinary image effect when the goal is to change how an already rendered 
 ## Import the optional subpath[​](#import-the-optional-subpath "Direct link to Import the optional subpath")
 
 ```
-import {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
+import {DrawCommandBuffer, GPUCommandGraph} from '@luma.gl/graph/api';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
 
 import {
 

@@ -15,8 +15,10 @@ import {
   type CompiledGPUCommandGraph,
   type GPUGraphBufferUse,
   GPUReadbackRing,
-  type GPUReadbackTicket
-} from '@luma.gl/graph/gpu-graph';
+  type GPUReadbackTicket,
+  GPUData,
+  GPUVector
+} from '@luma.gl/graph/api';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,
@@ -37,7 +39,7 @@ import {
   type GPUStepForceLayoutResult,
   type GPUVertexDegreeResult
 } from '@luma.gl/graph/gpu-graph-algorithms';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+
 import {
   ExamplePanelManager,
   makeExamplePanelHostHtml,

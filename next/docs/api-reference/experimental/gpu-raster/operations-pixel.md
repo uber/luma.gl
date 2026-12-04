@@ -115,7 +115,7 @@ Raw nodata, each band's mask, non-finite calibrated values, and denominators wit
 Bind packed raster bands by name to compute NDVI and select dense vegetation. The classification consumes both the NDVI values and their validity flags. Only the selection mask is returned, so the graph manages the two intermediate bands.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {gpuRasterBandMath, gpuRasterThreshold} from '@luma.gl/graph/gpu-raster';
 

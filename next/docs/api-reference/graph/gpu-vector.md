@@ -9,7 +9,7 @@ From v9.4Experimental API
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUVector} from '@luma.gl/graph/api';
 
 
 
@@ -98,7 +98,7 @@ For `vertex-list<...>` vectors, `length` remains the source row count and `value
 For `fixed-size-list<float32,768>` vectors, `length` remains the number of table rows while `valueLength` is `length * 768`. Each `GPUData` chunk stores one complete fixed-size-list row per `byteStride`; `rowByteLength` describes its meaningful payload and may be smaller than a padded physical stride. These columns are storage-only unless an application explicitly expands them into shader-compatible attributes. When binding a packed column through generic WebGPU table shader/computation helpers, its `byteOffset` must satisfy the device's `minStorageBufferOffsetAlignment`; consumers that align bindings internally may support additional suballocation offsets.
 
 ```
-import {GPUVector, type FixedSizeList} from '@luma.gl/graph/gpu-data';
+import {GPUVector, type FixedSizeList} from '@luma.gl/graph/api';
 
 
 
@@ -127,4 +127,4 @@ embeddings.data; // Original caller-owned GPUData batch chunks.
 
 ## Batch structure validation[​](#batch-structure-validation "Direct link to Batch structure validation")
 
-`validateGPUVectorBatchStructure(vectors)` is exported from `@luma.gl/graph/gpu-data`. Pass a named map or array to verify that every varying vector has the same logical length, chunk count, and per-chunk row counts. Chunk lengths must sum to each vector's length. Constants and undefined entries do not determine batch structure. Validation preserves all source buffers and chunk boundaries.
+`validateGPUVectorBatchStructure(vectors)` is exported from `@luma.gl/graph/api`. Pass a named map or array to verify that every varying vector has the same logical length, chunk count, and per-chunk row counts. Chunk lengths must sum to each vector's length. Constants and undefined entries do not determine batch structure. Validation preserves all source buffers and chunk boundaries.

@@ -92,7 +92,7 @@ Plans retain offsets into the original input. Pass that same packed input view t
 Use `gpuDecodeParquetPlainBoolean` when the packed payloads for a required PLAIN BOOLEAN column are already resident. Supply one packed `uint32` view and logical row count per page. The result is a borrowed `GPUTable` with one batch per page in the supplied order and one `uint32` per row (`0` or `1`). Each page can carry its original source batch and row offsets.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {column, GPUDataFrame, literal} from '@luma.gl/graph/gpu-dataframe';
 
@@ -258,7 +258,7 @@ Request encoded pages and preserve only codecs that `gpu-parse` can decompress:
 ```
 import {ParquetSource} from '@loaders.gl/tables/parquet/bundled';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {
 

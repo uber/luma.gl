@@ -3,7 +3,7 @@
 A `GPUGraph` describes a computation as a sequence of GPU operations. Results of operations are available to be used as input for later operations.
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/api';
 
 
 

@@ -37,7 +37,7 @@ tracer.destroy();
 Use `gpuAdvectParticles` to integrate one bounded timestep inside a larger `GPUGraph`. Supply packed `float32x4` particle rows, a named velocity-field texture, and a named `float32` timestep in seconds. A second step can read the first step's output by name, or an expression can extract the advanced positions for another GPU consumer. Select the final particle buffer at compile time and let the graph keep any intermediate step private.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 

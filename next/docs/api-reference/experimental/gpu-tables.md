@@ -4,7 +4,7 @@
 
 From v9.4Experimental API
 
-`@luma.gl/graph/gpu-data` provides experimental batch-preserving table helpers for rendering, transforms, and compute. It builds on the primitive objects in [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md).
+`@luma.gl/graph/api` provides experimental batch-preserving table helpers for rendering, transforms, and compute. It builds on the primitive objects in [`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md).
 
 ## Start Here[​](#start-here "Direct link to Start Here")
 

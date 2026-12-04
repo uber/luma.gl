@@ -2,7 +2,7 @@
 
 From v10WebGPU requiredExperimental
 
-`@luma.gl/graph/gpu-volume` provides three-dimensional image-processing operations for [`GPUGraph`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md) and caller-owned [`GPUCommandGraph`](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md). GPU Volume Algorithms is inspired by [RAPIDS cuCIM](https://docs.rapids.ai/api/cucim/stable/) and its GPU-accelerated n-dimensional image-processing categories. It is not a JavaScript port or an API-compatibility layer: cuCIM targets CUDA arrays and a scikit-image-compatible Python surface, while GPU Volume Algorithms targets portable browser WebGPU, explicit graph resources, and application-owned command submission.
+`@luma.gl/graph/gpu-volume` provides three-dimensional image-processing operations for [`GPUGraph`](https://luma.gl/next/docs/api-reference/graph/api.md) and caller-owned [`GPUCommandGraph`](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md). GPU Volume Algorithms is inspired by [RAPIDS cuCIM](https://docs.rapids.ai/api/cucim/stable/) and its GPU-accelerated n-dimensional image-processing categories. It is not a JavaScript port or an API-compatibility layer: cuCIM targets CUDA arrays and a scikit-image-compatible Python surface, while GPU Volume Algorithms targets portable browser WebGPU, explicit graph resources, and application-owned command submission.
 
 | Operation                      | Result                                                              |
 | ------------------------------ | ------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Optional `validity` flags are independent of sample values: a zero sample can re
 Pass one grid shape through the stages. Bind packed x-fastest samples by name. The graph allocates intermediate masks, validity, and labels from the grid dimensions.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {
 

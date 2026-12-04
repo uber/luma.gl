@@ -64,7 +64,7 @@ A two-dimensional FFT changes how a complex field is represented without changin
 Each complex value occupies two consecutive `float32` components: real followed by imaginary. Values are row-major, so the complete field contains `width * height * 2` floats.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {GPUFFT2D} from '@luma.gl/graph/gpu-primitives';
 

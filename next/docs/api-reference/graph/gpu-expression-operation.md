@@ -17,7 +17,7 @@ This page is the expression syntax reference as well as the operation API guide.
 Declare external inputs; expressions define their own results. No output declaration is needed. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md) for the shared ownership model.
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/api';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -317,7 +317,7 @@ To supply output storage, pass `run(bindings, {outputTargets: {transformed: dest
 Expression results are ordinary logical graph values, so a subsequent WebGPU operation can consume them:
 
 ```
-import {gpuMultiplyAdd} from '@luma.gl/graph/gpu-graph';
+import {gpuMultiplyAdd} from '@luma.gl/graph/api';
 
 
 

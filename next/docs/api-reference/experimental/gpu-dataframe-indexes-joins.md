@@ -231,7 +231,7 @@ Use `gpuUnnestFromArrow` if a later pass consumes the expansion in the same grap
 ```
 import {gpuUnnestFromArrow} from '@luma.gl/graph/arrow';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
 

@@ -104,7 +104,7 @@ compiler.compile(graph, {
 });
 ```
 
-`GPUVectorInput` names the shared storage input union in `gpu-data`; there is no program-specific vector-binding type. `GPUGraphBindings` is only a TypeScript object type for the named bindings, not a runtime wrapper. `GPUGraphVector` remains a symbolic declaration: it can describe transient storage before a device or buffer exists. Keeping this declaration separate avoids adding program identity, external-binding flags, or compiler allocation state to ordinary `GPUVector` instances.
+`GPUVectorInput` names the shared storage input union in `@luma.gl/graph/api`; there is no program-specific vector-binding type. `GPUGraphBindings` is only a TypeScript object type for the named bindings, not a runtime wrapper. `GPUGraphVector` remains a symbolic declaration: it can describe transient storage before a device or buffer exists. Keeping this declaration separate avoids adding program identity, external-binding flags, or compiler allocation state to ordinary `GPUVector` instances.
 
 ## Buffer and texture management[​](#buffer-and-texture-management "Direct link to Buffer and texture management")
 
@@ -121,7 +121,7 @@ Reusable `compile(device)` programs also support named texture inputs and operat
 `gpuCommand` gives a command-node producer a logical value contract and named ports. The contract declares reads, writes, output types, and shapes for planning. The factory receives resources resolved for each execution, including the chunk boundaries produced by preceding CPU operations.
 
 ```
-import {gpuCommand} from '@luma.gl/graph/gpu-graph';
+import {gpuCommand} from '@luma.gl/graph/api';
 
 import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 

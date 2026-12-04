@@ -37,7 +37,7 @@ The single-argument form accepts a step or a nested array of steps.
 A producer with fixed children can omit the graph argument. Here a single authoring step groups two producers. At compilation the command graph visits their children in order until it reaches concrete compute, render, or copy commands.
 
 ```
-import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-graph';
+import type {GPUGraphCommandProducer} from '@luma.gl/graph/api';
 
 
 
@@ -75,9 +75,9 @@ graph.add(gpuExpression, props);
 Here `accesses` contains reads of `x` and `scale` and a write of `scaled`. Use `scope.add(gpuExpression, props)` to capture the expression in a detached scope.
 
 ```
-import {GPUGraph, gpuUpload} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuUpload, gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/api';
 
-import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-graph';
+
 
 
 
@@ -96,7 +96,7 @@ const compiledGraph = graph.compile(device, {outputs: ['total']});
 
 Supply `scale` at execution. Multiply-add allocates `y` with the capacity and chunk partition of `x`. Dot product produces a scalar and can consume vectors with different chunk boundaries. Both definitions also accept typed compiler handles. For example, a bounded loop body can use `scope.add(gpuDotProduct, {left: inputVector, right: weightsVector, output: totalScalar})`.
 
-| `/gpu-graph` definition          | Configuration type                                     |
+| `/api` definition                | Configuration type                                     |
 | -------------------------------- | ------------------------------------------------------ |
 | `gpuExpression`                  | `GPUExpressionProps`                                   |
 | `gpuUpload`, `gpuCopy`           | `GPUUploadProps`, `GPUCopyProps`                       |
@@ -132,7 +132,7 @@ Chain `add()` calls to build a sequence. Create a detached scope with `{id, meta
 ## Compose operations from two modules[​](#compose-operations-from-two-modules "Direct link to Compose operations from two modules")
 
 ```
-import {GPUGraph, gpuCompact} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuCompact} from '@luma.gl/graph/api';
 
 import {gpuConnectedComponents} from '@luma.gl/graph/gpu-graph-algorithms';
 
@@ -200,9 +200,9 @@ A frame steps a caller-owned `GPUSphereWorld`, tests the solved heights and comp
 ```
 import {gpuStepSphereWorld} from '@luma.gl/graph/gpu-physics';
 
-import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {gpuCompact, gpuExpression, type GPUVector} from '@luma.gl/graph/api';
 
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+
 
 
 

@@ -13,7 +13,7 @@
 Use named values to pass the radius filter's selection mask to stable compaction. Supply one packed point cloud and the corresponding original IDs at execution. The graph allocates the row-aligned counts and mask, and only publishes the outputs selected at compilation.
 
 ```
-import {GPUGraph, gpuCompact} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuCompact} from '@luma.gl/graph/api';
 
 import {gpuPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
 

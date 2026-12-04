@@ -82,7 +82,7 @@ Scalar and fixed-size-list columns can map to vertex attributes. Variable-length
 
 ## GPU Table Interop[​](#gpu-table-interop "Direct link to GPU Table Interop")
 
-The optional Arrow adapters convert Apache Arrow objects into primitive [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) objects and higher-level [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) objects:
+The optional Arrow adapters convert Apache Arrow objects into primitive [`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) objects and higher-level [`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) objects:
 
 * `makeGPUDataFromArrowData()` uploads one Arrow `Data` chunk into a `GPUData`.
 * `makeGPUVectorFromArrow()` uploads one Arrow `Vector` into a `GPUVector`.

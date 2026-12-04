@@ -18,7 +18,7 @@ import {
   DrawCommandBuffer,
   GPUReadbackRing,
   type GPUReadbackTicket
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
 import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
@@ -29,7 +29,7 @@ import {
   GPUCommandGraphInspector,
   type GPUCommandGraphInspectorObservation,
   getGPUCommandGraphAdapterIdentity
-} from '@luma.gl/graph/gpu-graph/diagnostics';
+} from '@luma.gl/graph/api/diagnostics';
 import {
   GPUChunkedIndexedScatter,
   GPUHistogram,

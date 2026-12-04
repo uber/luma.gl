@@ -3,7 +3,7 @@
 `gpuUpload` and `gpuCopy` use the same descriptions in `GPUGraph` and reusable `GPUSimpleGraph`. They compose with expressions in program order and define their own results. Import them from `@luma.gl/graph`.
 
 ```
-import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph/api';
 
 
 

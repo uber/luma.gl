@@ -111,7 +111,7 @@ The generic [`GPUCommandGraph`](https://luma.gl/next/docs/api-reference/experime
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {
 

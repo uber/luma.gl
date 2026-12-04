@@ -18,7 +18,7 @@ Arrow also supports variable-length `List` columns. These are useful for data su
 
 Support depends on how the column is consumed. A column can be uploadable as a `GPUVector` without also being usable as a generic vertex attribute.
 
-Arrow adapters publish `GPUVector.format` strings from [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-vector-format.md). Arrow `DataType` values are retained only as adapter/readback metadata during migration.
+Arrow adapters publish `GPUVector.format` strings from [`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/graph/gpu-vector-format.md). Arrow `DataType` values are retained only as adapter/readback metadata during migration.
 
 | Arrow column pattern                               | GPUVector format               | Generic `BufferLayout` |
 | -------------------------------------------------- | ------------------------------ | ---------------------- |

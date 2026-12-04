@@ -86,7 +86,7 @@ Explicit layouts and layouts carried by packed vectors remain authoritative and 
 
 Geometry vectors must share logical length and chunk boundaries, as must supplemental attribute vectors. Non-instanced models require both groups to share their batch structure. `draw()` renders matching batches together for non-instanced models. Instanced models draw each geometry batch with each instance-stepped attribute batch. Supplemental vertex inputs share the geometry batch structure. Buffer layouts and model draw counts are restored after batched rendering. Indices remain a single contiguous stream shared by geometry batches.
 
-`validateGPUVectorBatchStructure(vectors)`, exported from `@luma.gl/engine` and `@luma.gl/graph/gpu-data`, validates row counts, chunk counts, and per-chunk row counts. It accepts a named map or array of vectors, ignores constants and undefined entries, and neither modifies nor repacks input storage.
+`validateGPUVectorBatchStructure(vectors)`, exported from `@luma.gl/engine` and `@luma.gl/graph/api`, validates row counts, chunk counts, and per-chunk row counts. It accepts a named map or array of vectors, ignores constants and undefined entries, and neither modifies nor repacks input storage.
 
 ### Per-batch uniforms[​](#per-batch-uniforms "Direct link to Per-batch uniforms")
 

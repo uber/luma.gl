@@ -76,7 +76,7 @@ type GPUTextureHistoryProps<Format extends TextureFormat = TextureFormat> = {
 ```
 import {Texture} from '@luma.gl/core/api';
 
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/api';
 
 
 

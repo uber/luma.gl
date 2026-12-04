@@ -56,7 +56,7 @@ const outputVector = await translatedVector.evaluate(device);
 ```
 import {add} from '@luma.gl/graph/gpu-simple-graph';
 
-import {makeGPUDataViewFromAttribute} from '@luma.gl/graph/gpu-data';
+import {makeGPUDataViewFromAttribute} from '@luma.gl/graph/api';
 
 
 

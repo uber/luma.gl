@@ -6,7 +6,7 @@
 
 **[Compose operations](https://luma.gl/next/docs/api-reference/graph/getting-started.md)**&#x43;onnect named inputs and outputs and reuse the compiled computation on WebGPU.
 
-**[Keep data on the GPU](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md)**&#x53;hare vectors and tables across operations.
+**[Keep data on the GPU](https://luma.gl/next/docs/api-reference/graph/api.md)**&#x53;hare vectors and tables across operations.
 
 **[Control execution](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#control-flow)**&#x42;ranch or repeat work using GPU-resident scalar predicates.
 
@@ -16,16 +16,16 @@
 
 Paths below are relative to `@luma.gl/graph`. Import from a named entry point. These are the imports used for each task in this guide.
 
-| Task                                                     | Import                                                                                                                                                        | Start with                                                                                                   |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Author and execute a reusable WebGPU program             | `/gpu-graph`                                                                                                                                                  | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry.                          |
-| Implement a lowering or encode concrete passes           | [`/gpu-graph`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md)                                                                  | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans                                  |
-| Inspect, capture, or tune graph execution                | `/gpu-graph/diagnostics`                                                                                                                                      | `GPUCommandGraphInspector`, `GPUBufferCapture`, `GPUCommandGraphAutotuner`, `GPUCommandGraphSubmissionPacer` |
-| Dispatch a standalone compute or render kernel           | [`/gpu-graph`](https://luma.gl/next/docs/api-reference/graph/entry-points/execution.md)                                                                  | `Kernel`, `RenderKernel`                                                                                     |
-| Use a built-in numerical primitive                       | `/gpu-primitives`                                                                                                                                             | `GPUMatVec` and `GPUMatMul`                                                                                  |
-| Supply storage or convert Arrow data                     | [`/gpu-data`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md), [`/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects.                            |
-| Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md#choose-an-authoring-mode)                                        | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup.    |
-| Analyze vertices and edges                               | `/gpu-graph-algorithms`                                                                                                                                       | Graph topology and analytics. Other domain entries are listed below.                                         |
+| Task                                                     | Import                                                                                                                                 | Start with                                                                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Author and execute a reusable WebGPU program             | `/api`                                                                                                                                 | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry.                          |
+| Implement a lowering or encode concrete passes           | [`/api`](https://luma.gl/next/docs/api-reference/graph/api.md)                                                                    | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans                                  |
+| Inspect, capture, or tune graph execution                | `/api/diagnostics`                                                                                                                     | `GPUCommandGraphInspector`, `GPUBufferCapture`, `GPUCommandGraphAutotuner`, `GPUCommandGraphSubmissionPacer` |
+| Dispatch a standalone compute or render kernel           | [`/api`](https://luma.gl/next/docs/api-reference/graph/entry-points/execution.md)                                                 | `Kernel`, `RenderKernel`                                                                                     |
+| Use a built-in numerical primitive                       | `/gpu-primitives`                                                                                                                      | `GPUMatVec` and `GPUMatMul`                                                                                  |
+| Supply storage or convert Arrow data                     | [`/api`](https://luma.gl/next/docs/api-reference/graph/api.md), [`/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects.                            |
+| Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md#choose-an-authoring-mode)                 | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup.    |
+| Analyze vertices and edges                               | `/gpu-graph-algorithms`                                                                                                                | Graph topology and analytics. Other domain entries are listed below.                                         |
 
 Benchmark drivers use the owning library’s `/benchmarks` entry. Import flow and fluid simulations from `/gpu-simulation` and path or polygon preparation from `/gpu-models`. The `/_internal/*` paths support implementation sharing within the repository.
 
@@ -60,7 +60,7 @@ Applications normally use `graph.compile(device)`. The lower-level `GPUGraphComp
 
 ## Data and processing modules[​](#data-and-processing-modules "Direct link to Data and processing modules")
 
-GPU data primitives live in `@luma.gl/graph/gpu-data`. A `GPUData` owns or borrows one buffer; a `GPUVector` describes an ordered sequence of chunks. Engine renderers consume these shared types. Logical graph declarations describe values; they do not own the input buffers.
+GPU data primitives live in `@luma.gl/graph/api`. A `GPUData` owns or borrows one buffer; a `GPUVector` describes an ordered sequence of chunks. Engine renderers consume these shared types. Logical graph declarations describe values; they do not own the input buffers.
 
 Optional processing modules use explicit subpaths. Their individual references identify whether they provide semantic operations, command-graph contributors, or higher-level workflows; sharing the graph package does not imply every algorithm accepts the reusable expression interface.
 
@@ -74,7 +74,7 @@ Optional processing modules use explicit subpaths. Their individual references i
 | `gpu-vector-search`                                                                          | Similarity search and clustering                                                    |
 | `gpu-dggs`, `gpu-h3`, `gpu-a5`, `gpu-geospatial`, `gpu-project`                              | Spatial indexing and coordinate processing                                          |
 | `gpu-physics`, `gpu-geometry`, `gpu-pointcloud`, `gpu-timeseries`                            | Physics and domain computations                                                     |
-| `gpu-data`, `gpu-dataframe`, `gpu-sql`, `gpu-crossfilter`                                    | Tables, queries, and selection                                                      |
+| `@luma.gl/graph/api`, `gpu-dataframe`, `gpu-sql`, `gpu-crossfilter`                          | Tables, queries, and selection                                                      |
 | `gpu-raster`, `gpu-volume`                                                                   | Raster and volume processing                                                        |
 | `gpu-simulation`, `gpu-effects`                                                              | Graph-based ocean/fire simulations and FFT bloom                                    |
 | `gpu-trace`                                                                                  | Trace analytics                                                                     |

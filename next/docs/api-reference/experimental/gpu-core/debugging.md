@@ -50,7 +50,7 @@ Copy nodes remain CPU-timed. Skipped nodes have no GPU span. Enabling per-node G
 The inspector belongs to the package; the DOM panels are reusable example helpers. In an example, import `GPUCommandGraphInspectorPanel` from `examples/gpu-command-graph-inspector-panel.ts` and `GPUTracePanel` from `examples/gpu-trace-panel.ts`. Include `tracePanel.panel` in the application's panel collection and give the graph panel its own host element.
 
 ```
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/api/diagnostics';
 
 
 

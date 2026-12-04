@@ -19,7 +19,7 @@ import {
 
   GPUGraph, gpuGroupAggregate, gpuReduce
 
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 
 
 

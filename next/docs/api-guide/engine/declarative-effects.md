@@ -644,7 +644,7 @@ HDR auto exposure uses fixed scale factors for the luminance reduction levels. I
 Use the same effect entries in the WebGPU graph. Declare a graph texture input, then give the effect operation named shader bindings and an output.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
 
@@ -706,7 +706,7 @@ import {
 
 } from '@luma.gl/engine/effects';
 
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/api';
 
 import {Texture} from '@luma.gl/core/api';
 
@@ -788,7 +788,7 @@ For direct rendering, pass a `GPUGraphFrame` to `upscaler.render(options, frame)
 Use `TemporalUpscaler.addToGraph()` to schedule the same accumulation and sharpening passes in a WebGPU command graph. Create output-sized `GPUTextureHistory` pairs with sampled and render-attachment usage. Use `rgba16float` for accumulated color and `rg16float` for auxiliary depth and weight. Import each pair with `importTemporalGraphHistory()`.
 
 ```
-import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/api';
 
 
 

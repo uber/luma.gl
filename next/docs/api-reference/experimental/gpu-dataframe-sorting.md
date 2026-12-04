@@ -85,7 +85,7 @@ compiledGraph.selectedCounts;
 Add a sort plan to an enclosing command graph when another GPU pass needs its row IDs. The same contribution type works for per-batch and global sorting.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import type {
 

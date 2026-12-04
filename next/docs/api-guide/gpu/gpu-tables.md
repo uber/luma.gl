@@ -1,6 +1,6 @@
 # GPU Tables
 
-`@luma.gl/graph/gpu-data` provides primitive GPU chunks and vectors, while the experimental `@luma.gl/graph/gpu-data` subpath represents row-aligned application data as typed GPU columns. A `GPUTable` is useful when the same data must feed rendering, transforms, or compute without first converting every row into JavaScript objects or one model-specific buffer structure.
+`@luma.gl/graph/api` provides primitive GPU chunks and vectors, while the experimental `@luma.gl/graph/api` subpath represents row-aligned application data as typed GPU columns. A `GPUTable` is useful when the same data must feed rendering, transforms, or compute without first converting every row into JavaScript objects or one model-specific buffer structure.
 
 Use a GPU table when:
 
@@ -29,9 +29,9 @@ The central distinction is logical versus physical state. `table.gpuColumns` con
 ## Constructing A Table[​](#constructing-a-table "Direct link to Constructing A Table")
 
 ```
-import {GPUConstant} from '@luma.gl/graph/gpu-data';
+import {GPUConstant, GPUTable} from '@luma.gl/graph/api';
 
-import {GPUTable} from '@luma.gl/graph/gpu-data';
+
 
 
 

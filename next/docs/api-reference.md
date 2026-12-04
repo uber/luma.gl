@@ -4,7 +4,7 @@ For help choosing imports, see [Packages and backends](https://luma.gl/next/docs
 
 luma.gl provides published, composable npm modules with stable and experimental APIs, alongside optional Arrow adapters and private deck.gl adapters under active development. Applications can choose the rendering, compute, and visualization functionality they need while checking the maturity of each package.
 
-Choose a package in the sidebar to find its guides and exports. For an import such as `@luma.gl/graph/gpu-graph/diagnostics`, open **@luma.gl/graph**, then **/gpu-graph**. Its page links to the diagnostics import.
+Choose a package in the sidebar to find its guides and exports. For an import such as `@luma.gl/graph/api/diagnostics`, open **@luma.gl/graph**, then **/api**. Its page links to the diagnostics import.
 
 If you are looking for `Model`, start with [`@luma.gl/engine`](https://luma.gl/next/docs/api-reference/engine.md). The `Model` class lives in the engine module and is one of the main entry points for rendering in luma.gl.
 
@@ -39,7 +39,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 * [`@luma.gl/shaders`](https://luma.gl/next/docs/api-reference/shaders.md) for shader modules and shader assembly.
 * [`@luma.gl/slang`](https://luma.gl/next/docs/api-reference/slang.md) for experimental Slang shader authoring on WebGL 2 and WebGPU, available from v10.
 * [`@luma.gl/engine/effects`](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) for reusable image processing, bloom, and supported screen-space effects.
-* [`@luma.gl/graph/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md) for portable GPU evaluation; `@luma.gl/graph/gpu-data` for shared GPU data primitives.
+* [`@luma.gl/graph/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md) for portable GPU evaluation; `@luma.gl/graph/api` for shared GPU data primitives.
 * [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md) for `GPUCommandGraph`, `GPUGraph`, GPU tables, and graph-based processing.
 * [GPGPU data](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) for primitive `GPUData`/`GPUVector` APIs, and [Experimental GPU Tables](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) for `GPURecordBatch`/`GPUTable` APIs.
 * [`@luma.gl/engine/text/2d`](https://luma.gl/next/docs/api-reference/engine/text.md) for `TextRenderer` and GPU text data; use [`@luma.gl/engine/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) for Arrow text conversion.

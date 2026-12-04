@@ -16,7 +16,7 @@ The `@luma.gl/graph/gpu-geospatial` entry point provides small, side-effect-free
 These classes structurally implement `GPUCommandGraphContributor`. Calling `addToGraph()` declares work, but does not compile the graph, submit commands, allocate caller-visible outputs, or read results back. Projection and simple pairwise distance kernels accept caller-allocated `GPUGraphDataView` objects or matching `GPUGraphVectorView` objects. The nested-offset point-in-polygon and nearest-linestring APIs, grid index, and point query consume fixed-width flat `GPUGraphDataView` objects in V1.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {GPUHaversineDistance} from '@luma.gl/graph/gpu-geospatial';
 

@@ -5,7 +5,7 @@
 ## Use[​](#use "Direct link to Use")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
 

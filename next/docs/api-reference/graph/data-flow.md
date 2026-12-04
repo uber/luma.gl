@@ -60,9 +60,9 @@ Caches belong to one invocation. Reusing a compiled program does not reuse data 
 Request a CPU output explicitly. Otherwise the final result is uploaded because GPUVector is the default result representation.
 
 ```
-import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
+import {CPUData, CPUVector, cpuCallback} from '@luma.gl/graph/api';
 
-import {cpuCallback} from '@luma.gl/graph/gpu-graph';
+
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 

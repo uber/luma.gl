@@ -45,7 +45,7 @@ Use `nextInput` together with `timeRange: [startSeconds, endSeconds]` for linear
 `advance(duration)` splits the requested duration across dispatches of at most 4096 substeps and performs no CPU readback. Choose a physical timestep appropriate to the field and radius: very small angular increments can accumulate float32 rounding error, so smaller steps do not always improve accuracy. There is no frame-rate-based default. Use a `GPUGraphFrame` to encode an advance and its consumers together. `ScientificFlowGraph` and `SphericalFlowGraph` both accept this form.
 
 ```
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 
 

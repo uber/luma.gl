@@ -168,7 +168,7 @@ Create a device, record and submit a frame, and release the resources your appli
 - [Buffers and memory](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md): Allocate buffers, upload and reuse GPU data, and read back bounded results.
 - [Layouts and shader bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md): A buffer contains bytes. A vertex layout describes how a draw steps through them, while a shader binding identifies a resource a shader can access. Start with the shader’s input contract, then choose a storage layout that satisfies it.
 - [How physics engines work](https://luma.gl/next/docs/api-guide/gpu/gpu-physics.md): How rigid-body physics works, how luma.gl maps it to WebGPU, and the tradeoffs of GPU-resident simulation.
-- [GPU Tables](https://luma.gl/next/docs/api-guide/gpu/gpu-tables.md): @luma.gl/graph/gpu-data provides primitive GPU chunks and vectors, while the experimental
+- [GPU Tables](https://luma.gl/next/docs/api-guide/gpu/gpu-tables.md): @luma.gl/graph/api provides primitive GPU chunks and vectors, while the experimental
 - [Textures and sampling](https://luma.gl/next/docs/api-guide/gpu/gpu-textures.md): Choose a texture's dimensions, format, and usage before allocating it. An image sampled by a fragment shader, an offscreen render target, and an array of data values can all use textures, but they have different format and filtering requirements. Check the texture format reference and device capabilities when selecting a format.
 - [Uniforms](https://luma.gl/next/docs/api-guide/gpu/gpu-uniforms.md): Uniforms are shader variables whose values can be set from JavaScript.
 - [HTML-in-Canvas](https://luma.gl/next/docs/api-guide/gpu/html-in-canvas.md): HTML-in-Canvas is an emerging browser API for drawing laid out DOM descendants of a
@@ -490,7 +490,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [GPUBVH](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-bvh.md): Overview
 - [GPUBVHQuery](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-bvh-query.md): Overview
 - [GPU-resident solver integration](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-cg-integration.md): Overview
-- [GPUCommandGraph](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md): Use GPUCommandGraph and CompiledGPUCommandGraph from @luma.gl/graph/gpu-graph or
+- [GPUCommandGraph](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md): Use GPUCommandGraph and CompiledGPUCommandGraph from @luma.gl/graph/api or
 - [GPUCompaction](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-compaction.md): Overview
 - [GPU Graph control flow](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-control-flow-operation.md): Overview
 - [GPUConvolution](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-convolution.md): Overview
@@ -1400,19 +1400,18 @@ Load and render standards-first glTF scenes, materials, extensions, animation, c
 Describe GPU computations, bind data, and compose execution with rendering.
 
 - [@luma.gl/graph](https://luma.gl/next/docs/api-reference/graph.md): Describe GPU computations, bind data, and compose execution with rendering.
+- [@luma.gl/graph/api](https://luma.gl/next/docs/api-reference/graph/api.md): Use GPUData and GPUVector for buffer-backed values. Organize vectors into columns and preserve batch boundaries with GPU tables.
+- [@luma.gl/graph/api/diagnostics](https://luma.gl/next/docs/api-reference/graph/api/diagnostics.md): Inspect a compiled graph with inspectGPUGraphCompilation. Observe command encodings with GPUCommandGraphInspector, capture buffers with GPUBufferCapture, and tune kernel selection with GPUCommandGraphAutotuner.
 - [cleanEvaluate / cleanEvaluateSync](https://luma.gl/next/docs/api-reference/graph/clean-evaluate.md): cleanEvaluate() evaluates one or more result evaluators while cleaning up intermediate GPUDataEvaluator dependencies that are no longer needed. GPUVectorEvaluator roots are also supported.
 - [GPU Graph Modules](https://luma.gl/next/docs/api-reference/graph/compute-libraries.md): Use /gpu-primitives for building blocks such as scans and reductions. Choose a domain library when your input already has a structure the library understands.
 - [Custom evaluator operations](https://luma.gl/next/docs/api-reference/graph/custom-operation.md): This page describes the evaluator API. For logical operations added to GPUGraph, see
 - [CPU and GPU data flow](https://luma.gl/next/docs/api-reference/graph/data-flow.md): Compose CPU and GPU processing, control result residency, and avoid redundant transfers.
 - [@luma.gl/graph/arrow/adapters](https://luma.gl/next/docs/api-reference/graph/entry-points/arrow-adapters.md): Low-level integration helpers expose Arrow field lookup, validity buffers, and polygon tessellation to adapter authors. Applications can upload and read vectors through the parent Arrow entry.
-- [Kernels and execution](https://luma.gl/next/docs/api-reference/graph/entry-points/execution.md): Import execution helpers from @luma.gl/graph/gpu-graph. Dispatch standalone compute and render work with Kernel and RenderKernel. Use GPUReadbackRing to collect results from earlier submissions.
+- [Kernels and execution](https://luma.gl/next/docs/api-reference/graph/entry-points/execution.md): Import execution helpers from @luma.gl/graph/api. Dispatch standalone compute and render work with Kernel and RenderKernel. Use GPUReadbackRing to collect results from earlier submissions.
 - [@luma.gl/graph/gpu-models](https://luma.gl/next/docs/api-reference/graph/entry-points/experimental-models.md): Prepare rendering data with experimental GPU model operations.
-- [@luma.gl/graph/gpu-data](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md): Use GPUData and GPUVector for buffer-backed values. Use GPUSchema, GPURecordBatch, and GPUTable from the same entry to organize vectors into columns and preserve batch boundaries. See GPU tables for construction, ownership, and shader bindings.
 - [@luma.gl/graph/gpu-dggs/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-dggs-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-effects](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-effects.md): Compose GPU effects with graph operations.
-- [@luma.gl/graph/gpu-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md): Import GPUGraph and operations such as gpuExpression here to declare inputs, compose operations, and compile a reusable graph. Use the same entry when writing a custom operation lowering or working
 - [@luma.gl/graph/gpu-graph-algorithms/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
-- [@luma.gl/graph/gpu-graph/diagnostics](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-diagnostics.md): Inspect a compiled graph with inspectGPUGraphCompilation. Observe command encodings with GPUCommandGraphInspector, capture buffers with GPUBufferCapture, and tune kernel selection with GPUCommandGraphAutotuner.
 - [@luma.gl/graph/gpu-project/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-project-crs](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-crs.md): Use coordinate reference system metadata in GPU projection.
 - [@luma.gl/graph/gpu-project-geoarrow](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-geoarrow.md): Project coordinate buffers from GeoArrow geometry.

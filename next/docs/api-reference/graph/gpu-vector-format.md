@@ -227,7 +227,7 @@ Arrow data types remain adapter/readback metadata. Table core uses `GPUVectorFor
 
 ## WGSL storage layout[​](#wgsl-storage-layout "Direct link to WGSL storage layout")
 
-Use `getGPUVectorWGSLLayout()` from `@luma.gl/graph/gpu-data` to compare packed `float32`, `sint32`, and `uint32` formats and their 2-, 3-, and 4-component forms with native WGSL storage arrays.
+Use `getGPUVectorWGSLLayout()` from `@luma.gl/graph/api` to compare packed `float32`, `sint32`, and `uint32` formats and their 2-, 3-, and 4-component forms with native WGSL storage arrays.
 
 | Components | Packed bytes/row | WGSL alignment | Native WGSL array stride |
 | ---------- | ---------------- | -------------- | ------------------------ |

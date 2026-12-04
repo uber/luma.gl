@@ -169,7 +169,7 @@ Existing `GPUSimpleGraphOperation` and `addEvaluator()` remain available for wra
 
 These passes use evaluator recipe mode: construct `new GPUSimpleGraph(device)` and call `compile()` without a device argument. Reusable `compile(device)` expression graphs keep their existing CPU/GPU input, transfer and execution contracts. Render primitives can also contribute their passes to `GPUCommandGraph`.
 
-`gpuRender` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render nodes. Use `graph.add(gpuRender, props)` with SimpleGraph or `GPUGraph`. The returned node definitions also work with `GPUCommandGraph.add()`. The callback runs for each compilation; create logical resources in the factory and shaders/models in each node's `compile` callback. The full graph sees each pass and its declared resource accesses, rather than an opaque operation that submits another graph.
+`gpuRender` (from `@luma.gl/graph/api`) contributes ordinary graph render nodes. Use `graph.add(gpuRender, props)` with SimpleGraph or `GPUGraph`. The returned node definitions also work with `GPUCommandGraph.add()`. The callback runs for each compilation; create logical resources in the factory and shaders/models in each node's `compile` callback. The full graph sees each pass and its declared resource accesses, rather than an opaque operation that submits another graph.
 
 ```
 simpleGraph.add(gpuRender, {
@@ -278,7 +278,7 @@ Use the same render-node definitions when writing a custom WebGPU command graph.
 Add a host operation with `graph.add(cpuCallback, props)`. Import `cpuCallback` from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```
-import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph/api';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -335,11 +335,11 @@ CPU boundaries submit preceding GPU work before readback. These programs do not 
 
 `CPUProjectionOperation` from `@luma.gl/graph/gpu-project` accepts `{id, input, output, format, projection}`. Supply `float32x2` or `float32x3` and a prepared projection from `projectionEngine.createProjectionAsync()` in `@math.gl/geospatial/projection`. The operation preserves row counts and chunk boundaries, copies input arrays before projection, and lets the executor upload the results. Forward projection follows the prepared transform's axis and height conventions. Prepare a reversed CRS pair for inverse projection. Input and output storage use Float32 precision. Projection errors reject the run.
 
-`CPUData` and `CPUVector`, exported by `@luma.gl/graph/gpu-data`, provide borrowed CPU storage with the same memory format strings as GPUVector. CPUData accepts a buffer or view, format, length, and optional byte layout, flattened value count, list offsets, and validity bitmap. Byte offsets are relative to the supplied view; the stored byteOffset is absolute within its underlying buffer. CPUVector contains ordered CPUData chunks. Construction does not copy payloads or combine chunks; mutations of borrowed memory remain visible. CPU memory is garbage-collected and has no destroy method. These storage types do not yet integrate with graph bindings, automatic transfers, nested lists, or Arrow schemas.
+`CPUData` and `CPUVector`, exported by `@luma.gl/graph/api`, provide borrowed CPU storage with the same memory format strings as GPUVector. CPUData accepts a buffer or view, format, length, and optional byte layout, flattened value count, list offsets, and validity bitmap. Byte offsets are relative to the supplied view; the stored byteOffset is absolute within its underlying buffer. CPUVector contains ordered CPUData chunks. Construction does not copy payloads or combine chunks; mutations of borrowed memory remain visible. CPU memory is garbage-collected and has no destroy method. These storage types do not yet integrate with graph bindings, automatic transfers, nested lists, or Arrow schemas.
 
 ## Declarative render inputs[​](#declarative-render-inputs "Direct link to Declarative render inputs")
 
-`GPURenderInputs` connects graph resource references to shader names. It is shared by SimpleGraph render operations and render operations lowered from an authored `GPUGraph`. It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
+`GPURenderInputs` connects graph resource references to shader names. It is shared by SimpleGraph render operations and render operations lowered from an authored `GPUGraph`. It is exported from `@luma.gl/graph` and `@luma.gl/graph/api`.
 
 ```
 graph.add(gpuRender, {

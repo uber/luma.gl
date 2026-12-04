@@ -150,7 +150,7 @@ The generic contributor accepts all five families. For packed quadkeys and geoha
 Use the same operation for H3 and A5. The graph creates one vertex chunk and one count chunk per cell chunk. A downstream projection consumes the named vertex vector directly.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
 

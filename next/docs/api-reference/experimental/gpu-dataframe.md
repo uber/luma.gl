@@ -13,9 +13,9 @@ Use GPU Dataframe when columnar data is already on the GPU or when its results w
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
 
 import {
 
@@ -111,4 +111,4 @@ See the [operations reference](https://luma.gl/next/docs/api-reference/experimen
 
 * [GPU Core](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md) supplies scheduling and primitives.
 * [GPU Crossfilter](https://luma.gl/next/docs/api-reference/experimental/gpu-crossfilter.md) composes linked interactive selections.
-* [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) defines primitive GPU storage, while [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) defines record batches and tables.
+* [`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) defines primitive GPU storage, while [`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) defines record batches and tables.

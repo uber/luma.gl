@@ -16,7 +16,7 @@ Use `graph.add(operation, props)` to get a graph-managed result. When composing 
 Supply packed positions, triangle indices, and vertex-to-face incidence at execution. The face count comes from the triangle indices. The vertex count comes from the CSR offsets, which include a final sentinel. Only the selected vertex normals are returned.
 
 ```
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 
 import {gpuMeshFaceNormals, gpuMeshVertexNormals} from '@luma.gl/graph/gpu-geometry';
 
@@ -70,7 +70,7 @@ const {normals} = await compiledGraph.run({inputs: {positions, indices, offsets,
 Pass graph views of the original mesh to a `GPUCommandGraph`. Smoothing and normal generation reuse the original topology. The graph allocates the produced positions and normals.
 
 ```
-import {GPURenderInputs} from '@luma.gl/graph/gpu-graph';
+import {GPURenderInputs} from '@luma.gl/graph/api';
 
 import {
 

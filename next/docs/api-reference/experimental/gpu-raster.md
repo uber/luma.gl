@@ -13,7 +13,7 @@ Use GPU Raster for analytical raster pipelines whose intermediate bands, masks, 
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {GPURasterBand, GPURasterStatistics} from '@luma.gl/graph/gpu-raster';
 

@@ -11,7 +11,7 @@ The planner does not inspect Arrow vectors, allocate GPU buffers, upload data, p
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUTableBufferPlanner, type GPUTableColumnDescriptor} from '@luma.gl/graph/gpu-data';
+import {GPUTableBufferPlanner, type GPUTableColumnDescriptor} from '@luma.gl/graph/api';
 
 
 

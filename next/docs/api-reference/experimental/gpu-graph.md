@@ -13,7 +13,7 @@ Use GPU Graph Algorithms for repeated analytics over a graph already stored on t
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {
 
@@ -138,7 +138,7 @@ The [operations reference](https://luma.gl/next/docs/api-reference/experimental/
 Build the topology once. Core numbers and local clustering both project the edges onto distinct weak neighbors. The optimizer also needs reverse adjacency on directed graphs. To score its labels independently, pass them to `gpuModularity` with the original edge data.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 import {
 

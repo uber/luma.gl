@@ -12,7 +12,7 @@ Applications declare the graph's external interface. Operations define their res
 ## Declare the interface, add operations[​](#declare-the-interface-add-operations "Direct link to Declare the interface, add operations")
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/api';
 
 
 
@@ -273,7 +273,7 @@ This first version supports portable float32, sint32 and uint32 rows with one to
 
 `makeCPUVectorFromArrow(vector)` and `makeArrowVectorFromCPUVector(vector)` from `@luma.gl/graph/arrow` convert numeric rows and one-level lists of numeric coordinate tuples. They preserve chunk boundaries and parent-row validity. Arrow slices normalize their validity and list offsets; compatible numeric payloads remain borrowed. Strided or unaligned CPU payloads are packed when Arrow requires contiguous aligned storage. Nullable nested child values and deeper list nesting are unsupported.
 
-`makeGPUVectorFromCPUVector(device, vector)` and asynchronous `makeCPUVectorFromGPUVector(vector)` from `@luma.gl/graph/gpu-data` perform explicit transfers that preserve format, row count, flattened count, list offsets, validity, and chunk boundaries. GPU results own their uploaded buffers. CPU readback owns its returned arrays. Metadata is copied so callers can retain source vectors independently. These helpers do not expand the portable numeric graph callback contract to list data.
+`makeGPUVectorFromCPUVector(device, vector)` and asynchronous `makeCPUVectorFromGPUVector(vector)` from `@luma.gl/graph/api` perform explicit transfers that preserve format, row count, flattened count, list offsets, validity, and chunk boundaries. GPU results own their uploaded buffers. CPU readback owns its returned arrays. Metadata is copied so callers can retain source vectors independently. These helpers do not expand the portable numeric graph callback contract to list data.
 
 `projectCPUVector(vector, projection)` from `@luma.gl/graph/gpu-project-geoarrow` projects Float32 xy/xyz coordinates while preserving single-level list topology and validity. Null rows are skipped. `tessellateCPUVectorPolygons(vector)` handles one simple polygon ring per list row, using the existing math.gl-backed Arrow tessellator. It returns vertex-list positions, indices and source row IDs, preserving input chunks and null polygon rows. Holes and multipolygons require the existing nested GeoArrow pipeline. The mesh can be uploaded through the explicit transfer helper for use by polygon GPU models.
 

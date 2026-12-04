@@ -60,11 +60,11 @@ Operations stay lazy until evaluation. `cleanEvaluate()` retains the requested o
 
 ## GPU Graph package[​](#gpu-graph-package "Direct link to GPU Graph package")
 
-Graph-based submodules now belong to [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md). Import graph subpaths from that package; GPU data primitives remain in `@luma.gl/graph/gpu-data`.
+Graph-based submodules now belong to [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md). Import graph subpaths from that package; GPU data primitives remain in `@luma.gl/graph/api`.
 
 | Subpath                | Reference                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `gpu-data`             | [GPU Data and GPUVector storage](https://luma.gl/next/docs/api-reference/graph/gpu-data.md)                                |
+| `@luma.gl/graph/api`   | [GPU Data and GPUVector storage](https://luma.gl/next/docs/api-reference/graph/gpu-data.md)                                |
 | `gpu-graph`            | [GPUCommandGraph execution scheduling](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md) |
 | `gpu-core`             | [Compute primitives, programs, and execution helpers](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)    |
 | `gpu-graph-algorithms` | [Graph analytics and layouts](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md)                           |
@@ -84,7 +84,7 @@ The experimental [GPU physics](https://luma.gl/next/docs/api-reference/graph/gpu
 
 ## GPU Data Primitives[​](#gpu-data-primitives "Direct link to GPU Data Primitives")
 
-The experimental `@luma.gl/graph/gpu-data` subpath provides Arrow-independent GPU storage primitives for compute and rendering. It is not re-exported from the `@luma.gl/graph/gpu-simple-graph` root in v9.4.
+The experimental `@luma.gl/graph/api` subpath provides Arrow-independent GPU storage primitives for compute and rendering. It is not re-exported from the `@luma.gl/graph/gpu-simple-graph` root in v9.4.
 
 * [`GPUData`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) owns or borrows one GPU buffer and its typed row metadata.
 * [`GPUDataView`](https://luma.gl/next/docs/api-reference/graph/gpu-data-view.md) describes a non-owning slice or child view.
@@ -97,7 +97,7 @@ Each `GPUData` owns or borrows exactly one buffer. A `GPUVector` does not own a 
 
 Runtime format strings describe GPU memory, including fixed-width formats such as `float32x3`, normalized formats such as `unorm8x4`, and variable-length formats such as `vertex-list<float32x3>`. Shader compatibility is checked at adapter and model boundaries.
 
-[`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) adds record batches, schemas, table bindings, computations, and planners above these primitives. [`@luma.gl/graph/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) converts Apache Arrow inputs to the shared GPU data objects; the GPU data types do not depend on Apache Arrow.
+[`@luma.gl/graph/api`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) adds record batches, schemas, table bindings, computations, and planners above these primitives. [`@luma.gl/graph/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) converts Apache Arrow inputs to the shared GPU data objects; the GPU data types do not depend on Apache Arrow.
 
 ## Installing[​](#installing "Direct link to Installing")
 

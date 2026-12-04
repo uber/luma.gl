@@ -13,7 +13,7 @@ Reusing `positions` preserves its contents across runs. The compiled graph never
 ## Declare, initialize, and advance[​](#declare-initialize-and-advance "Direct link to Declare, initialize, and advance")
 
 ```
-import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph/api';
 
 
 

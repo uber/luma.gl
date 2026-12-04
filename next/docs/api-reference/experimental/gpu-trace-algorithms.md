@@ -159,7 +159,7 @@ Time-bucket clipped duration is exact integrated concurrency even when spans ove
 Bind the viewport as a packed two-row `float32` vector. Use `gpuTraceTimeWindow` to produce a mask once, then use it for timeline buckets, a grouped duration sum, and a duration envelope. The trace columns and group keys retain their original row order and matching chunk boundaries.
 
 ```
-import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph/gpu-graph';
+import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph/api';
 
 import {gpuTraceTimeBuckets, gpuTraceTimeWindow} from '@luma.gl/graph/gpu-trace';
 

@@ -28,11 +28,11 @@ The [GPU Data Analysis example](https://luma.gl/next/examples/experimental/gpu-d
 ## Usage: streaming sum[​](#usage-streaming-sum "Direct link to Usage: streaming sum")
 
 ```
-import {GPUIncrementalExecution} from '@luma.gl/graph/gpu-graph';
+import {GPUIncrementalExecution, type GPUData, type GPUVectorLike} from '@luma.gl/graph/api';
 
 import {GPUReduction} from '@luma.gl/graph/gpu-primitives';
 
-import type {GPUData, GPUVectorLike} from '@luma.gl/graph/gpu-data';
+
 
 
 

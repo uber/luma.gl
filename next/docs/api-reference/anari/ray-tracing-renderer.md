@@ -51,7 +51,7 @@ The Morton-sorted TLAS accelerates object and instance selection, while intersec
 Render into a framebuffer whose color texture supports both `Texture.RENDER` and `Texture.SAMPLE`. Bind that texture as the input of a compiled [effect graph](https://luma.gl/next/docs/api-guide/engine/declarative-effects.md#run-effects-in-a-gpu-graph). Record the scene and effects on the same encoder. The effect graph can reuse temporary textures across separately supplied effects when their lifetimes do not overlap.
 
 ```
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 
 
@@ -89,7 +89,7 @@ Call `frame.complete()` to publish the submitted ray-tracing result and advance 
 Pass the same `GPUGraphFrame` to both renderers. The upscaler samples the ray color written earlier on the same encoder. Supply matching depth and motion textures from your scene; the ray-tracing presentation framebuffer provides the color input.
 
 ```
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 
 
