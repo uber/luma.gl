@@ -1275,11 +1275,6 @@
               "type": "doc",
               "id": "api-reference/engine/sections/compute-and-passes"
             }
-          },
-          {
-            "type": "doc",
-            "label": "Experimental utilities",
-            "id": "api-reference/engine/experimental/README"
           }
         ]
       },
@@ -1558,26 +1553,6 @@
             "type": "doc",
             "label": "Bundled fonts",
             "id": "api-reference/engine/entry-points/text-fonts"
-          },
-          {
-            "type": "category",
-            "label": "3D text",
-            "link": {
-              "type": "doc",
-              "id": "api-reference/engine/entry-points/text-3d"
-            },
-            "items": [
-              {
-                "type": "doc",
-                "id": "api-reference/engine/text-3d",
-                "label": "TextGeometry"
-              }
-            ]
-          },
-          {
-            "type": "doc",
-            "label": "Experimental renderers",
-            "id": "api-reference/engine/entry-points/text-experimental"
           }
         ]
       },
@@ -1589,8 +1564,8 @@
           "id": "api-reference/engine/webxr/README"
         },
         "items": [
-          "api-reference/engine/webxr/webxr-camera-texture",
-          "api-reference/engine/webxr/webxr-manager"
+          "api-reference/engine/webxr/webxr-manager",
+          "api-reference/engine/webxr/webxr-camera-texture"
         ]
       }
     ],

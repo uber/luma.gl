@@ -2,50 +2,84 @@
 
 Use `@luma.gl/engine/text` for GPU-independent font preparation, text measurement, and glyph layout.
 Import `TextRenderer` and `GPUTextResources` from `@luma.gl/engine/text/2d` to draw atlas-backed text.
-Use [`@luma.gl/engine/text/3d`](../text-3d.md) for extruded geometry and [`@luma.gl/engine/text/experimental`](../entry-points/text-experimental.md) for low-level GPU models.
+Use `@luma.gl/engine/text/3d` for extruded text meshes.
 
-## Font Atlases
+## Choosing a font atlas
 
-`FontAtlas` is the common input format for atlas-backed text. It keeps glyph metrics, baseline and
-line-height data, optional kerning, image pages, and fragment sampling settings together so layout
-and rendering code do not branch on the source font format.
+A `FontAtlas` combines glyph images with advance widths, bearings, line metrics, optional kerning,
+and sampling settings. Choose a builder based on where the glyph images come from and how much the
+text will scale. The result works with the same measurement, layout, and 2D rendering APIs.
 
-Import font preparation from the text root:
+| Atlas | Input | Use when |
+| --- | --- | --- |
+| Bitmap | A browser font rasterized by Canvas 2D | Labels and UI text stay close to their rasterization size. |
+| SDF | A browser font converted to a single-channel signed distance field by TinySDF | Text changes size or zooms and the atlas needs to be generated in the browser. |
+| MSDF | Precomputed RGB distance-field pages and BMFont JSON | Text must stay sharp across a wider scale range, especially at sharp corners. |
+| Server glyphs | Mapbox or MapLibre PBF glyph ranges containing precomputed SDF bitmaps | The application already uses a glyph service and needs to request only the ranges it displays. |
+| Custom | Your own glyph measurements and `ImageData` | An application-supplied rasterizer or glyph source should use luma.gl's atlas packing. |
+
+### Bitmap and SDF rasterizers
+
+Both builders take a CSS `fontFamily`, a `fontWeight`, a rasterization `fontSize` in pixels, and
+a `characterSet` containing the characters the application will draw. Load web fonts before
+building an atlas so that canvas measures and rasterizes the intended face. `fontSize` controls
+the resolution of each glyph in the atlas. Draw size is set during layout or rendering.
 
 ```ts
 import {
   buildBitmapFontAtlas,
-  buildMsdfFontAtlas,
   buildSdfFontAtlas,
-  loadMsdfFontAtlas,
-  measureFontAtlasText,
-  type FontAtlas
+  measureFontAtlasText
 } from '@luma.gl/engine/text';
+
+const text = 'Hello luma.gl';
+const fontSettings = {
+  fontFamily: 'Inter, sans-serif',
+  fontWeight: 400,
+  fontSize: 64,
+  characterSet: text
+};
+await document.fonts.load('400 64px Inter', text);
+
+const bitmapAtlas = buildBitmapFontAtlas(fontSettings);
+const sdfAtlas = buildSdfFontAtlas(fontSettings);
+const metrics = measureFontAtlasText(text, sdfAtlas);
 ```
 
-The text root has no GPU runtime dependency. The bundled Helvetiker typeface is available from
-[`@luma.gl/engine/text/fonts`](../entry-points/text-fonts.md).
+The bitmap builder records coverage directly in the glyph pixels. The SDF builder records the
+distance to the glyph edge so the shader can reconstruct the edge at draw time. Start with the
+SDF defaults. Increase the rasterization size for finer glyph detail or adjust the distance-field
+parameters when you need a wider transition.
 
-- `buildBitmapFontAtlas()` measures and rasterizes a browser font into a bitmap atlas.
-- `buildSdfFontAtlas()` uses the same measurement and packing path, but rasterizes glyphs as signed
-  distance fields and records the required threshold and smoothing settings.
+| SDF option | Default | Purpose |
+| --- | --- | --- |
+| `radius` | `12` | Distance range in rasterization pixels. |
+| `cutoff` | `0.25` | Sets the edge threshold to `1 - cutoff`. |
+| `smoothing` | `0.1` | Controls the shader transition around the edge. |
+| `buffer` | Automatic | Padding around each glyph. The SDF builder requests `ceil(radius * (1 - cutoff))` pixels by default. |
 
-SDF atlases request `ceil(radius * (1 - cutoff))` pixels of padding (9 pixels with the
-defaults). This automatic padding is capped at `floor((MAX_CANVAS_WIDTH - fontSize) / 5)` so
-that TinySDF bitmaps, which are at most `fontSize + 5 * buffer` pixels wide, fit the
-1024-pixel atlas. Very large font sizes or distance-field radii can therefore still truncate
-the field. Larger caller-provided `buffer` values are preserved. Glyph frames from
-`buildSdfFontAtlas()` include the rasterized padding while layout advances and baselines remain
-unchanged.
+Generated browser-font atlases pack glyphs into a 1024-pixel-wide canvas. Very large rasterization
+sizes and distance ranges can truncate glyphs. Both builders cache matching rasterization settings
+and add new glyphs when the character set grows. Build the atlas with the complete character set
+before creating its GPU resources, or rebuild those resources when the atlas changes.
 
-Both builders cache identical inputs and incrementally add newly requested characters.
+### Precomputed MSDF
 
-`@luma.gl/engine/arrow` owns Arrow source data, source mapping, upload, and Arrow UTF-8/dictionary preparation. It converts Arrow vectors into `GPUVector` objects or prepared GPU state, then constructs renderer models that only know about GPU-resident resources.
+MSDF encodes edge distances across three color channels, which helps preserve corners when text is
+magnified. Generate the atlas offline and serve its BMFont JSON descriptor alongside the image
+pages. `loadMsdfFontAtlas()` fetches the JSON and resolves page paths relative to it. If you
+already have the parsed descriptor and decoded pages, pass them to
+`buildMsdfFontAtlas({data, pages})`.
 
-`ArrowTextRenderer` accepts `Utf8`, `Utf8View`, `Dictionary<Utf8>`, and
-`Dictionary<Utf8View>` label vectors. `Utf8View` is detected at runtime and normalized before GPU
-upload, so applications can use Apache Arrow 21.2 view columns while the package remains compatible
-with Apache Arrow 17 runtimes. Binary and `BinaryView` columns are not text inputs.
+```ts
+import {loadMsdfFontAtlas} from '@luma.gl/engine/text';
+
+const fontAtlas = await loadMsdfFontAtlas('/fonts/inter-msdf.json');
+```
+
+The descriptor must declare `distanceField.fieldType: 'msdf'` and a positive
+`distanceField.distanceRange`. Page counts and dimensions must agree with the descriptor. Include
+every glyph your application needs when generating the atlas.
 
 ## Glyph range fonts
 
@@ -113,14 +147,45 @@ provides the font copyright and license terms. Applications that bundle or redis
 derived glyph assets must preserve the applicable font notices and license; the loader does not
 relicense downloaded glyph data as MIT.
 
-## Public Architecture
+## Custom browser font atlases
+
+`@luma.gl/engine/text` exports `buildBrowserFontAtlas`, `resolveBrowserFontAtlasSettings`,
+the atlas width `MAX_CANVAS_WIDTH`, and the `BrowserFontRenderer` type for integrations that supply their own glyph images.
+The renderer measures glyphs and font-wide metrics and returns `ImageData` for each glyph.
+Omitting `cacheKey` builds an independent atlas; callers that opt into shared caching must
+provide a key that uniquely identifies the renderer and all rasterization settings.
+
+```ts
+import {buildBrowserFontAtlas, resolveBrowserFontAtlasSettings} from '@luma.gl/engine/text';
+
+const atlas = buildBrowserFontAtlas({
+  settings: resolveBrowserFontAtlasSettings({characterSet: 'Hello'}),
+  renderSettings: {mode: 'bitmap', threshold: 0, smoothing: 0},
+  createRenderer: defaultMeasure => ({
+    measure: defaultMeasure,
+    draw: character => drawCustomGlyph(character)
+  })
+});
+```
+
+`setFontAtlasCacheLimit(limit)` resets the shared browser-font atlas cache and sets its
+capacity. The default and minimum capacity are three atlases. Set it once during application
+initialization; changing it clears existing cache entries. Uncached custom atlases are unaffected.
+
+Use `ensureFontAtlasCacheCapacity(limit)` to request room for more atlases while preserving
+cached entries and their eviction order. This call can only increase the capacity.
+
+## Render text from GPU data
+
+Use `ArrowTextRenderer` when your source is an Arrow table or stream. It accepts `Utf8`,
+`Utf8View`, and dictionary-encoded versions of both. Use `GPUTextResources` and `TextRenderer`
+directly when the application needs to manage atlas sharing or prepared batches.
 
 | Responsibility | Public APIs |
 | --- | --- |
 | CPU font preparation in `@luma.gl/engine/text` | `FontAtlas`, atlas builders/loaders, mapping, kerning, and measurement |
 | Arrow conversion in `@luma.gl/engine/arrow` | `makeGPUTextDataFromArrow()`, `makeGPUTextDataFromArrowStream()`, `ArrowTextRenderer` |
 | 2D rendering in `@luma.gl/engine/text/2d` | `GPUTextResources`, `GPUTextData`, `TextRenderer` |
-| Benchmark internals | `@luma.gl/engine/text/experimental` specialized models and forced strategies |
 
 `FontAtlas` contains CPU-side pages and metrics. `GPUTextResources` owns their device-specific
 texture upload and can be shared by any number of prepared batches and renderers. Each
@@ -162,23 +227,9 @@ and owns shared resources internally and incrementally uploads and appends each 
 | Supported WebGPU dictionary input | Dictionary storage |
 | Other supported WebGPU text | Storage |
 
-Row-indexed storage remains force-selectable from `@luma.gl/engine/text/experimental` for benchmarks but
-is not selected automatically.
-
 `GPUTextData.stats` exposes strategy, row and glyph counts, source and render batch counts,
 preparation time, retained bytes, and transient compute-input bytes. Strategy-specific buffers,
 schemas, shader contracts, and prepared state remain experimental.
-
-## Attribute Path
-
-The automatic strategy uses the attribute path for WebGL and per-character colors.
-
-The attribute path supports row colors and per-character color lists. It expands text rows into generated glyph vertex attributes and renders through a GPU table.
-
-Atlas-backed text requires a normalized `fontAtlas`. Use `@luma.gl/engine/text` to build browser-font
-atlases explicitly with `buildBitmapFontAtlas()` or `buildSdfFontAtlas()`, or load BMFont JSON MSDF
-atlases with `buildMsdfFontAtlas()` or `loadMsdfFontAtlas()` before constructing a text renderer or
-model.
 
 ### Bidirectional text preparation
 
@@ -198,12 +249,6 @@ This adapter does not implement bidi reordering, line wrapping, or Arabic/OpenTy
 The atlas must contain the resulting code points. The adapter does not change the default behavior
 of `TextRenderer` or Arrow/GPU text preparation.
 
-## Storage Path
-
-Supported WebGPU inputs automatically use storage-backed text.
-
-`TextRowIndexedStorageModel` stores one extra source-row index per generated glyph. This avoids shader-side row lookup by binary search at the cost of a larger generated glyph vertex record.
-
 ## Clip Rectangles
 
 Arrow text clipping is optional. When `clipRects` is absent, renderers bind a constant disabled
@@ -218,10 +263,6 @@ part of a partially off-screen rectangle; `contentCutoffPixels` hides content wh
 rectangle becomes smaller than the requested screen-pixel threshold. Glyph atlas coordinates are
 independent of this feature—the rectangle clips positioned text, not atlas sampling.
 
-## Dictionary Path
-
-Supported dictionary-encoded WebGPU input automatically uses compressed dictionary storage.
-
 ## Resource Ownership
 
 `GPUTextData` owns one source batch and its generated buffers. `GPUTextResources` separately owns
@@ -229,34 +270,26 @@ the uploaded atlas texture. `TextRenderer` and its internal models borrow both. 
 first, then every data batch, and finally the shared resources. This split permits multiple
 renderers and streams to share one atlas upload without hidden caches or ambiguous ownership.
 
-Direct specialized model construction is intentionally unstable. Import the models and forced
-strategy preparation contracts from `@luma.gl/engine/text/experimental` only in benchmarks and
-diagnostic tools.
-
-## Custom browser font atlases
-
-`@luma.gl/engine/text` exports `buildBrowserFontAtlas`, `resolveBrowserFontAtlasSettings`,
-the atlas width `MAX_CANVAS_WIDTH`, and the `BrowserFontRenderer` type for integrations that supply their own glyph images.
-The renderer measures glyphs and font-wide metrics and returns `ImageData` for each glyph.
-Omitting `cacheKey` builds an independent atlas; callers that opt into shared caching must
-provide a key that uniquely identifies the renderer and all rasterization settings.
+`Text3DGeometry` builds an extruded mesh from typeface outlines. For example, create beveled text
+with the [bundled Helvetiker typeface](../entry-points/text-fonts.md) and pass the geometry to an
+engine model.
 
 ```ts
-import {buildBrowserFontAtlas, resolveBrowserFontAtlasSettings} from '@luma.gl/engine/text';
+import {Text3DGeometry, parseFont} from '@luma.gl/engine/text/3d';
+import {helvetiker} from '@luma.gl/engine/text/fonts';
 
-const atlas = buildBrowserFontAtlas({
-  settings: resolveBrowserFontAtlasSettings({characterSet: 'Hello'}),
-  renderSettings: {mode: 'bitmap', threshold: 0, smoothing: 0},
-  createRenderer: defaultMeasure => ({
-    measure: defaultMeasure,
-    draw: character => drawCustomGlyph(character)
-  })
+const geometry = new Text3DGeometry('Hello luma.gl', {
+  font: parseFont(helvetiker),
+  align: 'center',
+  size: 24,
+  depth: 4,
+  curveSegments: 8,
+  bevelEnabled: true,
+  bevelThickness: 1,
+  bevelSize: 0.5,
+  bevelSegments: 2
 });
 ```
 
-`setFontAtlasCacheLimit(limit)` resets the shared browser-font atlas cache and sets its
-capacity. The default and minimum capacity are three atlases. Set it once during application
-initialization; changing it clears existing cache entries. Uncached custom atlases are unaffected.
-
-Use `ensureFontAtlasCacheCapacity(limit)` to request room for more atlases while preserving
-cached entries and their eviction order. This call can only increase the capacity.
+`size` and `depth` are in model units. `curveSegments` controls outline tessellation.
+The mesh supplies positions, normals, and UVs for ordinary material and lighting workflows.

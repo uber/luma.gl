@@ -8,7 +8,7 @@ import {
   extrudeShapes,
   layoutText3DGlyphRows,
   parseFont,
-  TextGeometry
+  Text3DGeometry
 } from '../../../src/text/text-3d/index';
 import {simpleFont} from './data/simple-font';
 import {Vector3} from '@math.gl/core/matrix';
@@ -28,9 +28,9 @@ it('extrudeShapes outputs complete attribute arrays', () => {
   void 0;
 });
 
-it('TextGeometry exposes luma.gl attribute layout', () => {
+it('Text3DGeometry exposes luma.gl attribute layout', () => {
   const font = parseFont(simpleFont);
-  const geometry = new TextGeometry('A', {font, size: 10, depth: 2, curveSegments: 2});
+  const geometry = new Text3DGeometry('A', {font, size: 10, depth: 2, curveSegments: 2});
 
   expect(geometry.topology, 'topology matches expected primitive type').toBe('triangle-list');
   expect(Boolean(geometry.attributes.positions.value.length > 0), 'positions are populated').toBe(

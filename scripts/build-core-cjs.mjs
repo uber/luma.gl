@@ -236,7 +236,7 @@ const textFontsEsm = await import('@luma.gl/engine/text/fonts');
 const textGeometryEsm = await import('@luma.gl/engine/text/3d');
 const textExperimentalEsm = await import('@luma.gl/engine/text/experimental');
 assert.equal(textEsm.buildSdfFontAtlas, textFontsEsm.buildSdfFontAtlas);
-assert(textGeometryEsm.TextGeometry.prototype instanceof engineEsm.Geometry);
+assert(textGeometryEsm.Text3DGeometry.prototype instanceof engineEsm.Geometry);
 assert(textExperimentalEsm.TextStorageModel.prototype instanceof engineEsm.Model);
 const text2dApi = require('@luma.gl/engine/text/2d');
 const text2dEsm = await import('@luma.gl/engine/text/2d');
@@ -245,10 +245,10 @@ assert.equal(typeof text2dEsm.TextRenderer, 'function');
 assert(!('TextRenderer' in textApi));
 assert(!('TextRenderer' in textEsm));
 assert.equal(textApi.buildSdfFontAtlas, textFontsApi.buildSdfFontAtlas);
-assert(textGeometryApi.TextGeometry.prototype instanceof engineApi.Geometry);
+assert(textGeometryApi.Text3DGeometry.prototype instanceof engineApi.Geometry);
 assert(textExperimentalApi.TextStorageModel.prototype instanceof engineApi.Model);
 assert(!('TextRenderer' in engineApi));
-assert(!('TextGeometry' in engineApi));
+assert(!('Text3DGeometry' in engineApi));
 process.stdout.write('Verified optional text subpaths and engine constructor identity.\n');
 
 // Effects are optional definitions sharing shader-pass identity with both module formats.
