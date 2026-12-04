@@ -1254,6 +1254,12 @@ it('GPUPagedSplatRenderer reuses sparse real WebGPU graphs for semantic and row-
       'keeps only two semantically selected sparse rows in globally ordered indirect segments'
     ).toEqual([2, 2, 0]);
 
+    const invisibleSegmentBytes = await renderer.projectedRecordBuffers[1].readAsync();
+    expect(
+      invisibleSegmentBytes.every(value => value === 0),
+      'leaves the empty ordered segment untouched when semantic filtering rejects its rows'
+    ).toBe(true);
+
     const initialProjectedBytes = await originalOutput.readAsync();
     const initialProjected = new Float32Array(
       initialProjectedBytes.buffer,
