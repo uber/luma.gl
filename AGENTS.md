@@ -50,6 +50,7 @@
 - Every first-party source file with `SPDX-License-Identifier`, including tests and examples, must also declare each actual copyright holder using `SPDX-FileCopyrightText` (for example, `// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors`).
 - Preserve existing license expressions and upstream attribution; do not infer MIT licensing or ownership for generated, vendored, or third-party files.
 - Never abbreviate variables, always type out the full name in camelCase (variables, functions, fields), PascalCase (types), CAPITAL_CASE (constant)
+- Define helper functions at module scope or as methods. Reserve inline callbacks for short operations at their point of use.
 - Prefer verbNoun structure for function and method names.
 - Keep shipped runtime validation minimal to protect bundle size. Prefer static typing and simple assertions over heavy validation or verbose runtime error paths.
 - When a runtime invariant needs an assertion, put the explanatory error message in a comment next to the assertion so users can break on it and read the nearby context instead of shipping a long error string.

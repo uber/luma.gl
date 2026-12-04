@@ -17,32 +17,22 @@ import {
 } from '../index';
 
 /** Resolve resource inputs before mutating ownership, then publish the completed resource. */
-function createWithResourceInputs<T extends Resource>(
+function createWithResourceInputs<T extends Resource, P>(
   owner: Resource | undefined,
-  prepare: (resolve: <R extends Resource>(input: ResourceInput<R>) => R) => () => T
+  claims: Set<Resource>,
+  props: P,
+  create: (props: P) => T
 ): T {
-  const claims = new Set<Resource>();
-  let accepted = false;
+  assert(!owner?.destroyed);
   let result: T | undefined;
-  function resolve<R extends Resource>(input: ResourceInput<R>): R {
-    if (input instanceof Resource) return input;
-    if (input.borrow) return input.borrow;
-    const child = input.own!;
-    assert(!child.owner && !child.destroyed);
-    claims.add(child);
-    return child;
-  }
   try {
-    assert(!owner?.destroyed);
-    const create = prepare(resolve);
-    accepted = true;
-    result = create();
+    result = create(props);
     for (const child of claims) result.takeOwnershipOf(child);
     owner?.takeOwnershipOf(result);
     return result;
   } catch (error) {
     result?.destroy();
-    if (accepted) for (const child of claims) if (!child.owner) child.destroy();
+    for (const child of claims) if (!child.owner) child.destroy();
     throw error;
   }
 }
@@ -52,15 +42,17 @@ export function createOwnedTexture<T extends Texture>(
   create: (props: TextureProps) => T
 ): T {
   const {owner, sampler, ...rest} = props;
-  return createWithResourceInputs(owner, resolve => {
-    const resolvedProps = {
-      ...rest,
-      ...(sampler && {
-        sampler: 'borrow' in sampler || 'own' in sampler ? resolve<Sampler>(sampler) : sampler
-      })
-    };
-    return () => create(resolvedProps);
-  });
+  const claims = new Set<Resource>();
+  const resolvedProps = {
+    ...rest,
+    ...(sampler && {
+      sampler:
+        'borrow' in sampler || 'own' in sampler
+          ? resolveResourceInput<Sampler>(sampler, claims)
+          : sampler
+    })
+  };
+  return createWithResourceInputs(owner, claims, resolvedProps, create);
 }
 
 export function createOwnedFramebuffer<T extends Framebuffer>(
@@ -68,18 +60,37 @@ export function createOwnedFramebuffer<T extends Framebuffer>(
   create: (props: FramebufferProps) => T
 ): T {
   const {owner, colorAttachments, depthStencilAttachment, ...rest} = props;
-  return createWithResourceInputs(owner, resolve => {
-    const normalize = <F extends string>(attachment: ResourceInput<Texture> | TextureView | F) =>
-      typeof attachment === 'string' || attachment instanceof TextureView
-        ? attachment
-        : resolve<Texture>(attachment);
-    const resolvedProps = {
-      ...rest,
-      ...(colorAttachments && {colorAttachments: colorAttachments.map(value => normalize(value))}),
-      ...(depthStencilAttachment !== undefined && {
-        depthStencilAttachment: depthStencilAttachment && normalize(depthStencilAttachment)
-      })
-    };
-    return () => create(resolvedProps);
-  });
+  const claims = new Set<Resource>();
+  const resolvedProps = {
+    ...rest,
+    ...(colorAttachments && {
+      colorAttachments: colorAttachments.map(value => resolveAttachment(value, claims))
+    }),
+    ...(depthStencilAttachment !== undefined && {
+      depthStencilAttachment:
+        depthStencilAttachment && resolveAttachment(depthStencilAttachment, claims)
+    })
+  };
+  return createWithResourceInputs(owner, claims, resolvedProps, create);
+}
+
+function resolveResourceInput<R extends Resource>(
+  input: ResourceInput<R>,
+  claims: Set<Resource>
+): R {
+  if (input instanceof Resource) return input;
+  if (input.borrow) return input.borrow;
+  const child = input.own!;
+  assert(!child.owner && !child.destroyed);
+  claims.add(child);
+  return child;
+}
+
+function resolveAttachment<F extends string>(
+  attachment: ResourceInput<Texture> | TextureView | F,
+  claims: Set<Resource>
+) {
+  return typeof attachment === 'string' || attachment instanceof TextureView
+    ? attachment
+    : resolveResourceInput<Texture>(attachment, claims);
 }

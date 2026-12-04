@@ -80,21 +80,18 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
     owner?: Resource;
   } = {}): Framebuffer {
     const copies: Texture[] = [];
-    function copy(texture: Texture) {
-      const clone = texture.clone({width, height});
-      copies.push(clone);
-      return {own: clone};
-    }
+    const size = {width, height};
     try {
-      const colorAttachments = this.colorAttachments.map(view => copy(view.texture));
+      const colorAttachments = this.colorAttachments.map(view =>
+        cloneAttachment(view.texture, size, copies)
+      );
       const depthStencilAttachment =
         this.props.samples !== 4 && this.depthStencilAttachment
-          ? copy(this.depthStencilAttachment.texture)
+          ? cloneAttachment(this.depthStencilAttachment.texture, size, copies)
           : this.props.depthStencilAttachment;
       return this.device.createFramebuffer({
         ...this.props,
-        width,
-        height,
+        ...size,
         owner,
         colorAttachments,
         depthStencilAttachment
@@ -241,3 +238,13 @@ export type CreateFramebufferProps = Omit<
   colorAttachments?: (ResourceInput<Texture> | TextureView | TextureFormatColor)[];
   depthStencilAttachment?: ResourceInput<Texture> | TextureView | TextureFormatDepthStencil | null;
 };
+
+function cloneAttachment(
+  texture: Texture,
+  size: {width: number; height: number},
+  copies: Texture[]
+) {
+  const clone = texture.clone(size);
+  copies.push(clone);
+  return {own: clone};
+}

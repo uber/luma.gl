@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {assert} from '../../utils/assert';
 import type {ResourceInput} from './resource';
 import type {Device} from '../device';
 import type {SamplerProps as ShaderSamplerProps} from '@luma.gl/shaders/types';
@@ -52,10 +53,13 @@ export function setTextureSampler(
   texture: DeviceResource & {sampler: Sampler},
   input: ResourceInput<Sampler> | SamplerProps
 ): void {
-  const sampler = 'borrow' in input ? input.borrow! : 'own' in input ? input.own! : input;
+  let sampler: Sampler | SamplerProps;
   if ('own' in input && input.own) {
-    if (input.own.owner && input.own.owner !== texture) throw new Error('Sampler already owned');
-    texture.takeOwnershipOf(input.own);
+    // Claiming a sampler already owned elsewhere requires an explicit transfer.
+    assert(!input.own.owner || input.own.owner === texture);
+    sampler = texture.takeOwnershipOf(input.own);
+  } else {
+    sampler = 'borrow' in input ? input.borrow! : input;
   }
   const nextSampler = sampler instanceof Sampler ? sampler : texture.device.createSampler(sampler);
   if (nextSampler === texture.sampler) {
