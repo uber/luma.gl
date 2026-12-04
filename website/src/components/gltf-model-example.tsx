@@ -76,7 +76,7 @@ export class GLTFModelExample extends React.Component<Props, State> {
           url,
           {
             embedded: this.props.embedded,
-            animate: this.props.animate,
+            animate: this.props.animate ?? false,
             studioLighting: this.props.showEnvironmentLighting,
             get lighting() {
               return page.props.lighting;
