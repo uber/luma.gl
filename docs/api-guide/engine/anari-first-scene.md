@@ -42,7 +42,7 @@ At least one luma.gl backend is required. Use `@luma.gl/core/webgpu` for modern 
 Start with an ordinary luma.gl `Device` and wrap it in `ANARIDevice`:
 
 ```ts
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
@@ -70,7 +70,7 @@ Adapter order determines preference: this example uses WebGPU when available and
 The following complete scene adds a metallic sphere, floor, directional light, animated point light, camera, renderer, and animation loop. It assumes a page containing `<canvas></canvas>`.
 
 ```ts
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
@@ -629,7 +629,7 @@ The user-visible HDR effect depends on the monitor, browser, operating-system di
 The repository showcase uses `AnimationLoopTemplate` to coordinate drawing, resizing, and cleanup:
 
 ```ts
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {
   AnimationLoopTemplate,
   makeAnimationLoop,

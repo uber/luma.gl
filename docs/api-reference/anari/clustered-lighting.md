@@ -46,7 +46,7 @@ occupancy debug view useful for tuning dimensions, light ranges, and retained ca
 ```ts
 import {Buffer} from '@luma.gl/core/api';
 import {EffectRenderer} from '@luma.gl/engine/api';
-import {ClusteredLightGrid, clusteredDeferredLightingEffect, makeDeferredPointLightBufferData, MAX_CLUSTERED_POINT_LIGHTS} from '@luma.gl/anari';
+import {ClusteredLightGrid, clusteredDeferredLightingEffect, makeDeferredPointLightBufferData, MAX_CLUSTERED_POINT_LIGHTS} from '@luma.gl/anari/api';
 
 const pointLights = device.createBuffer({
   data: makeDeferredPointLightBufferData([], MAX_CLUSTERED_POINT_LIGHTS),

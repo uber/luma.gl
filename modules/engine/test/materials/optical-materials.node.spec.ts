@@ -25,7 +25,7 @@ import {
   reflectiveMaterial,
   reflectiveMaterialPlugin
 } from '@luma.gl/engine/materials';
-import {aBuffer, aBufferPlugin, wboit, wboitPlugin} from '@luma.gl/anari';
+import {aBuffer, aBufferPlugin, wboit, wboitPlugin} from '@luma.gl/anari/api';
 import {
   getShaderModuleUniformLayoutValidationResult,
   resolveShaderPlugins,

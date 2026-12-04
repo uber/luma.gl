@@ -27,7 +27,7 @@ compiler and does not claim full language compatibility. Unsupported syntax or l
 `SlangTranspileError` with the source name, line, and column.
 
 ```typescript
-import {transpileSlang} from '@luma.gl/slang';
+import {transpileSlang} from '@luma.gl/slang/api';
 
 const source = `
   [shader("fragment")]
@@ -148,7 +148,7 @@ by `<key>:imports`. Native implementation lines map directly; generated Slang co
 ## Packing uniforms and mapping diagnostics
 
 ```typescript
-import {packSlangUniforms, mapSlangDiagnostic} from '@luma.gl/slang';
+import {packSlangUniforms, mapSlangDiagnostic} from '@luma.gl/slang/api';
 
 const binding = shader.reflection.bindings.find(binding => binding.kind === 'uniform');
 if (binding?.layout) {
@@ -327,7 +327,7 @@ resources before dispatch.
 
 ```typescript
 import {Buffer} from '@luma.gl/core/api';
-import {transpileSlang, packSlangUniforms} from '@luma.gl/slang';
+import {transpileSlang, packSlangUniforms} from '@luma.gl/slang/api';
 import {
   getSlangShaderLayout,
   getSlangBindingNames,

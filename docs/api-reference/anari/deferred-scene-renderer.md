@@ -17,7 +17,7 @@ WebGL; create `SceneRenderer` directly for that backend.
 ## Usage
 
 ```ts
-import {DeferredSceneRenderer, SceneRenderer, supportsDeferredScene, type SceneRenderOptions} from '@luma.gl/anari';
+import {DeferredSceneRenderer, SceneRenderer, supportsDeferredScene, type SceneRenderOptions} from '@luma.gl/anari/api';
 
 const renderer =
   device.type === 'webgpu' ? new DeferredSceneRenderer(device) : new SceneRenderer(device);

@@ -7,7 +7,7 @@ import {
   transpileSlangWGSL,
   packSlangUniforms,
   type SlangModuleOptions
-} from '@luma.gl/slang';
+} from '@luma.gl/slang/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import reference from './reference.json';
 import {

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it} from 'vitest';
-import {transpileSlang, transpileSlangWGSL, SlangTranspileError} from '@luma.gl/slang';
+import {transpileSlang, transpileSlangWGSL, SlangTranspileError} from '@luma.gl/slang/api';
 import {WgslReflect} from 'wgsl_reflect';
 import {COMPUTE_SHADER, MATRIX_SHADER, MATH_SHADER, RENDER_SHADER} from './fixtures';
 

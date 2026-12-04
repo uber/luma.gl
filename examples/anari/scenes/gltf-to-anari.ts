@@ -7,7 +7,7 @@ import type {
   GLTFPostprocessed,
   GLTFTexturePostprocessed
 } from '@luma.gl/engine/gltf';
-import type {ANARIAnimationNodeDescription, ANARIVector3} from '@luma.gl/anari';
+import type {ANARIAnimationNodeDescription, ANARIVector3} from '@luma.gl/anari/api';
 import {makeANARIAnimationClipsFromGLTF} from '@luma.gl/anari/gltf';
 import {
   convertGLTFSampler,

@@ -15,7 +15,7 @@ import {
   type ANARISurface,
   type ANARIVector3,
   type ANARIWorld
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {AnimationLoopTemplate, OrbitControls, type AnimationProps} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {createANARIJSONScene, type ANARIJSONScene} from './playground-scene';

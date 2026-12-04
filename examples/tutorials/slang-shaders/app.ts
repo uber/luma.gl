@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core/api';
-import {packSlangUniforms, type SlangTypeLayout} from '@luma.gl/slang';
+import {packSlangUniforms, type SlangTypeLayout} from '@luma.gl/slang/api';
 import {AnimationLoopTemplate, type AnimationProps, Model} from '@luma.gl/engine/api';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/api';
 import {createSlangTranspiler} from './slang-transpiler';

@@ -3,7 +3,7 @@
 import {assert} from '@luma.gl/core/api';
 import {Geometry} from '@luma.gl/engine/api';
 import {GroupNode} from '@luma.gl/engine/scenegraph';
-import {SceneMeshNode} from '@luma.gl/anari';
+import {SceneMeshNode} from '@luma.gl/anari/api';
 
 /** The example authors one constant color per face; express those colors as ray materials. */
 export function makeBakingScenegraph(geometry: Geometry): GroupNode {

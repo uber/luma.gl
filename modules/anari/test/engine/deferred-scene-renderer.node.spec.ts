@@ -10,7 +10,7 @@ import {
   type SceneMaterial,
   type SceneRenderOptions,
   supportsDeferredScene
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {pbrMaterial, pbrScene, WGSLShaderAssembler} from '@luma.gl/shaders';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

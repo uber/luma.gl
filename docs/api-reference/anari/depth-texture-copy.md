@@ -5,7 +5,7 @@ pass's depth attachment while preserving its color. Raster overlays drawn afterw
 can use ordinary depth testing to remain occluded by ray-traced geometry.
 
 ```typescript
-import {DepthTextureCopy} from '@luma.gl/anari';
+import {DepthTextureCopy} from '@luma.gl/anari/api';
 
 const depthCopy = new DepthTextureCopy(graphicsDevice);
 frame.render();

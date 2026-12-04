@@ -20,7 +20,7 @@ import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
 </DocumentationBadges>
 
 `@luma.gl/slang` transpiles a subset of Slang shader source to WGSL or GLSL. It runs in
-browsers and Node.js without runtime dependencies, a native compiler, or WebAssembly.
+browsers and Node.js without runtime dependencies, a native compiler, or WebAssembly. Import the compiler from [`@luma.gl/slang/api`](entry-points/api.md).
 
 ## Feature card
 
@@ -91,7 +91,7 @@ yarn add @luma.gl/slang
 ## Compile your first shader
 
 ```typescript
-import {transpileSlang} from '@luma.gl/slang';
+import {transpileSlang} from '@luma.gl/slang/api';
 
 const shader = transpileSlang(`
   [shader("fragment")]

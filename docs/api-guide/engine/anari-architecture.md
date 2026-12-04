@@ -30,7 +30,7 @@ The ANARI adapter does not own a second shader or material pipeline. It translat
 objects into the format-independent
 [`SceneRenderer`](/docs/api-reference/anari/scene-renderer),
 [`DeferredSceneRenderer`](/docs/api-reference/anari/deferred-scene-renderer), or
-`RayTracingSceneRenderer` descriptors from `@luma.gl/anari`. The shared forward runtime uses
+`RayTracingSceneRenderer` descriptors from `@luma.gl/anari/api`. The shared forward runtime uses
 WGSL shaders on WebGPU and equivalent GLSL shaders on WebGL 2. The WebGPU deferred path resolves
 compatible opaque scenes through the same retained object graph and falls back to forward rendering
 for unsupported scene features. The WebGPU ray-tracing path instead uses command-graph compute,

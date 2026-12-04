@@ -4,7 +4,7 @@ import {
   makePlaygroundRenderer
 } from '../../examples/anari/scenes/playground-renderer';
 import {expect, it} from 'vitest';
-import {ANARIDevice, ANARIGroup} from '@luma.gl/anari';
+import {ANARIDevice, ANARIGroup} from '@luma.gl/anari/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {PLAYGROUND_PRESETS} from '../../examples/anari/scenes/playground-presets';
 import {createANARIJSONScene} from '../../examples/anari/scenes/playground-scene';

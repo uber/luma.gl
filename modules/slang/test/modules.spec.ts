@@ -9,7 +9,7 @@ import {
   packSlangUniforms,
   transpileSlang,
   transpileSlangWGSL
-} from '@luma.gl/slang';
+} from '@luma.gl/slang/api';
 import {
   getSlangBindingNames,
   getSlangShaderLayout,

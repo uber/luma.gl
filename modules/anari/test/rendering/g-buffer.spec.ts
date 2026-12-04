@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {GBuffer} from '@luma.gl/anari';
+import {GBuffer} from '@luma.gl/anari/api';
 import {getTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GBuffer rejects non-WebGPU devices', async () => {

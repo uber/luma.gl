@@ -1,12 +1,12 @@
 # SelectionOutline
 
-`SelectionOutline` in `@luma.gl/anari` draws a WebGPU selection overlay from a
+`SelectionOutline` in `@luma.gl/anari/api` draws a WebGPU selection overlay from a
 sampled `r32uint` visible-placement ID texture. It borrows the texture and draws an inward
 stroke only on pixels matching the selected identifier. Background and other visible
 objects stay unchanged, including objects occluding the selected placement.
 
 ```ts
-import {SelectionOutline} from '@luma.gl/anari';
+import {SelectionOutline} from '@luma.gl/anari/api';
 
 const outline = new SelectionOutline(graphicsDevice);
 // Render and submit the scene before capturing its current primary-hit channels.

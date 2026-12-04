@@ -5,7 +5,7 @@
 import {CubeGeometry, RingGeometry} from '@luma.gl/engine/api';
 import {GroupNode, type ScenegraphTransformBinding} from '@luma.gl/engine/scenegraph';
 import {makePhysicsControllerScene, type PhysicsBodyOptions} from '@luma.gl/engine/physics';
-import {SceneMeshNode, type SceneMaterial} from '@luma.gl/anari';
+import {SceneMeshNode, type SceneMaterial} from '@luma.gl/anari/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import type {Buffer} from '@luma.gl/core/api';
 

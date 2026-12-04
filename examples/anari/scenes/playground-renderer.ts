@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ANARIDevice, ANARIFrame, ANARIRendererSubtype} from '@luma.gl/anari';
-import {getRayTracingQualityPreset, type RayTracingQualityPreset} from '@luma.gl/anari';
+import type {ANARIDevice, ANARIFrame, ANARIRendererSubtype} from '@luma.gl/anari/api';
+import {getRayTracingQualityPreset, type RayTracingQualityPreset} from '@luma.gl/anari/api';
 import {ANARIRendererSchema} from '@luma.gl/anari/schemas';
 import type {JSONRendererDeclaration} from './playground-scene';
 

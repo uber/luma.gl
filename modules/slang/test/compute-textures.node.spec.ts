@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {transpileSlang, transpileSlangWGSL} from '@luma.gl/slang';
+import {transpileSlang, transpileSlangWGSL} from '@luma.gl/slang/api';
 import {getSlangShaderLayout, getSlangBindingNames} from '@luma.gl/slang/luma';
 import {ATOMIC_SHADER, BYTE_ADDRESS_SHADER, FULLSCREEN_VERTEX} from './compute-textures-fixtures';
 

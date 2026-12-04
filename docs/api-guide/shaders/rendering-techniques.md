@@ -146,7 +146,7 @@ that invalidate scene velocity.
 `ambientLightingTexture` containing the isolated linear ambient contribution. The ambient-only
 path preserves direct lighting and emissive color instead of darkening the entire resolved image.
 Deferred applications can create that texture with
-`deferredAmbientLightingEffect` from `@luma.gl/anari`.
+`deferredAmbientLightingEffect` from `@luma.gl/anari/api`.
 
 ## Indirect Lighting: Ambient Occlusion, SSGI, and SSR
 
@@ -270,7 +270,7 @@ import {
   taa,
   toneMappingEffect
 } from '@luma.gl/engine/effects';
-import {clusteredDeferredLightingEffect} from '@luma.gl/anari';
+import {clusteredDeferredLightingEffect} from '@luma.gl/anari/api';
 
 const renderer = new EffectRenderer(device, {
   effects: [

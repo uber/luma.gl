@@ -22,7 +22,7 @@ scene in an HDR target until bloom and tone mapping.
 
 ```ts
 import {Model, ShaderInputs} from '@luma.gl/engine/api';
-import {SpectralCausticsRenderer, spectralCaustics} from '@luma.gl/anari';
+import {SpectralCausticsRenderer, spectralCaustics} from '@luma.gl/anari/api';
 
 const causticsRenderer = new SpectralCausticsRenderer(device, {
   captureSize: 128,

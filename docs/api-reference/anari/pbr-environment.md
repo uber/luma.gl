@@ -10,14 +10,14 @@ cubemap, a diffuse irradiance cubemap, and an integrated BRDF lookup texture. Th
 runs on both WebGPU and WebGL and produces a `PreparedPBREnvironment` accepted directly by
 [`SceneRenderer`](/docs/api-reference/anari/scene-renderer).
 
-Environment preparation lives in `@luma.gl/anari`. Canonical PBR shading remains in
+Environment preparation lives in `@luma.gl/anari/api`. Canonical PBR shading remains in
 `@luma.gl/shaders`; `@luma.gl/engine/gltf` continues to own its separate loader for already prepared
 environment images and does not depend on the experimental package.
 
 ## Generate an environment
 
 ```ts
-import {PBREnvironmentGenerator, SceneRenderer} from '@luma.gl/anari';
+import {PBREnvironmentGenerator, SceneRenderer} from '@luma.gl/anari/api';
 
 const generator = new PBREnvironmentGenerator(device);
 
@@ -61,7 +61,7 @@ responsibility.
 Use `preparePBREnvironment()` when the integration pipeline does not need to be retained:
 
 ```ts
-import {preparePBREnvironment} from '@luma.gl/anari';
+import {preparePBREnvironment} from '@luma.gl/anari/api';
 
 const environment = preparePBREnvironment(device, {
   source: equirectangularTexture,

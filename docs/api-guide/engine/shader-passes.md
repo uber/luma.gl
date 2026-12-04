@@ -95,7 +95,7 @@ import {
   taa,
   toneMappingEffect
 } from '@luma.gl/engine/effects';
-import {GBuffer} from '@luma.gl/anari';
+import {GBuffer} from '@luma.gl/anari/api';
 
 const gBuffer = new GBuffer(device, {width, height});
 
@@ -162,7 +162,7 @@ isolate ambient light should request the physically accurate ambient-only mode i
 
 ```ts
 import {gtao} from '@luma.gl/engine/effects';
-import {deferredAmbientLightingEffect, deferredLightingEffect} from '@luma.gl/anari';
+import {deferredAmbientLightingEffect, deferredLightingEffect} from '@luma.gl/anari/api';
 
 const ambientRenderer = new EffectRenderer(device, {
   effects: [deferredAmbientLightingEffect]

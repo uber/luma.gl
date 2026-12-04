@@ -48,7 +48,7 @@ specification and can change with the experimental `@luma.gl/anari` package.
 
 The optional `@luma.gl/anari/schemas` entry point exports separate Zod schemas for geometry,
 materials, lights, cameras, renderers, surfaces, groups, instances, animations, and complete
-scenes. Importing ordinary rendering objects from `@luma.gl/anari` does not load Zod:
+scenes. Importing ordinary rendering objects from `@luma.gl/anari/api` does not load Zod:
 
 ```ts
 import {

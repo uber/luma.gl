@@ -10,7 +10,7 @@ import type {
   PointShadowLight,
   ShadowRenderView,
   SpotShadowLight
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {Matrix4} from '@math.gl/core/matrix';
 import type {NumberArray3} from '@math.gl/core/types';

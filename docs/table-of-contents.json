@@ -1580,81 +1580,91 @@
     "items": [
       {
         "type": "category",
-        "label": "Scene objects",
-        "items": [
-          "api-reference/anari/anari-geometry",
-          "api-reference/anari/anari-materials-and-lights",
-          "api-reference/anari/anari-animation",
-          "api-reference/anari/anari-scene"
-        ],
+        "label": "/api",
         "link": {
           "type": "doc",
-          "id": "api-reference/anari/anari-device"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Rendering and interchange",
+          "id": "api-reference/anari/entry-points/api"
+        },
         "items": [
           {
             "type": "category",
-            "label": "Renderers",
+            "label": "Scene objects",
             "items": [
-              "api-reference/anari/debug-normals-renderer",
-              "api-reference/anari/debug-depth-renderer"
+              "api-reference/anari/anari-geometry",
+              "api-reference/anari/anari-materials-and-lights",
+              "api-reference/anari/anari-animation",
+              "api-reference/anari/anari-scene"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/anari/sections/renderers"
+              "id": "api-reference/anari/anari-device"
             }
           },
-          "api-reference/anari/anari-api-mapping"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/anari/anari-rendering"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Scene Rendering",
-        "items": [
-          "api-reference/anari/deferred-scene-renderer",
-          "api-reference/anari/selection-outline",
-          "api-reference/anari/depth-texture-copy",
-          "api-reference/anari/ray-tracing-quality-presets"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/anari/scene-renderer"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Lighting and Shadows",
-        "items": [
-          "api-reference/anari/g-buffer",
-          "api-reference/anari/deferred-lighting",
-          "api-reference/anari/clustered-lighting",
-          "api-reference/anari/shadow-map-renderer"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/anari/sections/lighting-and-shadows"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Materials and Transparency",
-        "items": [
-          "api-reference/anari/spectral-caustics-renderer",
-          "api-reference/anari/a-buffer-renderer",
-          "api-reference/anari/wboit-renderer"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/anari/sections/materials-and-transparency"
-        }
+          {
+            "type": "category",
+            "label": "Rendering and interchange",
+            "items": [
+              {
+                "type": "category",
+                "label": "Renderers",
+                "items": [
+                  "api-reference/anari/debug-normals-renderer",
+                  "api-reference/anari/debug-depth-renderer"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/anari/sections/renderers"
+                }
+              },
+              "api-reference/anari/anari-api-mapping"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/anari/anari-rendering"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Scene Rendering",
+            "items": [
+              "api-reference/anari/deferred-scene-renderer",
+              "api-reference/anari/selection-outline",
+              "api-reference/anari/depth-texture-copy",
+              "api-reference/anari/ray-tracing-quality-presets"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/anari/scene-renderer"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Lighting and Shadows",
+            "items": [
+              "api-reference/anari/g-buffer",
+              "api-reference/anari/deferred-lighting",
+              "api-reference/anari/clustered-lighting",
+              "api-reference/anari/shadow-map-renderer"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/anari/sections/lighting-and-shadows"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Materials and Transparency",
+            "items": [
+              "api-reference/anari/spectral-caustics-renderer",
+              "api-reference/anari/a-buffer-renderer",
+              "api-reference/anari/wboit-renderer"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/anari/sections/materials-and-transparency"
+            }
+          }
+        ]
       },
       {
         "type": "category",
@@ -1726,7 +1736,17 @@
     "type": "category",
     "label": "@luma.gl/slang 🧪",
     "items": [
-      "api-reference/slang/reflection",
+      {
+        "type": "category",
+        "label": "/api",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/slang/entry-points/api"
+        },
+        "items": [
+          "api-reference/slang/reflection"
+        ]
+      },
       {
         "type": "doc",
         "label": "/inspect",

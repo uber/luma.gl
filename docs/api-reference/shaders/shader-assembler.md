@@ -277,7 +277,7 @@ For example, an application using the experimental `@luma.gl/slang` package (ava
 can register an adapter. These imports belong to the application:
 
 ```typescript
-import {transpileSlang, transpileSlangWGSL} from '@luma.gl/slang';
+import {transpileSlang, transpileSlangWGSL} from '@luma.gl/slang/api';
 import {type ShaderTranspiler} from '@luma.gl/shaders/api';
 
 const slangTranspiler: ShaderTranspiler = {

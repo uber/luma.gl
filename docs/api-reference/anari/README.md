@@ -34,7 +34,7 @@ import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
 </DocumentationBadges>
 
 `@luma.gl/anari` provides an experimental retained-mode rendering API inspired by
-the ANARI object model and built on luma.gl.
+the ANARI object model and built on luma.gl. Import scene objects and device APIs from [`@luma.gl/anari/api`](entry-points/api.md).
 
 ## Feature card
 
@@ -178,7 +178,7 @@ import {
   ANARICamera,
   ANARIRenderer,
   ANARIFrame
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 ```
 
 The package also exports parameter interfaces, subtype unions, object metadata, frame statistics, and shared vector/matrix aliases. Each reference page documents its related exported types.
@@ -186,7 +186,7 @@ The package also exports parameter interfaces, subtype unions, object metadata, 
 Optional functionality is isolated in separate entry points:
 
 ```ts
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {makeANARIAnimationScene} from '@luma.gl/anari/gltf';
 import {ANARISceneSchema} from '@luma.gl/anari/schemas';
 ```

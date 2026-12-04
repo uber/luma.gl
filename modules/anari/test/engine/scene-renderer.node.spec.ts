@@ -20,7 +20,7 @@ import {
   type SceneRenderOptions,
   type SceneSurface,
   wboit
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {createPBRMaterial, createPBRMaterialFactory} from '@luma.gl/engine/materials';
 import {
   GLSLShaderAssembler,

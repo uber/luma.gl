@@ -23,7 +23,7 @@ appropriate for their renderer.
 
 1. **Place objects.** Start with the hierarchy, local transforms and path lookup below.
 2. **Choose a render path.** `ModelNode` holds a compiled model for an existing renderer.
-   `SceneMeshNode` from `@luma.gl/anari` describes geometry and a PBR material for
+   `SceneMeshNode` from `@luma.gl/anari/api` describes geometry and a PBR material for
    `SceneRenderer.render({scene, camera, lights})`; the renderer manages models and batching.
 3. **Add motion.** Use [animation](./animation.md) for authored playback or
    [physics](/docs/api-guide/physics/getting-started) for simulated bodies. Give each body
@@ -69,7 +69,7 @@ into the spatial hierarchy.
 | Spatial hierarchy | `ScenegraphNode`, `GroupNode` | Local transforms, visibility, traversal, aggregate bounds |
 | Compiled renderable primitive | `ModelNode` referencing a `Model` | Keep an existing model and its render path |
 | Retained CPU geometry | `GeometryNode` | Share geometry between adapters and collider cooking |
-| Declarative PBR mesh | `SceneMeshNode` from `@luma.gl/anari` | Let `SceneRenderer` compile and batch geometry/material pairs |
+| Declarative PBR mesh | `SceneMeshNode` from `@luma.gl/anari/api` | Let `SceneRenderer` compile and batch geometry/material pairs |
 | Evaluated GPU placement | `GroupNode.transformSource` | Borrow current world matrices without overwriting authored transforms |
 | Surface appearance | `Material`, textures and shader inputs | Reusable rendering state shared across primitives |
 | Alternate appearance | `MaterialVariants` | Select materials and pipeline parameters without rebuilding nodes |

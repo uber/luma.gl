@@ -19,7 +19,7 @@ import {
   wboit,
   wboitPlugin,
   wboitResolve
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {getTestDevice, getTestDevices} from '@luma.gl/core/test-utils';
 
 it('wboit module exposes portable capture helpers', () => {

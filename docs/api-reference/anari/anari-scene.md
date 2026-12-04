@@ -191,10 +191,10 @@ Destroying a graphics device is appropriate only when no other application subsy
 `makeANARIWorldFromScenegraph(device, scene, lights = [])` converts an engine
 `GroupNode` containing `SceneMeshNode` leaves into a committed `ANARIWorld`.
 `makeScenegraphFromANARIWorld(world)` returns `{scene, lights}` for use with the
-engine renderers. Both functions are exported by `@luma.gl/anari`.
+engine renderers. Both functions are exported by `@luma.gl/anari/api`.
 
 ```typescript
-import {makeANARIWorldFromScenegraph, makeScenegraphFromANARIWorld} from '@luma.gl/anari';
+import {makeANARIWorldFromScenegraph, makeScenegraphFromANARIWorld} from '@luma.gl/anari/api';
 
 const world = makeANARIWorldFromScenegraph(anariDevice, engineScene, lights);
 const snapshot = makeScenegraphFromANARIWorld(world);

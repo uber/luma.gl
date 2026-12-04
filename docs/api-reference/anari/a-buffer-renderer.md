@@ -18,7 +18,7 @@ import {
   Model,
   ShaderInputs
 } from '@luma.gl/engine/api';
-import {ABufferRenderer, aBuffer, aBufferPlugin} from '@luma.gl/anari';
+import {ABufferRenderer, aBuffer, aBufferPlugin} from '@luma.gl/anari/api';
 
 const shaderInputs = new ShaderInputs({aBuffer});
 const renderer = new ABufferRenderer(device, {

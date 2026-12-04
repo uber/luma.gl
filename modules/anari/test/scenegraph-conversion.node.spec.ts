@@ -11,7 +11,7 @@ import {
   makeANARIWorldFromScenegraph,
   makeScenegraphFromANARIWorld,
   ScenegraphSurfaces
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 
 test('scenegraph snapshots preserve world transforms, shared geometry, materials and independent arrays', () => {
   const device = new ANARIDevice(new NullDevice({}));

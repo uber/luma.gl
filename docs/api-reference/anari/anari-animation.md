@@ -2,7 +2,7 @@
 
 `@luma.gl/anari/gltf` is an optional entry point that projects glTF-owned animation data onto
 retained ANARI objects. It reuses `@luma.gl/engine/gltf` parsing and the shared `@luma.gl/engine`
-animation mixer; the ordinary `@luma.gl/anari` entry point does not import a glTF loader or own a
+animation mixer; the `@luma.gl/anari/api` entry point does not import a glTF loader or own a
 second animation runtime.
 
 :::caution[Experimental optional adapter]

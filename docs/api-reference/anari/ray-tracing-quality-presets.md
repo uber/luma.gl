@@ -4,7 +4,7 @@
 parameters for the experimental ray tracer and ANARI's `raytrace` renderer.
 
 ```typescript
-import {getRayTracingQualityPreset} from '@luma.gl/anari';
+import {getRayTracingQualityPreset} from '@luma.gl/anari/api';
 
 renderer.setParameters(getRayTracingQualityPreset('interactive')).commitParameters();
 // After interaction stops, opt into full-resolution accumulation:
@@ -110,7 +110,7 @@ to capture the guided color output.
 
 ## Implementation capabilities
 
-`getRayTracingSceneCapabilities(device)` is exported by `@luma.gl/anari`
+`getRayTracingSceneCapabilities(device)` is exported by `@luma.gl/anari/api`
 and `@luma.gl/anari/raytrace`. It reports WebGPU compute support without constructing
 a renderer or allocating GPU resources. The report describes implementation support,
 not per-scene capacity, resource-limit validation, or an active renderer's settings.

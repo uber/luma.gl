@@ -9,7 +9,7 @@ import {
   SlangTranspileError,
   transpileSlang,
   transpileSlangWGSL
-} from '@luma.gl/slang';
+} from '@luma.gl/slang/api';
 import {MODULE_OPTIONS, MODULE_RENDER, MODULE_COMPUTE, NATIVE_RESOURCES} from './modules-fixtures';
 
 const MAIN = '[shader("fragment")] float4 main() : SV_Target0 { return float4(1); }';

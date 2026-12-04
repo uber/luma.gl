@@ -1,5 +1,5 @@
 import {Matrix4} from '@math.gl/core/matrix';
-import type {ANARIVector3} from '@luma.gl/anari';
+import type {ANARIVector3} from '@luma.gl/anari/api';
 import type {
   ANARIJSONScene,
   JSONGeometryDeclaration,

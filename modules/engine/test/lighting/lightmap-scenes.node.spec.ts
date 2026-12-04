@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, test} from 'vitest';
-import {ScenegraphSurfaces} from '@luma.gl/anari';
+import {ScenegraphSurfaces} from '@luma.gl/anari/api';
 import {makeBakingScenegraph} from '../../../../examples/api/lightmap-baking/baking-scenegraph';
 import {createLightmapAtlas, validateLightmapAtlas} from '@luma.gl/engine/lighting';
 import {BAKING_SCENES, makeBakingScene} from '../../../../examples/api/lightmap-baking/scenes';

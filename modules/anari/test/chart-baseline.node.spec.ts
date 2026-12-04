@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {getRayTracingQualityPreset} from '@luma.gl/anari';
-import {ANARIDevice} from '@luma.gl/anari';
+import {getRayTracingQualityPreset} from '@luma.gl/anari/api';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {createANARIJSONScene} from '../../../examples/anari/scenes/playground-scene';
 import {applyPlaygroundQualityPreset} from '../../../examples/anari/scenes/playground-renderer';

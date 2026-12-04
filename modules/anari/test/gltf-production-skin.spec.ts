@@ -5,7 +5,7 @@
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
