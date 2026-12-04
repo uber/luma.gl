@@ -125,7 +125,7 @@ export const DeviceTabsPriv = (props: DeviceTabsProps = {}) => {
         options={devices.map(type => ({
           value: type,
           label: DEVICE_TAB_LABELS[type],
-          compactLabel: ['Web', type === 'webgl' ? 'GL' : 'GPU'],
+          compactLabel: ['Web', type === 'webgl' ? 'GL2' : 'GPU'],
           badge: DEVICE_TAB_BADGES[type],
           disabled: deviceAvailability[type] === false,
           disabledLabel: deviceAvailability[type] === false ? 'N/A' : undefined
