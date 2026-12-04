@@ -160,7 +160,7 @@ Use camera
 
 Mobile
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/video-texture)
+GitHub
 
 ```
 // Loading source…

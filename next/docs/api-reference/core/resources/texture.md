@@ -200,7 +200,7 @@ InfoSource
 
 Mobile quality
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/texture-3d)
+GitHub
 
 ```
 // Loading source…

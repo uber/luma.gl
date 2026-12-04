@@ -16,7 +16,7 @@ InfoSource
 
 Mobile quality
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/gaussian-splats)
+GitHub
 
 ```
 // Loading source…

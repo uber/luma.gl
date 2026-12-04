@@ -2,21 +2,13 @@
 
 Volume thickness and absorption tint transmitted light according to the distance it travels through a material.
 
-Sample model
-
-<!-- -->
-
-CompareVolume (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareVolume/glTF/CompareVolume.gltf)
-
 Volume absorption
 
 InfoSource
 
-[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareVolume%2FglTF%2FCompareVolume.gltf)
-
 Mobile
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
+GitHub
 
 ```
 // Loading source…

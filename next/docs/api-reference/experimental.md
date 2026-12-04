@@ -24,7 +24,7 @@ InfoSource
 
 Mobile quality
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/a-buffer)
+GitHub
 
 ```
 // Loading source…

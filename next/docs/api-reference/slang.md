@@ -24,7 +24,7 @@ SettingsShadersInfoSource
 
 Mobile
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/slang-shaders)
+GitHub
 
 ```
 // Loading source…

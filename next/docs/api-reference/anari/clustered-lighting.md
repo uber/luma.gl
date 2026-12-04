@@ -18,7 +18,7 @@ InfoSource
 
 Mobile quality
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
+GitHub
 
 ```
 // Loading source…

@@ -32,7 +32,7 @@ InfoSource
 
 Mobile quality
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/arrow/arrow-geoarrow)
+GitHub
 
 ```
 // Loading source…
@@ -56,7 +56,7 @@ Arrow Path Layer
 
 InfoSource
 
-[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/deck/arrow-path-layer/app.ts)
+GitHub
 
 ```
 // Loading source…
