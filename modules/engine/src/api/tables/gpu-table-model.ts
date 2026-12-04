@@ -14,7 +14,7 @@ import {
   type GPUVectorModelInputs,
   type GPUVectorModelDrawBatchesOptions
 } from '../model/gpu-vector-model';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {Model, type ModelProps} from '../model/model';
 import {
   type GPUInputSchema,

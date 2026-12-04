@@ -61,11 +61,6 @@
       "import": "./dist/webgl-debug/index.js",
       "require": "./dist/webgl-debug/index.cjs"
     },
-    "./dynamic": {
-      "types": "./dist/dynamic/index.d.ts",
-      "import": "./dist/dynamic/index.js",
-      "require": "./dist/dynamic/index.cjs"
-    },
     "./test-utils": {
       "types": "./dist/test-utils/index.d.ts",
       "import": "./dist/test-utils/index.js",
@@ -80,6 +75,11 @@
       "types": "./dist/shadertypes/index.d.ts",
       "import": "./dist/shadertypes/index.js",
       "require": "./dist/shadertypes/index.cjs"
+    },
+    "./_internal/texture-utils": {
+      "types": "./dist/_internal/texture-utils.d.ts",
+      "import": "./dist/_internal/texture-utils.js",
+      "require": "./dist/_internal/texture-utils.cjs"
     }
   },
   "files": [

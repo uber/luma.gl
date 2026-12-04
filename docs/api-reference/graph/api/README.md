@@ -6,6 +6,8 @@ slug: /api-reference/graph/api
 
 Use [GPUData](gpu-data.mdx) and [GPUVector](gpu-vector.mdx) for buffer-backed values. Organize vectors into columns and preserve batch boundaries with [GPU tables](tables.mdx).
 
+[DynamicBuffer](dynamic-buffer.md) and [DynamicTexture](dynamic-texture.md) wrap core resources whose backing allocation can change. Dynamic textures can also initialize from asynchronous image data.
+
 Import `GPUGraph` and operations such as `gpuExpression` here to declare inputs, compose operations, and compile a reusable graph. Use the same entry when writing a [custom operation lowering](gpu-operation.md) or working
 directly with command passes, resource handles, and scheduling. A lowering can implement one
 logical operation as several physical passes.

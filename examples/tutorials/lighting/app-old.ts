@@ -1,7 +1,7 @@
 import {glsl, NumberArray, UniformStore, ShaderUniformType} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
 import {AnimationLoopTemplate, Model, CubeGeometry, loadImage} from '@luma.gl/engine/api';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {phongMaterial, lighting} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 

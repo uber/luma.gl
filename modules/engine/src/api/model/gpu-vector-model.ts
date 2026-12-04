@@ -81,17 +81,17 @@ import {drawGPUVectorGroups} from './gpu-vector-draw-batches';
 import {GPUVectorGeometry} from '../geometry/gpu-vector-geometry';
 import {GPUVectorBindings, type GPUVectorModelAttributes} from './gpu-vector-bindings';
 import {ShaderInputs} from '../shader-inputs';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {
-  DynamicBuffer,
   type DynamicBufferRange,
   isBufferRangeBinding,
   resolveBufferRangeBinding
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/graph/_internal/dynamic-resources';
 import {
   getTextureBindingLayout,
   isTextureBindingSource,
   type TextureBindingSource
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/graph/_internal/dynamic-resources';
 
 const LOG_DRAW_PRIORITY = 2;
 const LOG_DRAW_TIMEOUT = 10000;

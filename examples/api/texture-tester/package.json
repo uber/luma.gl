@@ -12,6 +12,7 @@
     "@loaders.gl/images": "^5.0.4",
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0",
+    "@luma.gl/graph": "10.0.0",
     "@luma.gl/shaders": "10.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"

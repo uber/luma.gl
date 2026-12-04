@@ -5,7 +5,7 @@
 import {graphDispose} from '../../utils/graph-dispose';
 import {getGPUDataBufferProps} from '../../api/gpu-data-buffer-props';
 import {Buffer, type BufferLayout, type VertexFormat} from '@luma.gl/core/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '../../api/dynamic-resources/index';
 import type {GPUField, GPUSchema, GPUTypeMap} from './gpu-schema';
 import {GPUConstant} from '../../api/data';
 import {GPUData} from '../../api/data';

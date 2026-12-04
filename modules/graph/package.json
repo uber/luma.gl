@@ -236,6 +236,11 @@
       "types": "./dist/gpu-scene/index.d.ts",
       "import": "./dist/gpu-scene/index.js",
       "require": "./dist/gpu-scene/index.cjs"
+    },
+    "./_internal/dynamic-resources": {
+      "types": "./dist/_internal/dynamic-resources.d.ts",
+      "import": "./dist/_internal/dynamic-resources.js",
+      "require": "./dist/_internal/dynamic-resources.cjs"
     }
   },
   "peerDependencies": {

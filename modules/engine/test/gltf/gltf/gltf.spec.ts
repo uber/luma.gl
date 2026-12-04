@@ -16,7 +16,7 @@ import {
   loadPBREnvironment
 } from '@luma.gl/engine/gltf';
 
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 
 it('gltf#loading', async () => {
   const webglDevice = await getWebGLTestDevice();

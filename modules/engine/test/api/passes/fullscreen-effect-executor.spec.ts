@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {ShaderInputs} from '@luma.gl/engine/api';
 import {FullscreenEffectExecutor} from '../../../src/api/passes/fullscreen-effect-executor';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import type {FullscreenEffectModule} from '../../../src/api/passes/fullscreen-effect-module';
 import type {FullscreenEffectPlan} from '../../../src/api/passes/fullscreen-effect-plan';
 import {Buffer, CommandEncoder, Texture, type Device} from '@luma.gl/core/api';

@@ -8,12 +8,12 @@ import {
   type PBRLightingEnvironment,
   type PBRLightingEnvironmentOptions
 } from '../../lighting/pbr-environment';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {
-  DynamicTexture,
   type Texture2DData,
   type TextureCubeData,
   type TextureCubeFace
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/core/_internal/texture-utils';
 
 /** Environment textures for PBR module */
 export type PBREnvironment = {

@@ -4,7 +4,7 @@
 
 import {Device, type CommandEncoder, Texture} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {ClipSpace, ClipSpaceProps} from './clip-space';
 
 const backgroundModule = {

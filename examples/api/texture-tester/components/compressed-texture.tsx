@@ -20,7 +20,7 @@ import {
   textureFormatDecoder
 } from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {type TextureSource} from '../textures-data';
 
 const TEXTURES_BASE_URL =

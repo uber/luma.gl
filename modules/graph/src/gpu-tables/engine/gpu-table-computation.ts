@@ -5,7 +5,7 @@
 import {graphDispose} from '../../utils/graph-dispose';
 import {type Binding, type ComputePass, Device} from '@luma.gl/core/api';
 import {Kernel, type KernelProps} from '../../execution/compute/kernel';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '../../api/dynamic-resources/index';
 import {isFixedSizeListGPUVectorFormat, type GPUData, type GPUVector} from '../../api/data';
 import {assertStorageBufferOffsetAligned} from './gpu-storage-offset-alignment';
 

@@ -5,7 +5,7 @@
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {GPUVector, getGPUVectorBuffer} from '@luma.gl/graph/api';
 import {type ShaderModule} from '@luma.gl/shaders/api';
 import {dggs} from '@luma.gl/shaders/modules';

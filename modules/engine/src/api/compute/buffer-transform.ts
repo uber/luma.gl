@@ -12,7 +12,7 @@ import {
 } from '@luma.gl/core/api';
 import {getPassthroughFS} from '@luma.gl/shaders';
 import {GPUVectorModel} from '../model/gpu-vector-model';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {getGPUVectorModelBatches} from '../model/gpu-vector-model';
 import type {GPUVectorModelProps, GPUVectorModelInputs} from '../model/gpu-vector-model';
 
