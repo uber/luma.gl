@@ -14,9 +14,7 @@ export default defineConfig({
       '@luma.gl/engine/physics': fileURLToPath(
         new URL('../../../modules/engine/src/graph/physics', import.meta.url)
       ),
-      '@luma.gl/engine/tables': fileURLToPath(
-        new URL('../../../modules/engine/src/graph/tables', import.meta.url)
-      ),
+
       ...Object.fromEntries(
         ['core', 'engine', 'shaders', 'slang', 'webgl', 'webgpu'].map(moduleName => [
           `@luma.gl/${moduleName}`,

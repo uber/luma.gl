@@ -22,7 +22,7 @@ are considered for stable packages.
   <DocumentationBadge tone="webgpu">WebGPU features available</DocumentationBadge>
 </DocumentationBadges>
 
-Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Engine exposes [controls](/docs/api-reference/engine/controls), [materials](/docs/api-reference/engine/materials), [WebXR](/docs/api-reference/engine/webxr), and `@luma.gl/engine/experimental-textures`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
+Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Engine exposes [controls](/docs/api-reference/engine/entry-points/api), [materials](/docs/api-reference/engine/materials), [WebXR](/docs/api-reference/engine/webxr), and [HTML textures](/docs/api-guide/gpu/html-in-canvas). Simulation code lives under `@luma.gl/graph/gpu-simulation`.
 
 ## When to use it
 

@@ -33,7 +33,7 @@ import {getArrowVectorBufferSource} from '@luma.gl/graph/arrow/adapters';
 import type {Device, RenderPass} from '@luma.gl/core/api';
 import type {PickingManager, PickInfo, PickingShouldPickOptions} from '@luma.gl/engine/api';
 import {GPUConstant, type GPUVector, GPUTable, type GPURecordBatch} from '@luma.gl/graph/api';
-import {type GPUTableModel} from '@luma.gl/engine/tables';
+import {type GPUTableModel} from '@luma.gl/engine/api';
 import * as arrow from 'apache-arrow';
 import {
   createPointModel,

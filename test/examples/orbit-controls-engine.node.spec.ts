@@ -43,8 +43,15 @@ describe('engine-owned orbit camera controls', () => {
   });
 
   test('keeps OrbitControls in the rendering API', () => {
-    const controls = readRepositoryFile('modules/engine/src/controls/index.ts');
-    expect(controls).not.toContain('OrbitControls');
+    const controls = readRepositoryFile('modules/engine/src/api/index.ts');
+    for (const control of [
+      'OrbitControls',
+      'FlatController',
+      'RectangleSelectController',
+      'ComparisonSplitter'
+    ]) {
+      expect(controls).toContain(control);
+    }
   });
 
   test.each(ORBIT_CONTROL_EXAMPLES)('%s imports orbit controls from the engine', examplePath => {

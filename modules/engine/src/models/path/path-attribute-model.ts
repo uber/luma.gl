@@ -10,7 +10,7 @@ import {
   type RenderPass,
   type ShaderLayout
 } from '@luma.gl/core/api';
-import {GPUTableModel, type GPUTableModelProps} from '@luma.gl/engine/tables';
+import {GPUTableModel, type GPUTableModelProps} from '@luma.gl/engine/api';
 import {
   type GPUTable,
   type GPUVector,

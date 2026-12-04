@@ -14,7 +14,7 @@ import {
   parseGLTFPhysics,
   snapshotGLTFPhysicsScene,
   type GLTFPhysicsDescription
-} from '@luma.gl/engine/gltf-physics';
+} from '@luma.gl/engine/gltf/physics';
 import PhysicsApp from '../physics/app';
 import {showError} from '../physics/app-ui';
 

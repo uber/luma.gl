@@ -28,7 +28,7 @@ primitives, geometry, and shader modules remain in their existing luma.gl packag
 <GLTFExample embedded showStats={false} />
 
 The glTF runtime is an optional engine subpath; it is not loaded by the engine root.
-Use `@luma.gl/engine/gltf-physics` for its physics integration.
+Use `@luma.gl/engine/gltf/physics` for its physics integration.
 
 ## Installation
 
@@ -323,7 +323,7 @@ RGBA vertex colors, normalized joint weights, animation pointers, and resource o
 
 ## Experimental physics import
 
-The optional `@luma.gl/engine/gltf-physics` entry point provides `parseGLTFPhysics(rawJSON)`
+The optional `@luma.gl/engine/gltf/physics` entry point provides `parseGLTFPhysics(rawJSON)`
 and `createGLTFPhysicsWorld(description)`. Install the optional `@luma.gl/graph` peer
 when using it. The importer implements a pinned sphere/box subset of the unratified
 rigid-body and implicit-shape drafts, with explicit per-asset capability issues.
@@ -338,3 +338,5 @@ The [Engine materials reference](/docs/api-reference/engine/materials) pairs eac
 
 See [`postProcessGLTF`](/docs/api-reference/gltf/post-process-gltf) for the input/output contract,
 resolved types, resource ownership, and migration from loaders.gl.
+
+Use [glTF Physics](physics.md) from `@luma.gl/engine/gltf/physics` to load or export draft glTF physics data.

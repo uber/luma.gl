@@ -124,13 +124,17 @@ for (const name of ['models', 'simulation']) {
 
 // Dynamic resource facades preserve identity; engine owns shader-module convenience APIs.
 const engineApi = require('@luma.gl/engine/api');
+const enginePublicEsm = await import('@luma.gl/engine/api');
 for (const [rootExports, apiExports] of [
   [require('@luma.gl/engine'), {...engineApi, ...require('@luma.gl/engine/scenegraph')}],
   [await import('@luma.gl/engine'), {...await import('@luma.gl/engine/api'), ...await import('@luma.gl/engine/scenegraph')}]
 ]) {
   // The deprecated root forwards legacy names. New APIs belong on the canonical subpaths.
   const newScenegraphExports = ['Scenegraph', 'ScenegraphAsset', 'ScenegraphBatch', 'compareSceneDrawOrder', 'getScenegraphDepth'];
-  const legacyNames = Object.keys(apiExports).filter(name => !newScenegraphExports.includes(name));
+  const apiOnlyExports = ['ComparisonSplitter', 'FlatController', 'RectangleSelectController', 'HTMLTexture', 'RGBADecoder', 'TEXTURE_FORMAT_PIXEL_DECODERS', 'TableTransform', 'GPUTableModel', 'GPUTableGeometry'];
+  const legacyNames = Object.keys(apiExports).filter(
+    name => !newScenegraphExports.includes(name) && !apiOnlyExports.includes(name)
+  );
   assert.deepEqual(Object.keys(rootExports).sort(), legacyNames.sort());
   for (const name of legacyNames) {
     assert.equal(rootExports[name], apiExports[name], name);
@@ -193,7 +197,7 @@ process.stdout.write('Verified device helper CommonJS identities.\n');
 
 // glTF subpaths reuse engine scenegraph constructors in both module formats.
 const gltfApi = require('@luma.gl/engine/gltf');
-const gltfPhysicsApi = require('@luma.gl/engine/gltf-physics');
+const gltfPhysicsApi = require('@luma.gl/engine/gltf/physics');
 const gltfEsm = await import('../modules/engine/dist/gltf/index.js');
 assert.equal(typeof gltfApi.createScenegraphsFromGLTF, 'function');
 assert.equal(typeof gltfEsm.createScenegraphsFromGLTF, 'function');
@@ -221,7 +225,10 @@ for (const name of ['trainSplatScene', 'addPerspectiveSplatTiles', 'addDifferent
 // Optional text subpaths share engine constructors without widening the root API.
 const textApi = require('@luma.gl/engine/text');
 const textFontsApi = require('@luma.gl/engine/text/fonts');
-assert.equal(require('@luma.gl/engine/text-fonts'), textFontsApi);
+for (const name of ['HTMLTexture', 'RGBADecoder', 'TEXTURE_FORMAT_PIXEL_DECODERS']) {
+  assert(name in engineApi);
+  assert(name in enginePublicEsm);
+}
 const textGeometryApi = require('@luma.gl/engine/text/3d');
 const textExperimentalApi = require('@luma.gl/engine/text/experimental');
 const textEsm = await import('@luma.gl/engine/text');
@@ -350,6 +357,11 @@ for (const specifier of [
   '@luma.gl/graph/geospatial',
   '@luma.gl/graph/gpu-simple-graph-cpu',
   '@luma.gl/graph/gpu-project/graph',
+  '@luma.gl/engine/text-fonts',
+  '@luma.gl/engine/controls',
+  '@luma.gl/engine/tables',
+  '@luma.gl/engine/gltf-physics',
+  '@luma.gl/engine/experimental-textures',
   '@luma.gl/engine/experimental/controls',
   '@luma.gl/engine/experimental-controls',
   '@luma.gl/engine/experimental-materials',
@@ -358,8 +370,10 @@ for (const specifier of [
   assert.throws(() => require.resolve(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
   await assert.rejects(import(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 }
-assert.equal('OrbitControls' in require('@luma.gl/engine/controls'), false);
-assert.equal('OrbitControls' in await import('@luma.gl/engine/controls'), false);
+for (const name of ['OrbitControls', 'ComparisonSplitter', 'FlatController', 'RectangleSelectController']) {
+  assert.equal(typeof engineApi[name], 'function');
+  assert.equal(typeof enginePublicEsm[name], 'function');
+}
 
 
 // The optional lighting entry must preserve constructor identity within each module system.

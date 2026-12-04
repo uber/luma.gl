@@ -27,7 +27,7 @@ index 0619767a21e5b4660082dd6021fc113d99788c66..6e721ad79c5c5cd167a2c1c164c3e097
  export function hasBitmapMesh(props) {
      return Boolean(props.positions || props.texCoords || props.indices || props.imageMapping);
 diff --git a/dist.webgl-only/index.cjs b/dist.webgl-only/index.cjs
-index 369d08bac986445098e72ec8abaf01245032151b..2f27f7b168d0cdc7abbf9ba2ff72a1d3b3b974f9 100644
+index 369d08bac986445098e72ec8abaf01245032151b..8a4144e95c20c653525ee8b94bf968dc72c258d0 100644
 --- a/dist.webgl-only/index.cjs
 +++ b/dist.webgl-only/index.cjs
 @@ -261,7 +261,7 @@ var init_bitmap_layer_mapping = __esm({
@@ -50,6 +50,28 @@ index 369d08bac986445098e72ec8abaf01245032151b..2f27f7b168d0cdc7abbf9ba2ff72a1d3
  function hasBitmapMesh(props) {
    return Boolean(props.positions || props.texCoords || props.indices || props.imageMapping);
  }
+@@ -6806,7 +6806,7 @@ MultiIconLayer.layerName = "MultiIconLayer";
+ var multi_icon_layer_default = MultiIconLayer;
+ 
+ // dist/text-layer/font-atlas-manager.js
+-var import_text_fonts = require("@luma.gl/engine/text-fonts");
++var import_text_fonts = require("@luma.gl/engine/text/fonts");
+ var import_core25 = require("@deck.gl/core");
+ 
+ // dist/text-layer/lru-cache.js
+diff --git a/dist.webgl-only/text-layer/font-atlas-manager.js b/dist.webgl-only/text-layer/font-atlas-manager.js
+index 27fc2dda2b3bd897d4e8897c6c5593f97c30e7ce..15cfefac2f256c381f84deb1c55020bab57e5ba5 100644
+--- a/dist.webgl-only/text-layer/font-atlas-manager.js
++++ b/dist.webgl-only/text-layer/font-atlas-manager.js
+@@ -1,7 +1,7 @@
+ // deck.gl
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+-import { buildBitmapFontAtlas, buildSdfFontAtlas, buildBrowserFontAtlas } from '@luma.gl/engine/text-fonts';
++import { buildBitmapFontAtlas, buildSdfFontAtlas, buildBrowserFontAtlas } from '@luma.gl/engine/text/fonts';
+ import { log } from '@deck.gl/core';
+ import LRUCache from "./lru-cache.js";
+ // import type {Texture} from '@deck.gl/core';
 diff --git a/dist/arc-layer/arc-layer-columns.d.ts b/dist/arc-layer/arc-layer-columns.d.ts
 index c4aa2eb9126b09035b986cb57c98dce05d700ead..f1b246822191de497aee7b620e23d51ba62783a6 100644
 --- a/dist/arc-layer/arc-layer-columns.d.ts
@@ -126,7 +148,7 @@ index 81f5c78d6760364ef96bf87010b40a0450b3c6e4..da37d13f8511cd422ce96f1431f3e4e7
  import type { UnpackedIcon, IconMapping, LoadIconErrorContext } from "./icon-manager.js";
  type _IconLayerProps<DataT> = {
 diff --git a/dist/index.cjs b/dist/index.cjs
-index af1d245bb42e51efaa6993d8104dcdb27088881a..66fa35a0ed0577bbe4de9c2e4e13ca3c3da95638 100644
+index af1d245bb42e51efaa6993d8104dcdb27088881a..10ba7e6871e926680fe71067856777a4d0d8d9af 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
 @@ -261,7 +261,7 @@ var init_bitmap_layer_mapping = __esm({
@@ -149,6 +171,15 @@ index af1d245bb42e51efaa6993d8104dcdb27088881a..66fa35a0ed0577bbe4de9c2e4e13ca3c
  function hasBitmapMesh(props) {
    return Boolean(props.positions || props.texCoords || props.indices || props.imageMapping);
  }
+@@ -8952,7 +8952,7 @@ MultiIconLayer.layerName = "MultiIconLayer";
+ var multi_icon_layer_default = MultiIconLayer;
+ 
+ // dist/text-layer/font-atlas-manager.js
+-var import_text_fonts = require("@luma.gl/engine/text-fonts");
++var import_text_fonts = require("@luma.gl/engine/text/fonts");
+ var import_core25 = require("@deck.gl/core");
+ 
+ // dist/text-layer/lru-cache.js
 diff --git a/dist/line-layer/line-layer-columns.d.ts b/dist/line-layer/line-layer-columns.d.ts
 index 4162404a2cc5312b0f059875c919b23628fd80c7..8d263b8aad90753fafb719969951fea5e870080b 100644
 --- a/dist/line-layer/line-layer-columns.d.ts
@@ -182,6 +213,19 @@ index 916f526805b5a678f95de92c0c462915f1d8e5e8..e10a048ac98ae5d6de853125771c1b41
  import { _LayerColumns as LayerColumns, type _ColumnDefinition as ColumnDefinition } from '@deck.gl/core';
  /** Shared byte-color default, recognized by reference in both rendering paths. */
  export declare const DEFAULT_COLOR: readonly [0, 0, 0, 255];
+diff --git a/dist/text-layer/font-atlas-manager.js b/dist/text-layer/font-atlas-manager.js
+index 27fc2dda2b3bd897d4e8897c6c5593f97c30e7ce..15cfefac2f256c381f84deb1c55020bab57e5ba5 100644
+--- a/dist/text-layer/font-atlas-manager.js
++++ b/dist/text-layer/font-atlas-manager.js
+@@ -1,7 +1,7 @@
+ // deck.gl
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+-import { buildBitmapFontAtlas, buildSdfFontAtlas, buildBrowserFontAtlas } from '@luma.gl/engine/text-fonts';
++import { buildBitmapFontAtlas, buildSdfFontAtlas, buildBrowserFontAtlas } from '@luma.gl/engine/text/fonts';
+ import { log } from '@deck.gl/core';
+ import LRUCache from "./lru-cache.js";
+ // import type {Texture} from '@deck.gl/core';
 diff --git a/src/arc-layer/arc-layer-columns.ts b/src/arc-layer/arc-layer-columns.ts
 index 4ef39d15a1f597155e06cc5534155e501f923b35..a8e3b9fcbd899d74f29118a97e9e0e9b7326c16b 100644
 --- a/src/arc-layer/arc-layer-columns.ts
@@ -289,3 +333,16 @@ index e545ad97d48c177b70d916999d2d7882176753b8..be3fded592d1d1971603be1c609af24d
  import {
    _LayerColumns as LayerColumns,
    _resolveColumns as resolveColumns,
+diff --git a/src/text-layer/font-atlas-manager.ts b/src/text-layer/font-atlas-manager.ts
+index 5917ee0c236c66429048efe908ba8f5e8d059eca..303477352901bad4309264bace19d11771ce44fb 100644
+--- a/src/text-layer/font-atlas-manager.ts
++++ b/src/text-layer/font-atlas-manager.ts
+@@ -6,7 +6,7 @@ import {
+   buildBitmapFontAtlas,
+   buildSdfFontAtlas,
+   buildBrowserFontAtlas
+-} from '@luma.gl/engine/text-fonts';
++} from '@luma.gl/engine/text/fonts';
+ 
+ import {log} from '@deck.gl/core';
+ 

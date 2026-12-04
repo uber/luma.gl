@@ -49,7 +49,7 @@ and GPUSimpleGraph use the shared graph execution/resource primitives. GPUGraph 
 WebGPU-focused; this layering does not add WebGL algorithm fallbacks.
 
 Engine-specific integration is available through `@luma.gl/engine/physics` (scenegraph
-physics), `@luma.gl/engine/tables` (table models and geometry), and
+physics), `@luma.gl/engine/api` (table models and geometry), and
 `@luma.gl/engine/models` (specialized path/polygon rendering). GPU data processing remains
 in graph. Shared effect lowering must use graph execution primitives instead of importing engine
 models or renderers.

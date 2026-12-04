@@ -56,7 +56,7 @@ const GLTF_EXTENSION_SUPPORT_REGISTRY: Record<string, GLTFExtensionSupportDefini
     supportLevel: 'none',
     standardStatus: 'draft',
     comment:
-      'The optional @luma.gl/engine/gltf-physics adapter validates a pinned subset; ordinary scenegraph loading does not execute physics.'
+      'The optional @luma.gl/engine/gltf/physics adapter validates a pinned subset; ordinary scenegraph loading does not execute physics.'
   },
   KHR_implicit_shapes: {
     supportLevel: 'none',

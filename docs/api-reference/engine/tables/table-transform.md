@@ -7,7 +7,7 @@ preserved GPU batch at a time. Use `makeGPUTableFromArrowTable()` before constru
 when the source data starts as an Arrow table:
 
 ```ts
-import {TableTransform} from '@luma.gl/engine/tables';
+import {TableTransform} from '@luma.gl/engine/api';
 
 const transform = new TableTransform(device, {
   vs,
@@ -27,7 +27,7 @@ For a compute-like update path, pass `inputVectors` plus
 omitted:
 
 ```ts
-import {TableTransform} from '@luma.gl/engine/tables';
+import {TableTransform} from '@luma.gl/engine/api';
 
 const transform = new TableTransform(device, {
   vs,
@@ -58,4 +58,4 @@ Relevant public types:
 | `TableTransformBatchOptions` | `dispatchBatches()` options, including fixed or per-batch `outputBuffers`. |
 
 
-The class and its `TableTransformProps`, `TableTransformBatchOptions`, and `TableTransformOutputCopyMap` types are owned by `@luma.gl/engine/tables`. Table data and schema types remain in `@luma.gl/graph/api`.
+The class and its `TableTransformProps`, `TableTransformBatchOptions`, and `TableTransformOutputCopyMap` types are owned by `@luma.gl/engine/api`. Table data and schema types remain in `@luma.gl/graph/api`.

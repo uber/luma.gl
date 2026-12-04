@@ -17,10 +17,9 @@ it('engine compatibility exports share execution constructors with graph', () =>
   expect(engine.Model.prototype).toBeInstanceOf(engine.GPUVectorModel);
 });
 
-it('TableTransform belongs to engine/tables without a graph re-export', async () => {
-  const tables = await import('@luma.gl/engine/tables');
+it('TableTransform belongs to engine/api without a graph re-export', async () => {
   const graphTables = await import('@luma.gl/graph/api');
-  expect(tables.TableTransform.prototype).toBeInstanceOf(engine.BufferTransform);
+  expect(engine.TableTransform.prototype).toBeInstanceOf(engine.BufferTransform);
   expect('TableTransform' in graphTables).toBe(false);
 });
 

@@ -24,7 +24,6 @@ export default defineConfig({
       '@luma.gl/engine/lighting': `${__dirname}/../../../modules/engine/src/lighting`,
       '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/models`,
       '@luma.gl/engine/physics': `${__dirname}/../../../modules/engine/src/graph/physics`,
-      '@luma.gl/engine/tables': `${__dirname}/../../../modules/engine/src/graph/tables`,
       ...Object.fromEntries(
         ['core', 'engine', 'shaders', 'webgpu', 'constants', 'graph', 'anari'].map(name => [
           `@luma.gl/${name}`,

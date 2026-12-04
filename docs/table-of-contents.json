@@ -1226,7 +1226,8 @@
               "api-reference/engine/dynamic-buffer",
               "api-reference/engine/dynamic-texture",
               "api-reference/engine/video-texture",
-              "api-reference/engine/load-image-bitmap"
+              "api-reference/engine/load-image-bitmap",
+              "api-reference/engine/tables/table-transform"
             ],
             "link": {
               "type": "doc",
@@ -1238,7 +1239,8 @@
             "label": "Interaction",
             "items": [
               "api-reference/engine/orbit-controls",
-              "api-reference/engine/picking-manager"
+              "api-reference/engine/picking-manager",
+              "api-reference/engine/controls/comparison-splitter"
             ],
             "link": {
               "type": "doc",
@@ -1418,22 +1420,6 @@
       },
       {
         "type": "category",
-        "label": "/controls",
-        "items": [
-          "api-reference/engine/controls/comparison-splitter"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/controls/README"
-        }
-      },
-      {
-        "type": "doc",
-        "label": "/experimental-textures",
-        "id": "api-reference/engine/entry-points/experimental-textures"
-      },
-      {
-        "type": "category",
         "label": "/gltf",
         "items": [
           "api-reference/gltf/post-process-gltf",
@@ -1460,17 +1446,17 @@
             }
           },
           "api-reference/gltf/gltf-interchange",
-          "api-reference/gltf/gltf-extensions"
+          "api-reference/gltf/gltf-extensions",
+          {
+            "type": "doc",
+            "id": "api-reference/gltf/physics",
+            "label": "Physics"
+          }
         ],
         "link": {
           "type": "doc",
           "id": "api-reference/gltf/README"
         }
-      },
-      {
-        "type": "doc",
-        "label": "/gltf-physics",
-        "id": "api-reference/engine/entry-points/gltf-physics"
       },
       {
         "type": "category",
@@ -1562,40 +1548,38 @@
       },
       {
         "type": "category",
-        "label": "/tables",
-        "items": [
-          "api-reference/engine/tables/table-transform"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/entry-points/tables"
-        }
-      },
-      {
-        "type": "doc",
         "label": "/text",
-        "id": "api-reference/engine/text/README"
-      },
-      {
-        "type": "category",
-        "label": "/text/3d",
         "link": {
           "type": "doc",
-          "id": "api-reference/engine/entry-points/text-3d"
+          "id": "api-reference/engine/text/README"
         },
         "items": [
-          "api-reference/engine/text-3d"
+          {
+            "type": "doc",
+            "label": "Bundled fonts",
+            "id": "api-reference/engine/entry-points/text-fonts"
+          },
+          {
+            "type": "category",
+            "label": "3D text",
+            "link": {
+              "type": "doc",
+              "id": "api-reference/engine/entry-points/text-3d"
+            },
+            "items": [
+              {
+                "type": "doc",
+                "id": "api-reference/engine/text-3d",
+                "label": "TextGeometry"
+              }
+            ]
+          },
+          {
+            "type": "doc",
+            "label": "Experimental renderers",
+            "id": "api-reference/engine/entry-points/text-experimental"
+          }
         ]
-      },
-      {
-        "type": "doc",
-        "label": "/text/experimental",
-        "id": "api-reference/engine/entry-points/text-experimental"
-      },
-      {
-        "type": "doc",
-        "label": "/text/fonts",
-        "id": "api-reference/engine/entry-points/text-fonts"
       },
       {
         "type": "category",

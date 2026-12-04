@@ -20,7 +20,7 @@ import {
   GPUTableComputation,
   type GPUInputSchema
 } from '@luma.gl/graph/api';
-import {GPUTableModel} from '@luma.gl/engine/tables';
+import {GPUTableModel} from '@luma.gl/engine/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const TRIPLE_COMPUTE_SHADER = /* wgsl */ `\

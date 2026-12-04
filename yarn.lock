@@ -2768,7 +2768,7 @@ __metadata:
 
 "@deck.gl/layers@patch:@deck.gl/layers@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-layers-10.0.0-alpha.3.patch":
   version: 10.0.0-alpha.3
-  resolution: "@deck.gl/layers@patch:@deck.gl/layers@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-layers-10.0.0-alpha.3.patch::version=10.0.0-alpha.3&hash=1be0fd"
+  resolution: "@deck.gl/layers@patch:@deck.gl/layers@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-layers-10.0.0-alpha.3.patch::version=10.0.0-alpha.3&hash=122bfe"
   dependencies:
     "@loaders.gl/core": "npm:^5.0.3"
     "@loaders.gl/images": "npm:^5.0.3"
@@ -2784,7 +2784,7 @@ __metadata:
     "@loaders.gl/core": ^5.0.3
     "@luma.gl/core": ^10.0.0
     "@luma.gl/engine": ^10.0.0
-  checksum: 10c0/ac09f56d5b95138ff2f9e4f9bad280314d912bab31bf82c98294c8824662d9cf8a0ee9e6fcd9bf03e7c7536c42962a5b57724dc481b7e20894af7deac005f6a0
+  checksum: 10c0/3ef47345abb8ed06cf6bb8c71e66008ecfc626610e49c4dfca1c60cf882bdbed45caf1e0ec3d7b507fa1734d37379a9881137f362186a5c607983ea535f92bf9
   languageName: node
   linkType: hard
 

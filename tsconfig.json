@@ -65,7 +65,6 @@
       "@luma.gl/engine/materials": ["./modules/engine/src/materials/index.ts"],
       "@luma.gl/engine/effects": ["./modules/engine/src/effects/index.ts"],
       "@luma.gl/engine/physics": ["./modules/engine/src/graph/physics/index.ts"],
-      "@luma.gl/engine/tables": ["./modules/engine/src/graph/tables/index.ts"],
       "@luma.gl/engine/models": ["./modules/engine/src/models/index.ts"],
       "@luma.gl/engine/text/2d": ["./modules/engine/src/text/2d.ts"],
       "@luma.gl/engine/text": ["./modules/engine/src/text/index.ts"],
@@ -76,7 +75,7 @@
       "@luma.gl/engine/*": ["./modules/engine/src/*"],
       "@luma.gl/engine/test/*": ["./modules/engine/test/*"],
       "@luma.gl/engine/gltf": ["./modules/engine/src/gltf/index.ts"],
-      "@luma.gl/engine/gltf-physics": ["./modules/engine/src/gltf/physics/index.ts"],
+      "@luma.gl/engine/gltf/physics": ["./modules/engine/src/gltf/physics/index.ts"],
       "@luma.gl/engine/gltf/*": ["./modules/engine/src/gltf/*"],
       "@luma.gl/engine/test/gltf/*": ["./modules/engine/test/gltf/*"],
 

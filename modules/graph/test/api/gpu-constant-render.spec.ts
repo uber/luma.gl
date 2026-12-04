@@ -7,7 +7,7 @@ import {Buffer, Texture} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUConstant, GPUVector, GPUTable, type GPUInputSchema} from '@luma.gl/graph/api';
-import {GPUTableModel} from '@luma.gl/engine/tables';
+import {GPUTableModel} from '@luma.gl/engine/api';
 
 const CONSTANT_ATTRIBUTE_SHADER = /* wgsl */ `
 struct VertexInputs {

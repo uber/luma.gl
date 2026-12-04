@@ -91,6 +91,20 @@ const config = getDocusaurusConfig({
           },
           {
             "from": [
+              "/docs/api-reference/engine/entry-points/gltf-physics"
+            ],
+            "to": "/docs/api-reference/gltf/physics"
+          },
+          {
+            "from": [
+              "/docs/api-reference/engine/controls",
+              "/docs/api-reference/engine/entry-points/tables",
+              "/docs/api-reference/engine/entry-points/experimental-textures"
+            ],
+            "to": "/docs/api-reference/engine/entry-points/api"
+          },
+          {
+            "from": [
               "/docs/api-reference/core/entry-points/dynamic"
             ],
             "to": "/docs/api-reference/graph/api"
@@ -571,12 +585,11 @@ module.exports = {
             '@luma.gl/engine/text/3d': path.resolve(__dirname, '../modules/engine/src/text/text-3d'),
             '@luma.gl/engine/text/experimental': path.resolve(__dirname, '../modules/engine/src/text/experimental.ts'),
             '@luma.gl/engine/text': path.resolve(__dirname, '../modules/engine/src/text'),
-            '@luma.gl/engine/gltf-physics': path.resolve(__dirname, '../modules/engine/src/gltf/physics'),
+            '@luma.gl/engine/gltf/physics': path.resolve(__dirname, '../modules/engine/src/gltf/physics'),
             '@luma.gl/engine/gltf': path.resolve(__dirname, '../modules/engine/src/gltf'),
             '@luma.gl/engine/splats': path.resolve(__dirname, '../modules/engine/src/splats'),
             '@luma.gl/engine/models': path.resolve(__dirname, '../modules/engine/src/models'),
             '@luma.gl/engine/physics': path.resolve(__dirname, '../modules/engine/src/graph/physics'),
-            '@luma.gl/engine/tables': path.resolve(__dirname, '../modules/engine/src/graph/tables'),
             ..._configuration.resolve.alias
           };
           return {

@@ -85,7 +85,7 @@ That split keeps the portable GPU API focused:
 - `@luma.gl/core` exposes capability detection through `DeviceFeature`.
 - `@luma.gl/core/webgl` and `@luma.gl/core/webgpu` decide whether the active backend has the required
   DOM-to-texture copy method.
-- `@luma.gl/engine/experimental-textures` owns the `HTMLTexture` copied texture binding source while the browser
+- `@luma.gl/engine/api` owns the `HTMLTexture` copied texture binding source while the browser
   API is still experimental.
 - engine or deck.gl-level code can build conveniences such as live HTML textures, panel
   faces on a cube, labels, or world-space UI once the primitive is available.
@@ -98,7 +98,7 @@ The source element must be a direct child of the same canvas that participates i
 
 ```typescript
 import {Model} from '@luma.gl/engine/api';
-import {HTMLTexture} from '@luma.gl/engine/experimental-textures';
+import {HTMLTexture} from '@luma.gl/engine/api';
 
 HTMLTexture.configureCanvas(canvas);
 

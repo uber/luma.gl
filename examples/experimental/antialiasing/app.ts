@@ -14,7 +14,7 @@ import {
   EffectRenderer
 } from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/graph/api';
-import {ComparisonSplitter} from '@luma.gl/engine/controls';
+import {ComparisonSplitter} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import {type Panel, type SettingsSchema, type SettingsState} from '@deck.gl-community/panels';
 import {
