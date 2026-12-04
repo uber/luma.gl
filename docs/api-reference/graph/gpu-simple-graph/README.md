@@ -28,11 +28,11 @@ Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor
 to declare external inputs, add a
 [`GPUExpressionOperation`](../api/gpu-expression-operation.md), and call `compile(device)`.
 Expressions and shared [upload/copy operations](../api/gpu-transfer-operations.md) infer their results; callers need not declare intermediates.
-On WebGPU, reusable programs also support [texture bindings](../gpu-graph/gpu-graph-textures.md) and
+On WebGPU, reusable programs also support [texture bindings](../api/gpu-graph-textures.md) and
 [fullscreen shader passes](../api/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs
 report `compiledGraph.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
 Supply actual inputs with `compiledGraph.run({inputs})`. Vector lengths can change between runs.
-See [Graph inputs, results, and state](../gpu-graph/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
+See [Graph inputs, results, and state](../api/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
 The expression reference documents the shared interface with `GPUGraph`, supported syntax,
 and caller-owned output results. The evaluator-based APIs below remain available unchanged.
 
