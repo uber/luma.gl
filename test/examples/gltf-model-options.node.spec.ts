@@ -6,7 +6,7 @@ import {expect, test} from 'vitest';
 import {
   getGLTFModelOptions,
   selectGLTFModelOption
-} from '../../website/src/components/gltf-model-options';
+} from '../../examples/tutorials/hello-gltf/model-options';
 
 test('material examples expose only the requested pinned sample subset', () => {
   const models = getGLTFModelOptions(['CompareAmbientOcclusion', 'DamagedHelmet', 'DamagedHelmet']);

@@ -19,10 +19,14 @@ export function getGLTFModelOptions(
   if (modelUrl) {
     return [{name: 'glTF model', url: modelUrl}];
   }
-  return Array.from(new Set(models), name => typeof name === 'string' ? ({
-    name,
-    url: `${SAMPLE_ASSET_ROOT}/${name}/glTF/${name}.gltf`
-  }) : name);
+  return Array.from(new Set(models), name =>
+    typeof name === 'string'
+      ? {
+          name,
+          url: `${SAMPLE_ASSET_ROOT}/${name}/glTF/${name}.gltf`
+        }
+      : name
+  );
 }
 
 /** A changed subset must not retain a previously selected, unrelated model. */
