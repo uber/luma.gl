@@ -3187,18 +3187,18 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     color: #334155;
   }
 
-  .luma-example-page [data-info-box-appearance] {
+  [data-luma-example-page] [data-info-box-appearance] {
     flex: 1 1 auto;
     width: auto !important;
     min-width: 0 !important;
   }
 
-  .luma-example-page [data-luma-info-box-collapsed="true"] {
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] {
     padding: 0 8px !important;
     border-radius: 7px !important;
   }
 
-  .luma-example-page [data-luma-info-box-collapsed="true"] [data-luma-example-info-toggle] {
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] [data-luma-example-info-toggle] {
     min-height: calc(var(--luma-control-size, 44px) - 2px) !important;
   }
 
@@ -3216,11 +3216,11 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  .luma-example-page [data-luma-example-info-header] {
+  [data-luma-example-page] [data-luma-example-info-header] {
     gap: 5px !important;
   }
 
-  .luma-example-page [data-luma-example-title] {
+  [data-luma-example-page] [data-luma-example-title] {
     overflow: hidden;
     font-size: 14px !important;
     line-height: 24px !important;
@@ -3228,7 +3228,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     white-space: nowrap;
   }
 
-  .luma-example-page [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
     display: none !important;
   }
 
@@ -3241,7 +3241,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     padding: 0 5px !important;
   }
 
-  .luma-example-page [data-luma-device-selector] {
+  [data-luma-example-page] [data-luma-device-selector] {
     flex: 0 0 auto !important;
     overflow: visible !important;
   }
