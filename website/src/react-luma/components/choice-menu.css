@@ -131,7 +131,7 @@
   }
 }
 
-@container (max-width: 960px) {
+@container (max-width: 720px) {
   [data-luma-backend-dropdown] {
     --choice-menu-trigger-width: var(--luma-control-size, 44px);
     --choice-menu-trigger-height: var(--luma-control-size, 44px);

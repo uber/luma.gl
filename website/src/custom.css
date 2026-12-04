@@ -4508,7 +4508,7 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   padding-right: 64px !important;
 }
 
-@container (max-width: 960px) {
+@container (max-width: 720px) {
   .docs-embedded-example [data-luma-info-box-collapsed="true"] {
     flex: 1 1 auto;
     width: auto !important;
