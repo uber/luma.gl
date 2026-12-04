@@ -21,17 +21,23 @@ material.setProps({
 });
 ```
 
-## Parameters
+## Material props
 
 <div id="material-parameter-table">
 
-| Parameter | Default | Description |
+| Prop | Default | Description |
 | --- | --- | --- |
 | `metallicRoughnessValues` | `[1, 1]` | First component sets metallic from 0 to 1. |
-| `pbr_metallicRoughnessSampler` | Unbound | Optional linear texture. Its blue channel multiplies the factor. |
 
 </div>
 
+## Texture binding
+
+| Binding | Default | Description |
+| --- | --- | --- |
+| `pbr_metallicRoughnessSampler` | Unbound | Optional linear texture. Blue scales metalness, green scales roughness. Red and alpha are ignored. |
+
 ## Remarks
 
+- [Occlusion](./occlusion.mdx) and metallic–[roughness](./roughness.mdx) bindings can share one ORM (Occlusion, Roughness, Metallic) texture.
 - Core glTF supplies `metallicFactor` and the optional `metallicRoughnessTexture` through `pbrMetallicRoughness`.

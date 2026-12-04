@@ -40,20 +40,24 @@ you move an occluder or change a baked light, rebake the affected scene.
 For code, see [Progressive lightmap baking](/docs/api-reference/engine/lighting/lightmap-baker)
 for atlas preparation, accumulation, resource ownership and HDR readback.
 
-## Parameters
+## Material props
 
 <div id="material-parameter-table">
 
-| Parameter | Default | Description |
+| Prop | Default | Description |
 | --- | --- | --- |
-| `pbr_lightmapSampler` | Required | Baked linear RGB irradiance. |
 | `lightmapIntensity` | `1` | Nonnegative irradiance multiplier. |
 | `lightmapMapEnabled` | `false` | Indicates a bound lightmap. |
 | `lightmapUVSet` | `0` | Lightmap UV set. |
 | `lightmapUVTransform` | Identity matrix | Transform for lightmap UVs. |
-| `HAS_LIGHTMAP` | `false` | Compiles lightmap sampling into the shader. |
 
 </div>
+
+## Texture binding
+
+| Binding | Default | Model define | Description |
+| --- | --- | --- | --- |
+| `pbr_lightmapSampler` | Required | `HAS_LIGHTMAP` | Baked linear RGB irradiance. |
 
 The lightmap supplies precomputed illumination; it does not create dynamic shadows or update
 when lights or geometry move. Keep the bake's lighting assumptions consistent with additional

@@ -51,9 +51,9 @@ const material: PBRMaterial = createPBRMaterial(device, {
 
 ### Texture bindings
 
-| Field | Model define | Description |
+| Binding | Model define | Description |
 | --- | --- | --- |
-| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | Texture resource for the `baseColor` slot. |
+| `pbr_baseColorSampler` | `HAS_BASECOLORMAP: true` | sRGB RGB color and linear alpha. Shares the [base-color binding](./base-color.mdx#texture-bindings). |
 
 See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) for material setup.
 

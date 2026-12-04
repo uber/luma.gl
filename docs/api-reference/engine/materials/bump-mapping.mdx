@@ -32,20 +32,24 @@ const material = createPBRMaterial(device, {
 const model = createPBRModel(device, {geometry, material});
 ```
 
-## Parameters
+## Material props
 
 <div id="material-parameter-table">
 
-| Parameter | Default | Description |
+| Prop | Default | Description |
 | --- | --- | --- |
 | `bumpMapEnabled` | `false` | Set automatically when a bump map is bound. |
-| `pbr_bumpSampler` | Required | Bump map with linear height values in the red channel. |
 | `bumpFactor` | `1` | Bump strength. Zero disables the effect. |
 | `bumpUVSet` | `0` | UV set index (`0` or `1`). |
 | `bumpUVTransform` | Identity matrix | 3×3 transform for bump-map UVs. |
-| `HAS_BUMPMAP` | `false` | Compiles height sampling into the shader. |
 
 </div>
+
+## Texture binding
+
+| Binding | Default | Model define | Description |
+| --- | --- | --- | --- |
+| `pbr_bumpSampler` | Required | `HAS_BUMPMAP` | Bump map with linear height values in the red channel. |
 
 ## Remarks
 
