@@ -124,39 +124,16 @@ fn fragmentMain(inputs: DeferredSceneVertexOutputs) -> DeferredSceneFragmentOutp
   let worldNormal = getNormal(getTBN(normalCoordinates), normalCoordinates);
   let viewNormal = normalize((pbrScene.viewMatrix * vec4f(worldNormal, 0.0)).xyz);
 
-  var baseColor = pbrMaterial.baseColorFactor * inputs.color;
-#ifdef HAS_BASECOLORMAP
-  let baseColorCoordinates = getMaterialUV(
-    pbrMaterial.baseColorUVSet,
-    pbrMaterial.baseColorUVTransform
-  );
-  baseColor *= SRGBtoLINEAR(textureSample(
-    pbr_baseColorSampler,
-    pbr_baseColorSamplerSampler,
-    baseColorCoordinates
-  ));
-#endif
+  let baseColor = pbrMaterial.baseColorFactor * inputs.color * pbr_sampleBaseColorMap();
 #ifdef ALPHA_CUTOFF
   if (baseColor.a < pbrMaterial.alphaCutoff) {
     discard;
   }
 #endif
 
-  var metallic = pbrMaterial.metallicRoughnessValues.x;
-  var roughness = pbrMaterial.metallicRoughnessValues.y;
-#ifdef HAS_METALROUGHNESSMAP
-  let metallicRoughnessCoordinates = getMaterialUV(
-    pbrMaterial.metallicRoughnessUVSet,
-    pbrMaterial.metallicRoughnessUVTransform
-  );
-  let metallicRoughness = textureSample(
-    pbr_metallicRoughnessSampler,
-    pbr_metallicRoughnessSamplerSampler,
-    metallicRoughnessCoordinates
-  );
-  roughness *= metallicRoughness.g;
-  metallic *= metallicRoughness.b;
-#endif
+  let metallicRoughness = pbr_sampleMetallicRoughnessMap();
+  let metallic = pbrMaterial.metallicRoughnessValues.x * metallicRoughness.b;
+  let roughness = pbrMaterial.metallicRoughnessValues.y * metallicRoughness.g;
 
   var emissive = pbrMaterial.emissiveFactor * pbrMaterial.emissiveStrength;
 #ifdef HAS_EMISSIVEMAP

@@ -42,18 +42,6 @@ export const PBR_MODEL_WGSL_SHADER = /* @__PURE__ */ getPBRModelWGSL({
 #ifdef USE_SCENE_INSTANCES
   outputs.instanceIdentifier = inputs.instanceMetadata.z;
 #endif`,
-  fragmentDeclarations: /* wgsl */ `// Depth, shadow and picking must use the visible material's alpha cutoff and UV transform.
-fn sceneDiscardMaskedFragment(inputs: PBRModelFragmentInputs) {
-#ifdef ALPHA_CUTOFF
-  var alpha = pbrMaterial.baseColorFactor.a * inputs.pbrColor.a;
-#ifdef HAS_BASECOLORMAP
-  let coordinates = getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform);
-  alpha *= textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, coordinates).a;
-#endif
-  if (alpha < pbrMaterial.alphaCutoff) {discard;}
-#endif
-}
-`,
   fragmentReturnType: /* wgsl */ `#ifdef SCENE_DEPTH_PASS
 #else
  -> @location(0) vec4f
@@ -68,11 +56,12 @@ fn sceneDiscardMaskedFragment(inputs: PBRModelFragmentInputs) {
 #endif
 #endif
 #endif
+// Depth, shadow and picking use the visible material's alpha cutoff and UV transform.
 #ifdef SCENE_DEPTH_PASS
-  sceneDiscardMaskedFragment(inputs);
+  pbr_discardMaskedFragment(inputs.pbrColor);
 #else
 #ifdef SCENE_PICK_PASS
-  sceneDiscardMaskedFragment(inputs);
+  pbr_discardMaskedFragment(inputs.pbrColor);
   let identifier = inputs.instanceIdentifier;
   return vec4f(f32(identifier & 255u), f32((identifier >> 8u) & 255u),
     f32((identifier >> 16u) & 255u), 255.0) / 255.0;

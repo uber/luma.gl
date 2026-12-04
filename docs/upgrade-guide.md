@@ -51,6 +51,12 @@ Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass 
 - **WebGPU devices.** Request `featureLevel: 'core-max'` in place of `'max'` and update comparisons with `device.info.featureLevel`.
 - **Custom shaders.** Pass a `GLSLShaderAssembler` or `WGSLShaderAssembler` as `shaderAssembler` when sharing hooks or modules.
 - **Borrowed WebGL contexts.** Destroying an owned device requests context loss. Use `ownsHandle: false` if the context must outlive the device.
+- The PBR shaders sample the base color, normal, and metallic-roughness textures only when
+  `baseColorMapEnabled`, `normalMapEnabled`, and `metallicRoughnessMapEnabled` are set; these
+  `pbrMaterial` uniforms default to `false`. Code that defines `HAS_BASECOLORMAP`,
+  `HAS_NORMALMAP`, or `HAS_METALROUGHNESSMAP` and binds the texture itself must also set the
+  matching flag. Materials from the glTF parser, `createPBRMaterial()`, and `@luma.gl/anari`
+  already set them from their bindings.
 
 ## Upgrading to v9.4
 
