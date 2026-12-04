@@ -4505,6 +4505,44 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   padding-right: 64px !important;
 }
 
+@media (min-width: 701px) and (max-width: 996px) {
+  .docs-embedded-example [data-info-box-appearance] {
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] {
+    padding: 0 8px !important;
+    border-radius: 7px !important;
+  }
+
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] [data-luma-example-info-toggle] {
+    min-height: calc(var(--luma-control-size, 44px) - 2px) !important;
+  }
+
+  .docs-embedded-example [data-luma-example-info-header] {
+    gap: 5px !important;
+  }
+
+  .docs-embedded-example [data-luma-example-title] {
+    overflow: hidden;
+    font-size: 14px !important;
+    line-height: 24px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
+    display: none !important;
+  }
+
+  .docs-embedded-example [data-luma-device-selector] {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+}
+
 [data-luma-device-selector] {
   overflow: visible !important;
 }

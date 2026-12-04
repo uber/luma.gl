@@ -106,7 +106,7 @@
   display: none;
 }
 
-@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 996px), (max-height: 500px) and (pointer: coarse) {
   [data-luma-backend-trigger] {
     box-sizing: border-box;
     width: var(--luma-control-size, 44px);
