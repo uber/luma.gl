@@ -149,6 +149,8 @@ export function InfoBoxView(props: InfoBoxViewProps) {
     error?: string;
   } | null>(null);
   const infoBoxRef = useRef<HTMLDivElement | null>(null);
+  const infoContentRef = useRef<HTMLDivElement | null>(null);
+  const [hasPanelTabs, setHasPanelTabs] = useState(false);
   const panelHostRef = useRef<HTMLDivElement | null>(null);
   const resizeStateRef = useRef<InfoBoxResizeState | null>(null);
   const contentId = React.useId();
@@ -190,6 +192,23 @@ export function InfoBoxView(props: InfoBoxViewProps) {
 
     return () => abortController.abort();
   }, [activeTab, currentSourceResult, props.websiteBaseUrl, sourcePaths, sourcePathsKey]);
+
+  useEffect(() => {
+    const infoContentElement = infoContentRef.current;
+    if (!infoContentElement) {
+      setHasPanelTabs(false);
+      return;
+    }
+
+    const updateHasPanelTabs = () => {
+      setHasPanelTabs(Boolean(infoContentElement.querySelector('[data-panel-tabs]')));
+    };
+
+    updateHasPanelTabs();
+    const observer = new MutationObserver(updateHasPanelTabs);
+    observer.observe(infoContentElement, {childList: true, subtree: true});
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const panelHostElement = panelHostRef.current;
@@ -340,6 +359,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
       ref={setInfoBoxElement}
       className="luma-example-infobox"
       data-info-box-appearance={appearance}
+      data-example-source-url={sourceUrl ?? undefined}
       data-luma-info-box-collapsed={isCollapsed ? 'true' : 'false'}
       style={{
         ...INFO_BOX_BASE_STYLE,
@@ -448,7 +468,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
           overflowY: 'auto'
         }}
       >
-        {sourcePaths.length > 0 || sourceUrl || props.extraTabs?.length ? (
+        {(sourcePaths.length > 0 || sourceUrl || props.extraTabs?.length) && !hasPanelTabs ? (
           <div
             role="tablist"
             aria-label="Example information"
@@ -508,16 +528,17 @@ export function InfoBoxView(props: InfoBoxViewProps) {
           />
         ))}
         <div
+          ref={infoContentRef}
           data-luma-example-info-content=""
-          hidden={activeTab !== 'info'}
-          aria-hidden={activeTab !== 'info'}
+          hidden={!hasPanelTabs && activeTab !== 'info'}
+          aria-hidden={!hasPanelTabs && activeTab !== 'info'}
           style={{minWidth: 0, minHeight: 0, flex: '1 1 auto', overflow: 'auto'}}
         >
           {props.html ? <div dangerouslySetInnerHTML={{__html: props.html}} /> : null}
           {props.children}
           {props.panel ? <div ref={panelHostRef} /> : null}
         </div>
-        {sourcePaths.length > 0 || sourceUrl ? (
+        {(sourcePaths.length > 0 || sourceUrl) && !hasPanelTabs ? (
           <div
             data-luma-example-source=""
             hidden={activeTab !== 'source'}
