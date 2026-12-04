@@ -46,9 +46,7 @@ export class GPUTableGeometry extends GPUGeometry {
       topology,
       indices,
       vertexCount: props.vertexCount ?? table.numRows,
-      attributes: Object.fromEntries(
-        Object.entries(attributes).map(([name, buffer]) => [name, {borrow: buffer}])
-      ),
+      attributes,
       bufferLayout: table.bufferLayout
     });
     this.table = table;

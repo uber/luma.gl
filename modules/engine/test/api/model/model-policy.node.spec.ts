@@ -125,8 +125,8 @@ it.each([
     usage: Buffer.INDEX
   });
   const geometry = new GPUGeometry({
-    attributes: {positions},
-    indices,
+    attributes: {positions: {own: positions}},
+    indices: {own: indices},
     topology: 'triangle-list',
     vertexCount: 3,
     bufferLayout: [{name: 'positions', format: 'float32x3'}]
@@ -135,7 +135,7 @@ it.each([
     vs: VERTEX_SHADER,
     fs: FRAGMENT_SHADER,
     shaderLayout: SHADER_LAYOUT,
-    geometry,
+    geometry: {own: geometry},
     ...(vertexCount === undefined ? {} : {vertexCount})
   });
   const renderPass = device.getDefaultRenderPass();
@@ -173,15 +173,15 @@ it.each([
     geometry: new GPUVectorGeometry({attributes: {}, indices: indexVector})
   });
   if (indexCount !== undefined) model.setIndexCount(indexCount);
-  model.setGeometry(
-    new GPUGeometry({
+  model.setGeometry({
+    own: new GPUGeometry({
       attributes: {},
-      indices,
+      indices: {own: indices},
       vertexCount: 3,
       topology: 'triangle-list',
       bufferLayout: []
     })
-  );
+  });
   expect(model.indexCount).toBe(indexCount);
   expect(model.vertexCount).toBe(3);
   model.destroy();
@@ -197,8 +197,8 @@ it('Model accepts indexed legacy attributes with unequal spare capacity', () => 
     usage: Buffer.INDEX
   });
   const geometry = new GPUGeometry({
-    attributes: {positions, colors},
-    indices,
+    attributes: {positions: {own: positions}, colors: {own: colors}},
+    indices: {own: indices},
     vertexCount: 6,
     topology: 'triangle-list',
     bufferLayout: [
@@ -209,7 +209,7 @@ it('Model accepts indexed legacy attributes with unequal spare capacity', () => 
   const model = new Model(device, {
     vs: VERTEX_SHADER,
     fs: FRAGMENT_SHADER,
-    geometry,
+    geometry: {own: geometry},
     shaderLayout: SHADER_LAYOUT
   });
   expect(model.vertexCount).toBe(6);

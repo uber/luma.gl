@@ -161,13 +161,13 @@ it('GPUTableGeometry can take ownership of backing table storage', () => {
   void 0;
 });
 
-it('preserves the bare index lifetime and borrows table vertex storage', () => {
+it('borrows bare indices and table vertex storage', () => {
   using device = new NullDevice({});
   const table = makePositionsTable(device, 2);
   using indices = device.createBuffer({data: new Uint16Array([0, 1]), usage: Buffer.INDEX});
   const geometry = new GPUTableGeometry({table, topology: 'line-list', indices, vertexCount: 2});
   geometry.destroy();
-  expect(indices.destroyed).toBe(true);
+  expect(indices.destroyed).toBe(false);
   expect(table.gpuVectors['positions'].data[0].buffer.destroyed).toBe(false);
   table.destroy();
 });

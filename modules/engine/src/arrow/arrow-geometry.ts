@@ -87,7 +87,7 @@ export class ArrowTableGeometry extends GPUTableGeometry {
       table: gpuTable,
       topology,
       vertexCount,
-      indices,
+      indices: indices && {own: indices},
       ownsTable: true
     });
   }

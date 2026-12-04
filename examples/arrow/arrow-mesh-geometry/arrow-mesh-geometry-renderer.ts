@@ -196,6 +196,7 @@ export class ArrowMeshRenderer extends GPURenderable<[AnimationProps]> {
     this.picker.destroy();
     this.pickingModel?.destroy();
     this.model.destroy();
+    this.geometry.destroy();
     this.matrixTable.destroy();
     this.faceColors?.destroy();
   }
