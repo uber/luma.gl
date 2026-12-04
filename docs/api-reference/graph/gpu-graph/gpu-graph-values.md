@@ -351,7 +351,7 @@ helper for use by polygon GPU models.
 For polygon indices, upload with `{usage: Buffer.INDEX, indexType: 'uint32'}` as the third
 argument to `makeGPUVectorFromCPUVector`.
 
-The CPU coordinate projection and descriptor adapters are available from `@luma.gl/graph/gpu-project-geoarrow` without
+The CPU coordinate projection, polygon tessellators and descriptor adapters are available from `@luma.gl/graph/gpu-project-geoarrow` without
 loading Apache Arrow. `makeGeoArrowColumnFromCPUVector` borrows packed Float32 coordinates,
 validity and list offsets directly into math.gl descriptors; strided data is packed.
 `makeCPUVectorFromGeoArrowColumn` borrows normalized interleaved Float32 point/linestring/
