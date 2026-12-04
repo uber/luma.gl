@@ -3213,7 +3213,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     right: auto !important;
     left: calc(8px + env(safe-area-inset-left, 0px)) !important;
     z-index: 30 !important;
-    width: min(340px, 85dvw) !important;
+    width: min(340px, calc(100dvw - 2 * var(--luma-control-size, 44px) - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
     max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
@@ -3246,6 +3246,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
   }
 
   [data-luma-example-page] [data-luma-device-selector] {
+    margin-inline-start: auto;
     flex: 0 0 auto !important;
     overflow: visible !important;
   }
