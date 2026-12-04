@@ -9,7 +9,6 @@ export const GLTF_DESCRIPTION_HTML = `\
 <div id="loading-state" class="gltf-loading-indicator" hidden>
   <span class="gltf-loading-spinner" aria-hidden="true"></span>
 </div>
-<p style="margin-top: 8px;">Drag to orbit. Use the mouse wheel or trackpad to zoom.</p>
 <div id="${GLTF_MODEL_INFO_ID}" style="margin-top: 12px; display: none;"></div>
 <div id="${GLTF_ANIMATION_INFO_ID}" style="margin-top: 8px;" hidden></div>
 <div id="${GLTF_CROWD_INFO_ID}" style="margin-top: 8px;" hidden></div>
