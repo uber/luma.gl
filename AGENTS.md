@@ -101,6 +101,7 @@
 - Generic layout synthesis should reject `vertex-list<...>` unless a model or adapter explicitly handles expansion or storage consumption.
 
 ## Documentation
+- Give each public method its own heading in API reference pages so readers can link directly to it.
 - Describe current API behavior and usage in API documentation. Record changes in the release notes and migration guidance in the upgrade guide.
 - `docs/upgrade-guide.md` should focus on breaking changes and deprecations only.
 - Do not add new-feature bullets to the upgrade guide; put those in release notes such as `docs/whats-new.md`.

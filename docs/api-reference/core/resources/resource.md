@@ -17,11 +17,15 @@ for device-backed resources.
 
 ## Methods
 
-### `takeOwnershipOf(child)` and `releaseOwnershipOf(child)`
+### `takeOwnershipOf<T extends Resource>(child: T): T`
 
-Both methods return the child. Taking ownership moves a live child from its previous owner.
-Releasing requires the receiver to own the child and returns cleanup responsibility to the caller.
-See the [Resource ownership guide](/docs/api-guide/gpu/resource-ownership) for examples.
+Moves a live child from its previous owner to this resource and returns the child.
+Destroying this resource also destroys the child while it remains owned here.
+
+### `releaseOwnershipOf<T extends Resource>(child: T): T`
+
+Releases a direct child and returns it alive with its `owner` set to `null`.
+The caller takes responsibility for cleanup. Throws if this resource does not own the child.
 
 ### `transferOwnershipTo(owner: Resource | null): this`
 
