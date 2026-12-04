@@ -807,3 +807,6 @@ export abstract class Texture extends DeviceResource<TextureProps> {
     aspect: 'all'
   };
 }
+
+/** Input accepted by Device.createTexture(). */
+export type CreateTextureProps = TextureProps;

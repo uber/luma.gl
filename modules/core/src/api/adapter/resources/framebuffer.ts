@@ -228,3 +228,6 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
     depthStencilAttachment: null // 'depth24plus-stencil8'
   };
 }
+
+/** Input accepted by Device.createFramebuffer(). */
+export type CreateFramebufferProps = FramebufferProps;

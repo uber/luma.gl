@@ -326,3 +326,6 @@ export {
   _getTextureFormatDefinition,
   _getTextureFormatTable
 } from '../shadertypes/index';
+
+export type {CreateFramebufferProps} from './adapter/resources/framebuffer';
+export type {CreateTextureProps} from './adapter/resources/texture';
