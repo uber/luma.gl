@@ -1,6 +1,6 @@
 # Class: MaterialFactory\<TModuleProps, TBindings>
 
-Defined in: [modules/engine/src/materials/material-factory.ts:63](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L63)
+Defined in: [modules/engine/src/materials/material-factory.ts:67](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L67)
 
 Creates typed [Material](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md) instances for a stable material binding schema.
 
@@ -70,7 +70,7 @@ const gouraudVariant = gouraud.clone({moduleProps: {gouraudMaterial: {diffuse: 0
 
 > **new MaterialFactory**<`TModuleProps`, `TBindings`>(`device`, `props?`): `MaterialFactory`<`TModuleProps`, `TBindings`>
 
-Defined in: [modules/engine/src/materials/material-factory.ts:75](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L75)
+Defined in: [modules/engine/src/materials/material-factory.ts:79](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L79)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -92,7 +92,7 @@ Defined in: [modules/engine/src/materials/material-factory.ts:75](https://github
 
 > `readonly` **device**: `Device`
 
-Defined in: [modules/engine/src/materials/material-factory.ts:68](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L68)
+Defined in: [modules/engine/src/materials/material-factory.ts:72](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L72)
 
 Device that creates materials for this schema.
 
@@ -102,7 +102,7 @@ Device that creates materials for this schema.
 
 > `readonly` **modules**: `ShaderModule`\[]
 
-Defined in: [modules/engine/src/materials/material-factory.ts:70](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L70)
+Defined in: [modules/engine/src/materials/material-factory.ts:74](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L74)
 
 Shader modules that define the material schema.
 
@@ -112,7 +112,7 @@ Shader modules that define the material schema.
 
 > **createMaterial**(`props?`): [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md)<`TModuleProps`, `TBindings`>
 
-Defined in: [modules/engine/src/materials/material-factory.ts:87](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L87)
+Defined in: [modules/engine/src/materials/material-factory.ts:91](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L91)
 
 Creates one typed material instance for this factory's schema.
 
@@ -132,7 +132,7 @@ Creates one typed material instance for this factory's schema.
 
 > **getBindingNames**(): `string`\[]
 
-Defined in: [modules/engine/src/materials/material-factory.ts:97](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L97)
+Defined in: [modules/engine/src/materials/material-factory.ts:101](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L101)
 
 Returns the logical material-owned resource binding names.
 
@@ -146,7 +146,7 @@ Returns the logical material-owned resource binding names.
 
 > **getBindingsByGroup**(`bindings`): `BindingsByGroup`
 
-Defined in: [modules/engine/src/materials/material-factory.ts:117](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L117)
+Defined in: [modules/engine/src/materials/material-factory.ts:121](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L121)
 
 Packages resolved material bindings into bind group `3`.
 
@@ -166,7 +166,7 @@ Packages resolved material bindings into bind group `3`.
 
 > **ownsBinding**(`bindingName`): `boolean`
 
-Defined in: [modules/engine/src/materials/material-factory.ts:102](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L102)
+Defined in: [modules/engine/src/materials/material-factory.ts:106](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L106)
 
 Returns `true` when the supplied binding belongs to this material schema.
 
@@ -186,7 +186,7 @@ Returns `true` when the supplied binding belongs to this material schema.
 
 > **ownsModule**(`moduleName`): `boolean`
 
-Defined in: [modules/engine/src/materials/material-factory.ts:112](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L112)
+Defined in: [modules/engine/src/materials/material-factory.ts:116](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L116)
 
 Returns `true` when the supplied shader module is owned by this material schema.
 

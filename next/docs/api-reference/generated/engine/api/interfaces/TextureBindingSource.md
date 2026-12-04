@@ -1,6 +1,6 @@
 # Interface: TextureBindingSource
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-binding-source.d.ts:9
+Defined in: modules/graph/dist/api/dynamic-resources/texture-binding-source.d.ts:9
 
 Engine-level source that resolves into a concrete core texture binding for one shader slot.
 
@@ -10,7 +10,7 @@ Engine-level source that resolves into a concrete core texture binding for one s
 
 > `readonly` **generation**: `number`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-binding-source.d.ts:15
+Defined in: modules/graph/dist/api/dynamic-resources/texture-binding-source.d.ts:15
 
 Monotonic binding generation advanced when concrete draw bindings may need recreation.
 
@@ -20,7 +20,7 @@ Monotonic binding generation advanced when concrete draw bindings may need recre
 
 > `readonly` **id**: `string`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-binding-source.d.ts:11
+Defined in: modules/graph/dist/api/dynamic-resources/texture-binding-source.d.ts:11
 
 Stable resource identifier used in loading and debug messages.
 
@@ -30,7 +30,7 @@ Stable resource identifier used in loading and debug messages.
 
 > `readonly` **isReady**: `boolean`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-binding-source.d.ts:13
+Defined in: modules/graph/dist/api/dynamic-resources/texture-binding-source.d.ts:13
 
 Whether the source can resolve a concrete binding for the current draw.
 
@@ -40,7 +40,7 @@ Whether the source can resolve a concrete binding for the current draw.
 
 > `readonly` **updateTimestamp**: `number`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-binding-source.d.ts:17
+Defined in: modules/graph/dist/api/dynamic-resources/texture-binding-source.d.ts:17
 
 Device timestamp of the most recent source content or binding identity update.
 
@@ -50,7 +50,7 @@ Device timestamp of the most recent source content or binding identity update.
 
 > **resolveTextureBinding**(`bindingLayout`): `Binding` | `null`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-binding-source.d.ts:23
+Defined in: modules/graph/dist/api/dynamic-resources/texture-binding-source.d.ts:23
 
 Resolves this source for one reflected texture binding declaration.
 

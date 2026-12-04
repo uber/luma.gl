@@ -2,7 +2,7 @@
 
 > **DynamicBufferProps** = `Omit`<`BufferProps`, `"handle"` | `"onMapped"`> & `object`
 
-Defined in: modules/core/dist/dynamic/dynamic-buffer/dynamic-buffer.d.ts:9
+Defined in: modules/graph/dist/api/dynamic-resources/dynamic-buffer.d.ts:9
 
 Construction props for a [DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicBuffer.md).
 

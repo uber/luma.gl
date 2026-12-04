@@ -8,7 +8,7 @@ import {
   loadImageBitmap,
   ShaderInputs
 } from '@luma.gl/engine/api';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 
 import {CUBEMAP_INFO_HTML} from './app-ui';

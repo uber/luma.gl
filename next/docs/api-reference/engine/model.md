@@ -131,7 +131,7 @@ This matches the proposed GPU layers' per-batch style-buffer pattern. It is not 
 ```
 import {CubeGeometry, Model} from '@luma.gl/engine/api';
 
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 
 
 

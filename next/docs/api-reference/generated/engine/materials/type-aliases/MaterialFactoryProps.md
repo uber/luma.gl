@@ -2,7 +2,7 @@
 
 > **MaterialFactoryProps** = `object`
 
-Defined in: [modules/engine/src/materials/material-factory.ts:22](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L22)
+Defined in: [modules/engine/src/materials/material-factory.ts:26](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L26)
 
 Construction props for [MaterialFactory](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/MaterialFactory.md).
 
@@ -12,6 +12,6 @@ Construction props for [MaterialFactory](https://luma.gl/next/docs/api-reference
 
 > `optional` **modules?**: `ShaderModule`\[]
 
-Defined in: [modules/engine/src/materials/material-factory.ts:24](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L24)
+Defined in: [modules/engine/src/materials/material-factory.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/materials/material-factory.ts#L28)
 
 Shader modules that define the material schema for bind group `3`.

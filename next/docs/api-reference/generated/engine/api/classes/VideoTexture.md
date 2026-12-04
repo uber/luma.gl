@@ -1,6 +1,6 @@
 # Class: VideoTexture
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L32)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L35)
 
 Live video binding source.
 
@@ -16,7 +16,7 @@ GLSL `sampler2D` and WGSL `texture_2d` bindings resolve to copied luma textures.
 
 > **new VideoTexture**(`device`, `props`): `VideoTexture`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:87](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L87)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L90)
 
 Creates a live video binding source.
 
@@ -44,7 +44,7 @@ Live video source and copied texture options.
 
 > **destroyed**: `boolean` = `false`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L39)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:42](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L42)
 
 Whether this video binding source has been destroyed.
 
@@ -54,7 +54,7 @@ Whether this video binding source has been destroyed.
 
 > `readonly` **device**: `Device`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:34](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L34)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L37)
 
 Device used to create copied and native external texture bindings.
 
@@ -64,7 +64,7 @@ Device used to create copied and native external texture bindings.
 
 > **generation**: `number` = `0`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L41)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L44)
 
 Monotonic binding generation advanced when concrete draw bindings may need recreation.
 
@@ -78,7 +78,7 @@ Monotonic binding generation advanced when concrete draw bindings may need recre
 
 > `readonly` **id**: `string`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L36)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L39)
 
 Stable resource identifier used in loading and debug messages.
 
@@ -94,7 +94,7 @@ Stable resource identifier used in loading and debug messages.
 
 > **get** **\[toStringTag]**(): `string`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:72](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L72)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:75](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L75)
 
 DeviceResource label used by debug output.
 
@@ -110,7 +110,7 @@ DeviceResource label used by debug output.
 
 > **get** **isReady**(): `boolean`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:60](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L60)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:63](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L63)
 
 Whether the current source exposes dimensions and a current frame.
 
@@ -132,7 +132,7 @@ Whether the source can resolve a concrete binding for the current draw.
 
 > **get** **source**(): `VideoFrame` | `HTMLVideoElement`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L55)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:58](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L58)
 
 Current caller-owned live video source.
 
@@ -148,7 +148,7 @@ Current caller-owned live video source.
 
 > **get** **updateTimestamp**(): `number`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:66](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L66)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:69](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L69)
 
 Device timestamp of the most recent source content or binding identity update.
 
@@ -168,7 +168,7 @@ Device timestamp of the most recent source content or binding identity update.
 
 > **destroy**(): `void`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:148](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L148)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:151](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L151)
 
 Releases owned copied/external bindings without closing the caller-owned source.
 
@@ -182,7 +182,7 @@ Releases owned copied/external bindings without closing the caller-owned source.
 
 > **resolveTextureBinding**(`bindingLayout`): `Texture` | `ExternalTexture` | `null`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:123](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L123)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:126](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L126)
 
 Resolves one reflected shader texture slot for the current video frame.
 
@@ -210,7 +210,7 @@ A copied texture, native external texture, or `null` while unavailable.
 
 > **setSampler**(`sampler`): `void`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:140](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L140)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:143](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L143)
 
 Replaces the default sampler used by copied and native external bindings.
 
@@ -232,7 +232,7 @@ Sampler instance or sampler properties to use for future resolutions.
 
 > **setSource**(`source`): `void`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:105](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L105)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L108)
 
 Replaces the caller-owned video source and invalidates resolved bindings.
 
@@ -254,7 +254,7 @@ Next caller-owned video source to follow.
 
 > **toString**(): `string`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:77](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L77)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:80](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L80)
 
 Formats the current source dimensions and readiness for debug output.
 

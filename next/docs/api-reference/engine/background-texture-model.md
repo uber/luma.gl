@@ -11,7 +11,7 @@ It is useful for fullscreen background imagery, texture previews, and screen-spa
 ```
 import {BackgroundTextureModel} from '@luma.gl/engine/api';
 
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 
 
 

@@ -2,7 +2,7 @@
 
 > **TextureImageData** = `object`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:8
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:8
 
 One mip level Basic data structure is similar to `ImageData` additional optional fields can describe compressed texture data.
 
@@ -12,7 +12,7 @@ One mip level Basic data structure is similar to `ImageData` additional optional
 
 > **data**: `TypedArray`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:14
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:14
 
 Typed Array with the bytes of the image.
 
@@ -26,7 +26,7 @@ beware row byte alignment requirements
 
 > `optional` **format?**: `TextureFormat`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:12
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:12
 
 WebGPU style format string. Defaults to 'rgba8unorm'
 
@@ -36,7 +36,7 @@ WebGPU style format string. Defaults to 'rgba8unorm'
 
 > **height**: `number`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:18
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:18
 
 Height of the image, in rows
 
@@ -46,7 +46,7 @@ Height of the image, in rows
 
 > `optional` **textureFormat?**: `TextureFormat`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:10
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:10
 
 Preferred WebGPU style format string.
 
@@ -56,7 +56,7 @@ Preferred WebGPU style format string.
 
 > **width**: `number`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:16
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:16
 
 Width of the image, in pixels,
 

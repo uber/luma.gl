@@ -2,7 +2,7 @@
 
 > **Texture1DData** = `TextureSliceData`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/texture-data.d.ts:47
+Defined in: modules/core/dist/api/texture-utils/texture-data.d.ts:47
 
 ## Todo[​](#todo "Direct link to Todo")
 

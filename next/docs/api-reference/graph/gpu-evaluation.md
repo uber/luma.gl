@@ -251,7 +251,7 @@ The CPU backend can be imported from `@luma.gl/graph/gpu-simple-graph/cpu` when 
 
 ## Dynamic resource compatibility[​](#dynamic-resource-compatibility "Direct link to Dynamic resource compatibility")
 
-Import `DynamicBuffer` and `DynamicTexture` from `@luma.gl/core/dynamic`. Graph accepts these resources, but core owns their implementation. Graph preserves the dynamic resource exports with the same class identity.
+Import `DynamicBuffer` and `DynamicTexture` from `@luma.gl/graph/api`. Graph owns both implementations. Existing engine exports refer to the same classes.
 
 ## Execution kernels[​](#execution-kernels "Direct link to Execution kernels")
 

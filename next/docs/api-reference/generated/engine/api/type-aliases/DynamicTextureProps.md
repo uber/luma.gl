@@ -2,7 +2,7 @@
 
 > **DynamicTextureProps** = `Omit`<`TextureProps`, `"data"` | `"mipLevels"` | `"width"` | `"height"`> & `TextureDataAsyncProps` & `object`
 
-Defined in: modules/core/dist/dynamic/dynamic-texture/dynamic-texture.d.ts:8
+Defined in: modules/graph/dist/api/dynamic-resources/dynamic-texture.d.ts:8
 
 Properties for a dynamic texture
 

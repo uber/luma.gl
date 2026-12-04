@@ -2,7 +2,7 @@
 
 > **DynamicBufferRange** = `object`
 
-Defined in: modules/core/dist/dynamic/dynamic-buffer/dynamic-buffer.d.ts:20
+Defined in: modules/graph/dist/api/dynamic-resources/dynamic-buffer.d.ts:20
 
 Binding range that may point at either a Buffer or a [DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicBuffer.md).
 
@@ -12,7 +12,7 @@ Binding range that may point at either a Buffer or a [DynamicBuffer](https://lum
 
 > **buffer**: [`BufferBindingSource`](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BufferBindingSource.md)
 
-Defined in: modules/core/dist/dynamic/dynamic-buffer/dynamic-buffer.d.ts:22
+Defined in: modules/graph/dist/api/dynamic-resources/dynamic-buffer.d.ts:22
 
 Buffer source for the binding range.
 
@@ -22,7 +22,7 @@ Buffer source for the binding range.
 
 > `optional` **offset?**: `number`
 
-Defined in: modules/core/dist/dynamic/dynamic-buffer/dynamic-buffer.d.ts:24
+Defined in: modules/graph/dist/api/dynamic-resources/dynamic-buffer.d.ts:24
 
 Byte offset into the current backing buffer.
 
@@ -32,6 +32,6 @@ Byte offset into the current backing buffer.
 
 > `optional` **size?**: `number`
 
-Defined in: modules/core/dist/dynamic/dynamic-buffer/dynamic-buffer.d.ts:26
+Defined in: modules/graph/dist/api/dynamic-resources/dynamic-buffer.d.ts:26
 
 Byte length of the binding range.

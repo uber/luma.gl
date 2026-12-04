@@ -14,7 +14,7 @@ import {
   SphereGeometry
 } from '@luma.gl/engine/api';
 import {type Material, MaterialFactory} from '@luma.gl/engine/materials';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {
   floatColors,
   lighting,

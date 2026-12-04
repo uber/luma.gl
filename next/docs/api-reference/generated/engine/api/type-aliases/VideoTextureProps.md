@@ -2,7 +2,7 @@
 
 > **VideoTextureProps** = `Pick`<`DeviceResourceProps`, `"id"`> & `object`
 
-Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L17)
+Defined in: [modules/engine/src/api/dynamic-texture/video-texture.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/dynamic-texture/video-texture.ts#L20)
 
 Properties for a live video binding source.
 

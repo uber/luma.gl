@@ -279,10 +279,7 @@ Create portable GPU resources, pipelines, passes, commands, and presentation con
 - [DeviceFeatures](https://luma.gl/next/docs/api-reference/core/device-features.md): The luma.gl Device provides a device "feature" system that allows applications
 - [DeviceInfo](https://luma.gl/next/docs/api-reference/core/device-info.md): The device.info field holds a small DeviceInfo object that provides information about the device, such as driver, GPU, shading language etc.
 - [DeviceLimits](https://luma.gl/next/docs/api-reference/core/device-limits.md): The device.limits field contains limits object that indicates what the current platform supports.
-- [DynamicBuffer](https://luma.gl/next/docs/api-reference/core/dynamic/dynamic-buffer.md): From v10
-- [DynamicTexture](https://luma.gl/next/docs/api-reference/core/dynamic/dynamic-texture.md): From v9.3
 - [@luma.gl/core/api](https://luma.gl/next/docs/api-reference/core/entry-points/api.md): @luma.gl/core/api is the portable interface to the GPU. A Device creates buffers, textures, and pipelines and submits work that uses them. Create the device once and pass it to the parts of your application that share GPU resources. A buffer created on one device can only be used on that device.
-- [@luma.gl/core/dynamic](https://luma.gl/next/docs/api-reference/core/entry-points/dynamic.md): Manage resizable GPU buffers and textures.
 - [luma](https://luma.gl/next/docs/api-reference/core/luma.md): The luma namespace provides luma.gl applications
 - [GPU parameters](https://luma.gl/next/docs/api-reference/core/parameters.md): Pipeline parameters are fixed state; pass parameters describe a target and its mutable draw state.
 - [PipelineFactory](https://luma.gl/next/docs/api-reference/core/pipeline-factory.md): PipelineFactory caches and reuses RenderPipeline and ComputePipeline instances for one device.
@@ -391,8 +388,8 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [TextureTransform](https://luma.gl/next/docs/api-reference/engine/compute/texture-transform.md): TextureTransform is the engine helper for texture-to-texture transform passes.
 - [@luma.gl/engine/controls](https://luma.gl/next/docs/api-reference/engine/controls.md): Use the comparison splitter, flat-view controls, and rectangle selection.
 - [ComparisonSplitter](https://luma.gl/next/docs/api-reference/engine/controls/comparison-splitter.md): ComparisonSplitter provides a reusable, accessible divider for comparing two views of the same
-- [DynamicBuffer](https://luma.gl/next/docs/api-reference/engine/dynamic-buffer.md): This resource convenience is now documented under Core dynamic resources. The engine compatibility export remains available.
-- [DynamicTexture](https://luma.gl/next/docs/api-reference/engine/dynamic-texture.md): This resource convenience is now documented under Core dynamic resources. The engine compatibility export remains available.
+- [DynamicBuffer](https://luma.gl/next/docs/api-reference/engine/dynamic-buffer.md): This resource convenience is now documented under Graph dynamic resources. The engine compatibility export remains available.
+- [DynamicTexture](https://luma.gl/next/docs/api-reference/engine/dynamic-texture.md): This resource convenience is now documented under Graph dynamic resources. The engine compatibility export remains available.
 - [@luma.gl/engine/api](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md): Use Engine to build and draw models on a luma.gl device. A Model brings geometry, shader inputs, and pipeline state together. Keep the model across frames and draw it into a render pass when the scene changes.
 - [@luma.gl/engine/arrow](https://luma.gl/next/docs/api-reference/engine/entry-points/arrow.md): Adapt Arrow data for engine rendering.
 - [@luma.gl/engine/experimental-textures](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-textures.md): Work with HTML textures and packed pixel data.
@@ -850,7 +847,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: DirectionalLightModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DirectionalLightModel.md): Defined in22
 - [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicBuffer.md): Defined in45
 - [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicTexture.md): Defined in37
-- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/EffectRenderer.md): Defined in330
+- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/EffectRenderer.md): Defined in331
 - [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Geometry.md): Defined in20
 - [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUGeometry.md): Defined in39
 - [Class: GPUVectorGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUVectorGeometry.md): Defined in19
@@ -878,7 +875,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: Timeline](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Timeline.md): Defined in41
 - [Class: TorusGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TorusGeometry.md): Defined in27
 - [Class: TruncatedConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TruncatedConeGeometry.md): Defined in106
-- [Class: VideoTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/VideoTexture.md): Defined in32
+- [Class: VideoTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/VideoTexture.md): Defined in35
 - [Function: applyMorphTargets()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/applyMorphTargets.md): applyMorphTargets(baseAttributes, targets, weights): MorphTargetAttributes
 - [Function: bakeScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/bakeScenegraphGPUAnimation.md): bakeScenegraphGPUAnimation(namedParameters): ScenegraphGPUAnimationPlayback
 - [Function: cancelAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/cancelAnimationFramePolyfill.md): cancelAnimationFramePolyfill(timerId): void
@@ -1046,7 +1043,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Variable: resolvePickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/resolvePickingBackend.md): const resolvePickingBackend: (deviceType, mode, indexPickingSupported) => ResolvedPickingMode = resolvePickingMode
 - [materials](https://luma.gl/next/docs/api-reference/generated/engine/materials.md): Classes
 - [Class: Material<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md): Defined in84
-- [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/MaterialFactory.md): Defined in63
+- [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/MaterialFactory.md): Defined in67
 - [Function: createPBRMaterial()](https://luma.gl/next/docs/api-reference/generated/engine/materials/functions/createPBRMaterial.md): createPBRMaterial(device, options?): PBRMaterial
 - [Function: createPBRMaterialFactory()](https://luma.gl/next/docs/api-reference/generated/engine/materials/functions/createPBRMaterialFactory.md): createPBRMaterialFactory(device): MaterialFactory\
 - [Function: getPBRMaterialMapUniforms()](https://luma.gl/next/docs/api-reference/generated/engine/materials/functions/getPBRMaterialMapUniforms.md): getPBRMaterialMapUniforms(bindings): Partial\
@@ -1402,6 +1399,8 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [@luma.gl/graph](https://luma.gl/next/docs/api-reference/graph.md): Describe GPU computations, bind data, and compose execution with rendering.
 - [@luma.gl/graph/api](https://luma.gl/next/docs/api-reference/graph/api.md): Use GPUData and GPUVector for buffer-backed values. Organize vectors into columns and preserve batch boundaries with GPU tables.
 - [@luma.gl/graph/api/diagnostics](https://luma.gl/next/docs/api-reference/graph/api/diagnostics.md): Inspect a compiled graph with inspectGPUGraphCompilation. Observe command encodings with GPUCommandGraphInspector, capture buffers with GPUBufferCapture, and tune kernel selection with GPUCommandGraphAutotuner.
+- [DynamicBuffer](https://luma.gl/next/docs/api-reference/graph/api/dynamic-buffer.md): From v10
+- [DynamicTexture](https://luma.gl/next/docs/api-reference/graph/api/dynamic-texture.md): From v9.3
 - [cleanEvaluate / cleanEvaluateSync](https://luma.gl/next/docs/api-reference/graph/clean-evaluate.md): cleanEvaluate() evaluates one or more result evaluators while cleaning up intermediate GPUDataEvaluator dependencies that are no longer needed. GPUVectorEvaluator roots are also supported.
 - [GPU Graph Modules](https://luma.gl/next/docs/api-reference/graph/compute-libraries.md): Use /gpu-primitives for building blocks such as scans and reductions. Choose a domain library when your input already has a structure the library understands.
 - [Custom evaluator operations](https://luma.gl/next/docs/api-reference/graph/custom-operation.md): This page describes the evaluator API. For logical operations added to GPUGraph, see

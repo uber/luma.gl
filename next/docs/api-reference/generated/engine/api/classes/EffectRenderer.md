@@ -1,6 +1,6 @@
 # Class: EffectRenderer\<Options>
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:330](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L330)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:331](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L331)
 
 Runs a chain of reusable fullscreen effects for a single device.
 
@@ -18,7 +18,7 @@ Resize to the desired output size before rendering. Supply scene textures and pe
 
 > **new EffectRenderer**<`Options`>(`device`, `__namedParameters`): `EffectRenderer`<`Options`>
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:333](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L333)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:334](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L334)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -40,7 +40,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:333](https://githu
 
 > `readonly` **device**: `Device`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:331](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L331)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:332](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L332)
 
 ## Accessors[​](#accessors "Direct link to Accessors")
 
@@ -50,7 +50,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:331](https://githu
 
 > **get** **shaderInputs**(): [`ShaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ShaderInputs.md)
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:365](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L365)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:366](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L366)
 
 ##### Returns[​](#returns-1 "Direct link to Returns")
 
@@ -62,7 +62,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:365](https://githu
 
 > **destroy**(): `void`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:346](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L346)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:347](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L347)
 
 #### Returns[​](#returns-2 "Direct link to Returns")
 
@@ -74,7 +74,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:346](https://githu
 
 > **encodeToScreen**(`commandEncoder`, `options`): `boolean`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:381](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L381)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:382](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L382)
 
 #### Parameters[​](#parameters-1 "Direct link to Parameters")
 
@@ -96,7 +96,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:381](https://githu
 
 > **encodeToTexture**(`commandEncoder`, `options`): `Texture` | `null`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:377](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L377)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:378](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L378)
 
 #### Parameters[​](#parameters-2 "Direct link to Parameters")
 
@@ -120,7 +120,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:377](https://githu
 
 > **render**(`options`): `Texture` | `null`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:386](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L386)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:387](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L387)
 
 Records a frame and returns a borrowed texture, or whether presentation was recorded.
 
@@ -138,7 +138,7 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 > **render**(`options`): `boolean`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:387](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L387)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:388](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L388)
 
 Records a frame and returns a borrowed texture, or whether presentation was recorded.
 
@@ -156,7 +156,7 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 > **render**(`options`): `boolean` | `Texture` | `null`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:388](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L388)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:389](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L389)
 
 Records a frame and returns a borrowed texture, or whether presentation was recorded.
 
@@ -176,7 +176,7 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 > **renderToScreen**(`options`): `boolean`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:373](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L373)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:374](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L374)
 
 #### Parameters[​](#parameters-6 "Direct link to Parameters")
 
@@ -194,7 +194,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:373](https://githu
 
 > **renderToTexture**(`options`): `Texture` | `null`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:369](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L369)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:370](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L370)
 
 #### Parameters[​](#parameters-7 "Direct link to Parameters")
 
@@ -212,7 +212,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:369](https://githu
 
 > **resetHistory**(): `void`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:354](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L354)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:355](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L355)
 
 #### Returns[​](#returns-10 "Direct link to Returns")
 
@@ -224,7 +224,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:354](https://githu
 
 > **resize**(`size?`): `void`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:350](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L350)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:351](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L351)
 
 #### Parameters[​](#parameters-8 "Direct link to Parameters")
 
@@ -242,7 +242,7 @@ Defined in: [modules/engine/src/api/passes/effect-renderer.ts:350](https://githu
 
 > **setColorSampler**(`sampler`): `void`
 
-Defined in: [modules/engine/src/api/passes/effect-renderer.ts:359](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L359)
+Defined in: [modules/engine/src/api/passes/effect-renderer.ts:360](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/passes/effect-renderer.ts#L360)
 
 Uses a borrowed sampler for both color-chain textures. Set again after resizing.
 

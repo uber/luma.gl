@@ -1,6 +1,6 @@
 # loadImageBitmap
 
-[DynamicBuffer](https://luma.gl/next/docs/api-reference/core/dynamic/dynamic-buffer.md)[DynamicTexture](https://luma.gl/next/docs/api-reference/core/dynamic/dynamic-texture.md)[VideoTexture](https://luma.gl/next/docs/api-reference/engine/video-texture.md)[loadImageBitmap](https://luma.gl/next/docs/api-reference/engine/load-image-bitmap.md)
+[DynamicBuffer](https://luma.gl/next/docs/api-reference/graph/api/dynamic-buffer.md)[DynamicTexture](https://luma.gl/next/docs/api-reference/graph/api/dynamic-texture.md)[VideoTexture](https://luma.gl/next/docs/api-reference/engine/video-texture.md)[loadImageBitmap](https://luma.gl/next/docs/api-reference/engine/load-image-bitmap.md)
 
 A simple small utility to load images from URLs. The loaded `ImageBitmaps` can be used to create textures.
 
