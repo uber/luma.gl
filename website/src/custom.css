@@ -3229,7 +3229,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
   }
 
   .luma-example-page [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
-    display: none;
+    display: none !important;
   }
 
   .luma-example-page [data-luma-example-chrome-actions] {
