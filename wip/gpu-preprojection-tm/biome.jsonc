@@ -1,0 +1,8 @@
+{
+  // Spike directory outside the repo lint paths: reuse the root rules for these files.
+  "root": false,
+  "extends": "//",
+  "files": {
+    "includes": ["**/*.ts", "**/*.mjs", "!data/**", "!dist/**"]
+  }
+}

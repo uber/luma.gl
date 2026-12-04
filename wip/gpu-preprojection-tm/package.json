@@ -1,0 +1,13 @@
+{
+  "name": "gpu-preprojection-tm-spike",
+  "private": true,
+  "type": "module",
+  "description": "Spike: GPU double-single transverse Mercator / UTM preprojection. Not for merge.",
+  "scripts": {
+    "reference": "python3 -I scripts/make-reference.py data 1000000",
+    "analyze": "node scripts/analyze-accuracy.ts data",
+    "benchmark": "node scripts/run-browser-benchmark.mjs webgpu,webgl2 5",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
