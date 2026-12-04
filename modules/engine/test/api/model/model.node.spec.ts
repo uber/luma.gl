@@ -372,9 +372,11 @@ it('destroys bare GPU geometry and buffers while respecting explicit buffer desc
     bufferLayout: [],
     attributes: {bare, borrowed: {borrow: borrowed}, owned: {own: owned}}
   });
-  const model = new Model(device, {source: WGSL_SOURCE, geometry});
+  const uploaded = makeGPUGeometry(device, new CubeGeometry());
+  const model = new Model(device, {source: WGSL_SOURCE, geometry: uploaded});
   model.destroy();
-  expect(geometry.destroyed).toBe(true);
+  expect(uploaded.destroyed).toBe(true);
+  geometry.destroy();
   expect(bare.destroyed).toBe(true);
   expect(owned.destroyed).toBe(true);
   expect(borrowed.destroyed).toBe(false);
@@ -382,7 +384,7 @@ it('destroys bare GPU geometry and buffers while respecting explicit buffer desc
 
 it('validates all index and attribute claims before adopting any buffer', () => {
   using device = makeWebGPUDevice();
-  using indices = device.createBuffer({byteLength: 4, usage: Buffer.INDEX});
+  using indices = device.createBuffer({data: new Uint16Array(2), usage: Buffer.INDEX});
   using attribute = device.createBuffer({byteLength: 12});
   const props = {topology: 'triangle-list', vertexCount: 0} as const;
   using first = new GPUGeometry({
