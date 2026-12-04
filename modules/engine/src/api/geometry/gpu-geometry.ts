@@ -59,7 +59,7 @@ export class GPUGeometry extends Resource {
   /** GPU vertex buffers, keyed by buffer layout name. */
   readonly attributes: Record<string, Buffer>;
 
-  private readonly legacyBuffers = new Set<Buffer>();
+  private readonly legacyBuffers = new Map<Buffer, Resource>();
 
   /** Creates GPU-backed geometry from existing buffers. */
   constructor(props: GPUGeometryProps) {
@@ -90,7 +90,9 @@ export class GPUGeometry extends Resource {
   }
 
   protected override onDestroy(): void {
-    for (const buffer of this.legacyBuffers) buffer.destroy();
+    for (const [buffer, originalOwner] of this.legacyBuffers) {
+      if (buffer.owner === originalOwner) buffer.destroy();
+    }
     this.legacyBuffers.clear();
   }
 
@@ -207,10 +209,10 @@ export function getAttributeBuffersFromGeometry(
 function resolveBuffer(
   input: ResourceInput<Buffer>,
   claims: Set<Buffer>,
-  legacyBuffers: Set<Buffer>
+  legacyBuffers: Map<Buffer, Resource>
 ): Buffer {
   const {value, claim} = Resource.inspectInput(input);
-  if (claim) claims.add(claim);
-  if (input instanceof Buffer) legacyBuffers.add(input);
+  if (claim || (input instanceof Buffer && !input.owner)) claims.add(value);
+  if (input instanceof Buffer && input.owner) legacyBuffers.set(input, input.owner);
   return value;
 }

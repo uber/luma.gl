@@ -412,3 +412,26 @@ it('validates all index and attribute claims before adopting any buffer', () => 
   expect(indices.owner).toBe(second);
   expect(attribute.owner).toBe(first);
 });
+
+it('honors an explicit transfer after a bare geometry or buffer was bound', () => {
+  using device = makeWebGPUDevice();
+  const uploaded = makeGPUGeometry(device, new CubeGeometry());
+  using first = new Model(device, {source: WGSL_SOURCE, geometry: uploaded});
+  using next = new Model(device, {source: WGSL_SOURCE});
+  const buffer = device.createBuffer({byteLength: 12});
+  using geometry = new GPUGeometry({
+    topology: 'triangle-list',
+    vertexCount: 0,
+    bufferLayout: [],
+    attributes: {buffer}
+  });
+  next.takeOwnershipOf(uploaded);
+  next.takeOwnershipOf(buffer);
+  first.destroy();
+  geometry.destroy();
+  expect(uploaded.destroyed).toBe(false);
+  expect(buffer.destroyed).toBe(false);
+  next.destroy();
+  expect(uploaded.destroyed).toBe(true);
+  expect(buffer.destroyed).toBe(true);
+});

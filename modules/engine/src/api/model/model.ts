@@ -41,7 +41,7 @@ export class Model extends GPUVectorModel {
 
   declare material: Material | null;
   declare _gpuGeometry: GPUGeometry | null;
-  private declare legacyGeometry: GPUGeometry | null;
+  private declare legacyGeometryOwner: Resource | null;
   private declare indexCountOverride: number | undefined;
   private declare sourceGeometryValue:
     | Geometry
@@ -76,7 +76,7 @@ export class Model extends GPUVectorModel {
       throw error;
     }
     if (gpuGeometry && own) this.takeOwnershipOf(gpuGeometry);
-    this.legacyGeometry = input instanceof GPUGeometry ? input : null;
+    this.legacyGeometryOwner = input instanceof GPUGeometry && !own ? input.owner : null;
     this._gpuGeometry = gpuGeometry;
     this.sourceGeometryValue = sourceGeometry;
     if (gpuGeometry) this.setIndexCount(this.props.indexCount);
@@ -102,8 +102,10 @@ export class Model extends GPUVectorModel {
 
   override destroy(): void {
     super.destroy();
-    this.legacyGeometry?.destroy();
-    this.legacyGeometry = null;
+    if (this.legacyGeometryOwner && this._gpuGeometry?.owner === this.legacyGeometryOwner) {
+      this._gpuGeometry.destroy();
+    }
+    this.legacyGeometryOwner = null;
     this._gpuGeometry = null;
     this.sourceGeometryValue = null;
   }
@@ -126,11 +128,15 @@ export class Model extends GPUVectorModel {
       if (next && own && next.owner === null) next.destroy();
       throw error;
     }
-    const previousLegacy = this.legacyGeometry;
-    this.legacyGeometry = input instanceof GPUGeometry ? input : null;
+    const previousLegacyOwner = this.legacyGeometryOwner;
+    this.legacyGeometryOwner = input instanceof GPUGeometry && !own ? input.owner : null;
     this._gpuGeometry = next;
     this.sourceGeometryValue = sourceGeometry;
-    if (previous && previous !== next && (previous.owner === this || previous === previousLegacy))
+    if (
+      previous &&
+      previous !== next &&
+      (previous.owner === this || (previousLegacyOwner && previous.owner === previousLegacyOwner))
+    )
       previous.destroy();
   }
 
@@ -207,5 +213,12 @@ function resolveGeometry(input: ModelProps['geometry'], recipient?: Model) {
     sourceGeometry &&
     !(sourceGeometry instanceof GPUGeometry) &&
     !(sourceGeometry instanceof GPUVectorGeometry);
-  return {sourceGeometry, own: Boolean(claim || uploadsGeometry)};
+  return {
+    sourceGeometry,
+    own: Boolean(
+      claim ||
+        uploadsGeometry ||
+        (input instanceof GPUGeometry && (!input.owner || input.owner === recipient))
+    )
+  };
 }
