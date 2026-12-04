@@ -1,5 +1,5 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./jsonMode-DLTRvnjc.js","./editor.api-Bn1_62v3.js","./rolldown-runtime-DK3Fl9T5.js","./editor-CJEeZjoM.css"])))=>i.map(i=>d[i]);
-import{C as e,S as t,_ as n,a as r,b as i,c as a,d as o,f as s,g as c,h as l,i as u,l as d,m as f,n as p,o as m,p as h,r as ee,s as g,t as te,u as ne,v as _,w as v,x as re,y as ie}from"./usd-samples-C12d8BYn.js";import{F as y,L as ae,g as oe}from"./buffer-layout-utils-BwRZR8Vl.js";import{b as se}from"./gltf-loader-types-yQX2_zs_.js";import{t as ce}from"./preload-helper-HclGiUj8.js";import{t as le}from"./glb-writer-CkzQWV1Y.js";import{a as ue,i as de,n as fe,o as pe,r as me,s as he,t as ge}from"./editor.api-Bn1_62v3.js";var _e=`
+import{C as e,S as t,_ as n,a as r,b as i,c as a,d as o,f as s,g as c,h as l,i as u,l as d,m as f,n as p,o as m,p as h,r as ee,s as g,t as te,u as ne,v as _,w as v,x as re,y as ie}from"./usd-samples-DTzZvY7v.js";import{F as y,L as ae,g as oe}from"./buffer-layout-utils-BwRZR8Vl.js";import{b as se}from"./gltf-loader-types-yQX2_zs_.js";import{t as ce}from"./preload-helper-HclGiUj8.js";import{t as le}from"./glb-writer-CkzQWV1Y.js";import{a as ue,i as de,n as fe,o as pe,r as me,s as he,t as ge}from"./editor.api-Bn1_62v3.js";var _e=`
 struct OutlineUniforms {
   color: vec4<f32>,
   selectedIdentifier: u32,
