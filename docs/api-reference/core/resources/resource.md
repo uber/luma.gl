@@ -40,10 +40,15 @@ Detaches from the owner, runs preparation, destroys owned descendants, and relea
 Repeated and reentrant calls do nothing. Cleanup continues after failures and throws an
 `AggregateError` after finalization. Failed cleanup is not retried.
 
-### Protected extension hooks
+## Protected extension hooks
 
-- `onBeforeDestroy(): void` — Stop activity before children are destroyed.
-- `onDestroy(): void` — Release local state after children are destroyed.
+### `onBeforeDestroy(): void`
+
+Stop activity before children are destroyed.
+
+### `onDestroy(): void`
+
+Release local state after children are destroyed.
 
 Override hooks instead of `destroy()`. DeviceResource backend subclasses use `destroyHandle()`.
 Neither hook can veto destruction: an error is collected while remaining cleanup continues.
@@ -51,13 +56,27 @@ APIs that reject destruction while work is active must retain their guarded life
 admission or deferred-release policy is designed; see the
 [ownership guide](/docs/api-guide/gpu/resource-ownership#cleanup-cannot-veto-destruction).
 
-### Deprecated compatibility methods
+## Deprecated compatibility methods
 
-- `delete(): this` — Calls `destroy()`.
-- `attachResource(child)` — Transfers the child to this owner.
-- `detachResource(child)` — Releases the child only if this resource owns it.
-- `destroyAttachedResource(child)` — Destroys the child only if this resource owns it.
-- `destroyAttachedResources()` — Destroys current children, keeping this owner alive.
+### `delete(): this`
+
+Calls `destroy()`.
+
+### `attachResource(child)`
+
+Transfers the child to this owner.
+
+### `detachResource(child)`
+
+Releases the child only if this resource owns it.
+
+### `destroyAttachedResource(child)`
+
+Destroys the child only if this resource owns it.
+
+### `destroyAttachedResources()`
+
+Destroys current children, keeping this owner alive.
 
 See [Resource ownership](/docs/api-guide/gpu/resource-ownership) for examples, borrowing,
 cleanup failures, native handle ownership, and GPU lifetime boundaries.
