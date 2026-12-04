@@ -52,10 +52,10 @@ For light scattering inside a solid, see [volume scattering](./volume-scattering
 
 ### Texture bindings
 
-| Field | Model define | Description |
+| Binding | Model define | Description |
 | --- | --- | --- |
-| `pbr_diffuseTransmissionSampler` | `HAS_DIFFUSETRANSMISSIONMAP: true` | Texture resource for the `diffuseTransmission` slot. |
-| `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | Texture resource for the `diffuseTransmissionColor` slot. |
+| `pbr_diffuseTransmissionSampler` | `HAS_DIFFUSETRANSMISSIONMAP: true` | Linear alpha scales diffuse transmission. |
+| `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | sRGB color tints diffuse transmission. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

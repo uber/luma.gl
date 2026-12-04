@@ -59,6 +59,10 @@ describe('compact example graphics backend selection', () => {
     expect(html).toContain('data-luma-backend-trigger=""');
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(
+      'data-luma-backend-compact-label="" aria-hidden="true"><span>Web</span><span>GPU</span>'
+    );
+    expect(html).not.toContain('data-luma-backend-indicator');
     expect(html).toContain('data-luma-backend-badge=""');
     expect(html).toContain('data-luma-device-tabs=""');
     expect(html).toContain('data-luma-device-menu=""');
@@ -69,6 +73,9 @@ describe('compact example graphics backend selection', () => {
     expect(html).toContain('<option value="webgpu-core-max">WebGPU CORE MAX</option>');
     expect(html).toContain('<option value="webgpu-compatibility">WebGPU COMPAT</option>');
     expect(html).toContain('<option value="webgl">WebGL2</option>');
+  });
+  test('shows the WebGL version in the compact label', () => {
+    expect(renderDevicePicker('webgl')).toContain('<span>Web</span><span>GL2</span>');
   });
 });
 
@@ -192,7 +199,7 @@ function renderBackendTabs(selectedItem: string = 'webgpu-core'): string {
   );
 }
 
-function renderDevicePicker(): string {
+function renderDevicePicker(deviceType = 'webgpu-core'): string {
   const build = buildSync({
     entryPoints: [path.join(process.cwd(), 'website/src/react-luma/components/device-tabs.tsx')],
     outdir: path.join(process.cwd(), '.luma-device-picker-memory'),
@@ -225,7 +232,7 @@ function renderDevicePicker(): string {
         canCreateDeviceType: async () => true,
         useStore: (selector: (state: Record<string, unknown>) => unknown) =>
           selector({
-            deviceType: 'webgpu-core',
+            deviceType,
             deviceError: null,
             setDeviceType: async () => undefined
           })

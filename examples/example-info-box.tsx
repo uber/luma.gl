@@ -11,7 +11,7 @@ import {applyExampleTheme, EXAMPLE_THEME_TOKENS} from './example-theme';
 import {MOBILE_EXAMPLE_MEDIA_QUERY} from './example-support';
 
 const GITHUB_TREE = 'https://github.com/visgl/luma.gl/tree/master';
-const INFO_BOX_DEFAULT_WIDTH = 420;
+const INFO_BOX_DEFAULT_WIDTH = 340;
 const INFO_BOX_MIN_WIDTH = 280;
 const INFO_BOX_MIN_HEIGHT = 160;
 const INFO_BOX_VIEWPORT_RIGHT_MARGIN = 20;
@@ -20,7 +20,7 @@ const INFO_BOX_KEYBOARD_RESIZE_STEP = 10;
 const INFO_BOX_LARGE_KEYBOARD_RESIZE_STEP = 30;
 const INFO_BOX_BASE_STYLE: CSSProperties = {
   boxSizing: 'border-box',
-  width: 420,
+  width: INFO_BOX_DEFAULT_WIDTH,
   minWidth: 0,
   maxWidth: '100%',
   overflow: 'hidden',
@@ -150,9 +150,9 @@ export function InfoBoxView(props: InfoBoxViewProps) {
   } | null>(null);
   const infoBoxRef = useRef<HTMLDivElement | null>(null);
   const infoContentRef = useRef<HTMLDivElement | null>(null);
+  const [hasPanelSourceTab, setHasPanelSourceTab] = useState(false);
   const panelHostRef = useRef<HTMLDivElement | null>(null);
   const resizeStateRef = useRef<InfoBoxResizeState | null>(null);
-  const [hasPanelTabs, setHasPanelTabs] = useState(false);
   const contentId = React.useId();
   const setInfoBoxElement = React.useCallback(
     (element: HTMLDivElement | null) => {
@@ -195,20 +195,24 @@ export function InfoBoxView(props: InfoBoxViewProps) {
 
   useEffect(() => {
     const infoContentElement = infoContentRef.current;
-    if (!infoContentElement || sourcePaths.length === 0) {
-      setHasPanelTabs(false);
+    if (!infoContentElement) {
+      setHasPanelSourceTab(false);
       return;
     }
 
-    const updateHasPanelTabs = () => {
-      setHasPanelTabs(Boolean(infoContentElement.querySelector('[data-panel-tabs]')));
+    const updateHasPanelSourceTab = () => {
+      setHasPanelSourceTab(
+        Array.from(infoContentElement.querySelectorAll('[data-panel-tabs] button')).some(
+          button => button.textContent?.trim() === 'Source'
+        )
+      );
     };
 
-    updateHasPanelTabs();
-    const observer = new MutationObserver(updateHasPanelTabs);
+    updateHasPanelSourceTab();
+    const observer = new MutationObserver(updateHasPanelSourceTab);
     observer.observe(infoContentElement, {childList: true, subtree: true});
     return () => observer.disconnect();
-  }, [sourcePaths.length]);
+  }, []);
 
   useEffect(() => {
     const panelHostElement = panelHostRef.current;
@@ -330,7 +334,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
   const activeSourceFile =
     currentSourceResult?.files?.find(file => file.path === activeSourcePath) ||
     currentSourceResult?.files?.[0];
-  const sourceContent = currentSourceResult?.error ? (
+  const sourceContent = !sourcePaths.length ? null : currentSourceResult?.error ? (
     <p
       role="alert"
       style={{
@@ -359,6 +363,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
       ref={setInfoBoxElement}
       className="luma-example-infobox"
       data-info-box-appearance={appearance}
+      data-example-source-url={sourceUrl ?? undefined}
       data-luma-info-box-collapsed={isCollapsed ? 'true' : 'false'}
       style={{
         ...INFO_BOX_BASE_STYLE,
@@ -383,14 +388,19 @@ export function InfoBoxView(props: InfoBoxViewProps) {
         }}
       >
         <button
+          data-luma-example-info-toggle=""
           type="button"
           aria-label={isCollapsed ? 'Expand info box' : 'Collapse info box'}
           aria-expanded={!isCollapsed}
           aria-controls={contentId}
           onClick={toggleCollapsed}
           style={{
-            minWidth: 0,
+            alignItems: 'center',
+            display: 'flex',
             flex: '1 1 auto',
+            gap: 8,
+            justifyContent: 'space-between',
+            minWidth: 0,
             padding: 0,
             border: 'none',
             background: 'transparent',
@@ -399,112 +409,51 @@ export function InfoBoxView(props: InfoBoxViewProps) {
             color: 'inherit'
           }}
         >
-          {title ? (
-            <span style={{display: 'flex', alignItems: 'center', gap: 8}}>
+          <span style={{minWidth: 0}}>
+            {title ? (
               <span
-                aria-hidden="true"
-                style={{
-                  width: 7,
-                  height: 7,
-                  flex: '0 0 7px',
-                  borderRadius: '50%',
-                  background: `var(--luma-example-accent, ${theme.accent})`,
-                  boxShadow: `0 0 12px var(--luma-example-accent, ${theme.accent})`
-                }}
-              />
-              <h3
                 data-luma-example-title=""
                 style={{
-                  color: 'inherit',
-                  fontSize: 22,
+                  display: 'block',
+                  fontSize: 24,
                   fontWeight: 600,
                   letterSpacing: '-0.022em',
-                  lineHeight: 1.3,
-                  marginTop: 0,
-                  marginBottom: 0
+                  lineHeight: 1.3
                 }}
               >
                 {title}
-              </h3>
-            </span>
-          ) : null}
-          {props.subtitle ? (
-            <div
-              data-luma-example-subtitle=""
-              style={{
-                color: `var(--luma-example-text-muted, ${theme.textMuted})`,
-                fontSize: 12,
-                lineHeight: 1.4,
-                marginTop: 5,
-                paddingLeft: title ? 15 : 0
-              }}
-            >
-              {props.subtitle}
-            </div>
-          ) : null}
-        </button>
-        <div
-          data-luma-example-chrome-actions=""
-          style={{display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0}}
-        >
-          {sourceUrl ? (
-            <a
-              data-luma-example-chrome-action=""
-              data-luma-example-source-link=""
-              href={sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                minHeight: 29,
-                padding: '0 8px',
-                border: `1px solid var(--luma-example-border, ${theme.border})`,
-                borderRadius: 8,
-                background: `var(--luma-example-surface-raised, ${theme.surfaceRaised})`,
-                color: `var(--luma-example-text-muted, ${theme.textMuted})`,
-                fontSize: 11,
-                fontWeight: 650,
-                textDecoration: 'none'
-              }}
-            >
-              <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13">
-                <path
-                  d="M8 1.5a6.5 6.5 0 0 0-2.06 12.67c.33.06.45-.14.45-.32v-1.13c-1.84.4-2.23-.79-2.23-.79-.3-.75-.73-.95-.73-.95-.6-.4.04-.4.04-.4.66.05 1 .68 1 .68.59 1 1.54.71 1.91.54.06-.43.23-.72.41-.89-1.46-.17-3-.72-3-3.24 0-.72.25-1.31.68-1.77-.07-.17-.3-.83.07-1.73 0 0 .56-.18 1.83.68a6.39 6.39 0 0 1 3.33 0c1.27-.86 1.83-.68 1.83-.68.36.9.13 1.56.06 1.73.43.46.69 1.05.69 1.77 0 2.53-1.54 3.07-3.01 3.23.24.21.45.62.45 1.25v1.85c0 .18.12.38.45.32A6.5 6.5 0 0 0 8 1.5Z"
-                  fill="currentColor"
-                />
-              </svg>
-              <span data-luma-example-source-label="">GitHub</span>
-            </a>
-          ) : null}
-          <button
-            data-luma-example-chrome-action=""
-            data-luma-example-info-toggle=""
-            type="button"
-            aria-label={isCollapsed ? 'Expand info box' : 'Collapse info box'}
-            aria-expanded={!isCollapsed}
-            aria-controls={contentId}
-            onClick={toggleCollapsed}
+              </span>
+            ) : null}
+            {props.subtitle ? (
+              <span
+                data-luma-example-subtitle=""
+                style={{
+                  display: 'block',
+                  color: `var(--luma-example-text-muted, ${theme.textMuted})`,
+                  fontSize: 13,
+                  lineHeight: 1.4,
+                  marginTop: 5
+                }}
+              >
+                {props.subtitle}
+              </span>
+            ) : null}
+          </span>
+          <span
+            aria-hidden="true"
             style={{
+              width: 8,
+              height: 8,
+              marginInline: 4,
               flexShrink: 0,
-              border: `1px solid var(--luma-example-border, ${theme.border})`,
-              background: `var(--luma-example-surface-raised, ${theme.surfaceRaised})`,
-              borderRadius: 999,
-              color: `var(--luma-example-text, ${theme.text})`,
-              minWidth: 56,
-              padding: '0 11px',
-              height: 29,
-              fontSize: 11,
-              fontWeight: 650,
-              lineHeight: 1,
-              whiteSpace: 'nowrap',
-              cursor: 'pointer'
+              borderRight: '1.5px solid currentColor',
+              borderBottom: '1.5px solid currentColor',
+              transform: isCollapsed
+                ? 'translateY(-2px) rotate(45deg)'
+                : 'translateY(2px) rotate(225deg)'
             }}
-          >
-            {isCollapsed ? 'Info' : 'Hide'}
-          </button>
-        </div>
+          />
+        </button>
         {props.headerControlsHostId && (
           <div id={props.headerControlsHostId} style={{flexBasis: '100%', minWidth: 0}} />
         )}
@@ -523,7 +472,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
           overflowY: 'auto'
         }}
       >
-        {(sourcePaths.length > 0 || props.extraTabs?.length) && !hasPanelTabs ? (
+        {(sourcePaths.length > 0 || sourceUrl || props.extraTabs?.length) && !hasPanelSourceTab ? (
           <div
             role="tablist"
             aria-label="Example information"
@@ -538,7 +487,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
             {[
               ...(props.extraTabs || []),
               {id: 'info', label: 'Info'},
-              ...(sourcePaths.length ? [{id: 'source', label: 'Source'}] : [])
+              ...(sourcePaths.length || sourceUrl ? [{id: 'source', label: 'Source'}] : [])
             ].map(tab => (
               <button
                 data-luma-example-chrome-action=""
@@ -585,15 +534,15 @@ export function InfoBoxView(props: InfoBoxViewProps) {
         <div
           ref={infoContentRef}
           data-luma-example-info-content=""
-          hidden={!hasPanelTabs && activeTab !== 'info'}
-          aria-hidden={!hasPanelTabs && activeTab !== 'info'}
+          hidden={!hasPanelSourceTab && activeTab !== 'info'}
+          aria-hidden={!hasPanelSourceTab && activeTab !== 'info'}
           style={{minWidth: 0, minHeight: 0, flex: '1 1 auto', overflow: 'auto'}}
         >
           {props.html ? <div dangerouslySetInnerHTML={{__html: props.html}} /> : null}
           {props.children}
           {props.panel ? <div ref={panelHostRef} /> : null}
         </div>
-        {sourcePaths.length > 0 && !hasPanelTabs ? (
+        {(sourcePaths.length > 0 || sourceUrl) && !hasPanelSourceTab ? (
           <div
             data-luma-example-source=""
             hidden={activeTab !== 'source'}
@@ -611,6 +560,11 @@ export function InfoBoxView(props: InfoBoxViewProps) {
               colorScheme: appearance === 'cinematic' ? 'dark' : 'light'
             }}
           >
+            {sourceUrl ? (
+              <a href={sourceUrl} target="_blank" rel="noreferrer" style={{padding: '8px 12px'}}>
+                View on GitHub
+              </a>
+            ) : null}
             {currentSourceResult?.files && currentSourceResult.files.length > 0 ? (
               <div
                 role="tablist"

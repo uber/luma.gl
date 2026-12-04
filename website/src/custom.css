@@ -2961,8 +2961,8 @@ html[data-theme="dark"] .docusaurus-highlight-code-line {
   right: 8px;
   z-index: 25;
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: var(--luma-control-size, 44px);
+  height: var(--luma-control-size, 44px);
   place-items: center;
   border: 1px solid rgba(148, 163, 184, 0.24);
   border-radius: 7px;
@@ -2991,10 +2991,14 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
 [data-luma-example-stats-widget][data-luma-example-stats-collapsed="true"] {
   border-radius: 5px !important;
   box-shadow: none !important;
-  padding: 4px 7px !important;
+  padding: 0 !important;
 }
 
 [data-luma-example-stats-widget][data-luma-example-stats-collapsed="true"] > [role="button"] {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 7px;
   font-size: 10px !important;
   letter-spacing: 0 !important;
   white-space: nowrap;
@@ -3165,8 +3169,8 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     right: calc(8px + env(safe-area-inset-right, 0px));
     z-index: 25;
     display: grid;
-    width: 44px;
-    height: 44px;
+    width: var(--luma-control-size, 44px);
+    height: var(--luma-control-size, 44px);
     place-items: center;
     border: 1px solid rgba(148, 163, 184, 0.24);
     border-radius: 7px;
@@ -3183,45 +3187,53 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     color: #334155;
   }
 
-  .luma-example-page [data-info-box-appearance] {
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] {
     flex: 1 1 auto;
     width: auto !important;
     min-width: 0 !important;
   }
 
-  .luma-example-page [data-luma-info-box-collapsed="true"] {
-    padding: 6px 8px !important;
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] {
+    padding: 0 8px !important;
     border-radius: 7px !important;
+  }
+
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] [data-luma-example-info-toggle] {
+    min-height: calc(var(--luma-control-size, 44px) - 2px) !important;
+  }
+
+  /* Keep the expanded fixed panel positioned against the viewport. */
+  .luma-example-page [data-luma-example-header]:has([data-luma-info-box-collapsed="false"]) {
+    container-type: normal;
   }
 
   .luma-example-page [data-luma-info-box-collapsed="false"] {
     position: fixed !important;
     top: calc(8px + env(safe-area-inset-top, 0px)) !important;
-    right: calc(8px + env(safe-area-inset-right, 0px)) !important;
+    right: auto !important;
     left: calc(8px + env(safe-area-inset-left, 0px)) !important;
     z-index: 30 !important;
-    width: auto !important;
-    max-width: none !important;
+    width: min(340px, calc(100dvw - 2 * var(--luma-control-size, 44px) - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
     max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  .luma-example-page [data-luma-example-info-header] {
+  [data-luma-example-page] [data-luma-example-info-header] {
     gap: 5px !important;
   }
 
-  .luma-example-page [data-luma-example-title] {
+  [data-luma-example-page] [data-luma-example-title] {
     overflow: hidden;
-    font-size: 12px !important;
+    font-size: 16px !important;
     line-height: 24px !important;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .luma-example-page [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
-    display: none;
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
+    display: none !important;
   }
 
   .luma-example-page [data-luma-example-chrome-actions] {
@@ -3233,18 +3245,8 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     padding: 0 5px !important;
   }
 
-  .luma-example-page [data-luma-example-source-label] {
-    display: none;
-  }
-
-  .luma-example-page [data-luma-example-info-toggle] {
-    min-width: 44px !important;
-    height: 44px !important;
-    padding: 0 6px !important;
-    font-size: 10px !important;
-  }
-
-  .luma-example-page [data-luma-device-selector] {
+  [data-luma-example-page] [data-luma-device-selector] {
+    margin-inline-start: auto;
     flex: 0 0 auto !important;
     overflow: visible !important;
   }
@@ -4504,8 +4506,50 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   text-align: center;
 }
 
+[data-luma-example-page] [data-luma-example-header] {
+  container-type: inline-size;
+}
+
 .docs-embedded-example [data-luma-example-header] {
   padding-right: 64px !important;
+}
+
+@container (max-width: 720px) {
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] {
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] {
+    padding: 0 8px !important;
+    border-radius: 7px !important;
+  }
+
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] [data-luma-example-info-toggle] {
+    min-height: calc(var(--luma-control-size, 44px) - 2px) !important;
+  }
+
+  .docs-embedded-example [data-luma-example-info-header] {
+    gap: 5px !important;
+  }
+
+  .docs-embedded-example [data-luma-example-title] {
+    overflow: hidden;
+    font-size: 16px !important;
+    line-height: 24px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] [data-luma-example-subtitle] {
+    display: none !important;
+  }
+
+  .docs-embedded-example [data-luma-device-selector] {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
 }
 
 [data-luma-device-selector] {
@@ -4515,106 +4559,6 @@ html[data-theme="dark"] .markdown .luma-onboarding {
 [data-luma-device-menu],
 .luma-example-page [data-luma-device-menu] {
   display: none;
-}
-
-[data-luma-backend-dropdown] {
-  position: relative;
-  color: var(--luma-example-text, #e2e8f0);
-}
-
-[data-luma-backend-trigger],
-[data-luma-backend-option] {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-[data-luma-backend-trigger] {
-  min-height: 44px;
-  border: 1px solid var(--luma-example-border, rgba(148, 163, 184, 0.24));
-  border-radius: 9px;
-  padding: 6px 11px;
-  background: var(--luma-example-surface, rgba(8, 15, 27, 0.94));
-  color: var(--luma-example-accent, #7dd3fc);
-  box-shadow: var(--luma-example-shadow, 0 8px 22px rgba(0, 0, 0, 0.2));
-}
-
-[data-luma-backend-indicator] {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-[data-luma-backend-badge] {
-  color: var(--luma-example-text, #e2e8f0);
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  border-radius: 4px;
-  padding: 2px 4px;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  line-height: 1;
-}
-
-[data-luma-backend-caret] {
-  width: 6px;
-  height: 6px;
-  margin-left: 3px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-
-[data-luma-backend-options] {
-  position: absolute;
-  top: calc(100% + 5px);
-  left: 0;
-  z-index: 30;
-  min-width: 100%;
-  border: 1px solid var(--luma-example-border, rgba(148, 163, 184, 0.24));
-  border-radius: 9px;
-  padding: 4px;
-  background: var(--luma-example-surface, #080f1b);
-  box-shadow: var(--luma-example-shadow, 0 8px 22px rgba(0, 0, 0, 0.3));
-}
-
-[data-luma-backend-option] {
-  width: 100%;
-  min-height: 38px;
-  border: 0;
-  border-radius: 6px;
-  padding: 6px 9px;
-  background: transparent;
-  color: var(--luma-example-text-muted, #94a3b8);
-  text-align: left;
-  white-space: nowrap;
-}
-
-[data-luma-backend-option]:hover:not(:disabled),
-[data-luma-backend-option][aria-checked='true'] {
-  background: var(--luma-example-surface-raised, rgba(30, 41, 59, 0.72));
-  color: var(--luma-example-accent, #7dd3fc);
-}
-
-[data-luma-backend-option]:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-[data-luma-backend-unavailable] {
-  margin-left: auto;
-  font-size: 10px;
-}
-
-[data-luma-backend-trigger]:focus-visible,
-[data-luma-backend-option]:focus-visible {
-  outline: 2px solid var(--luma-example-accent, #38bdf8);
-  outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

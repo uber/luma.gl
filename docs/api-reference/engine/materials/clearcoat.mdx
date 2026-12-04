@@ -51,11 +51,11 @@ const model = new Model(device, {
 
 ### Texture bindings
 
-| Field | Model define | Description |
+| Binding | Model define | Description |
 | --- | --- | --- |
-| `pbr_clearcoatSampler` | `HAS_CLEARCOATMAP: true` | Texture resource for the `clearcoat` slot. |
-| `pbr_clearcoatRoughnessSampler` | `HAS_CLEARCOATROUGHNESSMAP: true` | Texture resource for the `clearcoatRoughness` slot. |
-| `pbr_clearcoatNormalSampler` | `HAS_CLEARCOATNORMALMAP: true` | Texture resource for the `clearcoatNormal` slot. |
+| `pbr_clearcoatSampler` | `HAS_CLEARCOATMAP: true` | Linear red scales clearcoat strength. |
+| `pbr_clearcoatRoughnessSampler` | `HAS_CLEARCOATROUGHNESSMAP: true` | Linear green scales clearcoat roughness. |
+| `pbr_clearcoatNormalSampler` | `HAS_CLEARCOATNORMALMAP: true` | Linear RGB encodes the tangent-space clearcoat normal. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

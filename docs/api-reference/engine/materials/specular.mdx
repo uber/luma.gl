@@ -51,10 +51,10 @@ const model = new Model(device, {
 
 ### Texture bindings
 
-| Field | Model define | Description |
+| Binding | Model define | Description |
 | --- | --- | --- |
-| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Texture resource for the `specularIntensity` slot. |
-| `pbr_specularColorSampler` | `HAS_SPECULARCOLORMAP: true` | Texture resource for the `specularColor` slot. |
+| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Linear alpha scales specular intensity. |
+| `pbr_specularColorSampler` | `HAS_SPECULARCOLORMAP: true` | sRGB color tints specular reflection. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 
