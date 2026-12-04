@@ -2,7 +2,7 @@
 
 > **makeAdapterAnimationBinding**(`adapter`, `pointer`): [`AnimationBinding`](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationBinding.md)
 
-Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:190](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L190)
+Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:197](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L197)
 
 Bind a resolved host property adapter to the shared animation mixer.
 

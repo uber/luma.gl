@@ -2,9 +2,9 @@
 
 > **makeTextureTransformAnimationBinding**(`materials`, `target`, `state?`, `id?`): [`AnimationBinding`](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationBinding.md)
 
-Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L39)
+Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:46](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L46)
 
-Animates texture transforms relative to the authored UV transform.
+Animates a texture transform. Each update writes the matrix of the whole current transform, the same matrix that the glTF material parser writes for a static transform.
 
 ## Parameters[​](#parameters "Direct link to Parameters")
 

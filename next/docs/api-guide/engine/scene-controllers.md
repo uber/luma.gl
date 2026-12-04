@@ -52,7 +52,7 @@ See [Animation and deformation](https://luma.gl/next/docs/api-guide/engine/anima
 
 `makeMaterialAnimationBinding()` targets resolved material instances and a uniform property, optionally one vector component. A glTF importer supplies all instances of a source material, including inactive variants, so changing variants does not expose stale animation state.
 
-`makeTextureTransformAnimationBinding()` updates an offset, rotation or scale and writes a UV-transform delta relative to the authored base transform. The importer resolves the texture slot to its shader uniform; the engine performs the transform math and runtime update. Share its transform-state map among channels addressing the same material slot so independent offset and rotation channels compose correctly.
+`makeTextureTransformAnimationBinding()` updates an offset, rotation or scale of the authored base transform and writes the UV-transform matrix of the whole result. The importer resolves the texture slot to its shader uniform; the engine performs the transform math and runtime update. Share its transform-state map among channels addressing the same material slot so independent offset and rotation channels compose correctly.
 
 `MaterialVariants` stores named variants and bindings to `ModelNode` objects. Calling `selectVariant(name)` updates both material and pipeline parameters. Unmapped primitives return to their default appearance; `resetVariant()` restores every default. Variant selection does not duplicate geometry or change spatial hierarchy.
 

@@ -2,7 +2,7 @@
 
 > **makePropertyAnimationBinding**(`object`, `property`, `options?`): [`AnimationBinding`](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationBinding.md)
 
-Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L55)
+Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:62](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L62)
 
 Binds an already resolved camera or light property; source addressing is import-time work.
 

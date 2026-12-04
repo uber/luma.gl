@@ -10,7 +10,9 @@ Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:11](
 
 > **baseTransform**: [`PBRTextureTransform`](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PBRTextureTransform.md)
 
-Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L16)
+Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L20)
+
+The authored transform of the texture, which the animation starts from. Its components that the channel does not animate keep their authored values.
 
 ***
 

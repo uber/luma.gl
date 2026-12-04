@@ -2,7 +2,7 @@
 
 > **makeMaterialAnimationBinding**(`materials`, `target`, `id?`): [`AnimationBinding`](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationBinding.md)
 
-Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:24](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L24)
+Defined in: [modules/engine/src/api/animation/property-animation-binding.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/api/animation/property-animation-binding.ts#L28)
 
 Binds resolved material instances, including inactive material variants.
 
