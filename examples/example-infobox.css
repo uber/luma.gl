@@ -350,3 +350,22 @@
   display: inline-block;
   margin: 10px;
 }
+
+.luma-example-infobox .material-settings:empty {
+  display: none;
+}
+
+.luma-example-infobox .material-settings label {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.luma-example-infobox .material-settings select {
+  width: 100%;
+  padding: 5px 6px;
+}
+
+.luma-example-infobox .material-settings .toggle > input {
+  justify-self: end;
+}

@@ -28,6 +28,7 @@ export class MaterialPanel {
   mount = (host: HTMLElement | null): void => {
     this.host?.replaceChildren();
     this.host = host;
+    host?.classList.add('control-card', 'material-settings');
     this.render();
   };
 
@@ -95,7 +96,8 @@ export class MaterialPanel {
         this.applyLighting();
       };
       const label = document.createElement('label');
-      label.append(input, ' Environment lighting');
+      label.className = 'toggle';
+      label.append('Environment lighting', input);
       host.append(label);
     }
     const names = this.scene?.variants.names;
@@ -119,7 +121,6 @@ function addSelect(
   change: (value: string) => void
 ): void {
   const label = document.createElement('label');
-  label.style.display = 'block';
   const select = document.createElement('select');
   for (const [name, id] of choices) select.add(new Option(name, id));
   select.value = value;
