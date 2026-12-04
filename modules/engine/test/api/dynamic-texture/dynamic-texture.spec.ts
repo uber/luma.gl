@@ -1041,3 +1041,15 @@ function compactTextureBytes(
 
   return compact;
 }
+
+it('keeps its first-parent sampler alive across an internal texture replacement', async () => {
+  const device = await getNullTestDevice();
+  using sampler = device.createSampler({owner: 'first-parent'});
+  using dynamic = new DynamicTexture(device, {width: 1, height: 1, sampler});
+  await dynamic.ready;
+  expect(sampler.owner).toBe(dynamic.texture);
+  dynamic.resize({width: 2, height: 2});
+  expect(dynamic.texture.sampler).toBe(sampler);
+  expect(sampler.owner).toBe(dynamic.texture);
+  expect(sampler.destroyed).toBe(false);
+});

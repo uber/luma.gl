@@ -380,7 +380,7 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
     }
     const prev = this.texture;
     this._texture = prev.clone(size);
-    if (this.explicitSampler) {
+    if (this.explicitSampler || prev.sampler?._firstParentPending !== undefined) {
       this.texture.setSampler({borrow: prev.sampler});
       if (prev.sampler.owner === prev) this.texture.takeOwnershipOf(prev.sampler);
     }
