@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {readdir, readFile, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -330,7 +331,6 @@ const graphExportMoves = [
   ['gpu-dggs', 'gpu-h3', ['GPUH3CellBoundaryOffsets', 'GPUH3CompactCellBoundary']],
   ['arrow', 'arrow/adapters', ['getArrowVectorBufferSource', 'getRequiredArrowGPUVectorDataType']],
   ['arrow', 'gpu-project-geoarrow', ['projectCPUVector']],
-  ['gpu-project-geoarrow', 'arrow', ['tessellateCPUVectorPolygons', 'tessellateGeoArrowColumnToCPUVectors']],
   ['gpu-project-crs', 'gpu-project/benchmarks', ['createCRSProjectionCPUBenchmarks']]
 ];
 for (const load of [specifier => require(specifier), specifier => import(specifier)]) {
@@ -343,6 +343,23 @@ for (const load of [specifier => require(specifier), specifier => import(specifi
     }
   }
 }
+
+// Exercise the published entry without the optional peer in a fresh process.
+execFileSync(process.execPath, ['--input-type=module', '--eval', `
+  import assert from 'node:assert/strict';
+  import {registerHooks} from 'node:module';
+  registerHooks({
+    resolve(specifier, context, nextResolve) {
+      assert(specifier !== 'apache-arrow' && !specifier.startsWith('apache-arrow/'));
+      return nextResolve(specifier, context);
+    }
+  });
+  const {makeGeoArrowColumnFromGeometryRows} = await import('@math.gl/core/arrow');
+  const {tessellateGeoArrowColumnToCPUVectors} = await import('@luma.gl/graph/gpu-project-geoarrow');
+  const polygon = {type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 1], [0, 0]]]};
+  const column = makeGeoArrowColumnFromGeometryRows([polygon], {encoding: 'geoarrow.polygon'});
+  assert.equal(tessellateGeoArrowColumnToCPUVectors(column).indices.valueLength, 3);
+`], {stdio: 'inherit'});
 
 // Use Node's actual export resolver to catch accidental forwarding paths.
 for (const specifier of [

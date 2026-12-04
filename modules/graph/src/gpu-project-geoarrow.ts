@@ -5,5 +5,7 @@
 export {
   makeGeoArrowColumnFromCPUVector,
   makeCPUVectorFromGeoArrowColumn,
-  projectCPUVector
+  projectCPUVector,
+  tessellateCPUVectorPolygons,
+  tessellateGeoArrowColumnToCPUVectors
 } from './gpu-project/geoarrow';
