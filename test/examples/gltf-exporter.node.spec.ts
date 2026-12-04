@@ -117,8 +117,9 @@ describe('source-faithful glTF asset export', () => {
       expect(encodeGLB).toHaveBeenCalledOnce();
       expect(encodeGLB.mock.calls[0][0]).toMatchObject({
         json: {asset: {version: '2.0'}},
-        buffers: [
+        binChunks: [
           {
+            chunkIndex: 1,
             arrayBuffer: expect.any(ArrayBuffer),
             byteOffset: expect.any(Number),
             byteLength: expect.any(Number)

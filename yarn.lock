@@ -4576,9 +4576,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@loaders.gl/compression@npm:5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/compression@npm:5.0.4"
+"@loaders.gl/compression@npm:5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/compression@npm:5.0.5"
   dependencies:
     compress-utils: "npm:^0.12.0"
   peerDependencies:
@@ -4605,13 +4605,13 @@ __metadata:
       optional: true
     zstd-codec:
       optional: true
-  checksum: 10c0/f1372cde87089c1336d5f28c6c052bc48af96eb56ada8b745ad0ed77c9e72377c83ac0d75b4f220d9ff27d8128f4f15dbfe2fa8a5636788a3285e5acd272f020
+  checksum: 10c0/f9bee0fac7b99843aec015c8505cd6f658ced932d9bdcc6611d30f4ee4d7c87699111e40114370fe635be2e89a9ce26ee955081d7241492912a4040814e3c14d
   languageName: node
   linkType: hard
 
-"@loaders.gl/core@npm:^5.0.3, @loaders.gl/core@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/core@npm:5.0.4"
+"@loaders.gl/core@npm:^5.0.3, @loaders.gl/core@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/core@npm:5.0.5"
   dependencies:
     "@math.gl/core": "npm:^5.0.6"
     "@math.gl/geometry": "npm:^5.0.6"
@@ -4627,22 +4627,22 @@ __metadata:
   peerDependenciesMeta:
     sharp:
       optional: true
-  checksum: 10c0/4e59df5efb8d09a4dc43fb00737deaf003cc03d25bfb03265d3c024f49f4082a72bbb0170ea6884ea7dc13085f0e08c6419e6e5c502bcd9b295afae19708dab0
+  checksum: 10c0/fa3f74159acea8698618fb6ada8f78c65775142f1464c530fd39ce1ebc474d585ae663576e5db066e44f38d322fe6df3f18638009e45923cdc14accca2b589ba
   languageName: node
   linkType: hard
 
-"@loaders.gl/documents@npm:5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/documents@npm:5.0.4"
+"@loaders.gl/documents@npm:5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/documents@npm:5.0.5"
   peerDependencies:
     "@loaders.gl/core": ~5.0.0-alpha.0
-  checksum: 10c0/2c017db8594e3bb54a565016447cbd386ed3b435c0bbb40e3d70e631fe06ca2b8af42926d7425a125cf363ca09261cedb7f5d58260f0e5b3a5f1de0105bbe0f9
+  checksum: 10c0/b7f3681c846e16ee1c58b4dbc9485381dfd9601015e99d96a1615a4597cac09374e724aff7155df1af563ccb78f9ec191d6fd2bb7e806c7af924aadd5f173a38
   languageName: node
   linkType: hard
 
-"@loaders.gl/images@npm:5.0.4, @loaders.gl/images@npm:^5.0.3, @loaders.gl/images@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/images@npm:5.0.4"
+"@loaders.gl/images@npm:5.0.5, @loaders.gl/images@npm:^5.0.3, @loaders.gl/images@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/images@npm:5.0.5"
   dependencies:
     "@math.gl/core": "npm:^5.0.6"
     zod: "npm:^4.1.12"
@@ -4652,28 +4652,28 @@ __metadata:
   peerDependenciesMeta:
     texture-compressor:
       optional: true
-  checksum: 10c0/dcf06ec56b3a9dbc1b19be070f9613fb5e5d2844acc16b7f1681c4f9aba141fedcafacd6598328e970b5118a7d2347bc65fad446823b1c8ab398deb019e2f9b1
+  checksum: 10c0/9abc0a148174fc9eeb13803b6af42a246d07369f8b34627908258cdd563be9180ab1086c6d4271be8f267d3da0a2f1936789f679ab0fd60de414e9ccdbd1a058
   languageName: node
   linkType: hard
 
-"@loaders.gl/pointclouds@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/pointclouds@npm:5.0.4"
+"@loaders.gl/pointclouds@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/pointclouds@npm:5.0.5"
   dependencies:
     "@math.gl/geospatial": "npm:^5.0.6"
     apache-arrow: "npm:>= 17.0.0"
   peerDependencies:
     "@loaders.gl/core": ~5.0.0-alpha.0
-  checksum: 10c0/ee6d82d69919dfdee88a31488698f414531201545c694b373f59fa33e620bf2c70b1d987aeb16f358d09f60f29ae9d517a88bbd645eabd41e9e5a6b5f55e692b
+  checksum: 10c0/e031640bc2b093604f19e5594864330d2b41ffea307e363bf6d0e6dafeb966da3b9978b3222ff1474456c35d737d671cd87974eddbec278d0318ea7a1e11c501
   languageName: node
   linkType: hard
 
-"@loaders.gl/scene@npm:^5.0.3, @loaders.gl/scene@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/scene@npm:5.0.4"
+"@loaders.gl/scene@npm:^5.0.3, @loaders.gl/scene@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/scene@npm:5.0.5"
   dependencies:
-    "@loaders.gl/documents": "npm:5.0.4"
-    "@loaders.gl/images": "npm:5.0.4"
+    "@loaders.gl/documents": "npm:5.0.5"
+    "@loaders.gl/images": "npm:5.0.5"
     "@math.gl/core": "npm:^5.0.6"
     "@math.gl/geometry": "npm:^5.0.6"
     draco3d: "npm:1.5.7"
@@ -4684,26 +4684,26 @@ __metadata:
   dependenciesMeta:
     draco3d:
       optional: true
-  checksum: 10c0/b3a8f4c202af17bda6163bdabfe4ae4b457b39d41c022fd88c6aa87397f1807cc13ea4b5c211573a1c9a95e5e5b1bcf811f1b855d6de70140b056b513a4620da
+  checksum: 10c0/2cd0fb5785f8ec3f6d2b9b37f421d2dab0c72d0abb0eaf96d74b2628af75dc326e54f095d98e98316ef0701b0bad3745886466150828b3535c4c5cdeb36ba1d4
   languageName: node
   linkType: hard
 
-"@loaders.gl/splats@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/splats@npm:5.0.4"
+"@loaders.gl/splats@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/splats@npm:5.0.5"
   dependencies:
-    "@loaders.gl/compression": "npm:5.0.4"
+    "@loaders.gl/compression": "npm:5.0.5"
     apache-arrow: "npm:>= 17.0.0"
     zod: "npm:^4.1.12"
   peerDependencies:
     "@loaders.gl/core": ~5.0.0-alpha.0
-  checksum: 10c0/b5b29657bbb040cb543a46ad0cec3331d89c5c38fd7b55765fc5e864966ff70ff78d480820b2a2d26e931f8c1dda01b6e0aa5a68e03098b69b9247dc3b488f20
+  checksum: 10c0/524e6e0eeac40d76e64ccc543117a48bea15a8b7c64473b14311869c292bc448ac2cb340148d4c8dc1b62df5b03784433d856c46ae8f0e9909d87cc8d1b4fb17
   languageName: node
   linkType: hard
 
-"@loaders.gl/sql@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/sql@npm:5.0.4"
+"@loaders.gl/sql@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/sql@npm:5.0.5"
   dependencies:
     apache-arrow: "npm:>= 17.0.0"
   peerDependencies:
@@ -4718,23 +4718,23 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/ce2802c05d732f3b0af6297512cd0547c2dde7321380c3cb51890bd60575d9148cdb3b2293fbe941c151d2d78001d7653d9fa930e1f3290b066bce7d8f1c7f7d
+  checksum: 10c0/14f38babe251bae1badb8ec7d6d9400af3d1b9d7410f3ee459d245d9c603ca2aafb9b2641a965f8b3e70aed309a9a9f6bacb632e281806d9a2f1ddbd15cba8b1
   languageName: node
   linkType: hard
 
-"@loaders.gl/tables@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "@loaders.gl/tables@npm:5.0.4"
+"@loaders.gl/tables@npm:^5.0.5":
+  version: 5.0.5
+  resolution: "@loaders.gl/tables@npm:5.0.5"
   dependencies:
-    "@loaders.gl/compression": "npm:5.0.4"
-    "@loaders.gl/documents": "npm:5.0.4"
+    "@loaders.gl/compression": "npm:5.0.5"
+    "@loaders.gl/documents": "npm:5.0.5"
     "@math.gl/core": "npm:^5.0.6"
     "@math.gl/geospatial": "npm:^5.0.6"
     apache-arrow: "npm:>= 17.0.0"
     probe.gl: "npm:^5.0.0"
   peerDependencies:
     "@loaders.gl/core": ~5.0.0-alpha.0
-  checksum: 10c0/66129fafa4fd3a5f5154ce6650418e23fc08adf85ced1b72d90e6cb468a3df703ad94698600fb602d601fff04cfd147c2be409530348924b65ae28b7d515b613
+  checksum: 10c0/8c6acb1068be1f8fdab1db4679068730fba5d05f1344ea8e68178c600eae18fc9d4eab8e6546e60ab71effd60d762d7852a1325d217f0c32128782a6b1db4c31
   languageName: node
   linkType: hard
 
@@ -14401,8 +14401,8 @@ __metadata:
   resolution: "luma.gl-examples-authored-scene-stress@workspace:examples/gltf/authored-scene-stress"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -14419,8 +14419,8 @@ __metadata:
   resolution: "luma.gl-examples-baked-cornell-box@workspace:examples/api/baked-cornell-box"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/shaders": "npm:10.0.0"
@@ -14514,8 +14514,8 @@ __metadata:
     "@deck.gl/core": "npm:10.0.0-alpha.3"
     "@deck.gl/layers": "npm:10.0.0-alpha.3"
     "@deck.gl/mesh-layers": "npm:10.0.0-alpha.3"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     typescript: "npm:^6.0.3"
@@ -14646,8 +14646,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-experimental-gpu-data-analysis@workspace:examples/experimental/gpu-data-analysis"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/sql": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/sql": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -14692,8 +14692,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-experimental-gpu-parquet-constellation@workspace:examples/experimental/gpu-parquet-constellation"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/tables": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/tables": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -15012,8 +15012,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-gltf-audio@workspace:examples/gltf/audio"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/shaders": "npm:10.0.0"
@@ -15027,8 +15027,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-gltf-features@workspace:examples/gltf/features"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/shaders": "npm:10.0.0"
@@ -15043,8 +15043,8 @@ __metadata:
   resolution: "luma.gl-examples-gltf-physics@workspace:examples/gltf/physics"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -15061,9 +15061,9 @@ __metadata:
   resolution: "luma.gl-examples-gltf-showcase@workspace:examples/gltf/asset-studio"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/images": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/images": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/shaders": "npm:10.0.0"
@@ -15103,8 +15103,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-hello-gltf@workspace:examples/tutorials/hello-gltf"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/shaders": "npm:10.0.0"
@@ -15189,8 +15189,8 @@ __metadata:
   resolution: "luma.gl-examples-lightmap-baking@workspace:examples/api/lightmap-baking"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/anari": "npm:10.0.0"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
@@ -15252,8 +15252,8 @@ __metadata:
   resolution: "luma.gl-examples-postprocessing@workspace:examples/showcase/postprocessing"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/shaders": "npm:10.0.0"
@@ -15334,8 +15334,8 @@ __metadata:
   resolution: "luma.gl-examples-showcase-billion-point-spatial-atlas@workspace:examples/showcase/billion-point-spatial-atlas"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/pointclouds": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/pointclouds": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -15368,9 +15368,9 @@ __metadata:
   resolution: "luma.gl-examples-showcase-gaussian-splats@workspace:examples/showcase/gaussian-splats"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
-    "@loaders.gl/splats": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
+    "@loaders.gl/splats": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -15469,8 +15469,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-showcase-scene@workspace:examples/anari/scenes"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
     "@luma.gl/anari": "workspace:*"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
@@ -15601,8 +15601,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luma.gl-examples-texture-tester@workspace:examples/api/texture-tester"
   dependencies:
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/images": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/images": "npm:^5.0.5"
     "@luma.gl/core": "npm:10.0.0"
     "@luma.gl/engine": "npm:10.0.0"
     "@luma.gl/graph": "npm:10.0.0"
@@ -15687,8 +15687,8 @@ __metadata:
   resolution: "luma.gl-examples-vector-observatory@workspace:examples/experimental/vector-observatory"
   dependencies:
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/tables": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/tables": "npm:^5.0.5"
     "@luma.gl/core": "workspace:*"
     "@luma.gl/engine": "workspace:*"
     "@luma.gl/graph": "workspace:*"
@@ -15762,13 +15762,13 @@ __metadata:
     "@babel/core": "npm:^7.28.3"
     "@babel/preset-env": "npm:^7.28.3"
     "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
-    "@loaders.gl/core": "npm:^5.0.4"
-    "@loaders.gl/images": "npm:^5.0.4"
-    "@loaders.gl/pointclouds": "npm:^5.0.4"
-    "@loaders.gl/scene": "npm:^5.0.4"
-    "@loaders.gl/splats": "npm:^5.0.4"
-    "@loaders.gl/sql": "npm:^5.0.4"
-    "@loaders.gl/tables": "npm:^5.0.4"
+    "@loaders.gl/core": "npm:^5.0.5"
+    "@loaders.gl/images": "npm:^5.0.5"
+    "@loaders.gl/pointclouds": "npm:^5.0.5"
+    "@loaders.gl/scene": "npm:^5.0.5"
+    "@loaders.gl/splats": "npm:^5.0.5"
+    "@loaders.gl/sql": "npm:^5.0.5"
+    "@loaders.gl/tables": "npm:^5.0.5"
     "@luma.gl/ts-transform-inline-webgl-constants": "workspace:*"
     "@math.gl/core": "npm:^5.0.6"
     "@math.gl/dggs": "npm:^5.0.6"
