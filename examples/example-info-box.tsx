@@ -150,7 +150,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
   } | null>(null);
   const infoBoxRef = useRef<HTMLDivElement | null>(null);
   const infoContentRef = useRef<HTMLDivElement | null>(null);
-  const [hasPanelTabs, setHasPanelTabs] = useState(false);
+  const [hasPanelSourceTab, setHasPanelSourceTab] = useState(false);
   const panelHostRef = useRef<HTMLDivElement | null>(null);
   const resizeStateRef = useRef<InfoBoxResizeState | null>(null);
   const contentId = React.useId();
@@ -196,16 +196,20 @@ export function InfoBoxView(props: InfoBoxViewProps) {
   useEffect(() => {
     const infoContentElement = infoContentRef.current;
     if (!infoContentElement) {
-      setHasPanelTabs(false);
+      setHasPanelSourceTab(false);
       return;
     }
 
-    const updateHasPanelTabs = () => {
-      setHasPanelTabs(Boolean(infoContentElement.querySelector('[data-panel-tabs]')));
+    const updateHasPanelSourceTab = () => {
+      setHasPanelSourceTab(
+        Array.from(infoContentElement.querySelectorAll('[data-panel-tabs] button')).some(
+          button => button.textContent?.trim() === 'Source'
+        )
+      );
     };
 
-    updateHasPanelTabs();
-    const observer = new MutationObserver(updateHasPanelTabs);
+    updateHasPanelSourceTab();
+    const observer = new MutationObserver(updateHasPanelSourceTab);
     observer.observe(infoContentElement, {childList: true, subtree: true});
     return () => observer.disconnect();
   }, []);
@@ -468,7 +472,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
           overflowY: 'auto'
         }}
       >
-        {(sourcePaths.length > 0 || sourceUrl || props.extraTabs?.length) && !hasPanelTabs ? (
+        {(sourcePaths.length > 0 || sourceUrl || props.extraTabs?.length) && !hasPanelSourceTab ? (
           <div
             role="tablist"
             aria-label="Example information"
@@ -530,15 +534,15 @@ export function InfoBoxView(props: InfoBoxViewProps) {
         <div
           ref={infoContentRef}
           data-luma-example-info-content=""
-          hidden={!hasPanelTabs && activeTab !== 'info'}
-          aria-hidden={!hasPanelTabs && activeTab !== 'info'}
+          hidden={!hasPanelSourceTab && activeTab !== 'info'}
+          aria-hidden={!hasPanelSourceTab && activeTab !== 'info'}
           style={{minWidth: 0, minHeight: 0, flex: '1 1 auto', overflow: 'auto'}}
         >
           {props.html ? <div dangerouslySetInnerHTML={{__html: props.html}} /> : null}
           {props.children}
           {props.panel ? <div ref={panelHostRef} /> : null}
         </div>
-        {(sourcePaths.length > 0 || sourceUrl) && !hasPanelTabs ? (
+        {(sourcePaths.length > 0 || sourceUrl) && !hasPanelSourceTab ? (
           <div
             data-luma-example-source=""
             hidden={activeTab !== 'source'}
