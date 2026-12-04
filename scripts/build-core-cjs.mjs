@@ -354,11 +354,15 @@ execFileSync(process.execPath, ['--input-type=module', '--eval', `
       return nextResolve(specifier, context);
     }
   });
-  const {makeGeoArrowColumnFromGeometryRows} = await import('@math.gl/core/arrow');
-  const {tessellateGeoArrowColumnToCPUVectors} = await import('@luma.gl/graph/gpu-project-geoarrow');
-  const polygon = {type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 1], [0, 0]]]};
-  const column = makeGeoArrowColumnFromGeometryRows([polygon], {encoding: 'geoarrow.polygon'});
-  assert.equal(tessellateGeoArrowColumnToCPUVectors(column).indices.valueLength, 3);
+  const {tessellateCPUVectorPolygons} = await import('@luma.gl/graph/gpu-project-geoarrow');
+  const {CPUData, CPUVector} = await import('@luma.gl/graph/gpu-data');
+  const format = 'vertex-list<float32x2>';
+  const chunk = new CPUData({
+    format, length: 1, valueLength: 4, valueOffsets: new Int32Array([0, 4]),
+    buffer: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0])
+  });
+  const polygon = new CPUVector({name: 'polygon', format, data: [chunk]});
+  assert.equal(tessellateCPUVectorPolygons(polygon).indices.valueLength, 3);
 `], {stdio: 'inherit'});
 
 // Use Node's actual export resolver to catch accidental forwarding paths.
