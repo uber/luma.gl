@@ -20,7 +20,7 @@ import {
   type GPUVectorFormat,
   planGeneratedBufferBatches,
   type GPUInputSchema
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {
   createGpuPathExpansionInput,
   createGpuPathGeneratedState,

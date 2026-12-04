@@ -14,7 +14,7 @@ Setup and geometry cooking run on the CPU; simulation does not require pose read
 ## Usage
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 
 // device is an existing WebGPU Device.

@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {resolve} from 'node:path';
 import typescript from 'typescript';
 import {Buffer} from '@luma.gl/core/api';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUSimpleGraph, GPUSimpleGraphValue} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';

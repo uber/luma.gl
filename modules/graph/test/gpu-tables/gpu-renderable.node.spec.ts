@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import type {CommandEncoder} from '@luma.gl/core/api';
-import {GPURenderable} from '@luma.gl/graph/gpu-data';
+import {GPURenderable} from '@luma.gl/graph/api';
 
 class TestRenderable extends GPURenderable<[number]> {
   predrawCallCount = 0;

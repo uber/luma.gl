@@ -5,8 +5,14 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraph, gpuExpression, type GPUGraphOperationLowering} from '@luma.gl/graph/gpu-graph';
+import {
+  GPUData,
+  GPUVector,
+  GPUGraph,
+  gpuExpression,
+  type GPUGraphOperationLowering
+} from '@luma.gl/graph/api';
+
 import {GPULoopOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 

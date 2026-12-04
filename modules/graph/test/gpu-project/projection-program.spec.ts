@@ -9,7 +9,7 @@ import {
   GPUGraphVectorView,
   type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
-import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 import {planCRSProjection, planProjectionPipeline} from '@luma.gl/graph/gpu-project-crs';

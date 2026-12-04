@@ -8,7 +8,7 @@ slug: /api-reference/graph/gpu-simple-graph
 API on WebGL and WebGPU. Use [GPU Evaluators](./gpu-data-evaluator.md) to transform a single data chunk with `GPUDataEvaluator` or apply the same transform to the chunks of a column with `GPUVectorEvaluator`.
 
 For a reusable WebGPU program that mixes expressions and custom lowerings, see the
-[GPUGraph walkthrough](../gpu-graph/getting-started.md).
+[GPUGraph walkthrough](../api/getting-started.md).
 
 ## Choose an authoring mode
 
@@ -26,13 +26,13 @@ rejects declaration-based inputs/state. `GPUGraph` has a separate WebGPU executi
 
 Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor
 to declare external inputs, add a
-[`GPUExpressionOperation`](../gpu-graph/gpu-expression-operation.md), and call `compile(device)`.
-Expressions and shared [upload/copy operations](../gpu-graph/gpu-transfer-operations.md) infer their results; callers need not declare intermediates.
-On WebGPU, reusable programs also support [texture bindings](../gpu-graph/gpu-graph-textures.md) and
-[fullscreen shader passes](../gpu-graph/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs
+[`GPUExpressionOperation`](../api/gpu-expression-operation.md), and call `compile(device)`.
+Expressions and shared [upload/copy operations](../api/gpu-transfer-operations.md) infer their results; callers need not declare intermediates.
+On WebGPU, reusable programs also support [texture bindings](../api/gpu-graph-textures.md) and
+[fullscreen shader passes](../api/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs
 report `compiledGraph.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
 Supply actual inputs with `compiledGraph.run({inputs})`. Vector lengths can change between runs.
-See [Graph inputs, results, and state](../gpu-graph/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
+See [Graph inputs, results, and state](../api/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
 The expression reference documents the shared interface with `GPUGraph`, supported syntax,
 and caller-owned output results. The evaluator-based APIs below remain available unchanged.
 
@@ -95,7 +95,7 @@ a new compilation. Use reusable expression mode for per-run named input bindings
 
 ## Evaluator recipe upload and copy
 
-For reusable `compile(device)` graphs, use the shared [gpuUpload and gpuCopy](../gpu-graph/gpu-transfer-operations.md). The following operations belong to the older evaluator recipe mode.
+For reusable `compile(device)` graphs, use the shared [gpuUpload and gpuCopy](../api/gpu-transfer-operations.md). The following operations belong to the older evaluator recipe mode.
 
 ```typescript
 import {
@@ -204,7 +204,7 @@ These passes use evaluator recipe mode: construct `new GPUSimpleGraph(device)` a
 existing CPU/GPU input, transfer and execution contracts. Render primitives can also contribute
 their passes to `GPUCommandGraph`.
 
-`gpuRender` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render
+`gpuRender` (from `@luma.gl/graph/api`) contributes ordinary graph render
 nodes. Use `graph.add(gpuRender, props)` with SimpleGraph or `GPUGraph`.
 The returned node definitions also work with `GPUCommandGraph.add()`. The callback runs for each compilation;
 create logical resources in the factory and shaders/models in each node's `compile`
@@ -327,7 +327,7 @@ The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU e
 through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```typescript
-import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = new GPUSimpleGraph();
@@ -381,7 +381,7 @@ projection, and lets the executor upload the results. Forward projection follows
 prepared transform's axis and height conventions. Prepare a reversed CRS pair for inverse
 projection. Input and output storage use Float32 precision. Projection errors reject the run.
 
-`CPUData` and `CPUVector`, exported by `@luma.gl/graph/gpu-data`, provide borrowed CPU
+`CPUData` and `CPUVector`, exported by `@luma.gl/graph/api`, provide borrowed CPU
 storage with the same memory format strings as GPUVector. CPUData accepts a buffer or view,
 format, length, and optional byte layout, flattened value count, list offsets, and validity
 bitmap. Byte offsets are relative to the supplied view; the stored byteOffset is absolute
@@ -394,7 +394,7 @@ graph bindings, automatic transfers, nested lists, or Arrow schemas.
 
 `GPURenderInputs` connects graph resource references to shader names. It is shared by
 SimpleGraph render operations and render operations lowered from an authored `GPUGraph`.
-It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
+It is exported from `@luma.gl/graph` and `@luma.gl/graph/api`.
 
 ```typescript
 graph.add(gpuRender, {

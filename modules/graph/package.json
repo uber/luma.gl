@@ -32,6 +32,16 @@
   },
   "description": "GPU execution graphs, scheduling, and graph-based processing for luma.gl",
   "exports": {
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api/index.js",
+      "require": "./dist/api/index.cjs"
+    },
+    "./api/diagnostics": {
+      "types": "./dist/api/diagnostics.d.ts",
+      "import": "./dist/api/diagnostics.js",
+      "require": "./dist/api/diagnostics.cjs"
+    },
     "./gpu-parse": {
       "types": "./dist/gpu-parse/index.d.ts",
       "import": "./dist/gpu-parse/index.js",
@@ -41,11 +51,6 @@
       "types": "./dist/gpu-graph-algorithms/index.d.ts",
       "import": "./dist/gpu-graph-algorithms/index.js",
       "require": "./dist/gpu-graph-algorithms/index.cjs"
-    },
-    "./gpu-graph": {
-      "types": "./dist/gpu-graph/index.d.ts",
-      "import": "./dist/gpu-graph/index.js",
-      "require": "./dist/gpu-graph/index.cjs"
     },
     "./gpu-graph-algorithms/benchmarks": {
       "types": "./dist/gpu-graph-algorithms/benchmarks.d.ts",
@@ -187,11 +192,6 @@
       "import": "./dist/arrow/adapters.js",
       "require": "./dist/arrow/adapters.cjs"
     },
-    "./gpu-data": {
-      "types": "./dist/gpu-data/index.d.ts",
-      "import": "./dist/gpu-data/index.js",
-      "require": "./dist/gpu-data/index.cjs"
-    },
     "./gpu-simple-graph/cpu": {
       "types": "./dist/gpu-simple-graph/operations/cpu/index.d.ts",
       "import": "./dist/gpu-simple-graph/operations/cpu/index.js",
@@ -236,11 +236,6 @@
       "types": "./dist/gpu-scene/index.d.ts",
       "import": "./dist/gpu-scene/index.js",
       "require": "./dist/gpu-scene/index.cjs"
-    },
-    "./gpu-graph/diagnostics": {
-      "types": "./dist/gpu-graph/diagnostics.d.ts",
-      "import": "./dist/gpu-graph/diagnostics.js",
-      "require": "./dist/gpu-graph/diagnostics.cjs"
     }
   },
   "peerDependencies": {

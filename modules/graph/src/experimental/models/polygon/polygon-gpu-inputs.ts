@@ -9,7 +9,7 @@ import {
   type VertexList,
   type GPUInputSchema,
   validateGPUInputVectors
-} from '@luma.gl/graph/gpu-data';
+} from '../../../api/data';
 
 /** Prepared generated GPU inputs consumed by filled polygon models. */
 export const POLYGON_GPU_INPUT_SCHEMA = [

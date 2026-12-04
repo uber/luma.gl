@@ -12,7 +12,7 @@ import {
   ShaderInputs,
   EffectRenderer
 } from '@luma.gl/engine/api';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 import {getGPUConvolutionBloomSupport, GPUConvolutionBloom} from '@luma.gl/graph/gpu-effects';
 import type {Panel, SettingsSchema, SettingsState} from '@deck.gl-community/panels';
 import {

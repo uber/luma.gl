@@ -41,17 +41,18 @@ import {
   GPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphEncodingStats,
-  type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
+  type GPUGraphDataView,
+  GPUGraphFrameHistory,
+  GPUTextureHistory,
+  type GPUGraphFrame,
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset
+} from '@luma.gl/graph/api';
 import {GPUSegmentedBVH, type GPUBVHSegment} from '@luma.gl/graph/gpu-spatial-index';
 import {GPUSegmentedSort, type GPUSortSegment} from '@luma.gl/graph/gpu-primitives';
 import {GPUSort} from '@luma.gl/graph/gpu-primitives';
-import {
-  GPUGraphFrameHistory,
-  GPUTextureHistory,
-  type GPUGraphFrame
-} from '@luma.gl/graph/gpu-graph';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-graph';
+
 import {
   getRayTracingScenePresentationShader,
   getRayTracingTraversalShader,

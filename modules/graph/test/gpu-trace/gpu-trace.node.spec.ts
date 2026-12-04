@@ -4,7 +4,7 @@
 
 import {existsSync, readFileSync} from 'node:fs';
 
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import * as gpuCoreModule from '../../src/gpu-core';
 import {GPUGraphBufferHandle, GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import * as traceModule from '@luma.gl/graph/gpu-trace';

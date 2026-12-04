@@ -9,7 +9,7 @@ import {
   getJitterOffset,
   getJitterPhaseCount
 } from '../../../src/effects/temporal-upscale';
-import {GPUCommandGraph, GPUGraphFrame, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUGraphFrame, GPUTextureHistory} from '@luma.gl/graph/api';
 import {importTemporalGraphHistory} from '../../../src/effects/graph/temporal-graph-history';
 import type {TemporalUpscalerGraphFrame} from '../../../src/effects/temporal-upscale';
 import {temporalUpscaleVertex} from '../../../src/effects/temporal-upscale/temporal-upscale-shaders';

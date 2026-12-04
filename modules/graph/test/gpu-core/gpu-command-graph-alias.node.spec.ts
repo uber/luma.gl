@@ -11,7 +11,7 @@ import {
   type GPUGraphDataView,
   type GPUGraphImportedBuffer
 } from '../../src/gpu-core/gpu-command-graph';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

@@ -6,7 +6,7 @@
 import {Buffer, luma, log} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Computation} from '@luma.gl/engine/api';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {ThreeBufferBridge, getThreeBufferBridgeSupport} from '@luma.gl/three/interop';
 import {
   WebGPURenderer,

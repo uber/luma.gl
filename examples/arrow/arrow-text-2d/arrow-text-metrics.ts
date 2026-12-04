@@ -4,7 +4,7 @@
 
 import {getArrowVectorByteLength} from '@luma.gl/graph/arrow';
 import {type ArrowTextRenderer, type ArrowTextRendererInput} from '@luma.gl/engine/arrow';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import type {ArrowText2DControlPanelMetrics} from './control-panel';
 
 // IconLayer + MultiIconLayer character attributes, assuming float32 positions in the active path.

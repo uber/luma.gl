@@ -15,7 +15,7 @@ values between two endpoints; a `bounds` dimension selects rows whose `x` and
 vector views and share one source-row topology.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUCrossfilter} from '@luma.gl/graph/gpu-crossfilter';
 
 const graph = new GPUCommandGraph(device);

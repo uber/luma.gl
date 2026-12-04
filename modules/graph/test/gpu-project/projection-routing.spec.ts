@@ -4,7 +4,7 @@
 
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorFormat} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 import {projectionEngine} from '@math.gl/geospatial/projection';

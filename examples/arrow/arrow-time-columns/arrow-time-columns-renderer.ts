@@ -17,7 +17,7 @@ import {
   GPURenderable,
   GPUTable,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import * as arrow from 'apache-arrow';
 import {

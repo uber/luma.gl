@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import {describe, expect, test} from 'vitest';
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import * as gpuRasterModule from '@luma.gl/graph/gpu-raster';
 
 describe('@luma.gl/graph/gpu-raster package boundary', () => {

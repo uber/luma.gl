@@ -4,7 +4,7 @@
 
 import type {Buffer, SignedDataType} from '@luma.gl/core/api';
 import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
-import {getGPUVectorFormatInfo} from '../../../gpu-data/gpu-vector-format';
+import {getGPUVectorFormatInfo} from '../../../api/gpu-vector-format';
 import type {GPUDataEvaluator} from '../../operation/gpu-data-evaluator';
 import type {OperationHandler} from '../../operation/operation';
 import type {CastDataInputs} from '../cast-data';

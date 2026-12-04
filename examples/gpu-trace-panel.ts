@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraphTimingReport} from '@luma.gl/graph/gpu-graph';
+import type {GPUCommandGraphTimingReport} from '@luma.gl/graph/api';
 import {makeHtmlCustomPanel} from './example-panels';
 import {
   createGPUOperationTooltip,

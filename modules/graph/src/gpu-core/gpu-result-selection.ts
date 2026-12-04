@@ -7,7 +7,7 @@ import {
   type GPUGraphOperationContracts
 } from './gpu-graph-declarations';
 import {assert} from '@luma.gl/core/api';
-import type {CPUVector, GPUVector} from '../gpu-data';
+import type {CPUVector, GPUVector} from '../api/data';
 import {
   GPUGraphScalar,
   GPUGraphTexture,

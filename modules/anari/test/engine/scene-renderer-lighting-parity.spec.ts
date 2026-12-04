@@ -5,7 +5,7 @@
 import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import {SphereGeometry} from '@luma.gl/engine/api';
 import {gaussianBlurEffect, gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
-import {GPUGraph, GPUGraphFrame, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, GPUGraphFrame, type CompiledGPUCommandGraph} from '@luma.gl/graph/api';
 import {
   DeferredSceneRenderer,
   RayTracingSceneRenderer,

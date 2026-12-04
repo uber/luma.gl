@@ -5,7 +5,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {assert, type Device} from '@luma.gl/core/api';
-import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
+import {CPUVector, GPUVector} from '../api/data';
 import {GPUSimpleGraph} from '../gpu-simple-graph/gpu-simple-graph';
 import {GPUGraph} from '../gpu-core/gpu-graph';
 import {gpuGraphOperationConfiguration} from '../gpu-core/gpu-operation-definition';

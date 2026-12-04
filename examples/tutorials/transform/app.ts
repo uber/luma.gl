@@ -5,7 +5,7 @@
 import {Buffer, Framebuffer, type ShaderLayout} from '@luma.gl/core/api';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
-import {getGPUVectorBuffer, getRequiredGPUVector} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorBuffer, getRequiredGPUVector} from '@luma.gl/graph/api';
 import {TableTransform} from '@luma.gl/engine/tables';
 import {
   AnimationLoopTemplate,

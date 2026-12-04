@@ -8,7 +8,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUIterationBatch} from '../../src/gpu-core/gpu-iteration-batch';
 import {createGPUComputeCommandNode} from '../../src/gpu-core/gpu-command-node';
 import {setGPUComputeDispatchWorkgroups} from '../../src/gpu-core/gpu-command-dispatch-metadata';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {Kernel} from '../../src/execution/compute/kernel';
 import {getViewBinding, getViewElementOffset} from '../../src/gpu-core/graph-data-view-utils';
 

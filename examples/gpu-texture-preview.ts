@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUResourcePreview} from '@luma.gl/graph/gpu-graph/diagnostics';
+import type {GPUResourcePreview} from '@luma.gl/graph/api/diagnostics';
 
 /** Display conversion only: preserve the readback bytes for numeric inspection. */
 export function makeTexturePreviewPixels(

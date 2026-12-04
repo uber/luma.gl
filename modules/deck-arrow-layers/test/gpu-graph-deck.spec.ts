@@ -10,7 +10,7 @@ import {
 } from '@deck.gl-community/arrow-layers';
 import {Buffer} from '@luma.gl/core/api';
 import {ShaderAssembler} from '@luma.gl/shaders';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 import {vi} from 'vitest';

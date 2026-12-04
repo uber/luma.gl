@@ -13,7 +13,7 @@ import {
   type EffectRenderOptions
 } from '@luma.gl/engine/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/api';
 import {
   gpuStepSpectralOcean,
   type GPUStepSpectralOceanProps,

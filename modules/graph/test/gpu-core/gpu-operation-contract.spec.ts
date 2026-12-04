@@ -13,8 +13,10 @@ import {
   type GPUGraphOperationInstance,
   type GPUGraphOperationContract,
   type GPUGraphVector,
-  type GPUGraphScalar
-} from '@luma.gl/graph/gpu-graph';
+  type GPUGraphScalar,
+  GPUData,
+  GPUVector
+} from '@luma.gl/graph/api';
 import {GPUGraphScalarOperation} from '../../src/gpu-core/gpu-semantic-scalar-operation';
 import {
   GPUGraphVectorMADD,
@@ -22,7 +24,6 @@ import {
 } from '../../src/gpu-core/gpu-semantic-vector-operation';
 import {GPULoopOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 class CustomCopy implements GPUGraphOperationInstance {
   readonly id = 'custom-copy';

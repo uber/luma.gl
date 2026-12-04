@@ -10,9 +10,10 @@ import {
   type GPUReadbackTicket,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
+  type GPUGraphDataView,
+  makeGPUSceneFromCPUScene
+} from '@luma.gl/graph/api';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/api/diagnostics';
 import {
   GPUSceneDrawGeneration,
   GPUSceneResourceGroups,
@@ -20,7 +21,7 @@ import {
   GPU_SCENE_INVALID_REFERENCE,
   type GPUScene
 } from '@luma.gl/graph/gpu-scene';
-import {makeGPUSceneFromCPUScene} from '@luma.gl/graph/gpu-data';
+
 import {
   ExamplePanelManager,
   makeExamplePanelHostHtml,

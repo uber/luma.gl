@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core/api';
-import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
+import {getGPUVectorFormatInfo} from '../api/gpu-vector-format';
 import type {
   GPUCommandGraph,
   GPUGraphDataView,

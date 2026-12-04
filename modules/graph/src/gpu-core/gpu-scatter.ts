@@ -8,7 +8,7 @@ import {
   isValueListGPUVectorFormat,
   isVertexListGPUVectorFormat,
   type GPUVectorFormat
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {getViewElementOffset, validatePackedUint32View} from './graph-data-view-utils';

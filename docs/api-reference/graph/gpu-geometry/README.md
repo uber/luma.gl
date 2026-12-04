@@ -24,7 +24,7 @@ The face count comes from the triangle indices. The vertex count comes from the 
 which include a final sentinel. Only the selected vertex normals are returned.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {gpuMeshFaceNormals, gpuMeshVertexNormals} from '@luma.gl/graph/gpu-geometry';
 
 const graph = new GPUGraph();
@@ -56,7 +56,7 @@ Pass graph views of the original mesh to a `GPUCommandGraph`. Smoothing and norm
 reuse the original topology. The graph allocates the produced positions and normals.
 
 ```ts
-import {GPURenderInputs} from '@luma.gl/graph/gpu-graph';
+import {GPURenderInputs} from '@luma.gl/graph/api';
 import {
   gpuMeshSmoothing,
   gpuMeshFaceNormals,

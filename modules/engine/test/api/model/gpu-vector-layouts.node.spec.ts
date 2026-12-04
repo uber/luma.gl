@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {drawGPUVectorGroups} from '../../../src/api/model/gpu-vector-draw-batches';
 import {GPUVectorBindings} from '../../../src/api/model/gpu-vector-bindings';
 

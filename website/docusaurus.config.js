@@ -91,6 +91,19 @@ const config = getDocusaurusConfig({
           },
           {
             "from": [
+              "/docs/api-reference/graph/entry-points/gpu-data",
+              "/docs/api-reference/graph/entry-points/gpu-graph"
+            ],
+            "to": "/docs/api-reference/graph/api"
+          },
+          {
+            "from": [
+              "/docs/api-reference/graph/entry-points/gpu-graph-diagnostics"
+            ],
+            "to": "/docs/api-reference/graph/api/diagnostics"
+          },
+          {
+            "from": [
               "/docs/api-reference/gpgpu"
             ],
             "to": "/docs/api-reference/graph/gpu-evaluation"

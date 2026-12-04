@@ -33,7 +33,7 @@ import {GPUDataEvaluator, type GPUDataEvaluatorTargetBuffer} from './operation/g
 import {GPUVectorEvaluator} from './operation/gpu-vector-evaluator';
 import {inspectEvaluators as getGPUDataEvaluatorInspection} from './operation/gpu-evaluator-inspection';
 import {type GPUEvaluationScope} from './operation/gpu-evaluation-scope';
-import type {GPUVector, GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVector, GPUVectorFormat} from '../api/data';
 
 import {gpuRender, GPURenderOperation, type GPURenderProps} from '../gpu-core/gpu-render-operation';
 import {type GPUCommandGraphEncodeOptions} from '../gpu-core/gpu-command-graph';

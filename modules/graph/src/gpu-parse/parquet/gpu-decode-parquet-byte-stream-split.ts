@@ -11,8 +11,8 @@ import {
   type GPUCommandGraphContributor
 } from '../../gpu-core/gpu-command-node';
 import {validatePackedUint32View} from '../../gpu-core/graph-data-view-utils';
-import {GPUData} from '../../gpu-data/gpu-data';
-import {GPUVector} from '../../gpu-data/gpu-vector';
+import {GPUData} from '../../api/gpu-data';
+import {GPUVector} from '../../api/gpu-vector';
 import {
   GPURecordBatch,
   type GPURecordBatchSourceInfo

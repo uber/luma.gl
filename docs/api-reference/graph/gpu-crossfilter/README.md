@@ -54,7 +54,7 @@ buffer to update its visible counts and distributions.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 
 const graph = new GPUCommandGraph(device);

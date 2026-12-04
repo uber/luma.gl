@@ -34,7 +34,7 @@ import {
   GPURecordBatch,
   GPUTable,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import * as arrow from 'apache-arrow';
 import {
   CURRENT_TIME_RATE_MILLISECONDS_PER_SECOND,

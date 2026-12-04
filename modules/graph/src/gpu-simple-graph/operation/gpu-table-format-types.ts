@@ -8,7 +8,7 @@ import type {
   VertexFormat,
   VertexFormatDataTypeT
 } from '@luma.gl/core/api';
-import type {GPUVectorFormat, VertexList} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorFormat, VertexList} from '../../api/data';
 
 type ComponentCount = 1 | 2 | 3 | 4;
 type IntegerComponentCount = ComponentCount | 5 | 6 | 7 | 8;

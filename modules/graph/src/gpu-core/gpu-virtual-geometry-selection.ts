@@ -6,7 +6,7 @@ import {graphDispose} from '../utils/graph-dispose';
 import {type GPUCommandGraphNode} from './gpu-command-node';
 import {Buffer} from '@luma.gl/core/api';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
-import {getGPUVectorFormatInfo, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo, type GPUVectorFormat} from '../api/data';
 import {GPUCommandGraph, type GPUGraphBufferUse, type GPUGraphDataView} from './gpu-command-graph';
 import {
   doGraphDataViewsOverlap,

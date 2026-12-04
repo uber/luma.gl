@@ -110,7 +110,7 @@ export type {GPUExpressionNumericValue} from './gpu-expression';
 export type {
   GPUVectorWGSLFormat as GPUExpressionNumericFormat,
   GPUVectorWGSLScalarFormat as GPUExpressionScalarFormat
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 export {
   makeGPUExpressionFromPortableAST,
   makeGPUPredicateFromPortableAST

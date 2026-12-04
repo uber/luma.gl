@@ -35,7 +35,7 @@ import {
   type SSAOEffectOptions,
   type SceneEffectAttachments
 } from '@luma.gl/engine/effects';
-import {GPUCommandGraph, type GPUGraphTextureView} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type GPUGraphTextureView} from '@luma.gl/graph/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {pbrMaterial, PBR_TONE_MAP_MODE, type LightingProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';

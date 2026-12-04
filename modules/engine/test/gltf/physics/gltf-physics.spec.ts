@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import {parseGLTFPhysics, createGLTFPhysicsWorld} from '../../../src/gltf/physics';
 import {makePhysicsDocument} from './physics-fixtures';

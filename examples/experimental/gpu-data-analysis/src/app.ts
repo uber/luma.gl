@@ -6,7 +6,13 @@ import {makeArrowFixedSizeListVector, makeGPUVectorFromArrow} from '@luma.gl/gra
 import {bindSQLPredicate, parseSQLPredicate, queryArrowTable} from '@loaders.gl/sql';
 import {Buffer, luma, type Device} from '@luma.gl/core/api';
 import {mountStreamingPanel} from './streaming-panel';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {
+  GPUCommandGraph,
+  type CompiledGPUCommandGraph,
+  type GPUVector,
+  GPURecordBatch,
+  GPUTable
+} from '@luma.gl/graph/api';
 import {
   GPUGather,
   GPUGridAggregation,
@@ -22,7 +28,7 @@ import {
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {planGPUDataFrameQuery} from './loaders-sql-query';
-import {type GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
+
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import * as arrow from 'apache-arrow';
 import {

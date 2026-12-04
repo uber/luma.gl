@@ -16,7 +16,7 @@ Use named graph operations to calculate the histogram and its domain, choose an 
 and classify a tile in one execution.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {
   gpuRasterHistogram,
   gpuRasterOtsuThreshold,

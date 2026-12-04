@@ -90,7 +90,7 @@ every device; the selected operation and device must support the intended usage.
 
 ```typescript
 import {Texture} from '@luma.gl/core/api';
-import {GPUGraph, GPUGraphCompiler} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, GPUGraphCompiler} from '@luma.gl/graph/api';
 
 const program = new GPUGraph({id: 'images'});
 const image = program.compiler.texture('image', {

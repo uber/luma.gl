@@ -8,7 +8,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuCompact} from '../../src/gpu-core/gpu-compaction-operation';
 import {type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {
   GPUPointCloudVoxelDownsample,
   gpuPointCloudRadiusFilter,

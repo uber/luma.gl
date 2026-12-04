@@ -4,7 +4,7 @@
 
 import {type GPUCommandGraphNode} from './gpu-command-node';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
-import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo} from '../api/data';
 import type {GPUCommandGraph, GPUGraphBufferUse, GPUGraphDataView} from './gpu-command-graph';
 import {
   getViewElementOffset,

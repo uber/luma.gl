@@ -50,7 +50,7 @@ Use `gpuConnectedComponents` with named CSR offsets and neighbors to produce one
 in `GPUGraph`. A downstream operation can consume those labels while they are still on the GPU.
 For example, feed them and a vertex selection mask to `gpuCompact` to retain the labels for
 selected vertices in source order. The graph can keep the full label vector private.
-See [the connectivity and compaction example](../gpu-graph/operation-naming.md#compose-operations-from-two-modules).
+See [the connectivity and compaction example](../api/operation-naming.md#compose-operations-from-two-modules).
 
 ## Discover densely connected communities with GPUGraphAlgorithmsLabelPropagation
 

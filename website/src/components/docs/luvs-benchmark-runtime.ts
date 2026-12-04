@@ -3,13 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device, type QuerySet} from '@luma.gl/core/api';
-import {type CompiledGPUCommandGraph, GPUCommandGraph, type GPUCommandGraphEncoding, type GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
+import {type CompiledGPUCommandGraph, GPUCommandGraph, type GPUCommandGraphEncoding, type GPUGraphDataView, GPUData, type FixedSizeList, GPURecordBatch, GPUTable} from '@luma.gl/graph/api';
 import {
   GPUIVFFlatIndex,
   GPUSimilaritySearch,
   importGPUEmbeddingTable
 } from '@luma.gl/graph/gpu-vector-search';
-import {GPUData, type FixedSizeList, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
+
 
 export const LUVS_BENCHMARK_WARMUP_ITERATIONS = 1;
 export const LUVS_BENCHMARK_MEASURED_ITERATIONS = 5;

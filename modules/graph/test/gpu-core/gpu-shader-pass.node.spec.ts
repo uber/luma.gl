@@ -5,7 +5,7 @@
 import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, cpuCallback, gpuDrawFullscreen} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, cpuCallback, gpuDrawFullscreen} from '@luma.gl/graph/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const fragmentSource =

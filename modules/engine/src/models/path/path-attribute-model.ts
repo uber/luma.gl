@@ -21,7 +21,7 @@ import {
   type GeneratedBufferBatch,
   type GPUInputSchema,
   validateGPUInputVectors
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 
 const SEGMENT_START_POSITIONS_COLUMN = 'segmentStartPositions';
 const SEGMENT_END_POSITIONS_COLUMN = 'segmentEndPositions';

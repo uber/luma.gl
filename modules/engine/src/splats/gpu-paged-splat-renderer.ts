@@ -24,7 +24,7 @@ import {
   type GPUCommandGraphStats,
   type GPUGraphBufferHandle,
   type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 import type {GPUSplatGraphRendererProps} from './gpu-splat-graph-renderer';
 import {

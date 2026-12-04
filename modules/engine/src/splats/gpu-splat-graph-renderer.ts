@@ -25,10 +25,11 @@ import {
   type GPUCommandGraphStats,
   type GPUGraphBufferHandle,
   type GPUGraphDataView,
-  type GPUGraphImportedBuffer
-} from '@luma.gl/graph/gpu-graph';
+  type GPUGraphImportedBuffer,
+  type GPUVector
+} from '@luma.gl/graph/api';
 import {GPUSort} from '@luma.gl/graph/gpu-primitives';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+
 import {SplatFrameRecording, writeSplatBuffer} from './splat-frame-recording';
 import {bindSplatPipeline} from './splat-render-pipeline';
 import {GPUSplatData} from './splat-data';

@@ -29,8 +29,8 @@ assert.deepEqual(gpuRasterExport, {
 const ecmaScriptModuleEntry = path.resolve(packageRoot, gpuRasterExport.import);
 const commonJsEntry = path.resolve(packageRoot, gpuRasterExport.require);
 const declarationEntry = path.resolve(packageRoot, gpuRasterExport.types);
-const ecmaScriptRootEntry = path.resolve(packageRoot, packageJson.exports['./gpu-graph'].import);
-const commonJsRootEntry = path.resolve(packageRoot, packageJson.exports['./gpu-graph'].require);
+const ecmaScriptRootEntry = path.resolve(packageRoot, packageJson.exports['./api'].import);
+const commonJsRootEntry = path.resolve(packageRoot, packageJson.exports['./api'].require);
 const tileSourceImplementation = readFileSync(
   path.join(packageRoot, 'src/gpu-raster/gpu-raster-tile-source.ts'),
   'utf8'
@@ -498,7 +498,7 @@ try {
   type RasterDeviceLimits,
   type RasterDispatchStripe
 } from '@luma.gl/graph/gpu-raster';
-import type {CompiledGPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
+import type {CompiledGPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/api';
 import type {GPUReductionMask} from '@luma.gl/graph/gpu-primitives';
 
 // Experimental raster builders retain their own mutation API until their domain migration.
@@ -1660,82 +1660,82 @@ void tileLease;
 void tileReader;
 
 // @ts-expect-error Raster algorithms stay isolated from the graph root.
-import {GPURaster as RootGPURaster} from '@luma.gl/graph/gpu-graph';
+import {GPURaster as RootGPURaster} from '@luma.gl/graph/api';
 void RootGPURaster;
 // @ts-expect-error Pointwise contributors stay isolated from the graph root.
-import {GPURasterNDVI as RootGPURasterNDVI} from '@luma.gl/graph/gpu-graph';
+import {GPURasterNDVI as RootGPURasterNDVI} from '@luma.gl/graph/api';
 void RootGPURasterNDVI;
 // @ts-expect-error Contour contributors stay isolated from the graph root.
-import {GPURasterContours as RootGPURasterContours} from '@luma.gl/graph/gpu-graph';
+import {GPURasterContours as RootGPURasterContours} from '@luma.gl/graph/api';
 void RootGPURasterContours;
 // @ts-expect-error Neighborhood contributors stay isolated from the graph root.
-import {GPURasterGaussianBlur as RootGPURasterGaussianBlur} from '@luma.gl/graph/gpu-graph';
+import {GPURasterGaussianBlur as RootGPURasterGaussianBlur} from '@luma.gl/graph/api';
 void RootGPURasterGaussianBlur;
 // @ts-expect-error Analytical gradient contributors stay isolated from the graph root.
-import {GPURasterGradient as RootGPURasterGradient} from '@luma.gl/graph/gpu-graph';
+import {GPURasterGradient as RootGPURasterGradient} from '@luma.gl/graph/api';
 void RootGPURasterGradient;
 // @ts-expect-error Gradient-magnitude contributors stay isolated from the graph root.
-import {GPURasterGradientMagnitude as RootGPURasterGradientMagnitude} from '@luma.gl/graph/gpu-graph';
+import {GPURasterGradientMagnitude as RootGPURasterGradientMagnitude} from '@luma.gl/graph/api';
 void RootGPURasterGradientMagnitude;
 // @ts-expect-error Morphology contributors remain isolated from the graph root.
-import {GPURasterMorphology as RootGPURasterMorphology} from '@luma.gl/graph/gpu-graph';
+import {GPURasterMorphology as RootGPURasterMorphology} from '@luma.gl/graph/api';
 void RootGPURasterMorphology;
 // @ts-expect-error Composed morphology remains isolated from the graph root.
-import {GPURasterClosing as RootGPURasterClosing} from '@luma.gl/graph/gpu-graph';
+import {GPURasterClosing as RootGPURasterClosing} from '@luma.gl/graph/api';
 void RootGPURasterClosing;
 // @ts-expect-error Raster connected-component labeling stays isolated from the graph root.
-import {GPURasterConnectedComponents as RootGPURasterConnectedComponents} from '@luma.gl/graph/gpu-graph';
+import {GPURasterConnectedComponents as RootGPURasterConnectedComponents} from '@luma.gl/graph/api';
 void RootGPURasterConnectedComponents;
 // @ts-expect-error Dense raster component relabeling stays isolated from the graph root.
-import {GPURasterDenseComponents as RootGPURasterDenseComponents} from '@luma.gl/graph/gpu-graph';
+import {GPURasterDenseComponents as RootGPURasterDenseComponents} from '@luma.gl/graph/api';
 void RootGPURasterDenseComponents;
 // @ts-expect-error Cross-tile region reconciliation stays isolated from the graph root.
-import {GPURasterCrossTileComponents as RootGPURasterCrossTileComponents} from '@luma.gl/graph/gpu-graph';
+import {GPURasterCrossTileComponents as RootGPURasterCrossTileComponents} from '@luma.gl/graph/api';
 void RootGPURasterCrossTileComponents;
 // @ts-expect-error Raster region measurement stays isolated from the graph root.
-import {GPURasterRegionMeasurements as RootGPURasterRegionMeasurements} from '@luma.gl/graph/gpu-graph';
+import {GPURasterRegionMeasurements as RootGPURasterRegionMeasurements} from '@luma.gl/graph/api';
 void RootGPURasterRegionMeasurements;
 // @ts-expect-error High-precision raster centroid helpers remain in the raster subpath.
-import {getRasterRegionWorldCentroid as getRootRasterRegionWorldCentroid} from '@luma.gl/graph/gpu-graph';
+import {getRasterRegionWorldCentroid as getRootRasterRegionWorldCentroid} from '@luma.gl/graph/api';
 void getRootRasterRegionWorldCentroid;
 // @ts-expect-error External raster tile sources remain isolated from the graph root.
-import {GPURasterTileReader as RootGPURasterTileReader} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileReader as RootGPURasterTileReader} from '@luma.gl/graph/api';
 void RootGPURasterTileReader;
 // @ts-expect-error Budgeted tile residency stays isolated from the graph root.
-import {GPURasterTileCache as RootGPURasterTileCache} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileCache as RootGPURasterTileCache} from '@luma.gl/graph/api';
 void RootGPURasterTileCache;
 // @ts-expect-error Fence-safe graph leases stay isolated from the graph root.
-import {GPURasterTileGraphLease as RootGPURasterTileGraphLease} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileGraphLease as RootGPURasterTileGraphLease} from '@luma.gl/graph/api';
 void RootGPURasterTileGraphLease;
 // @ts-expect-error Fence-safe resident tile leases stay isolated from the graph root.
-import {GPURasterTileLease as RootGPURasterTileLease} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileLease as RootGPURasterTileLease} from '@luma.gl/graph/api';
 void RootGPURasterTileLease;
 // @ts-expect-error Cumulative halo planners stay isolated from the graph root.
-import {GPURasterTileHaloAssembler as RootGPURasterTileHaloAssembler} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileHaloAssembler as RootGPURasterTileHaloAssembler} from '@luma.gl/graph/api';
 void RootGPURasterTileHaloAssembler;
 // @ts-expect-error Graph-native halo assembly stays isolated from the graph root.
-import {GPURasterTileHaloFill as RootGPURasterTileHaloFill} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileHaloFill as RootGPURasterTileHaloFill} from '@luma.gl/graph/api';
 void RootGPURasterTileHaloFill;
 // @ts-expect-error Core-only extraction stays isolated from the graph root.
-import {GPURasterTileCoreExtract as RootGPURasterTileCoreExtract} from '@luma.gl/graph/gpu-graph';
+import {GPURasterTileCoreExtract as RootGPURasterTileCoreExtract} from '@luma.gl/graph/api';
 void RootGPURasterTileCoreExtract;
 // @ts-expect-error Generated numerical overviews stay isolated from the graph root.
-import {GPURasterOverview as RootGPURasterOverview} from '@luma.gl/graph/gpu-graph';
+import {GPURasterOverview as RootGPURasterOverview} from '@luma.gl/graph/api';
 void RootGPURasterOverview;
 // @ts-expect-error Exact categorical overviews stay isolated from the graph root.
-import {GPURasterCategoricalOverview as RootGPURasterCategoricalOverview} from '@luma.gl/graph/gpu-graph';
+import {GPURasterCategoricalOverview as RootGPURasterCategoricalOverview} from '@luma.gl/graph/api';
 void RootGPURasterCategoricalOverview;
 // @ts-expect-error Overview spatial metadata helpers stay isolated from the graph root.
-import {makeRasterOverviewMetadata as makeRootRasterOverviewMetadata} from '@luma.gl/graph/gpu-graph';
+import {makeRasterOverviewMetadata as makeRootRasterOverviewMetadata} from '@luma.gl/graph/api';
 void makeRootRasterOverviewMetadata;
 // @ts-expect-error Global accumulator initialization stays isolated from the graph root.
-import {GPURasterGlobalInitialize as RootGPURasterGlobalInitialize} from '@luma.gl/graph/gpu-graph';
+import {GPURasterGlobalInitialize as RootGPURasterGlobalInitialize} from '@luma.gl/graph/api';
 void RootGPURasterGlobalInitialize;
 // @ts-expect-error Replayable global histogram merge stays isolated from the graph root.
-import {GPURasterGlobalHistogramMerge as RootGPURasterGlobalHistogramMerge} from '@luma.gl/graph/gpu-graph';
+import {GPURasterGlobalHistogramMerge as RootGPURasterGlobalHistogramMerge} from '@luma.gl/graph/api';
 void RootGPURasterGlobalHistogramMerge;
 // @ts-expect-error Overflow-aware global percentile stays isolated from the graph root.
-import {GPURasterGlobalPercentile as RootGPURasterGlobalPercentile} from '@luma.gl/graph/gpu-graph';
+import {GPURasterGlobalPercentile as RootGPURasterGlobalPercentile} from '@luma.gl/graph/api';
 void RootGPURasterGlobalPercentile;
 `
   );

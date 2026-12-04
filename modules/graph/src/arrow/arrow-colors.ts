@@ -19,7 +19,7 @@ import {
   type ColorConversionOptions,
   type ColorOutputFormat,
   type GPUVectorBufferProps
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {DataType, Field, FixedSizeList, Float16, Float32, Uint8, Vector} from 'apache-arrow';
 import {
   makeArrowGPUValidityBitmap,
@@ -30,7 +30,7 @@ import {getArrowDataBufferSource, getArrowFixedSizeListRowValidity} from './gpu/
 import type {GPUDataReadbackMetadata} from './gpu/arrow-gpu-data';
 import type {AttributeArrowType} from './arrow-utils/arrow-types';
 import type {Data} from 'apache-arrow';
-import {convertCPUColorData} from '../gpu-data/color-conversion';
+import {convertCPUColorData} from '../api/color-conversion';
 
 export type ArrowColorType = FixedSizeList<Uint8> | FixedSizeList<Float16> | FixedSizeList<Float32>;
 type ArrowUint8ColorType = FixedSizeList<Uint8>;

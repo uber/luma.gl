@@ -5,7 +5,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, type GPUVector} from '../api/data';
 import type {GPUCommandGraph, GPUGraphVectorView} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,

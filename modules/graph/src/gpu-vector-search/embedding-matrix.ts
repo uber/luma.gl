@@ -10,7 +10,7 @@ import {
   type GPUData,
   type GPUVector,
   type GPUVectorFormat
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import type {
   GPUCommandGraph,
   GPUGraphDataView,
@@ -40,7 +40,7 @@ export type GPUEmbeddingRecordBatch = {
   sourceInfo?: {sourceRowIndexOffset: number} | null;
 };
 
-/** Structural table input accepted from `@luma.gl/graph/gpu-data` or application code. */
+/** Structural table input accepted from `@luma.gl/graph/api` or application code. */
 export type GPUEmbeddingTable = {
   schema: {fields: readonly GPUEmbeddingTableField[]};
   numRows: number;

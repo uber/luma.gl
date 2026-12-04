@@ -32,7 +32,7 @@ that already emits `TableQueryOptions` and `SQLPredicate` values:
 
 ```ts
 import {parseSQLPredicate} from '@loaders.gl/sql';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {planGPUDataFrameQuery} from './loaders-sql-query';
 
 const predicate = parseSQLPredicate('fare >= :minimum AND category IN (0, 1)', {
@@ -319,7 +319,7 @@ WHERE, aggregation, HAVING, ordering, and pagination to the published rows.
 
 ```ts
 import {compileArrowGPUSQLUnnest} from '@luma.gl/graph/arrow';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 const query = compileArrowGPUSQLUnnest(
   new GPUCommandGraph(device),
@@ -476,7 +476,7 @@ column equalities connected by `AND`. Qualify columns when both sources use the 
 
 ```ts
 import {compileGPUSQLGeneralJoin} from '@luma.gl/graph/gpu-sql';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 const compiled = compileGPUSQLGeneralJoin(
   new GPUCommandGraph(device),

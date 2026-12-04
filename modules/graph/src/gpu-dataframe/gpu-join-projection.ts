@@ -9,7 +9,7 @@ import {
   type GPUVector,
   type GPUVectorWGSLFormat,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   type GPUCommandGraph,

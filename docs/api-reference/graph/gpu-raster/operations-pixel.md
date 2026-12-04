@@ -94,7 +94,7 @@ classification consumes both the NDVI values and their validity flags. Only the 
 mask is returned, so the graph manages the two intermediate bands.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {gpuRasterBandMath, gpuRasterThreshold} from '@luma.gl/graph/gpu-raster';
 
 const graph = new GPUGraph();

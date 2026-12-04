@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUVector} from '@luma.gl/graph/api';
 import {TableTransform} from '@luma.gl/engine/tables';
 import type {ShaderLayout} from '@luma.gl/core/api';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';

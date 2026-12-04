@@ -8,7 +8,7 @@ import {
   GPUVector,
   type VertexList,
   type GPURecordBatchSourceInfo
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {
   tesselateAsync,
   tessellateArrowPolygons,

@@ -35,7 +35,7 @@ expression can extract the advanced positions for another GPU consumer. Select t
 particle buffer at compile time and let the graph keep any intermediate step private.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 
 const graph = new GPUGraph();

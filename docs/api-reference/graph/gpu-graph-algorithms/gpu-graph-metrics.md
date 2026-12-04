@@ -15,7 +15,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 Add `gpuVertexDegree` to a `GPUGraph` when another operation needs the row degree.
 The output has one value per CSR vertex, so an expression can compare degrees against a threshold
 and use the resulting mask to compact original vertex IDs. Declare which outputs to retain when
-compiling the graph. See [the named CSR degree example](../gpu-graph/operation-naming.md#domain-operations-and-persistent-state).
+compiling the graph. See [the named CSR degree example](../api/operation-naming.md#domain-operations-and-persistent-state).
 
 ## Find durable network backbones with gpuCoreNumber
 

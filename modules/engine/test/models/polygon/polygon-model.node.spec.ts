@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {getIndexPickingModule} from '@luma.gl/engine/api';
-import {GPUVector, type VertexList} from '@luma.gl/graph/gpu-data';
+import {GPUVector, type VertexList} from '@luma.gl/graph/api';
 import {
   PolygonAttributeModel,
   createPolygonShaderInputs,

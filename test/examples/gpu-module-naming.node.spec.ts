@@ -6,9 +6,8 @@ import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import * as experimentalRoot from '@luma.gl/graph/gpu-simulation';
 import * as simpleGraphRoot from '@luma.gl/graph/gpu-simple-graph';
-import * as executionGraph from '@luma.gl/graph/gpu-graph';
+import * as executionGraph from '@luma.gl/graph/api';
 import * as gpuCore from '../../modules/graph/src/gpu-core';
-import * as gpuData from '@luma.gl/graph/gpu-data';
 import * as gpuCrossfilter from '@luma.gl/graph/gpu-crossfilter';
 import * as gpuDataframe from '@luma.gl/graph/gpu-dataframe';
 import * as gpuSQL from '@luma.gl/graph/gpu-sql';
@@ -21,11 +20,10 @@ import * as gpuModels from '@luma.gl/graph/gpu-models';
 import * as gpuTrace from '@luma.gl/graph/gpu-trace';
 import {describe, expect, test} from 'vitest';
 
-const DATA_MODULES = ['gpu-data'] as const;
 const EXPERIMENTAL_MODULES = ['models', 'simulation'] as const;
 const GRAPH_MODULES = [
   'gpu-primitives',
-  'gpu-graph',
+  'api',
   'gpu-graph-algorithms',
   'gpu-parse',
   'gpu-physics',
@@ -83,9 +81,8 @@ describe('experimental GPU module naming', () => {
     for (const moduleName of GRAPH_MODULES) {
       expect(graphPackage.exports[`./${moduleName}`], moduleName).toBeDefined();
     }
-    for (const moduleName of DATA_MODULES) {
-      expect(graphPackage.exports[`./${moduleName}`], moduleName).toBeDefined();
-    }
+    expect(graphPackage.exports['./gpu-data']).toBeUndefined();
+    expect(graphPackage.exports['./gpu-graph']).toBeUndefined();
     expect(graphPackage.exports['./gpu-graph-algorithms/benchmarks']).toBeDefined();
     for (const moduleName of EXPERIMENTAL_MODULES) {
       expect(graphPackage.exports[`./gpu-${moduleName}`], moduleName).toBeDefined();
@@ -96,12 +93,6 @@ describe('experimental GPU module naming', () => {
   });
 
   test('uses canonical source directories without compatibility copies', () => {
-    for (const moduleName of DATA_MODULES) {
-      expect(
-        existsSync(path.join(process.cwd(), 'modules/graph/src', moduleName)),
-        moduleName
-      ).toBe(true);
-    }
     for (const moduleName of EXPERIMENTAL_MODULES) {
       expect(
         existsSync(path.join(process.cwd(), 'modules/graph/src/experimental', moduleName)),
@@ -127,7 +118,7 @@ describe('experimental GPU module naming', () => {
 
   test('resolves new package subpaths and rejects removed package paths', () => {
     for (const packagePath of [
-      '@luma.gl/graph/gpu-data',
+      '@luma.gl/graph/api',
       '@luma.gl/graph/gpu-primitives',
       '@luma.gl/graph/gpu-graph-algorithms',
       '@luma.gl/graph/gpu-physics',
@@ -150,15 +141,15 @@ describe('experimental GPU module naming', () => {
   });
 
   test('exports the canonical public entry points', () => {
-    expect(gpuData.GPUData).toBeTypeOf('function');
-    expect(gpuData.GPUDataView).toBeTypeOf('function');
-    expect(gpuData.GPUVector).toBeTypeOf('function');
-    expect(gpuData.getDataTypeByteLength).toBeTypeOf('function');
+    expect(executionGraph.GPUData).toBeTypeOf('function');
+    expect(executionGraph.GPUDataView).toBeTypeOf('function');
+    expect(executionGraph.GPUVector).toBeTypeOf('function');
+    expect(executionGraph.getDataTypeByteLength).toBeTypeOf('function');
     expect(gpuCore.GPUCommandGraph).toBeTypeOf('function');
     expect(gpuGraphModule.GPUGraphAlgorithmsData).toBeTypeOf('function');
     expect(gpuVectorSearch.GPUSimilaritySearch).toBeTypeOf('function');
-    expect(gpuData.GPURecordBatch).toBeTypeOf('function');
-    expect(gpuData.GPUTable).toBeTypeOf('function');
+    expect(executionGraph.GPURecordBatch).toBeTypeOf('function');
+    expect(executionGraph.GPUTable).toBeTypeOf('function');
     expect(models.PathStorageModel).toBeTypeOf('function');
     expect(models.PolygonStorageModel).toBeTypeOf('function');
     expect(gpuModels.createGpuPathRangeState).toBeTypeOf('function');
@@ -223,14 +214,7 @@ describe('experimental GPU module naming', () => {
       if (moduleName === 'graph') {
         expect(
           packageSection?.items.map(group => (typeof group === 'string' ? group : group.label))
-        ).toEqual([
-          'Guide',
-          '/gpu-data',
-          '/gpu-graph',
-          '/gpu-simple-graph',
-          '/arrow',
-          'GPU Graph Modules'
-        ]);
+        ).toEqual(['Guide', '/api', '/gpu-simple-graph', '/arrow', 'GPU Graph Modules']);
       }
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
         const [parent, nested] = subpath.slice(2).split('/');

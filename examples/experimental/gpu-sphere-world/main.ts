@@ -6,7 +6,7 @@ import {luma, Buffer, type Parameters} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core/matrix';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUSphereWorld, decodeGPUSphereWorldDiagnostics} from '@luma.gl/graph/gpu-physics';
 import {PerspectiveCamera, Vector3} from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';

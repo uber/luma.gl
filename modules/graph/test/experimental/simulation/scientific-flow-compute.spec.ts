@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression, GPUData, GPUVector} from '@luma.gl/graph/api';
 import {GPUGraphFrame} from '../../../src/gpu-core/gpu-graph-frame-history';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+
 import {ScientificFlowGraph, gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 

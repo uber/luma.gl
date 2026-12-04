@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
+import {CPUData, CPUVector} from '@luma.gl/graph/api';
 import {CPUProjectionOperation} from '@luma.gl/graph/gpu-project';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 

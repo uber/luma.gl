@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core/api';
-import type {GPUCommandGraph, GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
+import type {GPUCommandGraph, GPUGraphBufferHandle} from '@luma.gl/graph/api';
 import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 import {getSplatProjectionShader} from './differentiable-splat-projection';
 import {addSplatComputePass} from './splat-compute-pass';

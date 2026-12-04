@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Kernel} from '../../../execution/compute/kernel';
-import {getGPUVectorFormatInfo} from '../../../gpu-data/gpu-vector-format';
+import {getGPUVectorFormatInfo} from '../../../api/gpu-vector-format';
 import type {OperationHandler} from '../../operation/operation';
 import type {CastDataInputs} from '../cast-data';
 

@@ -7,7 +7,7 @@ Install the optional `@luma.gl/graph/gpu-simple-graph` peer when using this subp
 
 ```typescript
 import {parseGLTFPhysics, createGLTFPhysicsWorld} from '@luma.gl/engine/gltf-physics';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 
 const description = parseGLTFPhysics(loadedAsset.json);
 if (!description.supported) {

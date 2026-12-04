@@ -19,7 +19,7 @@ import {
   GPUTable,
   GPUTableComputation,
   type GPUInputSchema
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

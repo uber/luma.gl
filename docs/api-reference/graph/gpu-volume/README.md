@@ -13,7 +13,7 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
 </DocumentationBadges>
 
 `@luma.gl/graph/gpu-volume` provides three-dimensional image-processing operations for
-[`GPUGraph`](/docs/api-reference/graph/entry-points/gpu-graph) and
+[`GPUGraph`](/docs/api-reference/graph/api) and
 caller-owned [`GPUCommandGraph`](/docs/api-reference/experimental/gpu-core/gpu-command-graph).
 GPU Volume Algorithms is inspired by [RAPIDS cuCIM](https://docs.rapids.ai/api/cucim/stable/) and its GPU-accelerated
 n-dimensional image-processing categories. It is not a JavaScript port or an API-compatibility
@@ -53,7 +53,7 @@ Pass one grid shape through the stages. Bind packed x-fastest samples by name. T
 allocates intermediate masks, validity, and labels from the grid dimensions.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {
   gpuVolumeConnectedComponents,
   gpuVolumeMorphology,

@@ -9,7 +9,7 @@ import {
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   addDifferentiableSplatTiles,
   addPerspectiveSplatTiles,

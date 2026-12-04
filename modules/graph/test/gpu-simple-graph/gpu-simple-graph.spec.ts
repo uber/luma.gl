@@ -4,7 +4,7 @@
 
 import {GPUCompositeOperation} from '../../src/gpu-core/gpu-operation';
 import {Buffer} from '@luma.gl/core/api';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {expect, it} from 'vitest';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUDataEvaluator, add, multiply} from '@luma.gl/graph/gpu-simple-graph';

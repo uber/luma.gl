@@ -13,7 +13,7 @@ import {
   makeData,
   makeVector
 } from 'apache-arrow';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '../../api/data';
 import {getRequiredArrowGPUVectorDataType} from '../gpu/arrow-gpu-data';
 
 /** WGSL floating-point matrix shapes currently exposed through Arrow helpers. */

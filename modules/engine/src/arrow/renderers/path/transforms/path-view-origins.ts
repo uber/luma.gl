@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import {Data, FixedSizeList, Float32, Vector} from 'apache-arrow';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 

@@ -10,8 +10,8 @@ import {
 } from '@deck.gl-community/gpu-layers';
 import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {CompiledGPUCommandGraph, GPUData, GPUVector} from '@luma.gl/graph/api';
+
 import {cellToLatLng, latLngToCell} from 'h3-js';
 import {expect, it, vi} from 'vitest';
 

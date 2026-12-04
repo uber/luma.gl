@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import {type GPUVector, GPUGraph, cpuCallback, gpuUpload, gpuExpression} from '@luma.gl/graph/api';
 import {expect, test} from 'vitest';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, cpuCallback, gpuUpload, gpuExpression} from '@luma.gl/graph/gpu-graph';
+
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {

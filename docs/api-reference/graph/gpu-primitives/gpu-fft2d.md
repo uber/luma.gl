@@ -57,7 +57,7 @@ Each complex value occupies two consecutive `float32` components: real followed 
 Values are row-major, so the complete field contains `width * height * 2` floats.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUFFT2D} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device);

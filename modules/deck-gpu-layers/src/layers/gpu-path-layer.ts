@@ -14,7 +14,7 @@ import {
 } from '@deck.gl/core';
 import {Buffer, type RenderPass, type ShaderLayout} from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine/api';
-import type {GPUVector, VertexList} from '@luma.gl/graph/gpu-data';
+import type {GPUVector, VertexList} from '@luma.gl/graph/api';
 import {PathStorageModel} from '@luma.gl/engine/models';
 import {
   getGPUVectorPickingProvenance,

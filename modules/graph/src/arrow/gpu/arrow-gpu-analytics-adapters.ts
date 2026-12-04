@@ -14,7 +14,7 @@ import {
   type GPUField,
   type GPUTablePackBatchesOptions,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '../../api/data';
 import {
   DataType,
   Dictionary,

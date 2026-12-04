@@ -14,7 +14,7 @@ import {
   GPUTable,
   GPUTableShaderBindings,
   type GPUInputSchema
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 
 const GPU_INPUT_SCHEMA = [
   {

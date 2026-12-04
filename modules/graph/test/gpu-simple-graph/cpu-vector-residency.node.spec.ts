@@ -4,9 +4,8 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {CPUData, CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
+import {CPUData, CPUVector, GPUVector, cpuCallback, gpuExpression} from '@luma.gl/graph/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
-import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 test('CPU chains return CPUVector without GPU allocation or readback', async () => {
   const device = new NullDevice({});

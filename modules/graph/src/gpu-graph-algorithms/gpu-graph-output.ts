@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import {assert, Buffer, type Device} from '@luma.gl/core/api';
-import {getGPUVectorFormatInfo, GPUVector} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo, GPUVector} from '../api/data';
 
 export function allocateOutput<Format extends 'uint32' | 'float32' | 'float32x2'>(
   device: Device,

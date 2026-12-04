@@ -13,7 +13,7 @@ import {
   type TextureFormatColor,
   type VertexArray
 } from '@luma.gl/core/api';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUVector} from '../api/data';
 import {RenderKernel} from '../execution/compute/render-kernel';
 import type {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import type {GPUExpressionProgram} from './gpu-expression-plan';

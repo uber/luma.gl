@@ -42,7 +42,7 @@ import {
   gpuTraceTimeWindow,
   type GPUTraceTimeWindowResult
 } from '@luma.gl/graph/gpu-trace';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

@@ -11,7 +11,7 @@ import {
   type ScenegraphTransformBinding
 } from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {PerspectiveCamera} from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';

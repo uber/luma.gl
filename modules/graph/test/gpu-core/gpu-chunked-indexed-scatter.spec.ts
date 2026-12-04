@@ -7,7 +7,7 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUChunkedIndexedScatter} from '../../src/gpu-core/gpu-chunked-indexed-scatter';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const INVALID_ROUTE = 0xffffffff;

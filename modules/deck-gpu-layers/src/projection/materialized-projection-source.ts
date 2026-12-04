@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import type {ProjectionRenderTransform} from '@luma.gl/graph/gpu-project-crs';
 
 /** Borrowed inputs for drawing and picking retained two-dimensional projected positions. */

@@ -11,7 +11,7 @@ import {
   type GPUTypeMap,
   GPUTable,
   getGPUVectorData
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {
   assertPolygonGPUVectorInputs,
   POLYGON_GPU_INPUT_SCHEMA,

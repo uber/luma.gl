@@ -4,7 +4,7 @@
 
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '../../api/data';
 import {takeArrowTableRows} from '@math.gl/core/arrow';
 import {compareUTF8} from '@math.gl/core/utf8';
 import {DataType, type Table, type TypeMap, type Vector} from 'apache-arrow';

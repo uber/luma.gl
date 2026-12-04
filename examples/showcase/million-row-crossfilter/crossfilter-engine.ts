@@ -8,10 +8,11 @@ import {
   GPUGraphVectorView,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphStats,
-  type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
+  type GPUGraphDataView,
+  GPUData
+} from '@luma.gl/graph/api';
 import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+
 import type {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {
   CROSS_FILTER_CATEGORY_NAMES,

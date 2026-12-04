@@ -20,7 +20,7 @@ point cloud and the corresponding original IDs at execution. The graph allocates
 counts and mask, and only publishes the outputs selected at compilation.
 
 ```ts
-import {GPUGraph, gpuCompact} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuCompact} from '@luma.gl/graph/api';
 import {gpuPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
 
 const graph = new GPUGraph();

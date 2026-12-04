@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core/api';
 import {addSplatComputePass} from './splat-compute-pass';
-import {type GPUCommandGraph, type GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
+import {type GPUCommandGraph, type GPUGraphBufferHandle} from '@luma.gl/graph/api';
 
 /** Pixel width and height per tile. */
 const TILE_SIZE = 8;

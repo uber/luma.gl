@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 import {prepareArrowInput, type ArrowInputSchema} from '@luma.gl/graph/arrow';
-import {GPUVector, type GPUInputVectors} from '@luma.gl/graph/gpu-data';
+import {GPUVector, type GPUInputVectors} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 

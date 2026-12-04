@@ -25,7 +25,7 @@ import {
   getGPUVectorFormatInfo,
   isValueListGPUVectorFormat,
   isVertexListGPUVectorFormat
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {
   compileGPUCommandGraph,
   compileGPUCommandGraphAsync,

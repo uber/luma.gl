@@ -10,13 +10,7 @@ import {expect, it, vi} from 'vitest';
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {Buffer, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine/api';
-import {
-  GPURecordBatch,
-  GPUTable,
-  GPUData,
-  GPUVector,
-  type FixedSizeList
-} from '@luma.gl/graph/gpu-data';
+import {GPURecordBatch, GPUTable, GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/api';
 import {getViewBinding, getViewElementOffset} from '../../src/gpu-core/graph-data-view-utils';
 import {
   GPUCommandGraph,

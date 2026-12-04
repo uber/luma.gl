@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import * as arrow from 'apache-arrow';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {CPUData, CPUVector, convertCPUColors} from '@luma.gl/graph/gpu-data';
+import {CPUData, CPUVector, convertCPUColors} from '@luma.gl/graph/api';
 import {fromHalfFloat} from '@luma.gl/shaders';
 import {
   convertArrowColors,

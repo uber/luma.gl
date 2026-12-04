@@ -14,7 +14,7 @@ import {GPUHierarchyLayout} from '../../src/gpu-core/gpu-hierarchy-layout';
 import {GPUAncestorProjection} from '../../src/gpu-core/gpu-ancestor-projection';
 import {GPUGallopingSearch} from '../../src/gpu-core/gpu-galloping-search';
 import {GPUAdaptiveSpMV} from '../../src/gpu-core/gpu-adaptive-spmv';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {GPUGraphCSRMatrix, GPUGraphSpMV} from '../../src/gpu-core/gpu-semantic-spmv';
 import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';

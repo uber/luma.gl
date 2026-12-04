@@ -66,7 +66,7 @@ consumers together. `ScientificFlowGraph` and `SphericalFlowGraph` both
 accept this form.
 
 ```ts
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 using frame = new GPUGraphFrame(device.createCommandEncoder());
 const step = flow.record(frame, deltaTime, substeps);

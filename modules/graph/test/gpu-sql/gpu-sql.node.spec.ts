@@ -10,13 +10,13 @@ import {
 } from '../../../../examples/experimental/gpu-data-analysis/src/loaders-sql-query';
 import {parseSQLPredicate} from '@loaders.gl/sql';
 import {Buffer} from '@luma.gl/core/api';
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import {makeArrowGPUSQLSpillContext} from '@luma.gl/graph/arrow';
 import * as luDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import * as sqlModule from '@luma.gl/graph/gpu-sql';
 import {GPUSQLContext, GPUSQLGeneralJoinQuery, GPUSQLQuery} from '@luma.gl/graph/gpu-sql';
-import {GPUData, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPURecordBatch, GPUTable} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 import {describe, expect, test, vi} from 'vitest';

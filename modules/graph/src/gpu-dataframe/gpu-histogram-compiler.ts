@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
-import {GPUVector, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
+import {GPUVector, type GPUField, type GPUTypeMap} from '../api/data';
 import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUHistogram} from '../gpu-core/gpu-histogram';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';

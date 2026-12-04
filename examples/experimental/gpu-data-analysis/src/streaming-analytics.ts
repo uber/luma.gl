@@ -3,14 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {GPUData, type GPUVectorLike} from '@luma.gl/graph/gpu-data';
 import {
+  GPUData,
+  type GPUVectorLike,
   GPUIncrementalExecution,
   createTransientView,
   type GPUCommandGraph,
   type GPUIncrementalBatch,
   type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
+
 import {
   GPUElementwise,
   GPUGroupAggregation,

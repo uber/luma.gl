@@ -24,7 +24,7 @@ import {
   GPUTable,
   getGPUDataBuffersForLayout,
   getGPUDataByteOffsetsForLayout
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 
 /** Controls which Model draw count mirrors the current GPU table row count. */
 export type GPUTableModelCount = 'instance' | 'vertex' | 'none';

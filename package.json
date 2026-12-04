@@ -93,6 +93,8 @@
   },
   "resolutions": {
     "@deck.gl/core@npm:10.0.0-alpha.3": "patch:@deck.gl/core@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-core-10.0.0-alpha.3.patch",
+    "@deck.gl/layers@npm:10.0.0-alpha.3": "patch:@deck.gl/layers@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-layers-10.0.0-alpha.3.patch",
+    "@deck.gl/mesh-layers@npm:10.0.0-alpha.3": "patch:@deck.gl/mesh-layers@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-mesh-layers-10.0.0-alpha.3.patch",
     "@cmfcmf/docusaurus-search-local": "^2.0.1",
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/plugin-content-docs": "^3.10.2",

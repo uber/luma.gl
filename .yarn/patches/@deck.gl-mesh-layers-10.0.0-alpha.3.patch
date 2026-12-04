@@ -1,0 +1,52 @@
+diff --git a/dist/scenegraph-layer/scenegraph-layer.d.ts b/dist/scenegraph-layer/scenegraph-layer.d.ts
+index bdaccfa9b4fd1751d34dec9f8b3d7fb8bb0d5b69..9c90867c97181040dc1bc444bfdf5f496d1a2350 100644
+--- a/dist/scenegraph-layer/scenegraph-layer.d.ts
++++ b/dist/scenegraph-layer/scenegraph-layer.d.ts
+@@ -3,7 +3,7 @@ import { Layer, _LayerColumns as LayerColumns } from '@deck.gl/core';
+ import { type Device } from '@luma.gl/core';
+ import { GroupNode, Model } from '@luma.gl/engine';
+ import { GLTFAnimator, PBREnvironment } from '@luma.gl/engine/gltf';
+-import type { GPUVector } from '@luma.gl/graph/gpu-data';
++import type { GPUVector } from '@luma.gl/graph/api';
+ import { UpdateParameters, LayerContext, LayerProps, LayerDataSource, Position, Color, ArrowAccessor, DefaultProps } from '@deck.gl/core';
+ export type ScenegraphLayerProps<DataT = unknown> = _ScenegraphLayerProps<DataT> & LayerProps;
+ type _ScenegraphLayerProps<DataT> = {
+diff --git a/dist/simple-mesh-layer/simple-mesh-layer.d.ts b/dist/simple-mesh-layer/simple-mesh-layer.d.ts
+index 73bdebf59a2b997b4806e7bac96f54cbd18e162f..27f7cc62acc25fdff737e2c8a144a17e041cf2e0 100644
+--- a/dist/simple-mesh-layer/simple-mesh-layer.d.ts
++++ b/dist/simple-mesh-layer/simple-mesh-layer.d.ts
+@@ -4,7 +4,7 @@ import { SamplerProps, Texture } from '@luma.gl/core';
+ import { type Model, GPUVectorModel as ArrowModel, GPUVectorGeometry } from '@luma.gl/engine';
+ import { ParsedPBRMaterial } from '@luma.gl/engine/gltf';
+ import type { LayerProps, LayerDataSource, UpdateParameters, ArrowAccessor, Position, Color, TextureSource } from '@deck.gl/core';
+-import type { GPUVector } from '@luma.gl/graph/gpu-data';
++import type { GPUVector } from '@luma.gl/graph/api';
+ import type { MeshAttribute, MeshAttributes } from '@loaders.gl/core/schema';
+ import type { Geometry as GeometryType } from '@luma.gl/engine';
+ type Mesh = GPUVectorGeometry | GeometryType | {
+diff --git a/src/scenegraph-layer/scenegraph-layer.ts b/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50c076bc17a3932e92901990bc8eb13a01f..a6bba34d1a999f1aba8b76d0c4c5a0d37e6695b3 100644
+--- a/src/scenegraph-layer/scenegraph-layer.ts
++++ b/src/scenegraph-layer/scenegraph-layer.ts
+@@ -30,7 +30,7 @@ import {
+   prepareMeshColumnTransforms,
+   TRANSFORM_ACCESSORS
+ } from '../utils/mesh-columns';
+-import type {GPUVector} from '@luma.gl/graph/gpu-data';
++import type {GPUVector} from '@luma.gl/graph/api';
+ import {MATRIX_ATTRIBUTES, shouldComposeModelMatrix} from '../utils/matrix';
+ 
+ import {scenegraphUniforms, ScenegraphProps} from './scenegraph-layer-uniforms';
+diff --git a/src/simple-mesh-layer/simple-mesh-layer.ts b/src/simple-mesh-layer/simple-mesh-layer.ts
+index 119b762eb486db72977c4b68d334360a70224d25..0efb5c51bd0289c74b6509996dc7e37adeae8beb 100644
+--- a/src/simple-mesh-layer/simple-mesh-layer.ts
++++ b/src/simple-mesh-layer/simple-mesh-layer.ts
+@@ -53,7 +53,7 @@ import {
+   prepareMeshColumnTransforms,
+   TRANSFORM_ACCESSORS
+ } from '../utils/mesh-columns';
+-import type {GPUVector} from '@luma.gl/graph/gpu-data';
++import type {GPUVector} from '@luma.gl/graph/api';
+ import type {MeshAttribute, MeshAttributes} from '@loaders.gl/core/schema';
+ import type {Geometry as GeometryType} from '@luma.gl/engine';
+ import {getMeshBoundingBox} from '@loaders.gl/core/schema';

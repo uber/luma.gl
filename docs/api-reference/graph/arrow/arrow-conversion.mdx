@@ -274,7 +274,7 @@ idempotent `destroy()` releases only owned storage. `convertArrowColorsToArrow()
 output representation back into Arrow; use the CPUVector helper for a CPU-only pipeline.
 
 ```typescript
-import {convertCPUColors} from '@luma.gl/graph/gpu-data';
+import {convertCPUColors} from '@luma.gl/graph/api';
 
 const compactCPU = convertCPUColors(cpuColors, {format: 'float16x4'});
 // No device allocation, upload, or readback; chunks and validity remain separate.
@@ -340,7 +340,7 @@ geometry, defaulting to one interleaved vertex buffer plus a separate optional
 index buffer.
 
 For lower-level table pipelines, import `GPUTableBufferPlanner` from
-`@luma.gl/graph/gpu-data` to produce deterministic GPU allocation plans from column
+`@luma.gl/graph/api` to produce deterministic GPU allocation plans from column
 descriptors while respecting device vertex and storage buffer limits.
 
 ## GPU Input Programming Guidelines
@@ -358,7 +358,7 @@ ArrowInputSchema
   -> validates the result against GPUInputSchema
 ```
 
-`GPUInputSchema` belongs to `@luma.gl/graph/gpu-data`. It declares required and optional
+`GPUInputSchema` belongs to `@luma.gl/graph/api`. It declares required and optional
 prepared vector names, accepted `GPUVector.format` values, semantic kinds, and
 which inputs are internal. It deliberately does not mention Arrow `DataType`
 objects, source column paths, temporal origins, tessellation, text dictionaries,

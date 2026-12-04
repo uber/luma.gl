@@ -5,7 +5,7 @@
 import {Layer, type LayerContext, type LayerProps, type PickingInfo} from '@deck.gl/core';
 import {Buffer, type RenderPass} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
-import {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
+import {DrawCommandBuffer} from '@luma.gl/graph/api';
 
 export type GPUCulledTraceLayerProps = LayerProps & {
   spans: Buffer;

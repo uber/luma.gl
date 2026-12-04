@@ -5,7 +5,7 @@
 import {WebMercatorViewport} from '@deck.gl/core';
 import {GPUH3MapPointSource} from '@deck.gl-community/gpu-layers';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUVector} from '@luma.gl/graph/api';
 import type {ProjectionBounds} from '@luma.gl/graph/gpu-project';
 import {expect, it} from 'vitest';
 

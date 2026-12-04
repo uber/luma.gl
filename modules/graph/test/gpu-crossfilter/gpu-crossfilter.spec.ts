@@ -15,7 +15,7 @@ import {
   gpuCrossfilter,
   type GPUCrossfilterResult
 } from '@luma.gl/graph/gpu-crossfilter';
-import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUCrossfilter coordinates linked views across reusable GPU-resident selections', async () => {

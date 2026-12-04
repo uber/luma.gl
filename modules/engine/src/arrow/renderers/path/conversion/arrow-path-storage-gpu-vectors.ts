@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type Device} from '@luma.gl/core/api';
-import type {VertexList} from '@luma.gl/graph/gpu-data';
+import type {VertexList} from '@luma.gl/graph/api';
 import {Bool, DataType, FixedSizeList, Float32, Float64, List, Uint8, Vector} from 'apache-arrow';
 import {closeArrowPaths} from '../transforms/close-arrow-paths';
 import {

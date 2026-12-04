@@ -6,7 +6,7 @@ import {expect, it, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import type {ShaderModule} from '@luma.gl/shaders';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {GPUVectorModel, Model, ShaderInputs} from '../../../src/api/index';
 
 const batchModule = {

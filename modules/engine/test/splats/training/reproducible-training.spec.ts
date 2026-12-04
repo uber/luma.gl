@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph/diagnostics';
+import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/api/diagnostics';
 import {trainSplatScene} from '@luma.gl/engine/splats/training';
 import {trainingViews} from '../../../src/splats/training/training-order';
 

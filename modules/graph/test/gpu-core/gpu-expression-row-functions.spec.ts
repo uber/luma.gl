@@ -5,9 +5,15 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, gpuExpression, type GPUGraphVectorFormat} from '@luma.gl/graph/gpu-graph';
+import {
+  GPUGraph,
+  gpuExpression,
+  type GPUGraphVectorFormat,
+  GPUData,
+  GPUVector,
+  getGPUVectorFormatInfo
+} from '@luma.gl/graph/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
-import {GPUData, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 
 const arrayTypes = {float32: Float32Array, sint32: Int32Array, uint32: Uint32Array};
 function makeVector(device: Device, format: GPUGraphVectorFormat, chunks: number[][]): GPUVector {

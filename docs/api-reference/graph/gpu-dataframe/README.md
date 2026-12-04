@@ -25,8 +25,8 @@ implicit downloads.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
+
 import {
   GPUDataFrame, column, literal,
   type GPUDataFrameQueryContribution, type GPUDataFrameQueryParameters
@@ -89,6 +89,6 @@ See the [operations reference](gpu-dataframe-operations.md) for detailed executi
 
 - [GPU Core](/docs/api-reference/experimental/gpu-core) supplies scheduling and primitives.
 - [GPU Crossfilter](../gpu-crossfilter/README.md) composes linked interactive selections.
-- [`@luma.gl/graph/gpu-data`](/docs/api-reference/graph/gpu-data) defines primitive GPU storage,
-  while [`@luma.gl/graph/gpu-data`](/docs/api-reference/experimental/gpu-tables) defines
+- [`@luma.gl/graph/api`](/docs/api-reference/graph/gpu-data) defines primitive GPU storage,
+  while [`@luma.gl/graph/api`](/docs/api-reference/experimental/gpu-tables) defines
   record batches and tables.

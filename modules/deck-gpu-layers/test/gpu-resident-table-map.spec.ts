@@ -10,8 +10,8 @@ import {
 } from '@deck.gl-community/gpu-layers';
 import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {GPUData, GPUVector, GPUTable} from '@luma.gl/graph/gpu-data';
+import {CompiledGPUCommandGraph, GPUData, GPUVector, GPUTable} from '@luma.gl/graph/api';
+
 import {expect, it, vi} from 'vitest';
 
 it('projects resident UTM batches and picks points and segments without a coordinate readback', async context => {

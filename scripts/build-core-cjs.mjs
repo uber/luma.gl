@@ -56,7 +56,7 @@ process.stdout.write('Verified CommonJS device identity and dynamic imports.\n')
 // The focused graph entry point must reuse all core authoring and scheduler constructors.
 // Bundling it separately would make instanceof checks depend on the import path.
 const graphDistributionDirectory = new URL('../modules/graph/dist/', import.meta.url);
-const graphApi = require('@luma.gl/graph/gpu-graph');
+const graphApi = require('@luma.gl/graph/api');
 const gpuCoreApi = require('../modules/graph/dist/gpu-core/index.cjs');
 for (const name of Object.keys(graphApi)) {
   if (name in gpuCoreApi) assert.equal(graphApi[name], gpuCoreApi[name]);
@@ -64,7 +64,7 @@ for (const name of Object.keys(graphApi)) {
 assert.equal('GPUScan' in graphApi, false);
 for (const [entry, names] of [
   ['gpu-primitives', ['GPUScanUint64', 'GPUUint32Gather', 'GPUByteRangeGather', 'GPUHashIndex', 'GPUHashJoin']],
-  ['gpu-data', ['GPURecordBatch', 'GPUTable', 'GPUBatchHashJoin']],
+  ['api', ['GPURecordBatch', 'GPUTable', 'GPUBatchHashJoin']],
   ['gpu-parse', ['GPULZByteDecompressor', 'GPULZByteBatchDecompressor']]
 ]) {
   const commonJS = require(`@luma.gl/graph/${entry}`);
@@ -78,7 +78,7 @@ for (const name of ['GPU_LZ_BYTE_DESCRIPTOR_WORDS', 'GPU_LZ_BYTE_BATCH_JOB_WORDS
   assert.equal(typeof require('@luma.gl/graph/gpu-parse')[name], 'number');
   assert.equal((await import('@luma.gl/graph/gpu-parse'))[name], require('@luma.gl/graph/gpu-parse')[name]);
 }
-const graphEsm = await import('@luma.gl/graph/gpu-graph');
+const graphEsm = await import('@luma.gl/graph/api');
 const gpuCoreEsm = await import(new URL('gpu-core/index.js', graphDistributionDirectory));
 for (const name of ['CompiledGPUGraph', 'GPUGraphState', 'GPUGraphTextureView', 'GPUGraphTextureViewRef']) {
   assert.equal(typeof graphApi[name], 'function');
@@ -136,12 +136,9 @@ for (const [rootExports, apiExports] of [
     assert.equal(rootExports[name], apiExports[name], name);
   }
 }
-const executionApi = graphApi;
-const dataApi = require('../modules/graph/dist/gpu-data/index.cjs');
 for (const name of ['Computation', 'ShaderInputs', 'BufferTransform', 'TextureTransform', 'GPUVectorModel', 'GPUVectorGeometry', 'getGPUVectorModelBatches', 'validateGPUVectorBatchStructure']) {
   assert.equal(typeof engineApi[name], 'function');
-  assert.equal(name in executionApi, false);
-  assert.equal(name in dataApi, false);
+  assert.equal(name in graphApi, false);
 }
 assert(engineApi.Model.prototype instanceof engineApi.GPUVectorModel);
 process.stdout.write('Verified CommonJS execution primitive identity.\n');
@@ -173,7 +170,7 @@ for (const name of ['Computation', 'ShaderInputs']) {
 
 // Kernel execution helpers are exported only by graph, in both module formats.
 for (const name of ['Kernel', 'RenderKernel']) {
-  assert.equal(typeof executionApi[name], 'function');
+  assert.equal(typeof graphApi[name], 'function');
   assert.equal(typeof executionEsm[name], 'function');
   assert(!(name in engineApi));
   assert(!(name in engineEsm));
@@ -321,7 +318,7 @@ process.stdout.write('Verified SimpleGraph evaluator identity and backend entrie
 
 // Verify the migration paths and prevent the old exports from returning.
 const graphExportMoves = [
-  ['gpu-graph', 'gpu-graph/diagnostics', [
+  ['api', 'api/diagnostics', [
     'inspectGPUGraphCompilation', 'GPUCommandGraphInspector', 'GPUBufferCapture',
     'GPUCommandGraphAutotuner', 'GPUCommandGraphExecutionBudgetController',
     'GPUCommandGraphSubmissionPacer'

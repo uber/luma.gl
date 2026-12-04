@@ -121,7 +121,7 @@ a borrowed `GPUTable` with one batch per page in the supplied order and one `uin
 (`0` or `1`). Each page can carry its original source batch and row offsets.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {column, GPUDataFrame, literal} from '@luma.gl/graph/gpu-dataframe';
 import type {
   GPUDataFrameQueryContribution,
@@ -306,7 +306,7 @@ Request encoded pages and preserve only codecs that `gpu-parse` can decompress:
 
 ```ts
 import {ParquetSource} from '@loaders.gl/tables/parquet/bundled';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   createGPUParquetEncodedPageBatchInputBuffer,
   gpuDecodeParquetPageBatch,

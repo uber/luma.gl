@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it} from 'vitest';
-import {GPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
+import {GPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/api';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/api/diagnostics';
 import {
   GPUCommandGraph as CoreGPUGraph,
   GPUGraphDataView as CoreGraphDataView
 } from '../src/gpu-core/gpu-command-graph';
 import {GPUCommandGraphInspector as CoreInspector} from '../src/gpu-core/gpu-command-graph-inspector';
-import * as graph from '@luma.gl/graph/gpu-graph';
+import * as graph from '@luma.gl/graph/api';
 import * as coreGraph from '../src/gpu-core';
 
 describe('GPU Graph package entry points', () => {

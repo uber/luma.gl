@@ -130,7 +130,7 @@ test('first-party graph composition and examples use declarative operations', ()
 test('reports direct, renamed and namespace constructors while allowing declarative calls', () => {
   const constructors = new Map([['GPUCopyOperation', 'gpu-transfer-operation.ts']]);
   const example = [
-    "import {GPUCopyOperation as LegacyCopy, gpuCopy} from '@luma.gl/graph/gpu-graph';",
+    "import {GPUCopyOperation as LegacyCopy, gpuCopy} from '@luma.gl/graph/api';",
     'graph.add(gpuCopy, props);',
     'new GPUCopyOperation(props);',
     'new LegacyCopy(props);',

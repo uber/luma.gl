@@ -3,12 +3,12 @@
 GPU execution graphs and graph-based processing for luma.gl.
 
 ```typescript
-import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 ```
 
-Import graph authoring, scheduling, and inspection from `/gpu-graph`. This entry also exports standalone compute and render kernels. Domain APIs have their own entry points.
+Import GPU data, vectors, tables, graph operations, and kernels from `/api`. Inspect compiled graphs with `/api/diagnostics`. Domain APIs have their own entry points.
 
 - `gpu-primitives`
 - `gpu-graph-algorithms`
@@ -34,7 +34,7 @@ Import graph authoring, scheduling, and inspection from `/gpu-graph`. This entry
 - `gpu-models`
 - `gpu-volume`
 
-GPU data primitives, record batches, and tables live in `@luma.gl/graph/gpu-data`. Evaluators and immediate expression operations live alongside GPUSimpleGraph in `@luma.gl/graph/gpu-simple-graph`. Graph algorithms use the separate `gpu-graph-algorithms` subpath.
+GPU data primitives, record batches, and tables live in `@luma.gl/graph/api`. Evaluators and immediate expression operations live alongside GPUSimpleGraph in `@luma.gl/graph/gpu-simple-graph`. Graph algorithms use the separate `gpu-graph-algorithms` subpath.
 
 `GPUGraph` describes application operations and logical values. `GPUGraphCompiler`
 lowers those operations to a `GPUCommandGraph`, which schedules concrete GPU passes

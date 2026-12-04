@@ -414,25 +414,25 @@
             "type": "category",
             "label": "GPU Graph",
             "items": [
-              "api-reference/graph/gpu-graph/getting-started",
-              "api-reference/graph/gpu-graph/gpu-graph-cookbook",
-              "api-reference/graph/gpu-graph/data-flow",
+              "api-reference/graph/api/getting-started",
+              "api-reference/graph/api/gpu-graph-cookbook",
+              "api-reference/graph/api/data-flow",
               "api-guide/gpu/batch-semantics",
-              "api-reference/graph/gpu-graph/gpu-graph-values",
-              "api-reference/graph/gpu-graph/gpu-graph-state",
-              "api-reference/graph/gpu-graph/gpu-graph-textures",
-              "api-reference/graph/gpu-graph/gpu-graph-compilation",
-              "api-reference/graph/gpu-graph/debugging",
+              "api-reference/graph/api/gpu-graph-values",
+              "api-reference/graph/api/gpu-graph-state",
+              "api-reference/graph/api/gpu-graph-textures",
+              "api-reference/graph/api/gpu-graph-compilation",
+              "api-reference/graph/api/debugging",
               {
                 "type": "category",
                 "label": "Writing operations",
                 "link": {
                   "type": "doc",
-                  "id": "api-reference/graph/gpu-graph/operation-lowering-contract"
+                  "id": "api-reference/graph/api/operation-lowering-contract"
                 },
                 "items": [
-                  "api-reference/graph/gpu-graph/operation-naming",
-                  "api-reference/graph/gpu-graph/gpu-graph-lowering"
+                  "api-reference/graph/api/operation-naming",
+                  "api-reference/graph/api/gpu-graph-lowering"
                 ]
               },
               {
@@ -440,20 +440,20 @@
                 "label": "Command graph execution",
                 "link": {
                   "type": "doc",
-                  "id": "api-reference/graph/gpu-graph/concepts"
+                  "id": "api-reference/graph/api/concepts"
                 },
                 "items": [
-                  "api-reference/graph/gpu-graph/webgpu-foundations",
-                  "api-reference/graph/gpu-graph/execution-techniques",
+                  "api-reference/graph/api/webgpu-foundations",
+                  "api-reference/graph/api/execution-techniques",
                   {
                     "type": "category",
                     "label": "Examples",
                     "items": [
-                      "api-reference/graph/gpu-graph/recipes"
+                      "api-reference/graph/api/recipes"
                     ],
                     "link": {
                       "type": "doc",
-                      "id": "api-reference/graph/gpu-graph/tutorial"
+                      "id": "api-reference/graph/api/tutorial"
                     }
                   }
                 ]
@@ -461,7 +461,7 @@
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/gpu-graph/gpu-graph"
+              "id": "api-reference/graph/api/gpu-graph"
             }
           },
           {
@@ -480,65 +480,73 @@
       },
       {
         "type": "category",
-        "label": "/gpu-data",
+        "label": "/api",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/gpu-data/README"
+          "id": "api-reference/graph/api/README"
         },
         "items": [
-          "api-reference/graph/gpu-data/gpu-constant",
-          "api-reference/graph/gpu-data/gpu-vector",
-          "api-reference/graph/gpu-data/gpu-data",
-          "api-reference/graph/gpu-data/gpu-data-view",
-          "api-reference/graph/gpu-data/gpu-vector-format",
           {
             "type": "category",
-            "label": "Tables",
+            "label": "Data",
             "items": [
-              "api-reference/graph/gpu-data/gpu-table-structure",
-              "api-reference/graph/gpu-data/gpu-table-lifecycle",
-              "api-reference/graph/gpu-data/gpu-table",
-              "api-reference/graph/gpu-data/gpu-record-batch",
-              "api-reference/graph/gpu-data/gpu-schema",
-              "api-reference/graph/gpu-data/gpu-input-schema",
-              "api-reference/graph/gpu-data/gpu-table-shader-bindings",
-              "api-reference/graph/gpu-data/gpu-table-buffer-planner"
+              "api-reference/graph/api/gpu-constant",
+              "api-reference/graph/api/gpu-vector",
+              "api-reference/graph/api/gpu-data-view",
+              "api-reference/graph/api/gpu-vector-format",
+              {
+                "type": "category",
+                "label": "Tables",
+                "items": [
+                  "api-reference/graph/api/gpu-table-structure",
+                  "api-reference/graph/api/gpu-table-lifecycle",
+                  "api-reference/graph/api/gpu-table",
+                  "api-reference/graph/api/gpu-record-batch",
+                  "api-reference/graph/api/gpu-schema",
+                  "api-reference/graph/api/gpu-input-schema",
+                  "api-reference/graph/api/gpu-table-shader-bindings",
+                  "api-reference/graph/api/gpu-table-buffer-planner"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/graph/api/tables"
+                }
+              }
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/gpu-data/tables"
+              "id": "api-reference/graph/api/gpu-data"
             }
-          }
-        ]
-      },
-      {
-        "type": "category",
-        "label": "/gpu-graph",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/graph/gpu-graph/README"
-        },
-        "items": [
-          "api-reference/graph/gpu-graph/gpu-fullscreen-draw-operation",
-          "api-reference/graph/gpu-graph/gpu-expression-operation",
-          "api-reference/graph/gpu-graph/gpu-transfer-operations",
-          "api-reference/graph/gpu-graph/gpu-compaction-operation",
-          "api-reference/graph/gpu-graph/gpu-operation",
-          "api-reference/graph/gpu-graph/gpu-operation-metadata",
-          "api-reference/graph/gpu-graph/gpu-control-flow-operation",
-          "api-reference/graph/gpu-graph/gpu-operation-lowering",
-          "api-reference/graph/gpu-graph/gpu-command-graph",
+          },
+          {
+            "type": "category",
+            "label": "Graph operations",
+            "items": [
+              "api-reference/graph/api/gpu-fullscreen-draw-operation",
+              "api-reference/graph/api/gpu-expression-operation",
+              "api-reference/graph/api/gpu-transfer-operations",
+              "api-reference/graph/api/gpu-compaction-operation",
+              "api-reference/graph/api/gpu-operation-metadata",
+              "api-reference/graph/api/gpu-control-flow-operation",
+              "api-reference/graph/api/gpu-operation-lowering"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/graph/api/gpu-operation"
+            }
+          },
+          "api-reference/graph/api/gpu-command-graph",
           {
             "type": "category",
             "label": "Kernels and execution",
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/gpu-graph/kernels"
+              "id": "api-reference/graph/api/kernels"
             },
             "items": [
-              "api-reference/graph/gpu-graph/gpu-readback-ring",
-              "api-reference/graph/gpu-graph/kernel",
-              "api-reference/graph/gpu-graph/render-kernel"
+              "api-reference/graph/api/gpu-readback-ring",
+              "api-reference/graph/api/kernel",
+              "api-reference/graph/api/render-kernel"
             ]
           }
         ]

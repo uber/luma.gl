@@ -4,7 +4,7 @@
 
 import {type GPUGraphOperation, gpuGraphOperationConfiguration} from './gpu-operation-definition';
 import {parse, type Expression} from '@math.gl/sql/expressions';
-import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo} from '../api/data';
 import {valueDescriptors, type GPUGraphScalarFormat} from './gpu-graph-value';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance} from './gpu-operation';

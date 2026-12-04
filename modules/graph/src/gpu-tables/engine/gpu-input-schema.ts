@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core/api';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
-import type {GPUConstant} from '@luma.gl/graph/gpu-data';
-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '../../api/data';
+import type {GPUConstant} from '../../api/data';
+import type {GPUVectorFormat} from '../../api/data';
 
 /** Semantic role consumed by one GPU input. */
 export type GPUInputKind = 'positions' | 'colors' | 'scalars' | 'matrices' | 'text' | 'time';

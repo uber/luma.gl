@@ -127,6 +127,6 @@ See the [batch semantics contract](../../../api-guide/gpu/batch-semantics.md) fo
 
 ## Semantic graph operation
 
-Use [`GPUGraphReduction`](../gpu-graph/gpu-graph-cookbook.md#grouped-aggregation-and-scalar-reduction)
+Use [`GPUGraphReduction`](../api/gpu-graph-cookbook.md#grouped-aggregation-and-scalar-reduction)
 for a scalar reduction over logical graph values. The compiler infers the result's
 format and one-row or two-row length and lowers to this primitive.

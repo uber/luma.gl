@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core/api';
-import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 /** The same color-adjustment operation runs through either WebGPU graph executor. */

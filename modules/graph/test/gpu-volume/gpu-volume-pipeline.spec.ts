@@ -6,7 +6,7 @@ import {Buffer, Texture, type Device, type VertexFormat} from '@luma.gl/core/api
 import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUVector} from '@luma.gl/graph/api';
 import {
   gpuVolumeConnectedComponents,
   gpuVolumeMorphology,

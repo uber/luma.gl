@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core/api';
 import {compareUTF8} from '@math.gl/core/utf8';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '../../api/data';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,

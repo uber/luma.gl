@@ -7,7 +7,7 @@ import {
   type VertexList,
   planGeneratedBufferBatches,
   type GeneratedBufferBatch
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {
   Bool,
   BufferType,

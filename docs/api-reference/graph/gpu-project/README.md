@@ -33,7 +33,7 @@ chunk boundaries, and the graph allocates the projected coordinates and any requ
 mask. Later operations can refer to those values by name.
 
 ```ts
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/api';
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 
 const program = compileProjectionProgram({
@@ -90,7 +90,7 @@ determines the shader, input format, and output layout. Its parameters are used 
 value is absent.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {gpuProjectCoordinates, type CompiledProjection} from '@luma.gl/graph/gpu-project';
 
 using graph = new GPUCommandGraph<{projection?: CompiledProjection}>(device);
@@ -158,7 +158,7 @@ published results or cross-machine performance guarantees.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {compileProjectionPlan, compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 
@@ -460,7 +460,7 @@ It retains the prepared CPU transform, original spatial references and sampled G
 Keep the prepared transform and its program unchanged while using the consumer.
 
 ```typescript
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {gpuProjectTable, type GPUProjectTableResult} from '@luma.gl/graph/gpu-project';
 import {
   prepareCRSProjection,
