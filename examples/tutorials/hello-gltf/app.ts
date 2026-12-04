@@ -28,7 +28,7 @@ const CAMERA_TILT_HEIGHT_FACTOR = 0.35;
 export type GLTFViewerOptions = {
   modelUrl?: string;
   /** CPU asset request owned by an embedding page. Reused when the rendering device changes. */
-  asset?: Promise<GLTFWithBuffers>;
+  asset?: {data: Promise<GLTFWithBuffers>; signal: AbortSignal};
   lighting?: LightingProps;
   /** Options forwarded when loading the selected glTF asset. */
   loaderOptions?: GLTFLoaderOptions;
@@ -119,15 +119,15 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   async loadGLTF(): Promise<void> {
     const canvas = this.device.getDefaultCanvasContext().canvas as HTMLCanvasElement;
 
+    const {asset} = this.viewerOptions;
     try {
       const modelUrl = this.viewerOptions.modelUrl || MODEL_URL;
       log.log(0, 'Starting glTF load', {modelUrl})();
       showError();
       if (!this.viewerOptions.createLoadingModel) canvas.style.opacity = '0.2';
 
-      const gltf = await (this.viewerOptions.asset ??
-        loadGLTFAsset(modelUrl, this.viewerOptions.loaderOptions));
-      if (this.isFinalized) return;
+      const gltf = await (asset?.data ?? loadGLTFAsset(modelUrl, this.viewerOptions.loaderOptions));
+      if (this.isFinalized || asset?.signal.aborted) return;
       const processedGLTF = postProcessGLTF(gltf);
       if (this.viewerOptions.studioLighting)
         this.environment ??= createStudioEnvironment(this.device);
@@ -153,7 +153,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       showError();
       this.viewerOptions.onLoad?.(scenegraphsFromGLTF);
     } catch (error) {
-      if (this.isFinalized) {
+      if (this.isFinalized || asset?.signal.aborted) {
         return;
       }
 

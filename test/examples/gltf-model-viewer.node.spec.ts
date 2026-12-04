@@ -257,3 +257,25 @@ test('the inline glTF viewer captures zero-factor transmission materials and fol
     device.destroy();
   }
 });
+
+test('cancelling a page-owned asset before viewer teardown leaves the loading status intact', async () => {
+  const controller = new AbortController();
+  const data = new Promise<never>((_, reject) =>
+    controller.signal.addEventListener('abort', () => reject(controller.signal.reason))
+  );
+  const viewer: GLTFViewer = Object.create(GLTFViewer.prototype);
+  Object.assign(viewer, {
+    device: {getDefaultCanvasContext: () => ({canvas: {style: {}}})},
+    firstFrameStatus: 'loading',
+    viewerOptions: {asset: {data, signal: controller.signal}}
+  });
+  vi.stubGlobal('document', {getElementById: () => null});
+  try {
+    const loading = viewer.loadGLTF();
+    controller.abort();
+    await loading;
+    expect(viewer.firstFrameStatus).toBe('loading');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -569,7 +569,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
   } | null>(null);
   const animationTemplate =
     props.template ||
-    (deferredTemplate?.loader === props.loadTemplate ? deferredTemplate.template : undefined);
+    (deferredTemplate?.loader === props.loadTemplate ? deferredTemplate?.template : undefined);
   const declaredDevices =
     props.devices ||
     (supportDefinition.requirements?.backends

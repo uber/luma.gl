@@ -18,7 +18,7 @@ const exampleConfig = {};
 
 /** Start the selected model during page hydration and retain its CPU data across device changes. */
 function useModelAsset(modelUrl: string, embedded?: boolean) {
-  const [request, setRequest] = useState<{url: string; asset: Promise<GLTFWithBuffers>}>();
+  const [request, setRequest] = useState<{url: string; data: Promise<GLTFWithBuffers>; signal: AbortSignal}>();
   useEffect(() => {
     if (!modelUrl) return;
     const controller = new AbortController();
@@ -35,10 +35,10 @@ function useModelAsset(modelUrl: string, embedded?: boolean) {
     );
     // A load can fail before a device is ready to display the original rejection.
     void asset.catch(() => {});
-    setRequest({url: modelUrl, asset});
+    setRequest({url: modelUrl, data: asset, signal: controller.signal});
     return () => controller.abort();
   }, [modelUrl, embedded]);
-  return request?.url === modelUrl ? request.asset : undefined;
+  return request?.url === modelUrl ? request : undefined;
 }
 
 /** Focused viewer: pass an explicit asset URL or a curated subset of Khronos sample names. */
