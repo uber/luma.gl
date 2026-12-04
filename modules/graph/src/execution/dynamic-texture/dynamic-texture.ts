@@ -3,7 +3,4 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 // Compatibility export; resource conveniences are owned by core/dynamic.
-export {
-  type DynamicTextureProps,
-  DynamicTexture
-} from '@luma.gl/core/dynamic';
+export {type DynamicTextureProps, DynamicTexture} from '../../api/dynamic-resources/index';

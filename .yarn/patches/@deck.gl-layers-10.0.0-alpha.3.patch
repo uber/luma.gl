@@ -12,20 +12,22 @@ index 60349e5fe5f2eab10b26fd675701d9e9cfb4448c..31ed2f02dea8a85f1e119077a70ea648
  import createMesh from "./create-mesh.js";
  /** Generates UVs for a CPU-readable mesh, optionally refining its source-space triangles. */
 diff --git a/dist.webgl-only/bitmap-layer/bitmap-layer-mesh.js b/dist.webgl-only/bitmap-layer/bitmap-layer-mesh.js
-index 0619767a21e5b4660082dd6021fc113d99788c66..625505ba5d2f0a7e05a27ee3c0c6fbe580d7180a 100644
+index 0619767a21e5b4660082dd6021fc113d99788c66..6e721ad79c5c5cd167a2c1c164c3e097a8407cd3 100644
 --- a/dist.webgl-only/bitmap-layer/bitmap-layer-mesh.js
 +++ b/dist.webgl-only/bitmap-layer/bitmap-layer-mesh.js
-@@ -3,7 +3,7 @@
+@@ -2,8 +2,8 @@
+ // SPDX-License-Identifier: MIT
  // Copyright (c) vis.gl contributors
  import { Buffer } from '@luma.gl/core';
- import { DynamicBuffer } from '@luma.gl/core/dynamic';
+-import { DynamicBuffer } from '@luma.gl/core/dynamic';
 -import { GPUVector, GPUConstant } from '@luma.gl/graph/gpu-data';
++import { DynamicBuffer } from '@luma.gl/graph/api';
 +import { GPUVector, GPUConstant } from '@luma.gl/graph/api';
  /** Detects explicit mesh inputs, including incomplete inputs that need validation. */
  export function hasBitmapMesh(props) {
      return Boolean(props.positions || props.texCoords || props.indices || props.imageMapping);
 diff --git a/dist.webgl-only/index.cjs b/dist.webgl-only/index.cjs
-index 369d08bac986445098e72ec8abaf01245032151b..b52a88e12ee0bb1c0ea6b36415064fd6e021f17a 100644
+index 369d08bac986445098e72ec8abaf01245032151b..2f27f7b168d0cdc7abbf9ba2ff72a1d3b3b974f9 100644
 --- a/dist.webgl-only/index.cjs
 +++ b/dist.webgl-only/index.cjs
 @@ -261,7 +261,7 @@ var init_bitmap_layer_mapping = __esm({
@@ -37,11 +39,13 @@ index 369d08bac986445098e72ec8abaf01245032151b..b52a88e12ee0bb1c0ea6b36415064fd6
      import_apache_arrow = require("apache-arrow");
      init_create_mesh();
    }
-@@ -866,7 +866,7 @@ var import_core4 = require("@deck.gl/core");
+@@ -865,8 +865,8 @@ var import_core4 = require("@deck.gl/core");
+ 
  // dist/bitmap-layer/bitmap-layer-mesh.js
  var import_core3 = require("@luma.gl/core");
- var import_dynamic = require("@luma.gl/core/dynamic");
+-var import_dynamic = require("@luma.gl/core/dynamic");
 -var import_gpu_data2 = require("@luma.gl/graph/gpu-data");
++var import_dynamic = require("@luma.gl/graph/api");
 +var import_gpu_data2 = require("@luma.gl/graph/api");
  function hasBitmapMesh(props) {
    return Boolean(props.positions || props.texCoords || props.indices || props.imageMapping);
@@ -83,14 +87,16 @@ index b84df01ef4792f93a2da29b508ce7b2378cf671b..d702ef8ed0cfb663e304e75d38889966
  import type { BitmapBoundingBox } from "./bitmap-layer.js";
  import type { ColumnSource } from '@deck.gl/core/arrow';
 diff --git a/dist/bitmap-layer/bitmap-layer-mesh.js b/dist/bitmap-layer/bitmap-layer-mesh.js
-index 0619767a21e5b4660082dd6021fc113d99788c66..625505ba5d2f0a7e05a27ee3c0c6fbe580d7180a 100644
+index 0619767a21e5b4660082dd6021fc113d99788c66..6e721ad79c5c5cd167a2c1c164c3e097a8407cd3 100644
 --- a/dist/bitmap-layer/bitmap-layer-mesh.js
 +++ b/dist/bitmap-layer/bitmap-layer-mesh.js
-@@ -3,7 +3,7 @@
+@@ -2,8 +2,8 @@
+ // SPDX-License-Identifier: MIT
  // Copyright (c) vis.gl contributors
  import { Buffer } from '@luma.gl/core';
- import { DynamicBuffer } from '@luma.gl/core/dynamic';
+-import { DynamicBuffer } from '@luma.gl/core/dynamic';
 -import { GPUVector, GPUConstant } from '@luma.gl/graph/gpu-data';
++import { DynamicBuffer } from '@luma.gl/graph/api';
 +import { GPUVector, GPUConstant } from '@luma.gl/graph/api';
  /** Detects explicit mesh inputs, including incomplete inputs that need validation. */
  export function hasBitmapMesh(props) {
@@ -120,7 +126,7 @@ index 81f5c78d6760364ef96bf87010b40a0450b3c6e4..da37d13f8511cd422ce96f1431f3e4e7
  import type { UnpackedIcon, IconMapping, LoadIconErrorContext } from "./icon-manager.js";
  type _IconLayerProps<DataT> = {
 diff --git a/dist/index.cjs b/dist/index.cjs
-index af1d245bb42e51efaa6993d8104dcdb27088881a..b025d15084ae69b973f2fabceb09444ec1739598 100644
+index af1d245bb42e51efaa6993d8104dcdb27088881a..66fa35a0ed0577bbe4de9c2e4e13ca3c3da95638 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
 @@ -261,7 +261,7 @@ var init_bitmap_layer_mapping = __esm({
@@ -132,11 +138,13 @@ index af1d245bb42e51efaa6993d8104dcdb27088881a..b025d15084ae69b973f2fabceb09444e
      import_apache_arrow = require("apache-arrow");
      init_create_mesh();
    }
-@@ -1261,7 +1261,7 @@ var import_core4 = require("@deck.gl/core");
+@@ -1260,8 +1260,8 @@ var import_core4 = require("@deck.gl/core");
+ 
  // dist/bitmap-layer/bitmap-layer-mesh.js
  var import_core3 = require("@luma.gl/core");
- var import_dynamic = require("@luma.gl/core/dynamic");
+-var import_dynamic = require("@luma.gl/core/dynamic");
 -var import_gpu_data2 = require("@luma.gl/graph/gpu-data");
++var import_dynamic = require("@luma.gl/graph/api");
 +var import_gpu_data2 = require("@luma.gl/graph/api");
  function hasBitmapMesh(props) {
    return Boolean(props.positions || props.texCoords || props.indices || props.imageMapping);
@@ -201,12 +209,15 @@ index 2b710462f7f7b935b9740c72f72501865f63b919..746e4969a54154d261a338d29ae399b7
  import type {BitmapBoundingBox} from './bitmap-layer';
  import type {BitmapMeshProps, BitmapMeshSource} from './bitmap-layer-mesh';
 diff --git a/src/bitmap-layer/bitmap-layer-mesh.ts b/src/bitmap-layer/bitmap-layer-mesh.ts
-index 8e737fb30cc19fe1c9ec1f0a88a47f94bfd2f1df..724cef17a6803876951608b53160d188619c61f6 100644
+index 8e737fb30cc19fe1c9ec1f0a88a47f94bfd2f1df..e0f554df2924f7601bd63b30d6daed72184a0403 100644
 --- a/src/bitmap-layer/bitmap-layer-mesh.ts
 +++ b/src/bitmap-layer/bitmap-layer-mesh.ts
-@@ -5,7 +5,7 @@
+@@ -3,9 +3,9 @@
+ // Copyright (c) vis.gl contributors
+ 
  import {Buffer, type Device, type BufferLayout, type VertexFormat} from '@luma.gl/core';
- import {DynamicBuffer} from '@luma.gl/core/dynamic';
+-import {DynamicBuffer} from '@luma.gl/core/dynamic';
++import {DynamicBuffer} from '@luma.gl/graph/api';
  import type {GPUVectorModel} from '@luma.gl/engine';
 -import {GPUVector, GPUConstant} from '@luma.gl/graph/gpu-data';
 +import {GPUVector, GPUConstant} from '@luma.gl/graph/api';

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type ComputePassProps, type Device} from '@luma.gl/core/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,

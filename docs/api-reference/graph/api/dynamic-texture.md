@@ -11,7 +11,7 @@ import {CubemapExample} from '@site/src/examples';
   <DocumentationBadge tone="version">From v9.3</DocumentationBadge>
 </DocumentationBadges>
 
-`DynamicTexture` is the optional core convenience wrapper around core [`Texture`](/docs/api-reference/core/resources/texture) resources.
+`DynamicTexture` is the graph API convenience wrapper around core [`Texture`](/docs/api-reference/core/resources/texture) resources.
 It adds async initialization, resizing, mipmap generation, and helpers for more complex texture layouts while still producing a normal `Texture`, `Sampler`, and `TextureView` once ready.
 
 This cubemap loads six faces asynchronously, generates mipmaps, and samples the result for both the room and the reflective object:
@@ -22,7 +22,7 @@ This cubemap loads six faces asynchronously, generates mipmaps, and samples the 
 
 ```typescript
 import {loadImageBitmap, Model} from '@luma.gl/engine/api';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 
 const dynamicTexture = new DynamicTexture(device, {
   data: loadImageBitmap('/path/to/image.png'),
@@ -152,4 +152,4 @@ Uploads cube-array texture data.
 
 ## Import paths
 
-The canonical import is `@luma.gl/core/dynamic`. This optional entry point is not re-exported from `@luma.gl/core`. Existing exports from `@luma.gl/engine` and `@luma.gl/graph` remain available and refer to the same class.
+Import this class from `@luma.gl/graph/api`.

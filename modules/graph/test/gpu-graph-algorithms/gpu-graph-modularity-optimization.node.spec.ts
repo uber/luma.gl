@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import {Buffer} from '@luma.gl/core/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import * as graphAuthoringModule from '@luma.gl/graph/api';
 import {
   GPUGraphAlgorithmsData,

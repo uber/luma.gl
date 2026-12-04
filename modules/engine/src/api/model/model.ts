@@ -15,7 +15,7 @@ import {Material} from '../../materials/material';
 import {GPUVectorGeometry} from '../geometry/gpu-vector-geometry';
 import {DISPOSE_SYMBOL} from '../utils/disposal-symbol';
 import {makeGPUVectorGeometryFromGPUGeometry} from '../geometry/gpu-vector-geometry-adapter';
-import {isTextureBindingSource} from '@luma.gl/core/dynamic';
+import {isTextureBindingSource} from '@luma.gl/graph/_internal/dynamic-resources';
 
 /** Properties for the high-level rendering model. */
 export type ModelProps = Omit<GPUVectorModelProps, 'geometry'> & {

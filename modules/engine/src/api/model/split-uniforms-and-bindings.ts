@@ -4,7 +4,7 @@
 
 import type {Binding, CompositeShaderType, UniformValue} from '@luma.gl/core/api';
 import type {ShaderModuleUniformValue} from '@luma.gl/shaders';
-import type {TextureBindingSource} from '@luma.gl/core/dynamic';
+import type {TextureBindingSource} from '@luma.gl/graph/_internal/dynamic-resources';
 
 /** Shader input value routed through the binding map. */
 type ShaderInputBinding = Binding | TextureBindingSource;

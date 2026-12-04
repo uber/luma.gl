@@ -12,7 +12,7 @@ index 84608c5c7257e056c47ae6b79a13217157df0763..e63912a344a9214cab31cb47ea09e867
   * Converts only new chunks when the source retains an unchanged prefix. Returned vectors
   * borrow their chunks; the caller transfers resource ownership after committing the update.
 diff --git a/dist.webgl-only/index.cjs b/dist.webgl-only/index.cjs
-index ef72293801aeb79c0c40a2f21c6f4a510ef2ea83..772906cbc1585293435f829145f5fe1d8234b709 100644
+index ef72293801aeb79c0c40a2f21c6f4a510ef2ea83..9db3552bf26586e7248f2b509e5fd30ca16e6e20 100644
 --- a/dist.webgl-only/index.cjs
 +++ b/dist.webgl-only/index.cjs
 @@ -593,7 +593,7 @@ var import_apache_arrow3, import_gpu_data4;
@@ -90,11 +90,13 @@ index ef72293801aeb79c0c40a2f21c6f4a510ef2ea83..772906cbc1585293435f829145f5fe1d
  
  // dist/arrow/upstream-math/is-arrow-vector.js
  function isArrowVector(value) {
-@@ -18833,7 +18843,7 @@ var custom_projection_view_default = CustomProjectionView;
+@@ -18832,8 +18842,8 @@ var custom_projection_view_default = CustomProjectionView;
+ // dist/lib/layer-columns.js
  init_deep_equal();
  var import_core17 = require("@luma.gl/core");
- var import_dynamic = require("@luma.gl/core/dynamic");
+-var import_dynamic = require("@luma.gl/core/dynamic");
 -var import_gpu_data5 = require("@luma.gl/graph/gpu-data");
++var import_dynamic = require("@luma.gl/graph/api");
 +var import_gpu_data5 = require("@luma.gl/graph/api");
  var LayerColumns = class {
    /** Number of rows in the last successfully prepared columns, used as the instance count. */
@@ -173,14 +175,16 @@ index 5f98a6fcd90829bf61da44544e8fbcabd0cee0db..8b54f81449656a5d7d7a72e47adeeb12
          let handled = false;
          for (const info of result) {
 diff --git a/dist.webgl-only/lib/layer-columns.js b/dist.webgl-only/lib/layer-columns.js
-index bfa8cc399625fbfb36dd39137797c59cbf1db3d4..1966ed3f60069c968b05218cf1929b263b93589b 100644
+index bfa8cc399625fbfb36dd39137797c59cbf1db3d4..b42070762baf3ae9f84648fafb5eb37ee9fd4f61 100644
 --- a/dist.webgl-only/lib/layer-columns.js
 +++ b/dist.webgl-only/lib/layer-columns.js
-@@ -6,7 +6,7 @@ import { createIterable } from "../utils/iterable-utils.js";
+@@ -5,8 +5,8 @@ import { packNormalizedColor } from "../utils/color.js";
+ import { createIterable } from "../utils/iterable-utils.js";
  import { deepEqual } from "../utils/deep-equal.js";
  import { Buffer, dataTypeDecoder } from '@luma.gl/core';
- import { DynamicBuffer } from '@luma.gl/core/dynamic';
+-import { DynamicBuffer } from '@luma.gl/core/dynamic';
 -import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/gpu-data';
++import { DynamicBuffer } from '@luma.gl/graph/api';
 +import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/api';
  import { resolveColumns } from "./resolve-columns.js";
  /** Prepares column inputs and accessor fallbacks for a layer. */
@@ -245,7 +249,7 @@ index b83163f90e70cdc5c2af452c9904d23ee35a3081..20855d7317660435a351e425ccafe823
  /**
   * Validates schema metadata and returns the converter's output format.
 diff --git a/dist/index.cjs b/dist/index.cjs
-index 6013fa7f347b0ac21a876b4b35b161fc99dd536f..3b7d7580250f68127a875ad7d8513718ec0feb60 100644
+index 6013fa7f347b0ac21a876b4b35b161fc99dd536f..984e2b0583cceb37dc3d1f1c79d79ef3cd596325 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
 @@ -593,7 +593,7 @@ var import_apache_arrow3, import_gpu_data4;
@@ -323,11 +327,13 @@ index 6013fa7f347b0ac21a876b4b35b161fc99dd536f..3b7d7580250f68127a875ad7d8513718
  
  // dist/arrow/upstream-math/is-arrow-vector.js
  function isArrowVector(value) {
-@@ -19750,7 +19760,7 @@ var custom_projection_view_default = CustomProjectionView;
+@@ -19749,8 +19759,8 @@ var custom_projection_view_default = CustomProjectionView;
+ // dist/lib/layer-columns.js
  init_deep_equal();
  var import_core17 = require("@luma.gl/core");
- var import_dynamic = require("@luma.gl/core/dynamic");
+-var import_dynamic = require("@luma.gl/core/dynamic");
 -var import_gpu_data5 = require("@luma.gl/graph/gpu-data");
++var import_dynamic = require("@luma.gl/graph/api");
 +var import_gpu_data5 = require("@luma.gl/graph/api");
  var LayerColumns = class {
    /** Number of rows in the last successfully prepared columns, used as the instance count. */
@@ -434,14 +440,16 @@ index 5f98a6fcd90829bf61da44544e8fbcabd0cee0db..8b54f81449656a5d7d7a72e47adeeb12
          let handled = false;
          for (const info of result) {
 diff --git a/dist/lib/layer-columns.js b/dist/lib/layer-columns.js
-index ace21fe1d304810a387272e67807d26abe9a2b28..5d20291d8e58deb65fc55ac819cbe9f1026d7944 100644
+index ace21fe1d304810a387272e67807d26abe9a2b28..91366043bc8f1dcfce5fa7a89f959b051b517386 100644
 --- a/dist/lib/layer-columns.js
 +++ b/dist/lib/layer-columns.js
-@@ -6,7 +6,7 @@ import { createIterable } from "../utils/iterable-utils.js";
+@@ -5,8 +5,8 @@ import { packNormalizedColor } from "../utils/color.js";
+ import { createIterable } from "../utils/iterable-utils.js";
  import { deepEqual } from "../utils/deep-equal.js";
  import { Buffer, dataTypeDecoder } from '@luma.gl/core';
- import { DynamicBuffer } from '@luma.gl/core/dynamic';
+-import { DynamicBuffer } from '@luma.gl/core/dynamic';
 -import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/gpu-data';
++import { DynamicBuffer } from '@luma.gl/graph/api';
 +import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/api';
  import { resolveColumns } from "./resolve-columns.js";
  /** Prepares column inputs and accessor fallbacks for a layer. */
@@ -587,12 +595,15 @@ index f3b8ddbc5d2770738dbe8905387eeaa2d95cdbf4..bd171f298e8cd39b552fa1f94d4cfa9b
      let pickedInfo = emptyInfo;
      let handled = false;
 diff --git a/src/lib/layer-columns.ts b/src/lib/layer-columns.ts
-index 3f0006024bee516eeafdee622005b64feb6f3545..0cb2933f3670f0d9517bcefb787b067854bba4d0 100644
+index 3f0006024bee516eeafdee622005b64feb6f3545..bbaaab58be9d023a18fa179ad7b92086d2611757 100644
 --- a/src/lib/layer-columns.ts
 +++ b/src/lib/layer-columns.ts
-@@ -16,7 +16,7 @@ import {
+@@ -14,9 +14,9 @@ import {
+   type RenderPass,
+   type VertexFormat
  } from '@luma.gl/core';
- import {DynamicBuffer} from '@luma.gl/core/dynamic';
+-import {DynamicBuffer} from '@luma.gl/core/dynamic';
++import {DynamicBuffer} from '@luma.gl/graph/api';
  import type {GPUVectorModel, GPUVectorModelInputs} from '@luma.gl/engine';
 -import {GPUConstant, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 +import {GPUConstant, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/api';

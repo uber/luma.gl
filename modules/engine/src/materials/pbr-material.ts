@@ -5,7 +5,7 @@
 import type {Binding, Device, Texture} from '@luma.gl/core/api';
 import type {Material} from './material';
 import {MaterialFactory} from './material-factory';
-import {type TextureBindingSource} from '@luma.gl/core/dynamic';
+import {type TextureBindingSource} from '@luma.gl/graph/_internal/dynamic-resources';
 import {type PBRMaterialBindings, type PBRMaterialUniforms, pbrMaterial} from '@luma.gl/shaders';
 
 /** Concrete or deferred texture resources accepted by the shared PBR material factory. */

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {TypedArray, TextureFormat, ExternalImage} from '../../api/index';
-import {isExternalImage, getExternalImageSize} from '../../api/index';
+import type {TypedArray, TextureFormat, ExternalImage} from '../index';
+import {isExternalImage, getExternalImageSize} from '../index';
 
 export type TextureImageSource = ExternalImage;
 

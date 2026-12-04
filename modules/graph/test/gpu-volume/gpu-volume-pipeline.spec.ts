@@ -19,7 +19,7 @@ import {
 } from '@luma.gl/graph/gpu-volume';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
-import {resolveBufferBindingSource} from '@luma.gl/core/dynamic';
+import {resolveBufferBindingSource} from '@luma.gl/graph/_internal/dynamic-resources';
 import {compileVolumeLabRegionSelection} from '../../../../examples/experimental/gpu-volume-lab/volume-lab-engine';
 import {VolumeLabRenderer} from '../../../../examples/experimental/gpu-volume-lab/volume-lab-renderer';
 

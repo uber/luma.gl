@@ -12,18 +12,18 @@ import type {
 } from '@luma.gl/core/api';
 import {Buffer, ExternalTexture, Texture, TextureView, UniformStore} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {
-  DynamicBuffer,
   type DynamicBufferRange,
   getDynamicBufferFromBinding,
   isBufferRangeBinding,
   resolveBufferRangeBinding
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/graph/_internal/dynamic-resources';
 import {
   getTextureBindingLayout,
   isTextureBindingSource,
   type TextureBindingSource
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/graph/_internal/dynamic-resources';
 import {ShaderInputs} from '../api/shader-inputs';
 import {shaderModuleHasUniforms} from '../api/utils/shader-module-utils';
 import {uid} from '../api/utils/uid';

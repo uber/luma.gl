@@ -4,7 +4,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from './dynamic-resources/index';
 import {GPUDataView} from './gpu-data-view';
 import {
   isGPUDataStructFormat,

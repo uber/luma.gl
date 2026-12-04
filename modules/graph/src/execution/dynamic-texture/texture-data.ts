@@ -32,4 +32,4 @@ export {
   getTextureArraySubresources,
   getTextureCubeSubresources,
   getTextureCubeArraySubresources
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/core/_internal/texture-utils';

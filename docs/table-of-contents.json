@@ -187,18 +187,6 @@
       },
       {
         "type": "category",
-        "label": "/dynamic",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/entry-points/dynamic"
-        },
-        "items": [
-          "api-reference/core/dynamic/dynamic-buffer",
-          "api-reference/core/dynamic/dynamic-texture"
-        ]
-      },
-      {
-        "type": "category",
         "label": "/test-utils",
         "items": [
           "api-reference/test-utils/snapshot-test-runner"
@@ -490,6 +478,8 @@
             "type": "category",
             "label": "Data",
             "items": [
+              "api-reference/graph/api/dynamic-buffer",
+              "api-reference/graph/api/dynamic-texture",
               "api-reference/graph/api/gpu-constant",
               "api-reference/graph/api/gpu-vector",
               "api-reference/graph/api/gpu-data-view",

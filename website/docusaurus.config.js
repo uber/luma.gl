@@ -91,6 +91,24 @@ const config = getDocusaurusConfig({
           },
           {
             "from": [
+              "/docs/api-reference/core/entry-points/dynamic"
+            ],
+            "to": "/docs/api-reference/graph/api"
+          },
+          {
+            "from": [
+              "/docs/api-reference/core/dynamic/dynamic-buffer"
+            ],
+            "to": "/docs/api-reference/graph/api/dynamic-buffer"
+          },
+          {
+            "from": [
+              "/docs/api-reference/core/dynamic/dynamic-texture"
+            ],
+            "to": "/docs/api-reference/graph/api/dynamic-texture"
+          },
+          {
+            "from": [
               "/docs/api-reference/graph/entry-points/gpu-data",
               "/docs/api-reference/graph/entry-points/gpu-graph"
             ],

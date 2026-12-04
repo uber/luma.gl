@@ -145,7 +145,7 @@ attributes, and draw counts are restored, including when a callback throws.
 
 ```typescript
 import {CubeGeometry, Model} from '@luma.gl/engine/api';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 
 const dynamicTexture = new DynamicTexture(device, {data: loadImageBitmap(url)});
 

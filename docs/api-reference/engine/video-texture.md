@@ -154,7 +154,7 @@ texture semantics are required.
 
 ## Related APIs
 
-- [`DynamicTexture`](/docs/api-reference/core/dynamic/dynamic-texture) wraps asynchronous or replaceable
+- [`DynamicTexture`](/docs/api-reference/graph/api/dynamic-texture) wraps asynchronous or replaceable
   ordinary texture data.
 - [`ExternalTexture`](/docs/api-reference/core/resources/external-texture) is the low-level concrete
   one-shot WebGPU external binding.

@@ -4,7 +4,7 @@
 
 import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {createArrowComputeKernel} from '@luma.gl/graph/arrow/adapters';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {fp64arithmetic, type ShaderModule} from '@luma.gl/shaders';
 import {GPUData, GPUVector, type VertexList} from '@luma.gl/graph/api';
 import {Data, DataType, Field, FixedSizeList, Float32, Float64, List, Vector} from 'apache-arrow';

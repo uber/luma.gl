@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration, ComputeShaderLayout, ShaderLayout} from '../../api/index';
-import {getShaderLayoutBinding} from '../../api/index';
+import type {
+  Binding,
+  BindingDeclaration,
+  ComputeShaderLayout,
+  ShaderLayout
+} from '@luma.gl/core/api';
+import {getShaderLayoutBinding} from '@luma.gl/core/api';
 
 /** Reflected shader binding declarations that accept texture-like engine sources. */
 export type TextureBindingLayout = Extract<

@@ -17,7 +17,7 @@ import {
 import {Geometry, Model, type ModelProps, type MorphTargetAttributes} from '@luma.gl/engine/api';
 import {Material, MaterialFactory} from '@luma.gl/engine/materials';
 import {ModelNode, type ScenegraphBounds} from '@luma.gl/engine/scenegraph';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {gpuAnimation, pbrMaterial, skin} from '@luma.gl/shaders';
 import type {NumericArray} from '@math.gl/core/types';
 import {type ParsedPBRMaterial} from '../pbr/pbr-material';

@@ -9,11 +9,11 @@ import type {
   Device,
   TextureFormat,
   TextureReadOptions
-} from '../../api/index';
+} from '@luma.gl/core/api';
 
-import {Buffer, Texture, Sampler, log} from '../../api/index';
+import {Buffer, Texture, Sampler, log} from '@luma.gl/core/api';
 
-import {uid} from '../../api/utils/uid';
+import {uid} from '../../gpu-simple-graph/utils/uid';
 import {
   // cube constants
   type TextureCubeFace,
@@ -39,7 +39,7 @@ import {
   getTextureCubeSubresources,
   getTextureArraySubresources,
   getTextureCubeArraySubresources
-} from './texture-data';
+} from '@luma.gl/core/_internal/texture-utils';
 import type {TextureBindingLayout, TextureBindingSource} from './texture-binding-source';
 
 /**
