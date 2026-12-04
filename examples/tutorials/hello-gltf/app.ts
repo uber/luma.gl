@@ -7,10 +7,14 @@ import {createStudioEnvironment} from './studio-environment';
 import type {PrefilteredEnvironment} from '@luma.gl/engine/lighting';
 import type {Spinner3DModel} from '@luma.gl/engine/models';
 import {Device, log, type RenderPass} from '@luma.gl/core/api';
-import {load} from '@loaders.gl/core';
-import {GLTFLoader, type GLTFLoaderOptions} from '@loaders.gl/scene/gltf';
-import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {GLTFSceneRenderer, type GLTFScenegraphs} from '@luma.gl/engine/gltf';
+import {loadGLTFAsset} from './load-gltf-asset';
+import type {GLTFLoaderOptions} from '@loaders.gl/scene/gltf';
+import {
+  postProcessGLTF,
+  GLTFSceneRenderer,
+  type GLTFScenegraphs,
+  type GLTFWithBuffers
+} from '@luma.gl/engine/gltf';
 import type {NumberArray4} from '@math.gl/core/types';
 import type {LightingProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -23,6 +27,8 @@ const CAMERA_TILT_HEIGHT_FACTOR = 0.35;
 
 export type GLTFViewerOptions = {
   modelUrl?: string;
+  /** CPU asset request owned by an embedding page. Reused when the rendering device changes. */
+  asset?: {data: Promise<GLTFWithBuffers>; signal: AbortSignal};
   lighting?: LightingProps;
   /** Options forwarded when loading the selected glTF asset. */
   loaderOptions?: GLTFLoaderOptions;
@@ -113,14 +119,15 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   async loadGLTF(): Promise<void> {
     const canvas = this.device.getDefaultCanvasContext().canvas as HTMLCanvasElement;
 
+    const {asset} = this.viewerOptions;
     try {
       const modelUrl = this.viewerOptions.modelUrl || MODEL_URL;
       log.log(0, 'Starting glTF load', {modelUrl})();
       showError();
       if (!this.viewerOptions.createLoadingModel) canvas.style.opacity = '0.2';
 
-      const gltf = await load(modelUrl, GLTFLoader, this.viewerOptions.loaderOptions);
-      if (this.isFinalized) return;
+      const gltf = await (asset?.data ?? loadGLTFAsset(modelUrl, this.viewerOptions.loaderOptions));
+      if (this.isFinalized || asset?.signal.aborted) return;
       const processedGLTF = postProcessGLTF(gltf);
       if (this.viewerOptions.studioLighting)
         this.environment ??= createStudioEnvironment(this.device);
@@ -140,46 +147,13 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         : 0;
       const sceneBounds =
         scenegraphsFromGLTF.sceneBounds[Math.max(0, sceneIndex)] || scenegraphsFromGLTF.modelBounds;
-      this.center = [...sceneBounds.center];
-      this.sceneRadius = sceneBounds.radius;
-      this.cameraHeight =
-        this.center[1] + (this.viewerOptions.comparisonView ? 0 : this.sceneRadius * 0.3);
-      let comparisonPitch = 0;
-      let comparisonYaw = 0;
-      let distance = sceneBounds.recommendedOrbitDistance;
-      if (this.viewerOptions.comparisonView) {
-        const [width, height] = this.device.getDefaultCanvasContext().getDrawingBufferSize();
-        const aspect = Math.max(1, width) / Math.max(1, height);
-        const [sizeX, sizeY, sizeZ] = sceneBounds.size;
-        // A front view collapses horizontal or side-facing sheets to a line.
-        if (Math.min(sizeX, sizeY) < 0.01 * Math.min(Math.max(sizeX, sizeY), sizeZ)) {
-          if (sizeX < sizeY) comparisonYaw = Math.PI / 2;
-          else comparisonPitch = MAX_CAMERA_TILT;
-        }
-        const projectedWidth = comparisonYaw ? sizeZ : sizeX;
-        const projectedHeight =
-          sizeY * Math.cos(comparisonPitch) + sizeZ * Math.sin(comparisonPitch);
-        // Fit the front face of the bounds, including on narrow portrait canvases.
-        const frontDistance =
-          Math.max(projectedWidth / aspect, projectedHeight) / (2 * Math.tan(Math.PI / 8));
-        const projectedDepth = comparisonYaw
-          ? sizeX
-          : sizeY * Math.sin(comparisonPitch) + sizeZ * Math.cos(comparisonPitch);
-        distance = projectedDepth / 2 + Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
-      }
-      this.orbitControls.setProps({
-        ...(this.viewerOptions.comparisonView ? {pitch: comparisonPitch, yaw: comparisonYaw} : {}),
-        target: [this.center[0], this.cameraHeight, this.center[2]],
-        distance,
-        minDistance: Math.max(this.sceneRadius * 0.08, 0.025),
-        maxDistance: Math.max(this.sceneRadius * 32, 12)
-      });
+      this.frameModel(sceneBounds);
 
       canvas.style.opacity = this.originalCanvasOpacity;
       showError();
       this.viewerOptions.onLoad?.(scenegraphsFromGLTF);
     } catch (error) {
-      if (this.isFinalized) {
+      if (this.isFinalized || asset?.signal.aborted) {
         return;
       }
 
@@ -189,6 +163,43 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       canvas.style.opacity = this.originalCanvasOpacity;
       showError(error);
     }
+  }
+
+  /** Set the initial orbit target and fit comparison models to the current canvas. */
+  private frameModel(sceneBounds: GLTFScenegraphs['modelBounds']): void {
+    this.center = [...sceneBounds.center];
+    this.sceneRadius = sceneBounds.radius;
+    this.cameraHeight =
+      this.center[1] + (this.viewerOptions.comparisonView ? 0 : this.sceneRadius * 0.3);
+    let comparisonPitch = 0;
+    let comparisonYaw = 0;
+    let distance = sceneBounds.recommendedOrbitDistance;
+    if (this.viewerOptions.comparisonView) {
+      const [width, height] = this.device.getDefaultCanvasContext().getDrawingBufferSize();
+      const aspect = Math.max(1, width) / Math.max(1, height);
+      const [sizeX, sizeY, sizeZ] = sceneBounds.size;
+      // A front view collapses horizontal or side-facing sheets to a line.
+      if (Math.min(sizeX, sizeY) < 0.01 * Math.min(Math.max(sizeX, sizeY), sizeZ)) {
+        if (sizeX < sizeY) comparisonYaw = Math.PI / 2;
+        else comparisonPitch = MAX_CAMERA_TILT;
+      }
+      const projectedWidth = comparisonYaw ? sizeZ : sizeX;
+      const projectedHeight = sizeY * Math.cos(comparisonPitch) + sizeZ * Math.sin(comparisonPitch);
+      // Fit the front face of the bounds, including on narrow portrait canvases.
+      const frontDistance =
+        Math.max(projectedWidth / aspect, projectedHeight) / (2 * Math.tan(Math.PI / 8));
+      const projectedDepth = comparisonYaw
+        ? sizeX
+        : sizeY * Math.sin(comparisonPitch) + sizeZ * Math.cos(comparisonPitch);
+      distance = projectedDepth / 2 + Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
+    }
+    this.orbitControls.setProps({
+      ...(this.viewerOptions.comparisonView ? {pitch: comparisonPitch, yaw: comparisonYaw} : {}),
+      target: [this.center[0], this.cameraHeight, this.center[2]],
+      distance,
+      minDistance: Math.max(this.sceneRadius * 0.08, 0.025),
+      maxDistance: Math.max(this.sceneRadius * 32, 12)
+    });
   }
 
   private releaseLoadingModel(): void {

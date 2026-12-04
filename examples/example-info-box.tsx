@@ -140,7 +140,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
       (typeof window !== 'undefined' && window.matchMedia(MOBILE_EXAMPLE_MEDIA_QUERY).matches)
   );
   const [activeTab, setActiveTab] = useState<string>(() => props.extraTabs?.[0]?.id || 'info');
-  const [activeSourcePath, setActiveSourcePath] = useState('');
+  const [activeSourcePath, setActiveSourcePath] = useState<string | null>('');
   const [infoBoxSize, setInfoBoxSize] = useState<InfoBoxSize | null>(null);
   const [infoBoxSizeBounds, setInfoBoxSizeBounds] = useState<InfoBoxSizeBounds | null>(null);
   const [sourceResult, setSourceResult] = useState<{
@@ -179,7 +179,6 @@ export function InfoBoxView(props: InfoBoxViewProps) {
     void fetchExampleSources(props.websiteBaseUrl, sourcePaths, abortController.signal)
       .then(files => {
         setSourceResult({key: sourcePathsKey, files});
-        setActiveSourcePath(files[0]?.path || '');
       })
       .catch(error => {
         if (!abortController.signal.aborted) {
@@ -334,6 +333,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
   const activeSourceFile =
     currentSourceResult?.files?.find(file => file.path === activeSourcePath) ||
     currentSourceResult?.files?.[0];
+  const showGithub = Boolean(sourceUrl && (activeSourcePath === null || !sourcePaths.length));
   const sourceContent = !sourcePaths.length ? null : currentSourceResult?.error ? (
     <p
       role="alert"
@@ -560,58 +560,30 @@ export function InfoBoxView(props: InfoBoxViewProps) {
               colorScheme: appearance === 'cinematic' ? 'dark' : 'light'
             }}
           >
-            {sourceUrl ? (
-              <a href={sourceUrl} target="_blank" rel="noreferrer" style={{padding: '8px 12px'}}>
-                View on GitHub
-              </a>
-            ) : null}
-            {currentSourceResult?.files && currentSourceResult.files.length > 0 ? (
-              <div
-                role="tablist"
-                aria-label="Example source files"
-                style={{
-                  alignItems: 'center',
-                  background: `var(--luma-example-surface-raised, ${theme.surfaceRaised})`,
-                  borderBottom: `1px solid var(--luma-example-border, ${theme.border})`,
-                  display: 'flex',
-                  gap: 5,
-                  overflowX: 'auto',
-                  padding: '8px 9px'
-                }}
-              >
-                {currentSourceResult.files.map(file => (
+            {currentSourceResult?.files?.length || sourceUrl ? (
+              <div role="tablist" aria-label="Example source files" className="luma-source-tabs">
+                {currentSourceResult?.files?.map(file => (
                   <button
-                    data-luma-example-chrome-action=""
                     key={file.path}
                     type="button"
                     role="tab"
-                    aria-selected={file.path === activeSourceFile?.path}
+                    aria-selected={!showGithub && file.path === activeSourceFile?.path}
                     onClick={() => setActiveSourcePath(file.path)}
-                    style={{
-                      background:
-                        file.path === activeSourceFile?.path
-                          ? `var(--luma-example-surface, ${theme.surface})`
-                          : 'transparent',
-                      border:
-                        file.path === activeSourceFile?.path
-                          ? `1px solid var(--luma-example-accent, ${theme.accent})`
-                          : `1px solid var(--luma-example-border, ${theme.border})`,
-                      borderRadius: 6,
-                      color:
-                        file.path === activeSourceFile?.path
-                          ? `var(--luma-example-text, ${theme.text})`
-                          : `var(--luma-example-text-muted, ${theme.textMuted})`,
-                      cursor: 'pointer',
-                      fontSize: 11,
-                      fontWeight: file.path === activeSourceFile?.path ? 700 : 500,
-                      padding: '5px 8px',
-                      whiteSpace: 'nowrap'
-                    }}
                   >
                     {file.path.split('/').at(-1)}
                   </button>
                 ))}
-                {props.stackBlitz ? (
+                {sourceUrl && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={showGithub}
+                    onClick={() => setActiveSourcePath(null)}
+                  >
+                    GitHub
+                  </button>
+                )}
+                {props.stackBlitz && currentSourceResult?.files?.length ? (
                   <button
                     data-luma-example-chrome-action=""
                     type="button"
@@ -636,7 +608,13 @@ export function InfoBoxView(props: InfoBoxViewProps) {
                 ) : null}
               </div>
             ) : null}
-            {sourceContent}
+            {showGithub && sourceUrl ? (
+              <a className="luma-source-github" href={sourceUrl} target="_blank" rel="noreferrer">
+                View on GitHub
+              </a>
+            ) : (
+              sourceContent
+            )}
           </div>
         ) : null}
       </div>

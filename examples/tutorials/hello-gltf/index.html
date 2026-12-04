@@ -20,18 +20,6 @@
       transition: opacity 1s ease-in-out;
     }
 
-    #model-options {
-      position: absolute;
-      left: 10px;
-      top: 10px;
-      padding: 4px;
-      background-color: gray;
-      user-select: none;
-    }
-
-    #model-options label {
-      color: white;
-    }
     #error {
       position: absolute;
       left: 10px;
@@ -41,12 +29,5 @@
   </style>
 </head>
 <body>
-  <div id="model-options">
-    <!-- Loaded dynamically from model index -->
-    <select id="model-select"></select>
-    <div><label><input type="checkbox" id="cameraAnimation" />Camera Animation</label></div>
-    <div><label><input type="checkbox" id="gltfAnimation" />glTF Animation</label></div>
-    <div><label><input type="checkbox" id="pbr" />PBR</label></div>
-  </div>
   <div id="error"></div>
 </body>

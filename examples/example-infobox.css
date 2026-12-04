@@ -318,3 +318,54 @@
   --button-icon-idle: var(--luma-example-text-muted, var(--luma-infobox-muted));
   --menu-text: var(--luma-example-text, var(--luma-infobox-text));
 }
+
+.luma-source-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--luma-example-border);
+}
+
+.luma-source-tabs > [role='tab'],
+.luma-source-github {
+  padding: 5px 8px;
+  border: 1px solid var(--luma-example-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--luma-example-text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.luma-source-tabs > [aria-selected='true'],
+.luma-source-github {
+  color: var(--luma-example-text);
+  border-color: var(--luma-example-accent);
+}
+
+.luma-source-github {
+  display: inline-block;
+  margin: 10px;
+}
+
+.luma-example-infobox .material-settings:empty {
+  display: none;
+}
+
+.luma-example-infobox .material-settings label {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.luma-example-infobox .material-settings select {
+  width: 100%;
+  padding: 5px 6px;
+}
+
+.luma-example-infobox .material-settings .toggle > input {
+  justify-self: end;
+}

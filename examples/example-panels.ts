@@ -96,6 +96,7 @@ export type ExampleSettingsPanelProps = {
 };
 
 type ExampleSourceResult = {
+  path?: string;
   source?: string;
   error?: string;
 };
@@ -227,6 +228,7 @@ function ExampleSourcePanelContent({
   sourcePaths?: readonly string[];
 }) {
   const [sourceResult, setSourceResult] = useState<ExampleSourceResult>({});
+  const [showGithub, setShowGithub] = useState(false);
   const sourcePanelRef = useRef<HTMLDivElement>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
 
@@ -247,7 +249,7 @@ function ExampleSourcePanelContent({
 
     const abortController = new AbortController();
     void fetchCurrentExampleSource(sourcePaths, abortController.signal)
-      .then(source => setSourceResult({source}))
+      .then(file => setSourceResult(file))
       .catch(error => {
         if (!abortController.signal.aborted) {
           setSourceResult({
@@ -300,9 +302,38 @@ function ExampleSourcePanelContent({
     'div',
     {ref: sourcePanelRef},
     sourceUrl
-      ? h('a', {href: sourceUrl, target: '_blank', rel: 'noreferrer'}, 'View on GitHub')
+      ? h(
+          'div',
+          {role: 'tablist', 'aria-label': 'Example source files', className: 'luma-source-tabs'},
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'tab',
+              'aria-selected': !showGithub,
+              onClick: () => setShowGithub(false)
+            },
+            sourceResult.path?.split('/').at(-1) || 'Code'
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'tab',
+              'aria-selected': showGithub,
+              onClick: () => setShowGithub(true)
+            },
+            'GitHub'
+          )
+        )
       : null,
-    content
+    showGithub && sourceUrl
+      ? h(
+          'a',
+          {className: 'luma-source-github', href: sourceUrl, target: '_blank', rel: 'noreferrer'},
+          'View on GitHub'
+        )
+      : content
   );
 }
 
@@ -333,14 +364,14 @@ function getCurrentExampleSourcePaths(): string[] {
 async function fetchCurrentExampleSource(
   sourcePaths: readonly string[],
   signal: AbortSignal
-): Promise<string> {
+): Promise<{path: string; source: string}> {
   const examplesPathIndex = window.location.pathname.indexOf(EXAMPLES_PATH_PREFIX);
   const websiteBasePath = window.location.pathname.slice(0, examplesPathIndex + 1);
 
   for (const sourcePath of sourcePaths) {
     const response = await fetch(`${websiteBasePath}example-assets/${sourcePath}`, {signal});
     if (response.ok) {
-      return response.text();
+      return {path: sourcePath, source: await response.text()};
     }
   }
 
