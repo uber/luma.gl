@@ -29,8 +29,8 @@ assert.deepEqual(gpuRasterExport, {
 const ecmaScriptModuleEntry = path.resolve(packageRoot, gpuRasterExport.import);
 const commonJsEntry = path.resolve(packageRoot, gpuRasterExport.require);
 const declarationEntry = path.resolve(packageRoot, gpuRasterExport.types);
-const ecmaScriptRootEntry = path.resolve(packageRoot, packageJson.exports['./gpu-graph'].import);
-const commonJsRootEntry = path.resolve(packageRoot, packageJson.exports['./gpu-graph'].require);
+const ecmaScriptRootEntry = path.resolve(packageRoot, packageJson.exports['./api'].import);
+const commonJsRootEntry = path.resolve(packageRoot, packageJson.exports['./api'].require);
 const tileSourceImplementation = readFileSync(
   path.join(packageRoot, 'src/gpu-raster/gpu-raster-tile-source.ts'),
   'utf8'
