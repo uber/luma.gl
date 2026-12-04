@@ -95,17 +95,12 @@ function makePointLight(
 ): PointLight {
   const position = getLightPosition(worldMatrix);
 
-  let attenuation: Readonly<[number, number, number]> = [1, 0, 0];
-  if (range !== undefined && range > 0) {
-    attenuation = [1, 0, 1 / (range * range)] as [number, number, number];
-  }
-
   return {
     type: 'point',
     position,
     color,
     intensity,
-    attenuation
+    attenuation: getPunctualAttenuation(range)
   };
 }
 
@@ -140,21 +135,21 @@ function makeSpotLight(
   const position = getLightPosition(worldMatrix);
   const direction = getLightDirection(worldMatrix);
 
-  let attenuation: Readonly<[number, number, number]> = [1, 0, 0];
-  if (range !== undefined && range > 0) {
-    attenuation = [1, 0, 1 / (range * range)] as [number, number, number];
-  }
-
   return {
     type: 'spot',
     position,
     direction,
     color,
     intensity,
-    attenuation,
+    attenuation: getPunctualAttenuation(range),
     innerConeAngle: spot.innerConeAngle ?? 0,
     outerConeAngle: spot.outerConeAngle ?? Math.PI / 4
   };
+}
+
+/** Unlimited punctual lights follow inverse-square falloff. Keep the denominator finite at the emitter. */
+function getPunctualAttenuation(range?: number): [number, number, number] {
+  return range !== undefined && range > 0 ? [1, 0, 1 / (range * range)] : [0.000001, 0, 1];
 }
 
 /**

@@ -150,7 +150,8 @@ test.each([
       direction: number[],
       anisotropy: number,
       useTexture = true,
-      strength = 1
+      strength = 1,
+      thickness = 0
     ) => {
       const pass = device.beginRenderPass({framebuffer, clearColor: [0, 0, 0, 0], clearDepth: 1});
       for (const node of models) {
@@ -159,6 +160,7 @@ test.each([
           pbrMaterial: {
             scatterAnisotropy: anisotropy,
             diffuseTransmissionMapEnabled: useTexture,
+            thicknessFactor: thickness,
             scatterStrengthFactor: strength
           }
         });
@@ -192,6 +194,11 @@ test.each([
       if (strengthAlpha === 128) {
         const fullStrength = await render([0, 0, 1], 0.9, false, 1);
         expect(forward).toBeLessThan(fullStrength - 10);
+      }
+      if (strengthAlpha === 255 && !lightmap) {
+        const withVolumeScatter = await render([0, 0, 1], 0.9, true, 1, 0.01);
+        const withoutVolumeScatter = await render([0, 0, 1], 0.9, true, 0, 0.01);
+        expect(withVolumeScatter).toBeGreaterThan(withoutVolumeScatter + 10);
       }
       const backward = await render([0, 0, 1], -0.9);
       if (strengthAlpha === 0) expect(forward).toBe(backward);

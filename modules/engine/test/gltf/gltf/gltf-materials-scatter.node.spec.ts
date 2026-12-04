@@ -75,6 +75,27 @@ test('scatter thin-wall material parses the draft factors and defaults', () => {
   expect(material.uniforms.scatterAnisotropy).toBe(0.2);
 });
 
+test('scatter preserves the anemone volume thickness and forward-scattering parameters', () => {
+  const material = parsePBRMaterial(
+    new NullDevice({}),
+    {
+      extensions: {
+        KHR_materials_transmission: {transmissionFactor: 1},
+        KHR_materials_volume: {thicknessFactor: 0.01},
+        KHR_materials_scatter: {scatterStrengthFactor: 1, scatterAnisotropy: 0.999}
+      }
+    },
+    {},
+    {}
+  );
+  expect(material.defines.HAS_MATERIAL_SCATTER).toBe(true);
+  expect(material.uniforms).toMatchObject({
+    thicknessFactor: 0.01,
+    scatterStrengthFactor: 1,
+    scatterAnisotropy: 0.999
+  });
+});
+
 test('scatter ignores absent transmission and rejects excluded material combinations', () => {
   const device = new NullDevice({});
   const parsed = parsePBRMaterial(

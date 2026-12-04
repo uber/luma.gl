@@ -12,6 +12,7 @@ export type {
   GLTFNodeAnimationChannel,
   GLTFTextureTransformAnimationChannel
 } from './gltf/animations/animations';
+export {GLTFSceneRenderer} from './gltf/gltf-scene-renderer';
 // glTF Scenegraph Instantiator
 export {
   createScenegraphsFromGLTF,

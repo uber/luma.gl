@@ -940,8 +940,11 @@ export const GLTFModelExample: React.FC<
     animate?: boolean;
     materialVariant?: string;
     showVariants?: boolean;
+    showEnvironmentLighting?: boolean;
+    lighting?: import('@luma.gl/shaders/modules').LightingProps;
   }
-> = ({modelUrl: sourceModelUrl, models, title = 'glTF model', animate = false, materialVariant, showVariants, ...props}) => {
+> = ({modelUrl: sourceModelUrl, models, title = 'glTF model', animate = false, materialVariant, showVariants, showEnvironmentLighting = false, lighting, ...props}) => {
+  const [environmentLighting, setEnvironmentLighting] = useState(true);
   const embedded = props.embedded;
   const modelOptions = useMemo(() => getGLTFModelOptions(models, sourceModelUrl), [models, sourceModelUrl]);
   const [selectedModelUrl, setSelectedModelUrl] = useState('');
@@ -953,6 +956,14 @@ export const GLTFModelExample: React.FC<
   } | null>(null);
   const [selectedVariant, setSelectedVariant] = useState(materialVariant || '');
   const scenegraphs = loadedModel?.modelUrl === modelUrl ? loadedModel.scenegraphs : null;
+
+  useEffect(() => {
+    if (showEnvironmentLighting && scenegraphs) {
+      for (const material of scenegraphs.materials) {
+        material.setProps({pbrMaterial: {IBLenabled: environmentLighting}});
+      }
+    }
+  }, [scenegraphs, showEnvironmentLighting, environmentLighting]);
 
   useEffect(() => {
     if (!scenegraphs) {
@@ -977,10 +988,15 @@ export const GLTFModelExample: React.FC<
               modelUrl,
               animate,
               comparisonView: embedded,
+              studioLighting: showEnvironmentLighting,
+              lighting,
               createLoadingModel: Spinner ? device => new Spinner(device) : undefined,
-              loaderOptions: embedded && window.matchMedia('(pointer: coarse)').matches
-                ? {gltf: {streamGLB: true, maxTextureDimension: 1024}}
-                : undefined,
+              loaderOptions: {gltf: {
+                // The material shader applies authored transforms on the original UV set.
+                excludeExtensions: ['KHR_texture_transform'],
+                ...(embedded && window.matchMedia('(pointer: coarse)').matches
+                  ? {streamGLB: true, maxTextureDimension: 1024} : {})
+              }},
               onLoad: loadedScenegraphs => setLoadedModel({modelUrl, scenegraphs: loadedScenegraphs}),
               onUnload: unloadedScenegraphs =>
                 setLoadedModel(current =>
@@ -991,7 +1007,7 @@ export const GLTFModelExample: React.FC<
         }
       };
     },
-    [modelUrl, animate, embedded]
+    [modelUrl, animate, embedded, showEnvironmentLighting, lighting]
   );
 
   if (!selectedModel) {
@@ -1000,6 +1016,12 @@ export const GLTFModelExample: React.FC<
 
   return (
     <>
+      {showEnvironmentLighting && (
+        <label className="margin-bottom--sm">
+          <input type="checkbox" checked={environmentLighting} onChange={event => setEnvironmentLighting(event.target.checked)} />{' '}
+          Environment lighting
+        </label>
+      )}
       {modelOptions.length > 1 ? (
         <div className="margin-bottom--sm">
           <label>

@@ -5,8 +5,8 @@ import {GLTFModelExample} from '@site/src/examples';
 Volume scattering approximates light redirected inside a material using local thickness and a directional phase response.
 
 <figure className="material-example">
-<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/ScatteringSkull/glTF/ScatteringSkull.gltf" title="Volume Scattering" embedded showStats={false} />
-<figcaption>Light scatters through the skull according to the material’s local thickness.</figcaption>
+<GLTFModelExample models={[{name: "ScatterAnemone", url: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ScatterAnemone/glTF/ScatterAnemone.gltf"}, "ScatteringSkull"]} showEnvironmentLighting title="Volume Scattering" embedded showStats={false} />
+<figcaption>Compare the translucent anemone tentacles with the thicker bone of the skull.</figcaption>
 </figure>
 
 ## Configuration
@@ -52,3 +52,5 @@ for a fixed thickness; decreasing it strengthens scattering.
 ## Remarks
 
 - The experimental [`KHR_materials_volume_scatter`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_volume_scatter) extension supplies scattering color and anisotropy. luma.gl approximates scattering locally using thickness.
+
+- The anemone combines `KHR_materials_scatter` with `KHR_materials_volume`. Its thickness texture controls the local optical path. luma.gl uses the draft’s surface approximation for scattering.

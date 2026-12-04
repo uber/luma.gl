@@ -20,7 +20,7 @@ export function expandScenegraphBounds(
   sourceBounds: [number[], number[]],
   transform: NumericArray
 ): void {
-  const transformMatrix = new Matrix4(transform);
+  const transformMatrix = new Matrix4().copy(transform);
 
   for (let cornerIndex = 0; cornerIndex < 8; cornerIndex++) {
     const corner = new Vector3(

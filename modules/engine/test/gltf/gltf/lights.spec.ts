@@ -69,6 +69,20 @@ it('gltf#parseGLTFLights - point', () => {
   expect(light.attenuation[2]).toBe(1 / 100);
 });
 
+it.each(['point', 'spot'] as const)('gltf#unlimited %s lights brighten nearby surfaces', type => {
+  const lights = parseGLTFLights({
+    nodes: [{id: 'firefly', extensions: {KHR_lights_punctual: {light: 0}}}],
+    extensions: {KHR_lights_punctual: {lights: [{type, intensity: 0.05}]}}
+  } as GLTFPostprocessed);
+  const light = lights[0];
+  if (light.type !== 'point' && light.type !== 'spot') throw new Error('Expected positional light');
+  const [constant, linear, quadratic] = light.attenuation!;
+  const irradiance = (distance: number) =>
+    light.intensity! / (constant + linear * distance + quadratic * distance * distance);
+  expect(irradiance(0)).toBeLessThan(Infinity);
+  expect(irradiance(0.05) / irradiance(0.1)).toBeCloseTo(4, 2);
+});
+
 it('gltf#parseGLTFLights - spot', () => {
   const gltf: GLTFPostprocessed = {
     nodes: [

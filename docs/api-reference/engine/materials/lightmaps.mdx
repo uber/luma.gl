@@ -1,4 +1,4 @@
-import {GLTFFeatureExample} from '@site/src/examples';
+import {GLTFModelExample} from '@site/src/examples';
 
 # Lightmaps
 
@@ -9,7 +9,7 @@ out of the rendering loop. The map can contain direct shadows, sky lighting,
 and color reflected from nearby surfaces.
 
 <figure className="material-example">
-<GLTFFeatureExample feature="lightmap" embedded showStats={false} />
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/bhouston/three.js/91de5714e5abaf1f7105f4f1c8858bed93171a25/examples/models/gltf/LightmappedCornellBox/LightmappedCornellBox.glb" title="Lightmaps" lighting={{lights: [{type: "ambient", color: [0, 0, 0], intensity: 0}]}} embedded showStats={false} />
 <figcaption>The Cornell box uses a baked lightmap for the color reflected onto its walls.</figcaption>
 </figure>
 
