@@ -1,0 +1,1 @@
+var e=`5.0.5`;export{e as t};

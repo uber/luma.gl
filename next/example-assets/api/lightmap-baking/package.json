@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@deck.gl-community/panels": "10.0.0-alpha.4",
-    "@loaders.gl/core": "^5.0.4",
-    "@loaders.gl/scene": "^5.0.4",
+    "@loaders.gl/core": "^5.0.5",
+    "@loaders.gl/scene": "^5.0.5",
     "@luma.gl/anari": "10.0.0",
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0",
