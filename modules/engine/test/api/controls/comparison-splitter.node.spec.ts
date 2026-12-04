@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it, vi} from 'vitest';
-import {ComparisonSplitter} from '../../src/controls/comparison-splitter';
+import {ComparisonSplitter} from '../../../src/api/controls/comparison-splitter';
 
 type MockBounds = {
   left: number;

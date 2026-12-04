@@ -4,15 +4,13 @@ These opt-in subpaths expose evolving utilities without adding them to the Engin
 
 | Subpath | Utilities |
 | --- | --- |
-| `@luma.gl/engine/controls` | Flat-view and rectangle-selection controllers, and the comparison splitter. |
+| `@luma.gl/engine/api` | Flat-view and rectangle-selection controllers, comparison splitter, HTML textures, and packed-pixel conversion. |
 | `@luma.gl/engine/materials` | Optical lighting, emissive, glass, transmission, caustics, point-light, and reflective material plugins. |
-| `@luma.gl/engine/experimental-textures` | HTML-backed textures and packed-pixel encoding and decoding. |
 | `@luma.gl/engine/webxr` | XR sessions, frame scheduling, camera textures, and input rays. |
 
 ```ts
-import {ComparisonSplitter} from '@luma.gl/engine/controls';
+import {ComparisonSplitter, HTMLTexture} from '@luma.gl/engine/api';
 import {glassMaterial} from '@luma.gl/engine/materials';
-import {HTMLTexture} from '@luma.gl/engine/experimental-textures';
 import {WebXRManager} from '@luma.gl/engine/webxr';
 ```
 

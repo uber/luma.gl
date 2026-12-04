@@ -14,7 +14,7 @@ export default defineConfig({
       '@luma.gl/engine/physics': fileURLToPath(
         new URL('../../../modules/engine/src/graph/physics', import.meta.url)
       ),
-      '@luma.gl/engine/tables': fileURLToPath(
+      '@luma.gl/engine/api': fileURLToPath(
         new URL('../../../modules/engine/src/graph/tables', import.meta.url)
       ),
       ...Object.fromEntries(

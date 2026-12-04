@@ -9,7 +9,7 @@ import {
   planGeneratedBufferBatches,
   type GeneratedBufferBatch
 } from '@luma.gl/graph/api';
-import {type GPUTableModelProps} from '@luma.gl/engine/tables';
+import {type GPUTableModelProps} from '@luma.gl/engine/api';
 import {expandArrowVector} from '@luma.gl/graph/arrow';
 import {getArrowVectorBufferSource} from '@luma.gl/graph/arrow/adapters';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';

@@ -2,7 +2,7 @@
 
 Use `@luma.gl/engine/text` for GPU-independent font preparation, text measurement, and glyph layout.
 Import `TextRenderer` and `GPUTextResources` from `@luma.gl/engine/text/2d` to draw atlas-backed text.
-Use [`@luma.gl/engine/text/3d`](../text-3d.md) for extruded geometry and `@luma.gl/engine/text/experimental` for low-level GPU models.
+Use [`@luma.gl/engine/text/3d`](../text-3d.md) for extruded geometry and [`@luma.gl/engine/text/experimental`](../entry-points/text-experimental.md) for low-level GPU models.
 
 ## Font Atlases
 
@@ -24,7 +24,7 @@ import {
 ```
 
 The text root has no GPU runtime dependency. The bundled Helvetiker typeface is available from
-`@luma.gl/engine/text/fonts`, which also preserves earlier font utility imports.
+[`@luma.gl/engine/text/fonts`](../entry-points/text-fonts.md).
 
 - `buildBitmapFontAtlas()` measures and rasterizes a browser font into a bitmap atlas.
 - `buildSdfFontAtlas()` uses the same measurement and packing path, but rasterizes glyphs as signed
@@ -127,6 +127,9 @@ texture upload and can be shared by any number of prepared batches and renderers
 `GPUTextData` owns one source batch's generated buffers while borrowing the shared resources.
 
 ```ts
+import {GPUTextResources, TextRenderer} from '@luma.gl/engine/text/2d';
+import {makeGPUTextDataFromArrow} from '@luma.gl/engine/arrow';
+
 const resources = new GPUTextResources(device, {fontAtlas});
 const data = makeGPUTextDataFromArrow(device, {...textProps, resources});
 const renderer = new TextRenderer(device, {data});

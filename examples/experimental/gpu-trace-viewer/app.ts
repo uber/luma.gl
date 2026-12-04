@@ -48,7 +48,7 @@ import {
   type FlatControllerPick,
   type RectangleSelection,
   RectangleSelectController
-} from '@luma.gl/engine/controls';
+} from '@luma.gl/engine/api';
 import {
   GPUTraceAggregation,
   gpuTraceAnomalyScoring,

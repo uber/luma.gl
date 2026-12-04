@@ -31,16 +31,6 @@
       "import": "./dist/api/index.js",
       "require": "./dist/api/index.cjs"
     },
-    "./controls": {
-      "types": "./dist/controls/index.d.ts",
-      "import": "./dist/controls/index.js",
-      "require": "./dist/controls/index.cjs"
-    },
-    "./experimental-textures": {
-      "types": "./dist/experimental/textures/index.d.ts",
-      "import": "./dist/experimental/textures/index.js",
-      "require": "./dist/experimental/textures/index.cjs"
-    },
     "./webxr": {
       "types": "./dist/webxr/index.d.ts",
       "import": "./dist/webxr/index.js",
@@ -50,11 +40,6 @@
       "types": "./dist/graph/physics/index.d.ts",
       "import": "./dist/graph/physics/index.js",
       "require": "./dist/graph/physics/index.cjs"
-    },
-    "./tables": {
-      "types": "./dist/graph/tables/index.d.ts",
-      "import": "./dist/graph/tables/index.js",
-      "require": "./dist/graph/tables/index.cjs"
     },
     "./models": {
       "types": "./dist/models/index.d.ts",
@@ -66,7 +51,7 @@
       "import": "./dist/gltf/index.js",
       "require": "./dist/gltf/index.cjs"
     },
-    "./gltf-physics": {
+    "./gltf/physics": {
       "types": "./dist/gltf/physics/index.d.ts",
       "import": "./dist/gltf/physics/index.js",
       "require": "./dist/gltf/physics/index.cjs"
@@ -97,11 +82,6 @@
       "require": "./dist/text/2d.cjs"
     },
     "./text/fonts": {
-      "types": "./dist/text/fonts/index.d.ts",
-      "import": "./dist/text/fonts/index.js",
-      "require": "./dist/text/fonts/index.cjs"
-    },
-    "./text-fonts": {
       "types": "./dist/text/fonts/index.d.ts",
       "import": "./dist/text/fonts/index.js",
       "require": "./dist/text/fonts/index.cjs"

@@ -43,7 +43,7 @@ describe('glTF module and showcase identity', () => {
     );
 
     expect(packageMetadata.exports['./gltf'].import).toBe('./dist/gltf/index.js');
-    expect(packageMetadata.exports['./gltf-physics'].import).toBe('./dist/gltf/physics/index.js');
+    expect(packageMetadata.exports['./gltf/physics'].import).toBe('./dist/gltf/physics/index.js');
     expect(moduleDocumentation).toMatch(/standards-first asset runtime/i);
     expect(interchangeDocumentation).toContain('KHR_animation_pointer');
     expect(interchangeDocumentation).toContain('EXT_mesh_gpu_instancing');

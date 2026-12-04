@@ -12,7 +12,7 @@ import {
   type GLTFSceneComposition,
   type GLTFSceneInstance
 } from '@luma.gl/engine/gltf';
-import {makeGLTFPhysicsScene, parseGLTFPhysics} from '@luma.gl/engine/gltf-physics';
+import {makeGLTFPhysicsScene, parseGLTFPhysics} from '@luma.gl/engine/gltf/physics';
 import {ScenegraphPhysicsSession, ScenegraphRagdoll} from '@luma.gl/engine/physics';
 import {Matrix4} from '@math.gl/core/matrix';
 import type {LightingProps} from '@luma.gl/shaders/modules';

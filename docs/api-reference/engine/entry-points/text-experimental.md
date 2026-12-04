@@ -8,4 +8,8 @@ Use this entry point to integrate a custom renderer or benchmark a specific text
 
 For ordinary text rendering, use `TextRenderer` from [`@luma.gl/engine/text/2d`](../text/README.md).
 
+```ts
+import {TextStorageModel} from '@luma.gl/engine/text/experimental';
+```
+
 See the [package reference](../README.md) for related APIs.

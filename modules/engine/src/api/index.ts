@@ -62,6 +62,16 @@ export {makeAnimationLoop} from './animation-loop/make-animation-loop';
 // Camera controls
 export type {OrbitControlsProps, OrbitPosition} from './controls/orbit-controls';
 export {OrbitControls} from './controls/orbit-controls';
+export type {ComparisonSplitterProps} from './controls/comparison-splitter';
+export {ComparisonSplitter} from './controls/comparison-splitter';
+export type {
+  FlatControllerPick,
+  FlatControllerProps,
+  FlatViewState,
+  RectangleSelection,
+  RectangleSelectControllerProps
+} from './controls/flat-controller';
+export {FlatController, RectangleSelectController} from './controls/flat-controller';
 
 export type {ModelDrawOptions} from './model/gpu-vector-model';
 export type {ModelProps} from './model/model';
@@ -300,3 +310,23 @@ export {deformPositions} from './animation/deform-positions';
 export {createAreaLightLTCTextures} from '../lighting/ltc-textures';
 
 export {makeGPUVectorGeometry} from './geometry/gpu-vector-geometry-adapter';
+
+export {type TextureFormatPacked, RGBADecoder} from './textures/rgba-decoder';
+export {TEXTURE_FORMAT_PIXEL_DECODERS} from './textures/packed-pixels';
+export type {HTMLTextureProps} from './textures/html-texture';
+export {HTMLTexture} from './textures/html-texture';
+
+export {GPUTableGeometry, type GPUTableGeometryProps} from './tables/gpu-table-geometry';
+export {
+  GPUTableModel,
+  type GPUTableModelCount,
+  type GPUTableModelDrawBatchesOptions,
+  type GPUTableModelProps
+} from './tables/gpu-table-model';
+
+export {
+  TableTransform,
+  type TableTransformBatchOptions,
+  type TableTransformOutputCopyMap,
+  type TableTransformProps
+} from './tables/gpu-table-transform';

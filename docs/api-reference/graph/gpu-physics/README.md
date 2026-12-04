@@ -128,7 +128,7 @@ attachment; construct a replacement world.
 ## Examples and qualification
 
 Sphere World, Pool and Rigid Body Lab use procedural scenes. The glTF Physics example
-tests authored semantics through the separate `@luma.gl/engine/gltf-physics` adapter.
+tests authored semantics through the separate `@luma.gl/engine/gltf/physics` adapter.
 Its supported draft profile and render integration limitations are documented
 in the [adapter reference](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/gltf/physics/README.md).
 

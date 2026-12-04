@@ -9,7 +9,7 @@ import {
   type FlatViewState,
   type RectangleSelection,
   RectangleSelectController
-} from '@luma.gl/engine/controls';
+} from '@luma.gl/engine/api';
 
 describe('FlatController', () => {
   test('pans with the content under the pointer and separates hover from click picking', () => {

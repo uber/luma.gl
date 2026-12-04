@@ -4,7 +4,6 @@ const alias = {
   '@luma.gl/core': `${__dirname}/../../../modules/core/src`,
   '@luma.gl/engine/models': `${__dirname}/../../../modules/engine/src/models`,
   '@luma.gl/engine/physics': `${__dirname}/../../../modules/engine/src/graph/physics`,
-  '@luma.gl/engine/tables': `${__dirname}/../../../modules/engine/src/graph/tables`,
   '@luma.gl/engine/text/fonts': `${__dirname}/../../../modules/engine/src/text/fonts`,
   '@luma.gl/engine/text/3d': `${__dirname}/../../../modules/engine/src/text/text-3d`,
   '@luma.gl/engine/text/experimental': `${__dirname}/../../../modules/engine/src/text/experimental.ts`,

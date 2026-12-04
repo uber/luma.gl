@@ -795,7 +795,7 @@ must accompany any performance or supported stacking-depth claim.
 
 ## Tranches 20A–B: glTF import and body semantics
 
-The optional `@luma.gl/engine/gltf-physics` subpath decodes pinned raw-JSON revisions of
+The optional `@luma.gl/engine/gltf/physics` subpath decodes pinned raw-JSON revisions of
 `KHR_physics_rigid_bodies` and `KHR_implicit_shapes` without GPU allocation. It
 returns source-node/body/collider mappings, preserved source data and explicit
 capability issues; unsupported assets cannot create partial worlds.

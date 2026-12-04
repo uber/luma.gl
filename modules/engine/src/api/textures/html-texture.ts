@@ -4,7 +4,7 @@
 
 import type {Device, Sampler, SamplerProps, TextureProps} from '@luma.gl/core/api';
 import {Texture} from '@luma.gl/core/api';
-import type {TextureBindingSource} from '../../api/index';
+import type {TextureBindingSource} from '../dynamic-texture/texture-binding-source';
 
 const HTML_CANVAS_LAYOUT_SUBTREE_ATTRIBUTE = 'layoutsubtree';
 

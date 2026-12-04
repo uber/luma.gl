@@ -18,7 +18,7 @@ import {
   GPUTable,
   type GPUTypeMap
 } from '@luma.gl/graph/api';
-import {GPUTableModel} from '@luma.gl/engine/tables';
+import {GPUTableModel} from '@luma.gl/engine/api';
 import * as arrow from 'apache-arrow';
 import {
   CURRENT_TIME_RATE_MILLISECONDS_PER_SECOND,

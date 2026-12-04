@@ -14,4 +14,10 @@ function drawFrame(device: Device, model: Model) {
 }
 ```
 
-The same entry point provides geometry, animation, picking, and compute utilities. Use [`@luma.gl/engine/scenegraph`](./scenegraph.md) to arrange models in a hierarchy. The [Engine guide](/docs/api-guide/engine/engine) shows how these pieces fit together. Import optional features such as lighting, glTF loading, and text rendering from their [Engine subpaths](../README.md).
+The same entry point provides geometry, animation, picking, and compute utilities. Use [`@luma.gl/engine/scenegraph`](./scenegraph.md) to arrange models in a hierarchy. Import optional features such as lighting, glTF loading, and text rendering from their [Engine subpaths](../README.md).
+
+Use `OrbitControls` for 3D cameras, `FlatController` and `RectangleSelectController` for flat views, and [ComparisonSplitter](../controls/comparison-splitter.md) for a before-and-after view.
+
+Use [HTMLTexture](/docs/api-guide/gpu/html-in-canvas) to copy browser-rendered DOM content to a GPU texture. `RGBADecoder` encodes and decodes packed pixel formats.
+
+Use [TableTransform](../tables/table-transform.md) to transform GPU table columns, and `GPUTableModel` and `GPUTableGeometry` to draw tables.

@@ -23,7 +23,7 @@ import {
   volumetricFog,
   depthAwareBlurEffect
 } from '@luma.gl/engine/effects';
-import {ComparisonSplitter} from '@luma.gl/engine/controls';
+import {ComparisonSplitter} from '@luma.gl/engine/api';
 import {contactShadows} from '@luma.gl/engine/lighting';
 import {GBuffer, shadow, ShadowMapRenderer, type ShadowShaderProps} from '@luma.gl/anari';
 import type {ShaderModule} from '@luma.gl/shaders/api';
