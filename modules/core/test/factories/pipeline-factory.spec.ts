@@ -562,6 +562,59 @@ it('PipelineFactory#caching with explicit WebGPU depth attachments when depth wr
   void 0;
 });
 
+it('PipelineFactory#caching keeps a WebGPU pass without a depth attachment apart from an unknown one', async () => {
+  const webgpuDevice = await getWebGPUTestDevice();
+  if (!webgpuDevice?.props._cachePipelines) return;
+
+  const pipelineFactory = new PipelineFactory(webgpuDevice);
+  const shader = webgpuDevice.createShader({source: webgpuRenderSource});
+  // Depth parameters without a format still give the native pipeline depth-stencil state.
+  const props: RenderPipelineProps = {
+    vs: shader,
+    fs: shader,
+    topology: 'triangle-list',
+    colorAttachmentFormats: ['bgra8unorm'],
+    parameters: {depthCompare: 'less-equal'}
+  };
+  const unknownAttachmentPipeline = pipelineFactory.createRenderPipeline(props);
+  const colorOnlyPipeline = pipelineFactory.createRenderPipeline({
+    ...props,
+    depthStencilAttachmentFormat: false
+  });
+  const getDepthStencil = (pipeline: RenderPipeline) =>
+    (pipeline as unknown as {descriptor?: GPURenderPipelineDescriptor | null}).descriptor
+      ?.depthStencil;
+
+  expect(colorOnlyPipeline, 'Known absence and an unknown format do not share a key').not.toBe(
+    unknownAttachmentPipeline
+  );
+  expect(
+    getDepthStencil(unknownAttachmentPipeline)?.format,
+    'An unknown attachment keeps the depth parameter fallback'
+  ).toBe('depth24plus');
+  expect(
+    getDepthStencil(colorOnlyPipeline),
+    'A pass without a depth attachment gets no depth-stencil state'
+  ).toBeUndefined();
+
+  const withoutDepthProps: RenderPipelineProps = {...props, parameters: {cullMode: 'back'}};
+  const unknownWithoutDepthPipeline = pipelineFactory.createRenderPipeline(withoutDepthProps);
+  const colorOnlyWithoutDepthPipeline = pipelineFactory.createRenderPipeline({
+    ...withoutDepthProps,
+    depthStencilAttachmentFormat: false
+  });
+  expect(
+    colorOnlyWithoutDepthPipeline,
+    'Without depth parameters both build the same pipeline and share it'
+  ).toBe(unknownWithoutDepthPipeline);
+
+  pipelineFactory.release(unknownAttachmentPipeline);
+  pipelineFactory.release(colorOnlyPipeline);
+  pipelineFactory.release(unknownWithoutDepthPipeline);
+  pipelineFactory.release(colorOnlyWithoutDepthPipeline);
+  shader.destroy();
+});
+
 it('PipelineFactory#caching with shaderLayout on webgl', async () => {
   const webglDevice = await getWebGLTestDevice();
   if (!webglDevice.props._cachePipelines) {

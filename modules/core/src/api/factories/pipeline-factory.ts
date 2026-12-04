@@ -457,6 +457,7 @@ export class PipelineFactory {
     const colorAttachmentFormats = props.colorAttachmentFormats ?? [
       this.device.preferredColorFormat
     ];
+    // A pipeline that leaves out the depth state of its parameters keys as `false`, apart from `null`.
     const depthStencilAttachmentFormat = getPipelineDepthStencilFormat(this.device, props) ?? null;
 
     return this._getHash(

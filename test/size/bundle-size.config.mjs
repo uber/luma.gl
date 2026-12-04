@@ -93,7 +93,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Resource ownership adds 1,592 B minified / 445 B gzip / 347 B Brotli versus the PR base.
     // Null-adapter fallback measures 105,356 B minified and 29,723 B gzip.
     // Explicit resource management adds scoped teardown and device queue draining.
-    maximum: {minified: 106_600, gzip: 30_100, brotli: 26_425},
+    // Pipeline depth formats that follow the pass attachment add 426 B minified / 104 B gzip / 122 B Brotli.
+    maximum: {minified: 107_000, gzip: 30_200, brotli: 26_500},
     targetGzip: 24_000
   },
   {
@@ -124,7 +125,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     sum: ['core', 'webgl'],
     // Includes both allocation-saving changes; shared ceiling avoids merge-order regressions.
     // Combined depth-extension stack: 247,308 B minified / 69,711 B gzip / 60,325 B Brotli.
-    maximum: {minified: 220_925, gzip: 64_125, brotli: 56_125},
+    // Pipeline depth formats that follow the pass attachment add 426 B minified / 104 B gzip / 122 B Brotli.
+    maximum: {minified: 221_350, gzip: 64_225, brotli: 56_200},
     targetGzip: 54_000
   },
   {

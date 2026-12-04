@@ -377,7 +377,7 @@ export class GPUVectorModel {
     {source: DynamicBuffer; generation: number; byteOffset: number}
   > = {};
   private _colorAttachmentFormats: (TextureFormatColor | null)[] | undefined;
-  private _depthStencilAttachmentFormat: TextureFormatDepthStencil | undefined;
+  private _depthStencilAttachmentFormat: TextureFormatDepthStencil | false | undefined;
 
   _pipelineNeedsUpdate: string | false = 'newly created';
   private _needsRedraw: string | false = 'initializing';
@@ -1882,14 +1882,18 @@ export class GPUVectorModel {
       framebuffer?.colorAttachments?.map(colorAttachment =>
         asColorAttachmentFormat(colorAttachment?.texture?.format)
       );
+    // A known framebuffer without a depth attachment and a bundle's `false` both mean no depth
+    // state. Only an unknown framebuffer leaves the format undefined.
+    const depthStencilAttachment = framebuffer?.depthStencilAttachment;
     const nextDepthStencilAttachmentFormat =
-      renderBundleProps.depthStencilAttachmentFormat === false
-        ? undefined
-        : (renderBundleProps.depthStencilAttachmentFormat ??
-          asDepthStencilAttachmentFormat(
-            framebuffer?.depthStencilAttachment?.props?.format ??
-              framebuffer?.depthStencilAttachment?.texture?.format
-          ));
+      renderBundleProps.depthStencilAttachmentFormat ??
+      (framebuffer
+        ? depthStencilAttachment
+          ? asDepthStencilAttachmentFormat(
+              depthStencilAttachment.props?.format ?? depthStencilAttachment.texture?.format
+            )
+          : false
+        : undefined);
 
     if (
       !deepEqual(this._colorAttachmentFormats, nextColorAttachmentFormats, 1) ||

@@ -50,7 +50,7 @@ Clearing to 1 starts each sample at the far end of the range. A closer fragment 
 | Decision | API | Effect |
 | --- | --- | --- |
 | Allocate storage | `FramebufferProps.depthStencilAttachment` | Choose `depth24plus` for ordinary rendering, `depth24plus-stencil8` when also using stencil, or `depth32float` for floating-point precision. Match attachment dimensions and sample counts. |
-| Declare attachment format | `parameters.depthFormat` | Use the same format as the pass attachment. Changing the pipeline format does not allocate storage. |
+| Declare attachment format | `parameters.depthFormat` | Use the same format as the pass attachment. A model follows the depth attachment of each pass it draws into; `depthFormat` applies until that format is known. In a pass without a depth attachment, the pipeline has no depth state. Changing the pipeline format does not allocate storage. |
 | Initialize or preserve depth | `RenderPassProps.clearDepth` | A number clears at pass start. `false` loads the existing attachment contents. |
 | Choose projection convention | `RenderPassProps.clipDepthMode` | Use the backend default or explicitly request a supported clip-space Z range. This setting does not change the projection matrix. |
 | Select visible samples | `parameters.depthCompare` | `less` and `greater` exclude ties. The corresponding `-equal` comparisons accept ties, including geometry at the clear value. |
