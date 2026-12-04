@@ -425,7 +425,7 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Base color](https://luma.gl/next/docs/api-reference/engine/materials/base-color.md): Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
 - [Bump mapping](https://luma.gl/next/docs/api-reference/engine/materials/bump-mapping.md): A bump map stores surface heights. Shaders use differences between neighboring heights to change how light falls on surfaces. Bump maps are typically used to increase 3D detail in a scene without adding excessively detailed geometry.
 - [Clearcoat](https://luma.gl/next/docs/api-reference/engine/materials/clearcoat.md): Clearcoat adds a secondary glossy layer over a base surface, useful for varnish, lacquer, and automotive paint.
-- [Diffuse transmission and scattering](https://luma.gl/next/docs/api-reference/engine/materials/diffuse-transmission.md): Diffuse transmission lets light emerge from the opposite side of a thin or scattering surface, useful for leaves, paper, and translucent ceramics.
+- [Diffuse transmission](https://luma.gl/next/docs/api-reference/engine/materials/diffuse-transmission.md): Diffuse transmission lets light entering one side of a leaf or sheet of paper illuminate the other side.
 - [Dispersion](https://luma.gl/next/docs/api-reference/engine/materials/dispersion.md): Dispersion separates transmitted wavelengths, producing colored fringes through refractive glass.
 - [Double-sided surfaces](https://luma.gl/next/docs/api-reference/engine/materials/double-sided.md): Double-sided materials render both faces of thin surfaces and orient their shading normals for the visible face.
 - [Emissive surfaces](https://luma.gl/next/docs/api-reference/engine/materials/emission.md): Emission makes a surface contribute its own visible radiance, including values above the display white level.
@@ -442,9 +442,9 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Roughness](https://luma.gl/next/docs/api-reference/engine/materials/roughness.md): Roughness controls the spread of microfacet reflections, from sharp polished highlights to broad matte reflections.
 - [Sheen](https://luma.gl/next/docs/api-reference/engine/materials/sheen.md): Sheen adds a soft grazing-angle response for fabric, velvet, and other surfaces with fine fibers.
 - [Specular reflection](https://luma.gl/next/docs/api-reference/engine/materials/specular.md): Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
-- [Texture coordinates and transforms](https://luma.gl/next/docs/api-reference/engine/materials/texture-coordinates.md): Independent texture coordinate sets and transforms let each surface map use its own placement, rotation, and scale.
+- [Texture transforms](https://luma.gl/next/docs/api-reference/engine/materials/texture-coordinates.md): Independent texture coordinate sets and transforms let each surface map use its own placement, rotation, and scale.
 - [Thin-Wall Scattering](https://luma.gl/next/docs/api-reference/engine/materials/thin-wall-scattering.md): Thin-wall scattering divides transmitted light between specular transmission and diffuse
-- [Transmission, volume, and dispersion](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md): Transparent materials transmit light through a surface; thickness, absorption, and wavelength separation describe glass and colored volumes.
+- [Transmission](https://luma.gl/next/docs/api-reference/engine/materials/transmission.md): Transmission lets light pass through a surface while the surface still reflects its surroundings.
 - [Unlit surfaces](https://luma.gl/next/docs/api-reference/engine/materials/unlit.md): Unlit surfaces preserve their surface color without evaluating scene lighting, useful for signs, diagrams, and baked artwork.
 - [Volume absorption](https://luma.gl/next/docs/api-reference/engine/materials/volume.md): Volume thickness and absorption tint transmitted light according to the distance it travels through a material.
 - [Volume Scattering](https://luma.gl/next/docs/api-reference/engine/materials/volume-scattering.md): Volume scattering approximates light redirected inside a material using local thickness and a directional phase response.
@@ -1105,9 +1105,11 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md): Defined in32
 - [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SceneMetadata.md): Defined in6
 - [Class: SkinController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SkinController.md): Defined in33
+- [Function: compareSceneDrawOrder()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/compareSceneDrawOrder.md): compareSceneDrawOrder(firstSurface, secondSurface): number
 - [Function: createSkinJointPaletteResource()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/createSkinJointPaletteResource.md): createSkinJointPaletteResource(device, id, jointMatrices): Buffer \| Texture
 - [Function: decomposePhysicsTransform()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/decomposePhysicsTransform.md): decomposePhysicsTransform(matrix): object
 - [Function: getFirstScenegraphInteractionHit()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/getFirstScenegraphInteractionHit.md): getFirstScenegraphInteractionHit\(hits, kind): Hit \| undefined
+- [Function: getScenegraphDepth()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/getScenegraphDepth.md): getScenegraphDepth(bounds, worldMatrix, viewMatrix): number
 - [Function: isScenegraphInteractionEnabled()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/isScenegraphInteractionEnabled.md): isScenegraphInteractionEnabled(path, kind): boolean
 - [Function: makeNodeAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/makeNodeAnimationBinding.md): makeNodeAnimationBinding(node, property, options?): AnimationBinding
 - [Function: readPhysicsRotation()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/readPhysicsRotation.md): readPhysicsRotation(value): PhysicsRotation
@@ -1144,6 +1146,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: PunctualLightBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PunctualLightBinding.md): PunctualLightBinding = object
 - [Type Alias: PunctualLightDefinition](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PunctualLightDefinition.md): PunctualLightDefinition = object
 - [Type Alias: ResolvedScenegraphJoint](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ResolvedScenegraphJoint.md): ResolvedScenegraphJoint = object
+- [Type Alias: SceneDrawOrder](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SceneDrawOrder.md): SceneDrawOrder = object
 - [Type Alias: ScenegraphBounds](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphBounds.md): ScenegraphBounds = \[\[number, number, number\], \[number, number, number\]\]
 - [Type Alias: ScenegraphInteractionEvent](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionEvent.md): ScenegraphInteractionEvent = object
 - [Type Alias: ScenegraphInteractionHit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionHit.md): ScenegraphInteractionHit = object
@@ -1388,7 +1391,7 @@ Load and render standards-first glTF scenes, materials, extensions, animation, c
 - [glTF Asset Interchange](https://luma.gl/next/docs/api-reference/gltf/gltf-interchange.md): Asset export is application code. The shared example helper
 - [KHR_lightmap draft](https://luma.gl/next/docs/api-reference/gltf/gltf-lightmap.md): This implementation targets the KHR_lightmap proposal at
 - [glTF Material Conversion](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md): @luma.gl/engine/gltf translates source glTF material and lighting data into the existing
-- [KHR_materials_scatter](https://luma.gl/next/docs/api-reference/gltf/gltf-materials-scatter.md): The pinned draft has an initial thin-wall rendering profile in the canonical PBR material shaders on WebGL2 and WebGPU.
+- [KHR_materials_scatter](https://luma.gl/next/docs/api-reference/gltf/gltf-materials-scatter.md): The pinned draft has an surface scattering approximation in the canonical PBR material shaders on WebGL2 and WebGPU.
 - [Native glTF Extensions](https://luma.gl/next/docs/api-reference/gltf/gltf-native-extensions.md): glTF extensions should describe what an asset actually does, not merely which JSON properties
 - [postProcessGLTF](https://luma.gl/next/docs/api-reference/gltf/post-process-gltf.md): postProcessGLTF(source GLTFPostprocessed synchronously prepares decoded
 

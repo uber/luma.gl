@@ -1,8 +1,14 @@
-# Texture coordinates and transforms
+# Texture transforms
 
 Independent texture coordinate sets and transforms let each surface map use its own placement, rotation, and scale.
 
-### Texture coordinates and transforms
+\[x]
+
+<!-- -->
+
+Environment lighting
+
+### Texture transforms
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
@@ -24,7 +30,7 @@ s
 
 Scroll to move the page
 
-Follow the texture pattern to see where its scale, offset, and rotation change.
+The transformed UV 0 and UV 1 columns should show the same checkmarks as the Sample column.
 
 ## Configuration[​](#configuration "Direct link to Configuration")
 

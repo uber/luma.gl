@@ -3,14 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {AnimationLoopTemplate, AnimationProps, OrbitControls} from '@luma.gl/engine/api';
-import {ModelNode} from '@luma.gl/engine/scenegraph';
+import {createStudioEnvironment} from './studio-environment';
+import type {PrefilteredEnvironment} from '@luma.gl/engine/lighting';
 import type {Spinner3DModel} from '@luma.gl/engine/models';
-import {Color, Device, log, Texture, type Framebuffer, type RenderPass} from '@luma.gl/core/api';
+import {Device, log, type RenderPass} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader, type GLTFLoaderOptions} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
-import {Light, LightingProps} from '@luma.gl/shaders/modules';
+import {GLTFSceneRenderer, type GLTFScenegraphs} from '@luma.gl/engine/gltf';
+import type {NumberArray4} from '@math.gl/core/types';
+import type {LightingProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {INFO_HTML, showError} from './app-ui';
 
@@ -19,30 +21,9 @@ const MODEL_URL =
 const MAX_CAMERA_TILT = 0.6;
 const CAMERA_TILT_HEIGHT_FACTOR = 0.35;
 
-const lightSources = {
-  ambientLight: {
-    color: [255, 255, 255],
-    intensity: 0.35,
-    type: 'ambient'
-  },
-  directionalLights: [
-    {
-      color: [255, 244, 235],
-      direction: [0.6, -0.7, 0.5],
-      intensity: 2.4,
-      type: 'directional'
-    },
-    {
-      color: [214, 232, 255],
-      direction: [-0.45, -0.35, -0.7],
-      intensity: 0.8,
-      type: 'directional'
-    }
-  ]
-} as const satisfies LightingProps;
-
 export type GLTFViewerOptions = {
   modelUrl?: string;
+  lighting?: LightingProps;
   /** Options forwarded when loading the selected glTF asset. */
   loaderOptions?: GLTFLoaderOptions;
   /** Create the decorative loading mesh only for viewers that request one. */
@@ -50,28 +31,27 @@ export type GLTFViewerOptions = {
   /** Frame material comparisons from the front with the glTF Sample Viewer field of view. */
   comparisonView?: boolean;
   animate?: boolean;
+  /** Add a reflected studio environment for material comparisons. */
+  studioLighting?: boolean;
   materialVariant?: string;
-  onLoad?: (scenegraphs: ReturnType<typeof createScenegraphsFromGLTF>) => void;
-  onUnload?: (scenegraphs: ReturnType<typeof createScenegraphsFromGLTF>) => void;
+  onLoad?: (scenegraphs: GLTFScenegraphs) => void;
+  onUnload?: (scenegraphs: GLTFScenegraphs) => void;
 };
 
 export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   static info = INFO_HTML;
 
   device: Device;
+  private environment?: PrefilteredEnvironment;
   readonly viewerOptions: GLTFViewerOptions;
   orbitControls: OrbitControls;
-  scenegraphsFromGLTF?: ReturnType<typeof createScenegraphsFromGLTF>;
-  modelLights: Light[] = [];
+  scenegraphsFromGLTF?: GLTFScenegraphs;
+  private renderer?: GLTFSceneRenderer;
   center = [0, 0, 0];
   cameraHeight = 0;
   sceneRadius = 1;
   isFinalized = false;
   loadingVisualDrawn = false;
-  private transmissionTarget?: Framebuffer;
-  /** Safe texture for a transmission-capable shader drawn outside the glass pass. */
-  private inactiveTransmissionTexture?: Texture;
-  private hasTransmission = false;
   private loadingModel?: Spinner3DModel;
   private loadingVisualFailed = false;
   private reducedMotion?: MediaQueryList;
@@ -110,27 +90,23 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.orbitControls.destroy();
 
     this.releaseScenegraphs();
+    this.environment?.destroy();
   }
 
   private releaseScenegraphs(): void {
     const scenegraphs = this.scenegraphsFromGLTF;
     this.scenegraphsFromGLTF = undefined;
-    this.modelLights = [];
-    this.transmissionTarget?.destroy();
-    this.transmissionTarget = undefined;
-    this.inactiveTransmissionTexture?.destroy();
-    this.inactiveTransmissionTexture = undefined;
-    this.hasTransmission = false;
     try {
       if (scenegraphs) {
         this.viewerOptions.onUnload?.(scenegraphs);
       }
     } finally {
-      scenegraphs?.destroy();
+      this.renderer?.destroy();
+      this.renderer = undefined;
     }
   }
 
-  getClearColor(): Color {
+  getClearColor(): NumberArray4 {
     return [0.95, 0.95, 0.97, 1];
   }
 
@@ -146,45 +122,53 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       const gltf = await load(modelUrl, GLTFLoader, this.viewerOptions.loaderOptions);
       if (this.isFinalized) return;
       const processedGLTF = postProcessGLTF(gltf);
-      const scenegraphsFromGLTF = createScenegraphsFromGLTF(this.device, processedGLTF, {
-        lights: true,
-        pbrDebug: false,
-        transmissionFramebuffer: true,
-        modelOptions: {defines: {USE_SCENE_COLOR_MANAGEMENT: true}},
-        useTangents: true
+      if (this.viewerOptions.studioLighting)
+        this.environment ??= createStudioEnvironment(this.device);
+      const renderer = new GLTFSceneRenderer(this.device, processedGLTF, {
+        imageBasedLightingEnvironment: this.environment?.textures
       });
-
-      if (this.isFinalized) {
-        scenegraphsFromGLTF.destroy();
-        return;
-      }
-
       this.releaseScenegraphs();
+      this.renderer = renderer;
+      const scenegraphsFromGLTF = renderer.scenegraphs;
       this.scenegraphsFromGLTF = scenegraphsFromGLTF;
-      this.modelLights = scenegraphsFromGLTF.lights;
       if (this.viewerOptions.materialVariant) {
         scenegraphsFromGLTF.variants.selectVariant(this.viewerOptions.materialVariant);
       }
 
-      scenegraphsFromGLTF.scenes[0]?.preorderTraversal(node => {
-        this.hasTransmission ||= Boolean(node.userData['gltfTransmissionFramebuffer']);
-      });
-
-      const sceneBounds = scenegraphsFromGLTF.sceneBounds[0] || scenegraphsFromGLTF.modelBounds;
+      const sceneIndex = processedGLTF.scene
+        ? processedGLTF.scenes.indexOf(processedGLTF.scene)
+        : 0;
+      const sceneBounds =
+        scenegraphsFromGLTF.sceneBounds[Math.max(0, sceneIndex)] || scenegraphsFromGLTF.modelBounds;
       this.center = [...sceneBounds.center];
       this.sceneRadius = sceneBounds.radius;
       this.cameraHeight =
         this.center[1] + (this.viewerOptions.comparisonView ? 0 : this.sceneRadius * 0.3);
+      let comparisonPitch = 0;
+      let comparisonYaw = 0;
       let distance = sceneBounds.recommendedOrbitDistance;
       if (this.viewerOptions.comparisonView) {
         const [width, height] = this.device.getDefaultCanvasContext().getDrawingBufferSize();
         const aspect = Math.max(1, width) / Math.max(1, height);
         const [sizeX, sizeY, sizeZ] = sceneBounds.size;
+        // A front view collapses horizontal or side-facing sheets to a line.
+        if (Math.min(sizeX, sizeY) < 0.01 * Math.min(Math.max(sizeX, sizeY), sizeZ)) {
+          if (sizeX < sizeY) comparisonYaw = Math.PI / 2;
+          else comparisonPitch = MAX_CAMERA_TILT;
+        }
+        const projectedWidth = comparisonYaw ? sizeZ : sizeX;
+        const projectedHeight =
+          sizeY * Math.cos(comparisonPitch) + sizeZ * Math.sin(comparisonPitch);
         // Fit the front face of the bounds, including on narrow portrait canvases.
-        const frontDistance = Math.max(sizeX / aspect, sizeY) / (2 * Math.tan(Math.PI / 8));
-        distance = sizeZ / 2 + Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
+        const frontDistance =
+          Math.max(projectedWidth / aspect, projectedHeight) / (2 * Math.tan(Math.PI / 8));
+        const projectedDepth = comparisonYaw
+          ? sizeX
+          : sizeY * Math.sin(comparisonPitch) + sizeZ * Math.cos(comparisonPitch);
+        distance = projectedDepth / 2 + Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
       }
       this.orbitControls.setProps({
+        ...(this.viewerOptions.comparisonView ? {pitch: comparisonPitch, yaw: comparisonYaw} : {}),
         target: [this.center[0], this.cameraHeight, this.center[2]],
         distance,
         minDistance: Math.max(this.sceneRadius * 0.08, 0.025),
@@ -243,41 +227,6 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     }
   }
 
-  /** The capture owns both attachments and follows the physical canvas size. */
-  private getTransmissionTarget(): Framebuffer {
-    const [width, height] = this.device.getDefaultCanvasContext().getDrawingBufferSize();
-    if (this.transmissionTarget?.width !== width || this.transmissionTarget.height !== height) {
-      this.transmissionTarget?.destroy();
-      const floatColor = this.device.getTextureFormatCapabilities('rgba16float');
-      const color = this.device.createTexture({
-        width,
-        height,
-        format: floatColor.render && floatColor.filter ? 'rgba16float' : 'rgba8unorm',
-        usage: Texture.RENDER | Texture.SAMPLE,
-        sampler: {minFilter: 'linear', magFilter: 'linear'}
-      });
-      this.transmissionTarget = this.device.createFramebuffer({
-        width,
-        height,
-        colorAttachments: [color],
-        depthStencilAttachment: 'depth24plus'
-      });
-      this.transmissionTarget.attachResource(color);
-    }
-    return this.transmissionTarget;
-  }
-
-  /** Keep the shader binding valid without sampling the current capture attachment. */
-  private getInactiveTransmissionTexture(): Texture {
-    this.inactiveTransmissionTexture ??= this.device.createTexture({
-      width: 1,
-      height: 1,
-      format: 'rgba8unorm',
-      usage: Texture.SAMPLE
-    });
-    return this.inactiveTransmissionTexture;
-  }
-
   onRender({aspect, device, time}: AnimationProps): void {
     if (!this.scenegraphsFromGLTF?.scenes?.length) {
       const renderPass = device.beginRenderPass({clearColor: this.getClearColor(), clearDepth: 1});
@@ -310,113 +259,20 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       cameraPos[1] =
         this.cameraHeight + (cameraPos[1] - this.cameraHeight) * CAMERA_TILT_HEIGHT_FACTOR;
     const viewMatrix = new Matrix4().lookAt({eye: cameraPos, center: this.center});
-    const lighting = this.modelLights.length > 0 ? {lights: this.modelLights} : lightSources;
-
-    let hasPendingModel = false;
-    let failureMessage = 'The glTF scene contains no model to render.';
-    const scene = this.scenegraphsFromGLTF.scenes[0];
-    const target = this.hasTransmission ? this.getTransmissionTarget() : undefined;
-    const drawScene = (
-      renderPass: RenderPass,
-      phase: 'capture' | 'surface' | 'glass' | 'blend'
-    ) => {
-      scene.traverse((node, {worldMatrix: modelMatrix}) => {
-        const {model} = node as ModelNode;
-        const transmissionCapable = Boolean(target && node.userData['gltfTransmissionFramebuffer']);
-        // Animation or material edits can change the factor without changing shader capability.
-        const factor = transmissionCapable
-          ? model.material?.shaderInputs.getUniformValues().pbrMaterial?.transmissionFactor
-          : undefined;
-        const transmissive = typeof factor === 'number' && factor > 0;
-        if (
-          (phase === 'glass') !== Boolean(transmissive) ||
-          (target && !transmissive && (phase === 'blend') !== Boolean(model.parameters.blend))
-        )
-          return;
-        const modelViewProjectionMatrix = new Matrix4(projectionMatrix)
-          .multiplyRight(viewMatrix)
-          .multiplyRight(modelMatrix);
-
-        model.shaderInputs.setProps({
-          lighting,
-          pbrScene: {
-            toneMapMode: 0,
-            outputEncoding: phase === 'capture' ? 0 : 1,
-            ...(target && transmissionCapable
-              ? {
-                  projectionMatrix,
-                  viewMatrix,
-                  framebufferSize: [target.width, target.height],
-                  pbr_transmissionFramebufferSampler: transmissive
-                    ? target.colorAttachments[0].texture
-                    : this.getInactiveTransmissionTexture()
-                }
-              : {})
-          },
-          pbrProjection: {
-            camera: cameraPos,
-            modelViewProjectionMatrix,
-            modelMatrix,
-            normalMatrix: new Matrix4(modelMatrix).invert().transpose()
-          },
-          skin: {
-            scenegraphsFromGLTF: this.scenegraphsFromGLTF
-          }
-        });
-        const drew = model.draw(renderPass);
-        if (phase === 'capture') return;
-        if (
-          drew &&
-          !model.pipeline.isErrored &&
-          (device.type === 'webgl' || !model.pipeline.isPending)
-        ) {
-          this.firstFrameStatus = 'ready';
-        } else if (this.firstFrameStatus === 'loading') {
-          const failure = model.pipeline.isErrored
-            ? 'The glTF render pipeline failed to initialize.'
-            : model.vertexArray.getDrawValidationError();
-          if (failure) {
-            failureMessage = failure;
-          } else {
-            hasPendingModel = true;
-          }
-        }
-      });
-    };
-    const clearColor = this.getClearColor();
-    if (target) {
-      const linear = (value: number) =>
-        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-      const capture = device.beginRenderPass({
-        framebuffer: target,
-        clearColor: [
-          linear(clearColor[0]),
-          linear(clearColor[1]),
-          linear(clearColor[2]),
-          clearColor[3]
-        ],
-        clearDepth: 1
-      });
-      drawScene(capture, 'capture');
-      capture.end();
-      // Complete encoding before updating the same opaque models' output-encoding uniforms.
-      device.submit();
-    }
-    const renderPass = device.beginRenderPass({clearColor, clearDepth: 1});
-    drawScene(renderPass, 'surface');
-    if (target) {
-      drawScene(renderPass, 'glass');
-      drawScene(renderPass, 'blend');
-    }
-
-    if (hasPendingModel && this.firstFrameStatus === 'loading') {
-      this.drawLoadingModel(renderPass, aspect, time);
-    } else if (this.loadingModel) {
+    const status = this.renderer!.render({
+      viewMatrix,
+      projectionMatrix,
+      camera: cameraPos,
+      lighting: this.viewerOptions.lighting,
+      clearColor: this.getClearColor()
+    });
+    if (this.firstFrameStatus === 'loading' && status !== 'pending') this.firstFrameStatus = status;
+    if (status === 'pending' && this.firstFrameStatus === 'loading') {
+      const pass = device.beginRenderPass({clearColor: this.getClearColor(), clearDepth: 1});
+      this.drawLoadingModel(pass, aspect, time);
+      pass.end();
+    } else {
       this.releaseLoadingModel();
-    }
-    renderPass.end();
-    if (!hasPendingModel && this.firstFrameStatus === 'loading') {
-      this.firstFrameStatus = new Error(failureMessage);
     }
   }
 }

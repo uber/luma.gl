@@ -2,13 +2,13 @@
 
 A lightmap stores the light arriving at a static surface. During rendering, the material samples the map with its lightmap UVs and uses the stored linear RGB irradiance to light the surface. Baking moves the cost of computing that light out of the rendering loop. The map can contain direct shadows, sky lighting, and color reflected from nearby surfaces.
 
-### Gltf Lightmap
+### Lightmaps
 
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/features/app.ts)Info
+[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
 InfoSource
 
-Mobile quality
+Mobile
 
 ```
 // Loading source…

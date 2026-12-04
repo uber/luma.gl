@@ -2,15 +2,15 @@
 
 Thin-wall scattering divides transmitted light between specular transmission and diffuse scattering at a surface. luma.gl implements an experimental thin-wall profile in its shared PBR shaders on WebGL2 and WebGPU.
 
-### Gltf Scatter
+### Thin-wall scattering
 
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/features/app.ts)Info
+[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F24871201ac46cf1c23882eda4562bfb993b88ff0%2FModels%2FScatterStrengthThin-Walled%2FglTF%2FScatterStrengthThinWalled.gltf)
 
-Mobile quality
+Mobile
 
 ```
 // Loading source…
@@ -43,5 +43,8 @@ The scattered energy exits through the forward and backward hemispheres in propo
 
 ## Remarks[​](#remarks "Direct link to Remarks")
 
-* This profile requires zero volume thickness.
-* luma.gl supports the thin-wall profile of the draft [`KHR_materials_scatter`](https://luma.gl/next/docs/api-reference/gltf/gltf-materials-scatter.md) extension. Strict loading rejects assets that require the extension.
+* This example uses zero thickness. For materials with thickness, luma.gl uses a [surface approximation](https://luma.gl/next/docs/api-reference/gltf/gltf-materials-scatter.md).
+
+* Strict loading rejects assets that require the draft `KHR_materials_scatter` extension.
+
+* [Scatter Strength Thin-Walled](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/24871201ac46cf1c23882eda4562bfb993b88ff0/Models/ScatterStrengthThin-Walled) by Chris Rydalch, André Mazzone, Thomas Anagnostou, and Eric Chadwick ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

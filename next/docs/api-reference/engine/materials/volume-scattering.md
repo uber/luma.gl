@@ -2,13 +2,25 @@
 
 Volume scattering approximates light redirected inside a material using local thickness and a directional phase response.
 
+\[x]
+
+<!-- -->
+
+Environment lighting
+
+Sample model
+
+<!-- -->
+
+ScatterAnemone (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ScatterAnemone/glTF/ScatterAnemone.gltf)
+
 ### Volume Scattering
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
 
 InfoSource
 
-[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FScatteringSkull%2FglTF%2FScatteringSkull.gltf)
+[Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2Fe124e8d8d7330a5372bc2b4d00d39a4a9d7997ea%2FModels%2FScatterAnemone%2FglTF%2FScatterAnemone.gltf)
 
 Mobile
 
@@ -24,7 +36,7 @@ s
 
 Scroll to move the page
 
-Light scatters through the skull according to the material’s local thickness.
+Compare the translucent anemone tentacles with the thicker bone of the skull.
 
 ## Configuration[​](#configuration "Direct link to Configuration")
 
@@ -69,3 +81,5 @@ material.setProps({
 ## Remarks[​](#remarks "Direct link to Remarks")
 
 * The experimental [`KHR_materials_volume_scatter`](https://luma.gl/next/docs/api-reference/gltf/gltf-extensions.md#KHR_materials_volume_scatter) extension supplies scattering color and anisotropy. luma.gl approximates scattering locally using thickness.
+
+* The anemone combines `KHR_materials_scatter` with `KHR_materials_volume`. Its thickness texture controls the local optical path. luma.gl uses the draft’s surface approximation for scattering.

@@ -54,6 +54,7 @@
 * [PunctualLightBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PunctualLightBinding.md)
 * [PunctualLightDefinition](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PunctualLightDefinition.md)
 * [ResolvedScenegraphJoint](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ResolvedScenegraphJoint.md)
+* [SceneDrawOrder](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SceneDrawOrder.md)
 * [ScenegraphBounds](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphBounds.md)
 * [ScenegraphInteractionEvent](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionEvent.md)
 * [ScenegraphInteractionHit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionHit.md)
@@ -74,9 +75,11 @@
 
 ## Functions[​](#functions "Direct link to Functions")
 
+* [compareSceneDrawOrder](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/compareSceneDrawOrder.md)
 * [createSkinJointPaletteResource](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/createSkinJointPaletteResource.md)
 * [decomposePhysicsTransform](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/decomposePhysicsTransform.md)
 * [getFirstScenegraphInteractionHit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/getFirstScenegraphInteractionHit.md)
+* [getScenegraphDepth](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/getScenegraphDepth.md)
 * [isScenegraphInteractionEnabled](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/isScenegraphInteractionEnabled.md)
 * [makeNodeAnimationBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/makeNodeAnimationBinding.md)
 * [readPhysicsRotation](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/readPhysicsRotation.md)

@@ -2,6 +2,12 @@
 
 Anisotropic reflection stretches highlights along a surface direction, useful for brushed metal and directional surface finishes.
 
+\[x]
+
+<!-- -->
+
+Environment lighting
+
 ### Anisotropy
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info

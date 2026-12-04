@@ -1,6 +1,12 @@
-# Diffuse transmission and scattering
+# Diffuse transmission
 
-Diffuse transmission lets light emerge from the opposite side of a thin or scattering surface, useful for leaves, paper, and translucent ceramics.
+Diffuse transmission lets light entering one side of a leaf or sheet of paper illuminate the other side.
+
+\[x]
+
+<!-- -->
+
+Environment lighting
 
 ### Diffuse transmission
 
@@ -24,7 +30,7 @@ s
 
 Scroll to move the page
 
-Light passing through the leaves illuminates their shaded faces.
+Two moving fireflies light the leaves. Turn off environment lighting to isolate their glow.
 
 ## Configuration[​](#configuration "Direct link to Configuration")
 
@@ -41,13 +47,7 @@ const material: PBRMaterial = createPBRMaterial(device, {
 
     diffuseTransmissionFactor: 0.7,
 
-    diffuseTransmissionColorFactor: [0.6, 0.9, 0.4],
-
-    thicknessFactor: 0.2,
-
-    multiscatterColorFactor: [0.8, 0.9, 0.6],
-
-    scatterAnisotropy: 0.2
+    diffuseTransmissionColorFactor: [0.6, 0.9, 0.4]
 
   }
 
@@ -68,7 +68,7 @@ const model = new Model(device, {
 });
 ```
 
-Scattering is a local, thickness-aware single-scattering approximation. Screen-space diffusion and random-walk multiple scattering are not implemented.
+For light scattering inside a solid, see [volume scattering](https://luma.gl/next/docs/api-reference/engine/materials/volume-scattering.md).
 
 ## Parameters[​](#parameters "Direct link to Parameters")
 
@@ -78,10 +78,6 @@ Scattering is a local, thickness-aware single-scattering approximation. Screen-s
 | `diffuseTransmissionColorFactor`     | `[1, 1, 1]` | RGB tint of transmitted diffuse light.                                          |
 | `diffuseTransmissionMapEnabled`      | `false`     | Enables diffuse-transmission factor texture sampling.                           |
 | `diffuseTransmissionColorMapEnabled` | `false`     | Enables diffuse-transmission color texture sampling.                            |
-| `thicknessFactor`                    | `0`         | Volume thickness scale in model-space units.                                    |
-| `multiscatterColorFactor`            | `[0, 0, 0]` | Experimental volume-scattering albedo.                                          |
-| `multiscatterColorMapEnabled`        | `false`     | Enables scattering-albedo texture sampling.                                     |
-| `scatterAnisotropy`                  | `0`         | Henyey–Greenstein scattering anisotropy, ranging from -1 to 1.                  |
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
@@ -89,7 +85,6 @@ Scattering is a local, thickness-aware single-scattering approximation. Screen-s
 | ------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
 | `pbr_diffuseTransmissionSampler`      | `HAS_DIFFUSETRANSMISSIONMAP: true`      | Texture resource for the `diffuseTransmission` slot.      |
 | `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | Texture resource for the `diffuseTransmissionColor` slot. |
-| `pbr_multiscatterColorSampler`        | `HAS_MULTISCATTERCOLORMAP: true`        | Texture resource for the `multiscatterColor` slot.        |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

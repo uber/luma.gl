@@ -410,7 +410,7 @@ Defined in: [modules/engine/src/scenegraph/scenegraph-node.ts:160](https://githu
 
 > **preorderTraversal**(`visitor`, `__namedParameters?`): `void`
 
-Defined in: [modules/engine/src/scenegraph/group-node.ts:210](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L210)
+Defined in: [modules/engine/src/scenegraph/group-node.ts:209](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/group-node.ts#L209)
 
 #### Parameters[​](#parameters-7 "Direct link to Parameters")
 

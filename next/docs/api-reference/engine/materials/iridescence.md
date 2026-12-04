@@ -2,6 +2,12 @@
 
 Thin-film interference produces view-dependent colors, useful for coated glass, soap films, and decorative finishes.
 
+\[x]
+
+<!-- -->
+
+Environment lighting
+
 ### Iridescence
 
 [GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info

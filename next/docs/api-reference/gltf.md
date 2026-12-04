@@ -40,6 +40,38 @@ npm install @luma.gl/engine @loaders.gl/core @loaders.gl/scene
 
 A rendering application also needs a configured `Device` from `@luma.gl/core`, backed by `@luma.gl/core/webgl` or `@luma.gl/core/webgpu`.
 
+## Render an asset[​](#render-an-asset "Direct link to Render an asset")
+
+The material examples use `GLTFSceneRenderer` to draw an asset to the device canvas.
+
+```
+import {load} from '@loaders.gl/core';
+
+import {GLTFLoader} from '@loaders.gl/scene/gltf';
+
+import {GLTFSceneRenderer, postProcessGLTF} from '@luma.gl/engine/gltf';
+
+
+
+const asset = await load('/models/model.glb', GLTFLoader);
+
+const renderer = new GLTFSceneRenderer(device, postProcessGLTF(asset));
+
+
+
+// Each frame, supply the current camera and optional lighting override.
+
+renderer.render({viewMatrix, projectionMatrix, camera, clearColor: [0, 0, 0, 1]});
+
+
+
+// When the view closes, release the scene and its transmission framebuffer.
+
+renderer.destroy();
+```
+
+Opaque and masked surfaces draw first. Transmissive surfaces sample the captured opaque scene. Alpha-blended surfaces draw last, from back to front, using each primitive’s bounds center. Intersecting transparent triangles within one primitive still depend on their mesh order.
+
 ## Load and animate an asset[​](#load-and-animate-an-asset "Direct link to Load and animate an asset")
 
 ```
