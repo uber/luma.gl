@@ -322,3 +322,53 @@ it('preserves legacy null sampler inputs while honoring explicit borrows', () =>
   expect(texture.sampler).toBe(sampler);
   expect(sampler.owner).toBeNull();
 });
+
+it.each([
+  'create',
+  'set'
+] as const)('only the first successful %s attachment owns a deferred sampler', method => {
+  using device = new NullDevice({});
+  using sampler = device.createSampler({owner: 'first-parent', minFilter: 'linear'});
+  using observer = device.createTexture({width: 1, height: 1, sampler: {borrow: sampler}});
+  expect(observer.sampler).toBe(sampler);
+  expect(sampler.owner).toBeNull();
+
+  // Attaching would form a cycle: the proposed texture is already owned by the sampler.
+  expect(() => device.createTexture({width: 1, height: 1, owner: sampler, sampler})).toThrow();
+  using rejected = device.createTexture({width: 1, height: 1, owner: sampler});
+  const previous = rejected.sampler;
+  expect(() => rejected.setSampler(sampler)).toThrow();
+  expect(rejected.sampler).toBe(previous);
+  expect(previous.destroyed).toBe(false);
+  expect(sampler.destroyed).toBe(false);
+  expect(sampler.owner).toBeNull();
+
+  using first = device.createTexture({
+    width: 1,
+    height: 1,
+    sampler: method === 'create' ? sampler : undefined
+  });
+  if (method === 'set') first.setSampler(sampler);
+  using second = device.createTexture({width: 1, height: 1, sampler});
+  second.setSampler(sampler);
+  expect(first.sampler).toBe(sampler);
+  expect(second.sampler).toBe(sampler);
+  expect(sampler.owner).toBe(first);
+  second.destroy();
+  expect(sampler.destroyed).toBe(false);
+  first.destroy();
+  expect(sampler.destroyed).toBe(true);
+});
+
+it('release does not rearm first-parent ownership, including after an explicit transfer', () => {
+  using device = new NullDevice({});
+  using first = new TestResource();
+  using direct = device.createSampler({owner: first});
+  expect(direct.owner).toBe(first);
+  using sampler = device.createSampler({owner: 'first-parent'});
+  first.takeOwnershipOf(sampler);
+  first.releaseOwnershipOf(sampler);
+  using second = device.createTexture({width: 1, height: 1, sampler});
+  expect(second.sampler).toBe(sampler);
+  expect(sampler.owner).toBeNull();
+});

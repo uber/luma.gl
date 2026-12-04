@@ -350,7 +350,7 @@ export class WebGLDevice extends Device {
 
   createSampler(props: SamplerProps): WEBGLSampler {
     this._assertContext();
-    return new WEBGLSampler(this, props);
+    return new WEBGLSampler(this, props)._initializeOwner(props.owner);
   }
 
   createShader(props: ShaderProps): WEBGLShader {

@@ -337,9 +337,12 @@ export abstract class Texture extends DeviceResource<ResolvedTextureProps> {
     return this.device.createTexture({...this.props, ...size});
   }
 
+  /** Apply backend sampler parameters before committing a replacement. */
+  protected applySampler?(sampler: Sampler): void;
+
   /** Set sampler props associated with this texture */
   setSampler(sampler: ResourceInput<Sampler> | SamplerProps): void {
-    setTextureSampler(this, sampler);
+    setTextureSampler(this, sampler, this.applySampler);
   }
 
   /** Create a texture view for this texture */

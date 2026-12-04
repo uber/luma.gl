@@ -94,7 +94,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Null-adapter fallback measures 105,356 B minified and 29,723 B gzip.
     // Explicit resource management adds scoped teardown and device queue draining.
     // Shared ownership validation, owner-side methods and clone cleanup add 496 B minified / 201 B gzip.
-    maximum: {minified: 107_075, gzip: 30_310, brotli: 26_550},
+    // One-time sampler ownership and validated replacement: 107,492 B / 30,456 B gzip.
+    maximum: {minified: 107_525, gzip: 30_500, brotli: 26_725},
     targetGzip: 24_000
   },
   {
@@ -109,7 +110,7 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Per-face stencil operations and scoped stencil clears.
     // Spelling the external import as @luma.gl/core/api adds 100 B minified and 8 B gzip.
     // Backend factory inputs use portable ownership validation and add 730 B minified / 278 B gzip.
-    maximum: {minified: 115_175, gzip: 34_340, brotli: 29_975},
+    maximum: {minified: 115_325, gzip: 34_450, brotli: 30_075},
     targetGzip: 30_000
   },
   {
@@ -126,7 +127,7 @@ export const BUNDLE_SIZE_FIXTURES = [
     sum: ['core', 'webgl'],
     // Includes both allocation-saving changes; shared ceiling avoids merge-order regressions.
     // Combined depth-extension stack: 247,308 B minified / 69,711 B gzip / 60,325 B Brotli.
-    maximum: {minified: 222_250, gzip: 64_650, brotli: 56_525},
+    maximum: {minified: 222_850, gzip: 64_950, brotli: 56_800},
     targetGzip: 54_000
   },
   {

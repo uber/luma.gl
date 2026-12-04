@@ -11,6 +11,7 @@ import {
   type TextureReadOptions,
   type TextureWriteOptions,
   Buffer,
+  Sampler,
   Texture
 } from '@luma.gl/core/api';
 import {NullDevice} from '../null-device';
@@ -35,7 +36,10 @@ export class NullTexture extends Texture {
     this.sampler =
       explicitSampler && props.sampler instanceof NullSampler
         ? props.sampler
-        : new NullSampler(this.device, this.props.sampler);
+        : new NullSampler(
+            this.device,
+            this.props.sampler instanceof Sampler ? this.props.sampler.props : this.props.sampler
+          );
 
     this.view = new NullTextureView(this.device, {
       ...props,
@@ -58,7 +62,12 @@ export class NullTexture extends Texture {
 
   override setSampler(input: Parameters<Texture['setSampler']>[0]): void {
     // The null backend historically ignores ordinary sampler updates.
-    if ('own' in input || 'borrow' in input) super.setSampler(input);
+    if (
+      'own' in input ||
+      'borrow' in input ||
+      (input instanceof NullSampler && input._firstParentPending !== undefined)
+    )
+      super.setSampler(input);
   }
 
   copyExternalImage(options: CopyExternalImageOptions): {width: number; height: number} {

@@ -77,6 +77,22 @@ const passTarget = device.createFramebuffer({
 passTarget.destroy(); // Destroys scratch. sceneColor stays with targets.
 ```
 
+### Let the first texture own a sampler
+
+```ts
+const sampler = device.createSampler({minFilter: 'linear', owner: 'first-parent'});
+const first = device.createTexture({width, height, sampler});
+const second = device.createTexture({width, height, sampler});
+second.destroy(); // The sampler still belongs to first.
+first.destroy();  // Destroys the sampler.
+```
+
+The factory returns a normal sampler. Its `owner` is initially `null`. The first successful
+bare attachment through `createTexture` or `setSampler` claims it. A failed attachment or an
+explicit `{borrow: sampler}` leaves the claim available. Explicitly taking ownership also
+consumes the claim. Releasing the sampler later leaves it caller-managed. Destroy an
+unattached sampler yourself, or supply an existing resource as its owner at creation.
+
 ### Share GPU geometry between models
 
 Pass the same `GPUGeometry` to each model. Each model can keep its own draw state.

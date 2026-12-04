@@ -10,7 +10,7 @@ import {
   type TextureView,
   type ResourceInput,
   type Texture,
-  type Sampler,
+  Sampler,
   type SamplerProps,
   type Framebuffer,
   type TextureProps,
@@ -50,7 +50,16 @@ export function createOwnedTexture<T extends Texture>(
     ...rest,
     ...(sampler && {sampler: collectClaim<Sampler, SamplerProps>(sampler, claims)})
   };
-  return createWithResourceInputs(owner, claims, resolvedProps, create);
+  const texture = createWithResourceInputs(owner, claims, resolvedProps, create);
+  if (sampler instanceof Sampler && sampler === texture.sampler && sampler._firstParentPending) {
+    try {
+      texture.takeOwnershipOf(sampler);
+    } catch (error) {
+      texture.destroy();
+      throw error;
+    }
+  }
+  return texture;
 }
 
 export function createOwnedFramebuffer<T extends Framebuffer>(

@@ -149,7 +149,9 @@ export class WEBGLTexture extends Texture {
 
     if (!this.isHandleBorrowed) {
       // Set texture sampler parameters
-      this.setSampler(this.props.sampler);
+      // The factory commits deferred ownership only after the default view is ready.
+      const sampler = this.props.sampler;
+      this.setSampler(sampler instanceof WEBGLSampler ? {borrow: sampler} : sampler);
     }
     // @ts-ignore TODO - fix types
     this.view = new WEBGLTextureView(this.device, {...this.props, texture: this});
@@ -192,9 +194,10 @@ export class WEBGLTexture extends Texture {
   override setSampler(sampler: Parameters<Texture['setSampler']>[0] = {}): void {
     this._assertWritable('set sampler parameters on');
     super.setSampler(sampler);
-    // Apply sampler parameters to texture
-    const parameters = convertSamplerParametersToWebGL(this.sampler.props);
-    this._setSamplerParameters(parameters);
+  }
+
+  protected override applySampler(sampler: WEBGLSampler): void {
+    this._setSamplerParameters(convertSamplerParametersToWebGL(sampler.props));
   }
 
   copyExternalImage(options_: CopyExternalImageOptions): {width: number; height: number} {

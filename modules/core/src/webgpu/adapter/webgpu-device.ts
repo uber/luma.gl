@@ -251,7 +251,7 @@ export class WebGPUDevice extends Device {
   }
 
   createSampler(props: SamplerProps): WebGPUSampler {
-    return new WebGPUSampler(this, props as WebGPUSamplerProps);
+    return new WebGPUSampler(this, props as WebGPUSamplerProps)._initializeOwner(props.owner);
   }
 
   getDefaultSampler(): WebGPUSampler {

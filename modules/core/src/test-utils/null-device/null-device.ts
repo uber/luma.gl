@@ -110,7 +110,10 @@ export class NullDevice extends Device {
 
   createTexture(props: TextureProps): NullTexture {
     const explicitSampler = Boolean(
-      props.sampler && ('borrow' in props.sampler || 'own' in props.sampler)
+      props.sampler &&
+        ('borrow' in props.sampler ||
+          'own' in props.sampler ||
+          (props.sampler instanceof NullSampler && props.sampler._firstParentPending !== undefined))
     );
     return createOwnedTexture(props, resolved => new NullTexture(this, resolved, explicitSampler));
   }
@@ -120,7 +123,7 @@ export class NullDevice extends Device {
   }
 
   createSampler(props: SamplerProps): NullSampler {
-    return new NullSampler(this, props);
+    return new NullSampler(this, props)._initializeOwner(props.owner);
   }
 
   createShader(props: ShaderProps): NullShader {
