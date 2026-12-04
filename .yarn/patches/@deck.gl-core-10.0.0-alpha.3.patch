@@ -1,98 +1,30 @@
-diff --git a/dist/index.cjs b/dist/index.cjs
-index 6d2a96a9abccee9cd520d1be1b333c528c744d02..485071ec4db8a229dd9296a563b16fa812dc3ef1 100644
---- a/dist/index.cjs
-+++ b/dist/index.cjs
-@@ -8795,8 +8795,13 @@ var DeckPicker = class {
-     const pixelRatio = canvasContext.cssToDeviceRatio();
-     const pickableLayers = this._getPickable(layers);
-     if (!pickableLayers || viewports.length === 0) {
-+      // Leaving the canvas has no viewport but still clears the last hovered object.
-+      const infos = processPickInfo({
-+        pickInfo: {pickedColor: null, pickedObjectIndex: -1},
-+        lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
-+      });
-       return {
--        result: [],
-+        result: Array.from(infos.values()).filter(info => info.layer),
-         emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
-       };
-     }
-@@ -8912,8 +8917,13 @@ var DeckPicker = class {
-     const pixelRatio = canvasContext.cssToDeviceRatio();
-     const pickableLayers = this._getPickable(layers);
-     if (!pickableLayers || viewports.length === 0) {
-+      // Leaving the canvas has no viewport but still clears the last hovered object.
-+      const infos = processPickInfo({
-+        pickInfo: {pickedColor: null, pickedObjectIndex: -1},
-+        lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
-+      });
-       return {
--        result: [],
-+        result: Array.from(infos.values()).filter(info => info.layer),
-         emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
-       };
-     }
-@@ -10583,7 +10593,7 @@ var Deck = class {
-     if (!this.widgetManager) {
-       return;
-     }
--    this.cursorState.isHovering = result.length > 0;
-+    this.cursorState.isHovering = result.some(info => info.picked);
-     let pickedInfo = emptyInfo;
-     let handled = false;
-     for (const info of result) {
-diff --git a/dist/lib/deck-picker.js b/dist/lib/deck-picker.js
-index 1f2ae3acb966cfa68814e184f0b8cb36a6bdc50e..629965b052745ebefe491ad142af620c53417598 100644
---- a/dist/lib/deck-picker.js
-+++ b/dist/lib/deck-picker.js
-@@ -133,8 +133,13 @@ export default class DeckPicker {
-         const pixelRatio = canvasContext.cssToDeviceRatio();
-         const pickableLayers = this._getPickable(layers);
-         if (!pickableLayers || viewports.length === 0) {
-+            // Leaving the canvas has no viewport but still clears the last hovered object.
-+            const infos = processPickInfo({
-+              pickInfo: {pickedColor: null, pickedObjectIndex: -1},
-+              lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
-+            });
-             return {
--                result: [],
-+                result: Array.from(infos.values()).filter(info => info.layer),
-                 emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
-             };
-         }
-@@ -263,8 +268,13 @@ export default class DeckPicker {
-         const pixelRatio = canvasContext.cssToDeviceRatio();
-         const pickableLayers = this._getPickable(layers);
-         if (!pickableLayers || viewports.length === 0) {
-+            // Leaving the canvas has no viewport but still clears the last hovered object.
-+            const infos = processPickInfo({
-+              pickInfo: {pickedColor: null, pickedObjectIndex: -1},
-+              lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
-+            });
-             return {
--                result: [],
-+                result: Array.from(infos.values()).filter(info => info.layer),
-                 emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
-             };
-         }
-diff --git a/dist/lib/deck.js b/dist/lib/deck.js
-index 5f98a6fcd90829bf61da44544e8fbcabd0cee0db..8b54f81449656a5d7d7a72e47adeeb126b540255 100644
---- a/dist/lib/deck.js
-+++ b/dist/lib/deck.js
-@@ -681,7 +681,7 @@ class Deck {
-         if (!this.widgetManager) {
-             return;
-         }
--        this.cursorState.isHovering = result.length > 0;
-+        this.cursorState.isHovering = result.some(info => info.picked);
-         let pickedInfo = emptyInfo;
-         let handled = false;
-         for (const info of result) {
+diff --git a/dist.webgl-only/arrow/append-arrow-column.js b/dist.webgl-only/arrow/append-arrow-column.js
+index 84608c5c7257e056c47ae6b79a13217157df0763..e63912a344a9214cab31cb47ea09e8671c5e2b22 100644
+--- a/dist.webgl-only/arrow/append-arrow-column.js
++++ b/dist.webgl-only/arrow/append-arrow-column.js
+@@ -2,7 +2,7 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+ import { Vector } from 'apache-arrow';
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ /**
+  * Converts only new chunks when the source retains an unchanged prefix. Returned vectors
+  * borrow their chunks; the caller transfers resource ownership after committing the update.
 diff --git a/dist.webgl-only/index.cjs b/dist.webgl-only/index.cjs
-index 35f1538c1e3bdedff2c50b2f80b0f5fa85f31662..dd9f9d9da6d3acc3014b78c1c6fe07f25308018c 100644
+index ef72293801aeb79c0c40a2f21c6f4a510ef2ea83..772906cbc1585293435f829145f5fe1d8234b709 100644
 --- a/dist.webgl-only/index.cjs
 +++ b/dist.webgl-only/index.cjs
-@@ -8153,8 +8153,13 @@ var DeckPicker = class {
+@@ -593,7 +593,7 @@ var import_apache_arrow3, import_gpu_data4;
+ var init_append_arrow_column = __esm({
+   "dist/arrow/append-arrow-column.js"() {
+     import_apache_arrow3 = require("apache-arrow");
+-    import_gpu_data4 = require("@luma.gl/graph/gpu-data");
++    import_gpu_data4 = require("@luma.gl/graph/api");
+   }
+ });
+ 
+@@ -8311,8 +8311,13 @@ var DeckPicker = class {
      const pixelRatio = canvasContext.cssToDeviceRatio();
      const pickableLayers = this._getPickable(layers);
      if (!pickableLayers || viewports.length === 0) {
@@ -107,7 +39,7 @@ index 35f1538c1e3bdedff2c50b2f80b0f5fa85f31662..dd9f9d9da6d3acc3014b78c1c6fe07f2
          emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
        };
      }
-@@ -8270,8 +8275,13 @@ var DeckPicker = class {
+@@ -8428,8 +8433,13 @@ var DeckPicker = class {
      const pixelRatio = canvasContext.cssToDeviceRatio();
      const pickableLayers = this._getPickable(layers);
      if (!pickableLayers || viewports.length === 0) {
@@ -122,7 +54,7 @@ index 35f1538c1e3bdedff2c50b2f80b0f5fa85f31662..dd9f9d9da6d3acc3014b78c1c6fe07f2
          emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
        };
      }
-@@ -9941,7 +9951,7 @@ var Deck = class {
+@@ -10102,7 +10112,7 @@ var Deck = class {
      if (!this.widgetManager) {
        return;
      }
@@ -131,6 +63,68 @@ index 35f1538c1e3bdedff2c50b2f80b0f5fa85f31662..dd9f9d9da6d3acc3014b78c1c6fe07f2
      let pickedInfo = emptyInfo;
      let handled = false;
      for (const info of result) {
+@@ -11392,7 +11402,7 @@ function normalizeTransitionSettings(userSettings, layerSettings) {
+ 
+ // dist/lib/attribute/attribute.js
+ var import_core9 = require("@luma.gl/core");
+-var import_gpu_data = require("@luma.gl/graph/gpu-data");
++var import_gpu_data = require("@luma.gl/graph/api");
+ var COLOR_SCRATCH = [];
+ var Attribute = class extends DataColumn {
+   constructor(device, opts) {
+@@ -12538,7 +12548,7 @@ var AttributeTransitionManager = class {
+ };
+ 
+ // dist/lib/attribute/attribute-manager.js
+-var import_gpu_data2 = require("@luma.gl/graph/gpu-data");
++var import_gpu_data2 = require("@luma.gl/graph/api");
+ var TRACE_INVALIDATE = "attributeManager.invalidate";
+ var TRACE_UPDATE_START = "attributeManager.updateStart";
+ var TRACE_UPDATE_END = "attributeManager.updateEnd";
+@@ -12832,7 +12842,7 @@ init_loader_utils();
+ init_is_arrow_table();
+ 
+ // dist/lib/resolve-columns.js
+-var import_gpu_data3 = require("@luma.gl/graph/gpu-data");
++var import_gpu_data3 = require("@luma.gl/graph/api");
+ 
+ // dist/arrow/upstream-math/is-arrow-vector.js
+ function isArrowVector(value) {
+@@ -18833,7 +18843,7 @@ var custom_projection_view_default = CustomProjectionView;
+ init_deep_equal();
+ var import_core17 = require("@luma.gl/core");
+ var import_dynamic = require("@luma.gl/core/dynamic");
+-var import_gpu_data5 = require("@luma.gl/graph/gpu-data");
++var import_gpu_data5 = require("@luma.gl/graph/api");
+ var LayerColumns = class {
+   /** Number of rows in the last successfully prepared columns, used as the instance count. */
+   get length() {
+diff --git a/dist.webgl-only/lib/attribute/attribute-manager.js b/dist.webgl-only/lib/attribute/attribute-manager.js
+index dfa934b7a3036cdc8565b3b16b07ba181c642027..0f7b47963d8cc04fa493bf69b489915ddb6c993d 100644
+--- a/dist.webgl-only/lib/attribute/attribute-manager.js
++++ b/dist.webgl-only/lib/attribute/attribute-manager.js
+@@ -9,7 +9,7 @@ import memoize from "../../utils/memoize.js";
+ import { mergeBounds } from "../../utils/math-utils.js";
+ import debug from "../../debug/index.js";
+ import AttributeTransitionManager from "./attribute-transition-manager.js";
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ const TRACE_INVALIDATE = 'attributeManager.invalidate';
+ const TRACE_UPDATE_START = 'attributeManager.updateStart';
+ const TRACE_UPDATE_END = 'attributeManager.updateEnd';
+diff --git a/dist.webgl-only/lib/attribute/attribute.js b/dist.webgl-only/lib/attribute/attribute.js
+index ee1196a272b5231ea519ac36aebfa030f8e35d34..23cfbe8673ca7ecf5027775aa4fb87f8e2479985 100644
+--- a/dist.webgl-only/lib/attribute/attribute.js
++++ b/dist.webgl-only/lib/attribute/attribute.js
+@@ -12,7 +12,7 @@ import * as range from "../../utils/range.js";
+ import { bufferLayoutEqual } from "./gl-utils.js";
+ import { normalizeTransitionSettings } from "./transition-settings.js";
+ import { Buffer, getTypedArrayFromDataType } from '@luma.gl/core';
+-import { GPUConstant, GPUVector, getGPUVectorData, getGPUVectorFormatInfo } from '@luma.gl/graph/gpu-data';
++import { GPUConstant, GPUVector, getGPUVectorData, getGPUVectorFormatInfo } from '@luma.gl/graph/api';
+ /** Scratch color components consumed synchronously by attribute writes. */
+ const COLOR_SCRATCH = [];
+ export default class Attribute extends DataColumn {
 diff --git a/dist.webgl-only/lib/deck-picker.js b/dist.webgl-only/lib/deck-picker.js
 index 4c98d40d51bbaa49d903b201c8c2f1ff3e0b30ef..e08289d8fc5e8e1f24533d02147c6703a9ac99d1 100644
 --- a/dist.webgl-only/lib/deck-picker.js
@@ -178,6 +172,373 @@ index 5f98a6fcd90829bf61da44544e8fbcabd0cee0db..8b54f81449656a5d7d7a72e47adeeb12
          let pickedInfo = emptyInfo;
          let handled = false;
          for (const info of result) {
+diff --git a/dist.webgl-only/lib/layer-columns.js b/dist.webgl-only/lib/layer-columns.js
+index bfa8cc399625fbfb36dd39137797c59cbf1db3d4..1966ed3f60069c968b05218cf1929b263b93589b 100644
+--- a/dist.webgl-only/lib/layer-columns.js
++++ b/dist.webgl-only/lib/layer-columns.js
+@@ -6,7 +6,7 @@ import { createIterable } from "../utils/iterable-utils.js";
+ import { deepEqual } from "../utils/deep-equal.js";
+ import { Buffer, dataTypeDecoder } from '@luma.gl/core';
+ import { DynamicBuffer } from '@luma.gl/core/dynamic';
+-import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/gpu-data';
++import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/api';
+ import { resolveColumns } from "./resolve-columns.js";
+ /** Prepares column inputs and accessor fallbacks for a layer. */
+ export class LayerColumns {
+diff --git a/dist.webgl-only/lib/resolve-columns.js b/dist.webgl-only/lib/resolve-columns.js
+index a671dfa6cc203ee8fca9293c93d152c5d7049965..fe143fa7a082c698128eb2d02f4ebd1b73f3f8ed 100644
+--- a/dist.webgl-only/lib/resolve-columns.js
++++ b/dist.webgl-only/lib/resolve-columns.js
+@@ -1,7 +1,7 @@
+ // deck.gl
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ import { isArrowVector } from "../arrow/upstream-math/is-arrow-vector.js";
+ import { isArrowTable } from "../arrow/upstream-math/is-arrow-table.js";
+ import { getArrowConversionFormat } from "../arrow/upstream-luma/arrow-schema.js";
+diff --git a/dist/arrow/append-arrow-column.d.ts b/dist/arrow/append-arrow-column.d.ts
+index 82d787a8877b232ba4a14ae63913eb1f0ae20150..c4af3f077cd770070ebd685834514b4df9390b88 100644
+--- a/dist/arrow/append-arrow-column.d.ts
++++ b/dist/arrow/append-arrow-column.d.ts
+@@ -1,5 +1,5 @@
+ import { Vector } from 'apache-arrow';
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ import type { PreparedArrowColumnGPUVector } from '@luma.gl/graph/arrow';
+ import type { ArrowConverter, ArrowConverterOptions } from "./upstream-luma/arrow-converter.js";
+ /** A column's source chunks and the conversion handles that own its GPU allocations. */
+diff --git a/dist/arrow/append-arrow-column.js b/dist/arrow/append-arrow-column.js
+index 84608c5c7257e056c47ae6b79a13217157df0763..e63912a344a9214cab31cb47ea09e8671c5e2b22 100644
+--- a/dist/arrow/append-arrow-column.js
++++ b/dist/arrow/append-arrow-column.js
+@@ -2,7 +2,7 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+ import { Vector } from 'apache-arrow';
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ /**
+  * Converts only new chunks when the source retains an unchanged prefix. Returned vectors
+  * borrow their chunks; the caller transfers resource ownership after committing the update.
+diff --git a/dist/arrow/upstream-luma/arrow-converter.d.ts b/dist/arrow/upstream-luma/arrow-converter.d.ts
+index bd7ba308108f765e5cdc7dd5187bd0a743f729a9..cefb0796b462e20a1b351a65510b787285883034 100644
+--- a/dist/arrow/upstream-luma/arrow-converter.d.ts
++++ b/dist/arrow/upstream-luma/arrow-converter.d.ts
+@@ -1,5 +1,5 @@
+ import type { Device } from '@luma.gl/core';
+-import type { GPUVector } from '@luma.gl/graph/gpu-data';
++import type { GPUVector } from '@luma.gl/graph/api';
+ import { type RecordBatch, type Vector } from 'apache-arrow';
+ import { type ArrowColumnGPUVectorOptions, type PreparedArrowColumnGPUVector } from '@luma.gl/graph/arrow';
+ /** Resolved Arrow accessor columns or borrowed GPU vectors used during preparation. */
+diff --git a/dist/arrow/upstream-luma/arrow-schema.d.ts b/dist/arrow/upstream-luma/arrow-schema.d.ts
+index b83163f90e70cdc5c2af452c9904d23ee35a3081..20855d7317660435a351e425ccafe8232666671a 100644
+--- a/dist/arrow/upstream-luma/arrow-schema.d.ts
++++ b/dist/arrow/upstream-luma/arrow-schema.d.ts
+@@ -1,5 +1,5 @@
+ import type { DataType } from 'apache-arrow';
+-import type { GPUVectorFormat } from '@luma.gl/graph/gpu-data';
++import type { GPUVectorFormat } from '@luma.gl/graph/api';
+ import type { ArrowConverterOptions } from "./arrow-converter.js";
+ /**
+  * Validates schema metadata and returns the converter's output format.
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 6013fa7f347b0ac21a876b4b35b161fc99dd536f..3b7d7580250f68127a875ad7d8513718ec0feb60 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -593,7 +593,7 @@ var import_apache_arrow3, import_gpu_data4;
+ var init_append_arrow_column = __esm({
+   "dist/arrow/append-arrow-column.js"() {
+     import_apache_arrow3 = require("apache-arrow");
+-    import_gpu_data4 = require("@luma.gl/graph/gpu-data");
++    import_gpu_data4 = require("@luma.gl/graph/api");
+   }
+ });
+ 
+@@ -8996,8 +8996,13 @@ var DeckPicker = class {
+     const pixelRatio = canvasContext.cssToDeviceRatio();
+     const pickableLayers = this._getPickable(layers);
+     if (!pickableLayers || viewports.length === 0) {
++      // Leaving the canvas has no viewport but still clears the last hovered object.
++      const infos = processPickInfo({
++        pickInfo: {pickedColor: null, pickedObjectIndex: -1},
++        lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
++      });
+       return {
+-        result: [],
++        result: Array.from(infos.values()).filter(info => info.layer),
+         emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
+       };
+     }
+@@ -9113,8 +9118,13 @@ var DeckPicker = class {
+     const pixelRatio = canvasContext.cssToDeviceRatio();
+     const pickableLayers = this._getPickable(layers);
+     if (!pickableLayers || viewports.length === 0) {
++      // Leaving the canvas has no viewport but still clears the last hovered object.
++      const infos = processPickInfo({
++        pickInfo: {pickedColor: null, pickedObjectIndex: -1},
++        lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
++      });
+       return {
+-        result: [],
++        result: Array.from(infos.values()).filter(info => info.layer),
+         emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
+       };
+     }
+@@ -10787,7 +10797,7 @@ var Deck = class {
+     if (!this.widgetManager) {
+       return;
+     }
+-    this.cursorState.isHovering = result.length > 0;
++    this.cursorState.isHovering = result.some(info => info.picked);
+     let pickedInfo = emptyInfo;
+     let handled = false;
+     for (const info of result) {
+@@ -12077,7 +12087,7 @@ function normalizeTransitionSettings(userSettings, layerSettings) {
+ 
+ // dist/lib/attribute/attribute.js
+ var import_core9 = require("@luma.gl/core");
+-var import_gpu_data = require("@luma.gl/graph/gpu-data");
++var import_gpu_data = require("@luma.gl/graph/api");
+ var COLOR_SCRATCH = [];
+ var Attribute = class extends DataColumn {
+   constructor(device, opts) {
+@@ -13452,7 +13462,7 @@ var AttributeTransitionManager = class {
+ };
+ 
+ // dist/lib/attribute/attribute-manager.js
+-var import_gpu_data2 = require("@luma.gl/graph/gpu-data");
++var import_gpu_data2 = require("@luma.gl/graph/api");
+ var TRACE_INVALIDATE = "attributeManager.invalidate";
+ var TRACE_UPDATE_START = "attributeManager.updateStart";
+ var TRACE_UPDATE_END = "attributeManager.updateEnd";
+@@ -13749,7 +13759,7 @@ init_loader_utils();
+ init_is_arrow_table();
+ 
+ // dist/lib/resolve-columns.js
+-var import_gpu_data3 = require("@luma.gl/graph/gpu-data");
++var import_gpu_data3 = require("@luma.gl/graph/api");
+ 
+ // dist/arrow/upstream-math/is-arrow-vector.js
+ function isArrowVector(value) {
+@@ -19750,7 +19760,7 @@ var custom_projection_view_default = CustomProjectionView;
+ init_deep_equal();
+ var import_core17 = require("@luma.gl/core");
+ var import_dynamic = require("@luma.gl/core/dynamic");
+-var import_gpu_data5 = require("@luma.gl/graph/gpu-data");
++var import_gpu_data5 = require("@luma.gl/graph/api");
+ var LayerColumns = class {
+   /** Number of rows in the last successfully prepared columns, used as the instance count. */
+   get length() {
+diff --git a/dist/lib/attribute/attribute-manager.d.ts b/dist/lib/attribute/attribute-manager.d.ts
+index d818fee21dae4127e498fc39768ef461c3f9eabd..03120dcaf5b8d312c58215e35fc5131e0fa3f8dc 100644
+--- a/dist/lib/attribute/attribute-manager.d.ts
++++ b/dist/lib/attribute/attribute-manager.d.ts
+@@ -2,8 +2,8 @@ import Attribute, { AttributeOptions } from "./attribute.js";
+ import { type AttributeBufferGroupBindings } from "./attribute-buffer-groups.js";
+ import { NumericArray } from "../../types/types.js";
+ import type { Device, BufferLayout } from '@luma.gl/core';
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
+-import type { GPUConstant } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
++import type { GPUConstant } from '@luma.gl/graph/api';
+ import type { Stats } from 'probe.gl/stats';
+ import type { Timeline } from '@luma.gl/engine';
+ export default class AttributeManager {
+diff --git a/dist/lib/attribute/attribute-manager.js b/dist/lib/attribute/attribute-manager.js
+index 433f4f610a11ac0a615be0239a5aa5c21b3939b8..3e01b5a6a51527f583f98c97c98ec2210bfe2827 100644
+--- a/dist/lib/attribute/attribute-manager.js
++++ b/dist/lib/attribute/attribute-manager.js
+@@ -9,7 +9,7 @@ import memoize from "../../utils/memoize.js";
+ import { mergeBounds } from "../../utils/math-utils.js";
+ import debug from "../../debug/index.js";
+ import AttributeTransitionManager from "./attribute-transition-manager.js";
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ const TRACE_INVALIDATE = 'attributeManager.invalidate';
+ const TRACE_UPDATE_START = 'attributeManager.updateStart';
+ const TRACE_UPDATE_END = 'attributeManager.updateEnd';
+diff --git a/dist/lib/attribute/attribute.d.ts b/dist/lib/attribute/attribute.d.ts
+index 3457dde054be915707e14077d5df366808f78eb0..7713517d5b244ef3acb80057d918dac9967f10be 100644
+--- a/dist/lib/attribute/attribute.d.ts
++++ b/dist/lib/attribute/attribute.d.ts
+@@ -2,7 +2,7 @@ import DataColumn, { DataColumnOptions, ShaderAttributeOptions, BufferAccessor,
+ import { TransitionSettings } from "./transition-settings.js";
+ import { Buffer } from '@luma.gl/core';
+ import type { Device, BufferLayout } from '@luma.gl/core';
+-import { GPUConstant, GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUConstant, GPUVector } from '@luma.gl/graph/api';
+ import type { NumericArray, TypedArray } from "../../types/types.js";
+ export type Accessor<DataType, ReturnType> = (object: DataType, context: {
+     data: any;
+diff --git a/dist/lib/attribute/attribute.js b/dist/lib/attribute/attribute.js
+index 9eadeb1e4b5c5a3e9df97dca3608640ef3b9702d..e8dec4e646412dcf1e318d7c8170a02e91145922 100644
+--- a/dist/lib/attribute/attribute.js
++++ b/dist/lib/attribute/attribute.js
+@@ -12,7 +12,7 @@ import * as range from "../../utils/range.js";
+ import { bufferLayoutEqual } from "./gl-utils.js";
+ import { normalizeTransitionSettings } from "./transition-settings.js";
+ import { Buffer, getTypedArrayFromDataType } from '@luma.gl/core';
+-import { GPUConstant, GPUVector, getGPUVectorData, getGPUVectorFormatInfo } from '@luma.gl/graph/gpu-data';
++import { GPUConstant, GPUVector, getGPUVectorData, getGPUVectorFormatInfo } from '@luma.gl/graph/api';
+ /** Scratch color components consumed synchronously by attribute writes. */
+ const COLOR_SCRATCH = [];
+ export default class Attribute extends DataColumn {
+diff --git a/dist/lib/deck-picker.js b/dist/lib/deck-picker.js
+index 1f2ae3acb966cfa68814e184f0b8cb36a6bdc50e..629965b052745ebefe491ad142af620c53417598 100644
+--- a/dist/lib/deck-picker.js
++++ b/dist/lib/deck-picker.js
+@@ -133,8 +133,13 @@ export default class DeckPicker {
+         const pixelRatio = canvasContext.cssToDeviceRatio();
+         const pickableLayers = this._getPickable(layers);
+         if (!pickableLayers || viewports.length === 0) {
++            // Leaving the canvas has no viewport but still clears the last hovered object.
++            const infos = processPickInfo({
++              pickInfo: {pickedColor: null, pickedObjectIndex: -1},
++              lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
++            });
+             return {
+-                result: [],
++                result: Array.from(infos.values()).filter(info => info.layer),
+                 emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
+             };
+         }
+@@ -263,8 +268,13 @@ export default class DeckPicker {
+         const pixelRatio = canvasContext.cssToDeviceRatio();
+         const pickableLayers = this._getPickable(layers);
+         if (!pickableLayers || viewports.length === 0) {
++            // Leaving the canvas has no viewport but still clears the last hovered object.
++            const infos = processPickInfo({
++              pickInfo: {pickedColor: null, pickedObjectIndex: -1},
++              lastPickedInfo: this.lastPickedInfo, mode, layers, viewports, x, y, pixelRatio
++            });
+             return {
+-                result: [],
++                result: Array.from(infos.values()).filter(info => info.layer),
+                 emptyInfo: getEmptyPickingInfo({ viewports, x, y, pixelRatio })
+             };
+         }
+diff --git a/dist/lib/deck.js b/dist/lib/deck.js
+index 5f98a6fcd90829bf61da44544e8fbcabd0cee0db..8b54f81449656a5d7d7a72e47adeeb126b540255 100644
+--- a/dist/lib/deck.js
++++ b/dist/lib/deck.js
+@@ -681,7 +681,7 @@ class Deck {
+         if (!this.widgetManager) {
+             return;
+         }
+-        this.cursorState.isHovering = result.length > 0;
++        this.cursorState.isHovering = result.some(info => info.picked);
+         let pickedInfo = emptyInfo;
+         let handled = false;
+         for (const info of result) {
+diff --git a/dist/lib/layer-columns.js b/dist/lib/layer-columns.js
+index ace21fe1d304810a387272e67807d26abe9a2b28..5d20291d8e58deb65fc55ac819cbe9f1026d7944 100644
+--- a/dist/lib/layer-columns.js
++++ b/dist/lib/layer-columns.js
+@@ -6,7 +6,7 @@ import { createIterable } from "../utils/iterable-utils.js";
+ import { deepEqual } from "../utils/deep-equal.js";
+ import { Buffer, dataTypeDecoder } from '@luma.gl/core';
+ import { DynamicBuffer } from '@luma.gl/core/dynamic';
+-import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/gpu-data';
++import { GPUConstant, GPUVector, getGPUVectorFormatInfo } from '@luma.gl/graph/api';
+ import { resolveColumns } from "./resolve-columns.js";
+ /** Prepares column inputs and accessor fallbacks for a layer. */
+ export class LayerColumns {
+diff --git a/dist/lib/resolve-columns.js b/dist/lib/resolve-columns.js
+index a671dfa6cc203ee8fca9293c93d152c5d7049965..fe143fa7a082c698128eb2d02f4ebd1b73f3f8ed 100644
+--- a/dist/lib/resolve-columns.js
++++ b/dist/lib/resolve-columns.js
+@@ -1,7 +1,7 @@
+ // deck.gl
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+-import { GPUVector } from '@luma.gl/graph/gpu-data';
++import { GPUVector } from '@luma.gl/graph/api';
+ import { isArrowVector } from "../arrow/upstream-math/is-arrow-vector.js";
+ import { isArrowTable } from "../arrow/upstream-math/is-arrow-table.js";
+ import { getArrowConversionFormat } from "../arrow/upstream-luma/arrow-schema.js";
+diff --git a/dist/types/layer-props.d.ts b/dist/types/layer-props.d.ts
+index 194c6cf4e7a1e5f4b140fb0b057a571d23e9ce18..903e2faa422e16f7f8fe7d3b41941e073f628e24 100644
+--- a/dist/types/layer-props.d.ts
++++ b/dist/types/layer-props.d.ts
+@@ -2,7 +2,7 @@ import type { DataType, RecordBatch, Table, Vector } from 'apache-arrow';
+ import type { CoordinateSystem } from "../lib/constants.js";
+ import type Layer from "../lib/layer.js";
+ import type LayerExtension from "../lib/layer-extension.js";
+-import type { GPUVector } from '@luma.gl/graph/gpu-data';
++import type { GPUVector } from '@luma.gl/graph/api';
+ import type { BinaryAttribute } from "../lib/attribute/attribute.js";
+ import type { ConstructorOf, NumericArray, TypedArray } from "./types.js";
+ import type { PickingInfo } from "../lib/picking/pick-info.js";
+diff --git a/src/arrow/append-arrow-column.ts b/src/arrow/append-arrow-column.ts
+index 0c22e0951cede21e5a5b21bf4a7aae1186eca329..bd1d622a205936f564c945a3836055e2d89b2890 100644
+--- a/src/arrow/append-arrow-column.ts
++++ b/src/arrow/append-arrow-column.ts
+@@ -3,7 +3,7 @@
+ // Copyright (c) vis.gl contributors
+ 
+ import {Vector} from 'apache-arrow';
+-import {GPUVector} from '@luma.gl/graph/gpu-data';
++import {GPUVector} from '@luma.gl/graph/api';
+ import type {PreparedArrowColumnGPUVector} from '@luma.gl/graph/arrow';
+ import type {ArrowConverter, ArrowConverterOptions} from './upstream-luma/arrow-converter';
+ 
+diff --git a/src/arrow/upstream-luma/arrow-converter.ts b/src/arrow/upstream-luma/arrow-converter.ts
+index e8a0ff9a8016cc6c22c5b180584533a1e91008bb..ece7878994050a1204e74a9a705ba94bced68cae 100644
+--- a/src/arrow/upstream-luma/arrow-converter.ts
++++ b/src/arrow/upstream-luma/arrow-converter.ts
+@@ -3,7 +3,7 @@
+ // Copyright (c) vis.gl contributors
+ 
+ import type {Device} from '@luma.gl/core';
+-import type {GPUVector} from '@luma.gl/graph/gpu-data';
++import type {GPUVector} from '@luma.gl/graph/api';
+ import {type RecordBatch, type Vector} from 'apache-arrow';
+ import {
+   convertArrowColumnToGPUVector,
+diff --git a/src/arrow/upstream-luma/arrow-schema.ts b/src/arrow/upstream-luma/arrow-schema.ts
+index fad7fc0a837a611e2cd45e1a74a57524f1015006..ff044e0d924d59e178097fd6bad2f8b391efa5e2 100644
+--- a/src/arrow/upstream-luma/arrow-schema.ts
++++ b/src/arrow/upstream-luma/arrow-schema.ts
+@@ -3,7 +3,7 @@
+ // Copyright (c) vis.gl contributors
+ 
+ import type {DataType, FixedSizeList, Type} from 'apache-arrow';
+-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
++import type {GPUVectorFormat} from '@luma.gl/graph/api';
+ import type {ArrowConverterOptions} from './arrow-converter';
+ 
+ // Arrow IPC type IDs allow schema checks without loading the optional Arrow runtime.
+diff --git a/src/lib/attribute/attribute-manager.ts b/src/lib/attribute/attribute-manager.ts
+index 91d4a559e57f39554c59d4de22a13aaf59dff6d4..fb8a1c0e0002c87ab53754469336c3ac09bd9e84 100644
+--- a/src/lib/attribute/attribute-manager.ts
++++ b/src/lib/attribute/attribute-manager.ts
+@@ -14,8 +14,8 @@ import {NumericArray} from '../../types/types';
+ import AttributeTransitionManager from './attribute-transition-manager';
+ 
+ import type {Buffer, Device, BufferLayout} from '@luma.gl/core';
+-import {GPUVector} from '@luma.gl/graph/gpu-data';
+-import type {GPUConstant} from '@luma.gl/graph/gpu-data';
++import {GPUVector} from '@luma.gl/graph/api';
++import type {GPUConstant} from '@luma.gl/graph/api';
+ import type {Stats} from 'probe.gl/stats';
+ import type {Timeline} from '@luma.gl/engine';
+ 
+diff --git a/src/lib/attribute/attribute.ts b/src/lib/attribute/attribute.ts
+index 88f97df29787e62750bc2ab17c30c21798885d51..a8f38fca66ee2bf50f70a3b8cdbb794dfd1b5f1e 100644
+--- a/src/lib/attribute/attribute.ts
++++ b/src/lib/attribute/attribute.ts
+@@ -24,7 +24,7 @@ import {
+   GPUVector,
+   getGPUVectorData,
+   getGPUVectorFormatInfo
+-} from '@luma.gl/graph/gpu-data';
++} from '@luma.gl/graph/api';
+ 
+ import type {NumericArray, TypedArray} from '../../types/types';
+ 
 diff --git a/src/lib/deck-picker.ts b/src/lib/deck-picker.ts
 index a86f72d181915be3250bc2f96d93e672dbe28bbd..1cf25a81d4ae175894ad3e5f642885d7cce481fa 100644
 --- a/src/lib/deck-picker.ts
@@ -225,3 +586,42 @@ index f3b8ddbc5d2770738dbe8905387eeaa2d95cdbf4..bd171f298e8cd39b552fa1f94d4cfa9b
  
      let pickedInfo = emptyInfo;
      let handled = false;
+diff --git a/src/lib/layer-columns.ts b/src/lib/layer-columns.ts
+index 3f0006024bee516eeafdee622005b64feb6f3545..0cb2933f3670f0d9517bcefb787b067854bba4d0 100644
+--- a/src/lib/layer-columns.ts
++++ b/src/lib/layer-columns.ts
+@@ -16,7 +16,7 @@ import {
+ } from '@luma.gl/core';
+ import {DynamicBuffer} from '@luma.gl/core/dynamic';
+ import type {GPUVectorModel, GPUVectorModelInputs} from '@luma.gl/engine';
+-import {GPUConstant, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
++import {GPUConstant, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/api';
+ 
+ import type {PreparedArrowColumn} from '../arrow/append-arrow-column';
+ import {resolveColumns} from './resolve-columns';
+diff --git a/src/lib/resolve-columns.ts b/src/lib/resolve-columns.ts
+index 8225ac1249897c4fae30b16ca9068789025d79dd..4be965abe274f555fe3e09b96b804eccfa9808bb 100644
+--- a/src/lib/resolve-columns.ts
++++ b/src/lib/resolve-columns.ts
+@@ -2,7 +2,7 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) vis.gl contributors
+ 
+-import {GPUVector} from '@luma.gl/graph/gpu-data';
++import {GPUVector} from '@luma.gl/graph/api';
+ import {isArrowVector} from '../arrow/upstream-math/is-arrow-vector';
+ import {isArrowTable} from '../arrow/upstream-math/is-arrow-table';
+ import {getArrowConversionFormat} from '../arrow/upstream-luma/arrow-schema';
+diff --git a/src/types/layer-props.ts b/src/types/layer-props.ts
+index 4d54dc18aa2cf6a010c2bee325f9a0d4449c109a..7443dd97f86ac31616899a2e3fb0b9ebcbd6d9e0 100644
+--- a/src/types/layer-props.ts
++++ b/src/types/layer-props.ts
+@@ -6,7 +6,7 @@ import type {DataType, RecordBatch, Table, Vector} from 'apache-arrow';
+ import type {CoordinateSystem} from '../lib/constants';
+ import type Layer from '../lib/layer';
+ import type LayerExtension from '../lib/layer-extension';
+-import type {GPUVector} from '@luma.gl/graph/gpu-data';
++import type {GPUVector} from '@luma.gl/graph/api';
+ import type {BinaryAttribute} from '../lib/attribute/attribute';
+ import type {ConstructorOf, NumericArray, TypedArray} from './types';
+ import type {PickingInfo} from '../lib/picking/pick-info';

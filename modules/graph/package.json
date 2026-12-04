@@ -236,11 +236,6 @@
       "types": "./dist/gpu-scene/index.d.ts",
       "import": "./dist/gpu-scene/index.js",
       "require": "./dist/gpu-scene/index.cjs"
-    },
-    "./gpu-data": {
-      "types": "./dist/api/data.d.ts",
-      "import": "./dist/api/data.js",
-      "require": "./dist/api/data.cjs"
     }
   },
   "peerDependencies": {

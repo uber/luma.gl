@@ -79,12 +79,6 @@ for (const name of ['GPU_LZ_BYTE_DESCRIPTOR_WORDS', 'GPU_LZ_BYTE_BATCH_JOB_WORDS
   assert.equal((await import('@luma.gl/graph/gpu-parse'))[name], require('@luma.gl/graph/gpu-parse')[name]);
 }
 const graphEsm = await import('@luma.gl/graph/api');
-const deckAlphaData = require('@luma.gl/graph/gpu-data');
-const deckAlphaDataEsm = await import('@luma.gl/graph/gpu-data');
-for (const name of Object.keys(deckAlphaData)) {
-  assert.equal(deckAlphaData[name], graphApi[name], name);
-  assert.equal(deckAlphaDataEsm[name], graphEsm[name], name);
-}
 const gpuCoreEsm = await import(new URL('gpu-core/index.js', graphDistributionDirectory));
 for (const name of ['CompiledGPUGraph', 'GPUGraphState', 'GPUGraphTextureView', 'GPUGraphTextureViewRef']) {
   assert.equal(typeof graphApi[name], 'function');

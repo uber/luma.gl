@@ -81,8 +81,7 @@ describe('experimental GPU module naming', () => {
     for (const moduleName of GRAPH_MODULES) {
       expect(graphPackage.exports[`./${moduleName}`], moduleName).toBeDefined();
     }
-    // The pinned deck.gl alpha imports the original data entry at runtime.
-    expect(graphPackage.exports['./gpu-data']).toMatchObject({import: './dist/api/data.js'});
+    expect(graphPackage.exports['./gpu-data']).toBeUndefined();
     expect(graphPackage.exports['./gpu-graph']).toBeUndefined();
     expect(graphPackage.exports['./gpu-graph-algorithms/benchmarks']).toBeDefined();
     for (const moduleName of EXPERIMENTAL_MODULES) {
@@ -201,7 +200,6 @@ describe('experimental GPU module naming', () => {
         '@luma.gl/core/webgl-debug',
         '@luma.gl/core/wgsl',
         '@luma.gl/core/wgsl-binding-scan',
-        '@luma.gl/graph/gpu-data',
         '@luma.gl/graph/experimental-simulation',
         '@luma.gl/graph/gpu-simple-graph-webgpu'
       ]);
