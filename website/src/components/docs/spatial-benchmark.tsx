@@ -1,6 +1,6 @@
 import React, {type ReactNode, useEffect, useId, useState} from 'react';
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {type CompiledGPUCommandGraph, GPUCommandGraph, type GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
+import {type CompiledGPUCommandGraph, GPUCommandGraph, type GPUGraphDataView} from '@luma.gl/graph/api';
 import {
   GPUGridIndex,
   type GPUGridIndexView,

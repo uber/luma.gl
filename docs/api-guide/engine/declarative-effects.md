@@ -763,7 +763,7 @@ Use the same effect entries in the WebGPU graph. Declare a graph texture input,
 then give the effect operation named shader bindings and an output.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
 
 const graph = new GPUGraph();
@@ -829,7 +829,7 @@ import {
   importTemporalGraphHistory,
   type TemporalFrame
 } from '@luma.gl/engine/effects';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/api';
 import {Texture} from '@luma.gl/core/api';
 
 const graph = new GPUCommandGraph<TemporalFrame>(device);
@@ -888,7 +888,7 @@ sharpening passes in a WebGPU command graph. Create output-sized
 and weight. Import each pair with `importTemporalGraphHistory()`.
 
 ```ts
-import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/api';
 
 upscaler.addToGraph(graph, {
   color: sceneColor,

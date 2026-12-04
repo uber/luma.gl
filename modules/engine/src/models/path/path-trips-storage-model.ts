@@ -9,7 +9,7 @@ import {
   type VertexList,
   validateGPUInputVectors,
   type GPUInputSchema
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {
   PathStorageModel,
   type PathStorageInputProps,

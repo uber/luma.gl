@@ -85,7 +85,7 @@ Record the scene and effects on the same encoder. The effect graph can reuse tem
 textures across separately supplied effects when their lifetimes do not overlap.
 
 ```ts
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 const effects = compiledEffects.prepare({
   inputs: {rayColor},
@@ -113,7 +113,7 @@ written earlier on the same encoder. Supply matching depth and motion textures
 from your scene; the ray-tracing presentation framebuffer provides the color input.
 
 ```ts
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 // rayFramebuffer has rayColor as its renderable, sampleable color attachment.
 using frame = new GPUGraphFrame(device.createCommandEncoder());

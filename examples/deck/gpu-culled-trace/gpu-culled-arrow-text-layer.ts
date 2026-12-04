@@ -5,7 +5,7 @@
 import {ArrowTextLayer, type ArrowTextLayerProps} from '@deck.gl-community/arrow-layers';
 import {type ArrowTextRenderer} from '@luma.gl/engine/arrow';
 import {Buffer, type RenderPass} from '@luma.gl/core/api';
-import {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
+import {DrawCommandBuffer} from '@luma.gl/graph/api';
 import type {TextStorageModel} from '@luma.gl/engine/text/experimental';
 
 export type GPUCulledTextDraw = {

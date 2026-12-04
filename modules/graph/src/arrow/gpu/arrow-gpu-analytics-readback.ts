@@ -3,12 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core/api';
-import {
-  type GPUData,
-  type GPUVector,
-  type GPUTable,
-  type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+import {type GPUData, type GPUVector, type GPUTable, type GPUTypeMap} from '../../api/data';
 import {
   Dictionary,
   Field,

@@ -8,7 +8,7 @@ import {
   type GPUData,
   planGeneratedBufferBatches,
   type GeneratedBufferBatch
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {type GPUTableModelProps} from '@luma.gl/engine/tables';
 import {expandArrowVector} from '@luma.gl/graph/arrow';
 import {getArrowVectorBufferSource} from '@luma.gl/graph/arrow/adapters';

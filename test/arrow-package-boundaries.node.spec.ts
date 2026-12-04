@@ -32,7 +32,7 @@ describe('optional Arrow conversion entries', () => {
 
   it('keeps graph authoring and engine usable without Apache Arrow', async () => {
     const result = await build({
-      entryPoints: ['modules/graph/src/gpu-graph/index.ts', 'modules/engine/src/api/index.ts'],
+      entryPoints: ['modules/graph/src/api/index.ts', 'modules/engine/src/api/index.ts'],
       bundle: true,
       outdir: 'unused-arrow-root-test-output',
       platform: 'node',

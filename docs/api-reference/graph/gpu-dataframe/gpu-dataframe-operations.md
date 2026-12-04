@@ -52,13 +52,13 @@ index construction, fenced GPU execution, explicit validation readback, and CPU 
 | Execution | One browser WebGPU device and caller-owned command encoding, submission, and optional readback. |
 
 Import the dataframe facade only from its optional subpath. Arrow-specific upload helpers belong to
-`@luma.gl/graph/arrow`; generic GPU storage remains in `@luma.gl/graph/gpu-data`, while record batches and
-tables come from `@luma.gl/graph/gpu-data`. Neither GPU package requires Apache Arrow as a
+`@luma.gl/graph/arrow`; generic GPU storage remains in `@luma.gl/graph/api`, while record batches and
+tables come from `@luma.gl/graph/api`. Neither GPU package requires Apache Arrow as a
 runtime dependency.
 
 ```ts
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   GPUDataFrame,
   and,

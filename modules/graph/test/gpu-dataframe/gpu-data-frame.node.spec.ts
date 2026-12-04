@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import type {Buffer} from '@luma.gl/core/api';
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import * as gpuDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {
@@ -16,7 +16,7 @@ import {
   GPUTable,
   type GPUField,
   type GPURecordBatchSourceInfo
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

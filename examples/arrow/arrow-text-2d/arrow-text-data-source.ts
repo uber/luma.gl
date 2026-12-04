@@ -25,7 +25,7 @@ import {
   type PickingManager,
   type PickingShouldPickOptions
 } from '@luma.gl/engine/api';
-import type {GPUTable} from '@luma.gl/graph/gpu-data';
+import type {GPUTable} from '@luma.gl/graph/api';
 import {buildSdfFontAtlas, type FontAtlas} from '@luma.gl/engine/text';
 import * as arrow from 'apache-arrow';
 import {

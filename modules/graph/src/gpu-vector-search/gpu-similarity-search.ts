@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuVS.
 
 import {assert, Buffer} from '@luma.gl/core/api';
-import type {FixedSizeList} from '@luma.gl/graph/gpu-data';
+import type {FixedSizeList} from '../api/data';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {
   createTransientView,

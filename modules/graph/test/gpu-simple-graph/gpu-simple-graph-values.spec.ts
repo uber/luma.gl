@@ -6,7 +6,7 @@ import {evaluateSimpleGraphExpression} from '../../../../examples/v10/gpgpu/src/
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {GPUDataEvaluator} from '@luma.gl/graph/gpu-simple-graph';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData} from '@luma.gl/graph/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUSimpleGraph,

@@ -31,7 +31,7 @@ SimpleGraph executes the existing `gpuScalarLiteral`, `gpuScalarArithmetic`, `gp
 operations without changing their definitions or the full graph compiler:
 
 ```typescript
-import {GPUGraph, gpuScalarLiteral, gpuMultiplyAdd} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuScalarLiteral, gpuMultiplyAdd} from '@luma.gl/graph/api';
 
 const program = new GPUGraph();
 const input = program.compiler.vector('input', 'float32', inputVector.length, {external: true});

@@ -6,8 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Model} from '@luma.gl/engine/api';
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUGraph, gpuExpression, GPUData, GPUVector} from '@luma.gl/graph/api';
 
 test('two prepared graphs feed rendering in one caller-owned submission', async ({skip}) => {
   const device = await getWebGPUTestDevice();

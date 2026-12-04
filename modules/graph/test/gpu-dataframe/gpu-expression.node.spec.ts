@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import {
   and,
   column,
@@ -14,7 +14,7 @@ import {
   parameter,
   type GPUExpressionNode
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUTable} from '@luma.gl/graph/gpu-data';
+import {GPUTable} from '@luma.gl/graph/api';
 import {describe, expect, expectTypeOf, test} from 'vitest';
 
 describe('luDF immutable expression construction', () => {

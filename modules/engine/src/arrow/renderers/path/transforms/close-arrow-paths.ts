@@ -5,13 +5,18 @@
 import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {createArrowComputeKernel} from '@luma.gl/graph/arrow/adapters';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {
+  GPUData,
+  GPUVector,
+  type GPUVectorFormat,
+  type GPUDataReadbackMetadata
+} from '@luma.gl/graph/api';
 import {Bool, BufferType, Data, DataType, FixedSizeList, Float32, List, Vector} from 'apache-arrow';
 import {
   getArrowVariableLengthAttributeDataBufferSource,
   getRequiredArrowGPUVectorDataType
 } from '@luma.gl/graph/arrow/adapters';
-import {type GPUDataReadbackMetadata} from '@luma.gl/graph/gpu-data';
+
 import {makeGPUVectorFromArrow, readArrowGPUVectorAsync} from '@luma.gl/graph/arrow';
 import {isVariableLengthAttributeArrowType} from '@luma.gl/graph/arrow/adapters';
 

@@ -13,7 +13,7 @@ import {
   type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUData, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 import {vi} from 'vitest';

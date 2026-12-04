@@ -4,7 +4,7 @@
 
 import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
 import {assert} from '@luma.gl/core/api';
-import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo} from '../api/data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';

@@ -9,13 +9,7 @@ import {
   GPUGraphVectorView,
   type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
-import {
-  GPUData,
-  GPUVector,
-  type FixedSizeList,
-  GPURecordBatch,
-  GPUTable
-} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type FixedSizeList, GPURecordBatch, GPUTable} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {importGPUEmbeddingVector} from '../../src/gpu-vector-search/embedding-matrix';
 import {

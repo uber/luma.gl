@@ -9,7 +9,7 @@ import {alignGraphVectorViews} from '../../src/gpu-core/graph-vector-view-utils'
 import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUData, GPUVector, type GPUVectorLike} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type GPUVectorLike} from '@luma.gl/graph/api';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {createGPUConjugateGradientGraph} from '../../src/gpu-core/gpu-conjugate-gradient-program';

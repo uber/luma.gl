@@ -16,7 +16,7 @@ import {
   makeGPUVectorFromCPUVector,
   makeCPUVectorFromGPUVector,
   CPUVector
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 
 test('numeric Arrow CPU GPU round trip retains sliced validity and chunk boundaries', async () => {
@@ -174,7 +174,7 @@ test('direct GeoArrow tessellation handles polygon holes without Apache Arrow co
 });
 
 test('projection preserves value-list format and vector name', async () => {
-  const {CPUData} = await import('@luma.gl/graph/gpu-data');
+  const {CPUData} = await import('@luma.gl/graph/api');
   const source = new CPUVector({
     name: 'named-paths',
     format: 'value-list<float32x2>',

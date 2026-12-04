@@ -28,7 +28,7 @@ import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {depthOfField} from '@luma.gl/engine/effects';
 import {type ShaderModule} from '@luma.gl/shaders/api';
 import {pbrMaterial, type LightingProps} from '@luma.gl/shaders/modules';
-import {GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
+import {GPUTable, type GPUInputSchema} from '@luma.gl/graph/api';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import * as arrow from 'apache-arrow';

@@ -5,7 +5,7 @@
 
 import {assert, Buffer} from '@luma.gl/core/api';
 import {isGraphVectorView, type GPURowView} from '../gpu-geospatial/geospatial-utils';
-import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
+import {getGPUVectorFormatInfo} from '../api/gpu-vector-format';
 import {
   GPUGraphVectorView,
   type GPUCommandGraph,

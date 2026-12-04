@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core/api';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUCommandGraph, GPUVector} from '@luma.gl/graph/api';
+
 import {GPUProjectionTable, type GPUProjectionTableProps} from '@luma.gl/graph/gpu-project';
 import {
   prepareMaterializedMapFrame,

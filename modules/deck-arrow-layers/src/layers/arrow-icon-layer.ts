@@ -5,7 +5,7 @@
 import {CompositeLayer, type Color, type UpdateParameters} from '@deck.gl/core';
 import {GPUIconLayer, type GPUIconLayerProps} from '@deck.gl-community/gpu-layers';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import {
   DataType,
   Float32,

@@ -78,15 +78,15 @@ describe('GPU module documentation contract', () => {
       'utf8'
     );
     const tutorial = readFileSync(
-      path.join(process.cwd(), 'docs/api-reference/graph/gpu-graph/tutorial.md'),
+      path.join(process.cwd(), 'docs/api-reference/graph/api/tutorial.md'),
       'utf8'
     );
     const recipes = readFileSync(
-      path.join(process.cwd(), 'docs/api-reference/graph/gpu-graph/recipes.md'),
+      path.join(process.cwd(), 'docs/api-reference/graph/api/recipes.md'),
       'utf8'
     );
     const concepts = readFileSync(
-      path.join(process.cwd(), 'docs/api-reference/graph/gpu-graph/concepts.md'),
+      path.join(process.cwd(), 'docs/api-reference/graph/api/concepts.md'),
       'utf8'
     );
 

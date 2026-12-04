@@ -72,7 +72,7 @@ segmentOffsets    [0, 2, 3, 5]
 ## Usage
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUSegmentedLayout} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device, {id: 'column-layout'});

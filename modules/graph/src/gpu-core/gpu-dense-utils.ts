@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {lowerDispatchCommand} from './gpu-declarative-command';
-import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorChunks} from '../api/data';
 import type {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {type GPUCommandGraphNode} from './gpu-command-node';
 import {getGraphVectorData} from './graph-vector-view-utils';

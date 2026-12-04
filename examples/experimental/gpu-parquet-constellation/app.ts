@@ -10,7 +10,7 @@ import {
   type CompiledGPUCommandGraph,
   type GPUGraphBufferHandle,
   type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {
   addGPUParquetEncodedPageBatchToGraph,
   createGPUParquetEncodedPageBatchInputBuffer,

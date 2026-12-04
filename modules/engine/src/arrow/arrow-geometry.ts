@@ -10,7 +10,7 @@ import {
   type VertexFormat,
   vertexFormatDecoder
 } from '@luma.gl/core/api';
-import {GPUVector, getGPUVectorData, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
+import {GPUVector, getGPUVectorData, GPURecordBatch, GPUTable} from '@luma.gl/graph/api';
 import {GPUTableGeometry} from '@luma.gl/engine/tables';
 import {Binary, DataType, Float, Int, Precision, Table, Vector} from 'apache-arrow';
 import type {ArrowMeshTable, ArrowMeshTopology} from './arrow-mesh-types';

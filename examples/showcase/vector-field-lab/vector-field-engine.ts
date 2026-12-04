@@ -7,7 +7,7 @@ import {
   type CompiledGPUCommandGraph,
   type GPUGraphDataView,
   GPUCommandGraph
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {GPUFiniteDifference3D} from '@luma.gl/graph/gpu-primitives';
 import type {VectorFieldPreset} from './vector-field-presets';
 import {

@@ -6,7 +6,7 @@ import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuExpression} from '../../src/gpu-core/gpu-expression-operation';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import {expect, it, vi} from 'vitest';
 

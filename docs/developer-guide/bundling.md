@@ -100,7 +100,7 @@ Applications commonly add two first-class libraries above the portability layer:
   shader-pass rendering.
 
 Focused packages and subpaths such as `@luma.gl/engine/effects`, `@luma.gl/engine/gltf`, and `@luma.gl/graph/gpu-simple-graph` build on one or
-more of these layers. GPU tables live under `@luma.gl/graph/gpu-data`. These
+more of these layers. GPU tables live under `@luma.gl/graph/api`. These
 APIs are not automatically included by the engine root. See the [API overview](/docs/api-guide) and
 [module catalog](/docs/api-reference) for the complete package map.
 

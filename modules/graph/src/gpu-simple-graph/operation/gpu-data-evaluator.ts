@@ -23,7 +23,7 @@ import {
   type GPUVectorFormat,
   type ValueList,
   type VertexList
-} from '@luma.gl/graph/gpu-data';
+} from '../../api/data';
 import type {TypedArray, TypedArrayConstructor} from '@math.gl/core/types';
 import {bufferPool} from '../utils/buffer-pool';
 import type {Operation} from './operation';

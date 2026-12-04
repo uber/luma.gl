@@ -5,7 +5,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type CommandEncoder} from '@luma.gl/core/api';
-import {GPUData, type GPUVector, type GPUTable, type GPUField} from '@luma.gl/graph/gpu-data';
+import {GPUData, type GPUVector, type GPUTable, type GPUField} from '../api/data';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {

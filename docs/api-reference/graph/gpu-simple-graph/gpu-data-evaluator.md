@@ -53,7 +53,7 @@ not combine streaming batches or pack buffers implicitly.
 
 ```ts
 import {add} from '@luma.gl/graph/gpu-simple-graph';
-import {makeGPUDataViewFromAttribute} from '@luma.gl/graph/gpu-data';
+import {makeGPUDataViewFromAttribute} from '@luma.gl/graph/api';
 
 const positions = makeGPUDataViewFromAttribute({
   buffer: interleavedBuffer,

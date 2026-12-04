@@ -97,7 +97,7 @@ Add `gpuStepRigidBodyWorld`, borrow its `poseMatrices` for the draw pass, and co
 command graph once. Both passes record into the same frame.
 
 ```ts
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 {
   using frame = new GPUGraphFrame(device.createCommandEncoder());

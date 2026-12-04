@@ -7,7 +7,7 @@ import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {GPUJacobiPCG} from '@luma.gl/graph/gpu-primitives';
 import {
   applyPoissonCSR,

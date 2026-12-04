@@ -17,7 +17,7 @@ import {
 import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
 import {GPUReduction, type GPUReductionOperation} from '../../src/gpu-core/gpu-reduction';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/api';
 import {getGPUGroupAggregationDispatchLayout} from '../../src/gpu-core/gpu-group-aggregation';
 
 it('GPUReduction handles operations, formats, hierarchy, and invalid floats', async () => {

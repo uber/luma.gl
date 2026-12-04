@@ -21,11 +21,11 @@ import {
   type GPUInputDeclaration,
   type GPUInputSchema
 } from './gpu-input-schema';
-import {GPUConstant} from '@luma.gl/graph/gpu-data';
+import {GPUConstant} from '../../api/data';
 import {assertStorageBufferOffsetAligned} from './gpu-storage-offset-alignment';
-import type {GPUData} from '@luma.gl/graph/gpu-data';
+import type {GPUData} from '../../api/data';
 import type {GPUTable} from '../table/gpu-table';
-import {getGPUVectorFormatInfo, isFixedSizeListGPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo, isFixedSizeListGPUVectorFormat} from '../../api/data';
 
 type GPUBuffer = Buffer | DynamicBuffer;
 

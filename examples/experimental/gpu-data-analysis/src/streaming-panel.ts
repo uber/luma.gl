@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {GPUData} from '@luma.gl/graph/gpu-data';
-import type {GPUIncrementalBatch} from '@luma.gl/graph/gpu-graph';
+import {GPUData, type GPUIncrementalBatch} from '@luma.gl/graph/api';
+
 import {StreamingAnalytics, type StreamingAnalyticsBatch} from './streaming-analytics';
 
 /** A bounded live stream with visible cache accounting and explicit replacement/removal controls. */

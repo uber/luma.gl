@@ -4,7 +4,7 @@
 
 import {readdirSync, readFileSync} from 'node:fs';
 import {expect, test, vi} from 'vitest';
-import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-graph';
+import type {GPUGraphCommandProducer} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';

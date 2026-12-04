@@ -13,8 +13,10 @@ import {
   GPUGraphCompiler,
   type GPUGraphOperationLowering,
   type GPUGraphOperationInstance,
-  type GPUGraphOperationContract
-} from '@luma.gl/graph/gpu-graph';
+  type GPUGraphOperationContract,
+  GPUData,
+  GPUVector
+} from '@luma.gl/graph/api';
 import {
   GPUGraphDotProduct,
   GPUGraphVectorMADD
@@ -22,7 +24,7 @@ import {
 import {GPULoopOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUGraphScalarOperation} from '../../src/gpu-core/gpu-semantic-scalar-operation';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 import {validateGPUOperationContract} from '../../src/gpu-core/gpu-operation-contract';
 

@@ -8,8 +8,14 @@ import {WebGPUDevice} from '@luma.gl/core/webgpu';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {cellToLatLng, latLngToCell} from 'h3-js';
 import {GPUH3CellProjection} from '@luma.gl/graph/gpu-h3';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {
+  GPUCommandGraph,
+  type CompiledGPUCommandGraph,
+  GPUData,
+  GPUVector,
+  type GPUVectorFormat
+} from '@luma.gl/graph/api';
+
 import {GPUProjectionProgram, type ProjectionCoordinates} from '@luma.gl/graph/gpu-project';
 import {
   prepareCRSProjection,

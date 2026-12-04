@@ -5,8 +5,8 @@
 import type {GPUGraphFrame} from './gpu-graph-frame-history';
 import type {GPURenderInputs} from './gpu-render-inputs';
 
-import type {GPUVectorLike} from '@luma.gl/graph/gpu-data';
-import {getGPUVectorChunks, type GPUVectorChunk} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorLike} from '../api/data';
+import {getGPUVectorChunks, type GPUVectorChunk} from '../api/data';
 
 import type {
   Buffer,
@@ -23,7 +23,7 @@ import type {
   TextureView
 } from '@luma.gl/core/api';
 import type {DynamicBuffer, DynamicTexture} from '@luma.gl/core/dynamic';
-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorFormat} from '../api/data';
 
 /** Internal identity shared by graph-owned handles without importing the graph implementation. */
 export type GPUCommandGraphOwner = {

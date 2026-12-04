@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {BufferTransform, GPUVectorModel} from '@luma.gl/engine/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {Buffer, Device} from '@luma.gl/core/api';
 
 const VS = /* glsl */ `\

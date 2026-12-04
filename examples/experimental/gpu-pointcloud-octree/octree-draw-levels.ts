@@ -9,7 +9,7 @@ import {
   type GPUCommandGraph,
   type GPUGraphDataView,
   type DrawCommandBufferView
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {
   GPU_POINT_CLOUD_OCTREE_NODE_STRIDE,
   type GPUPointCloudOctreeResult

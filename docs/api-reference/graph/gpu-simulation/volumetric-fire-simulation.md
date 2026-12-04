@@ -87,7 +87,7 @@ Use `gpuStepVolumetricFire` when a render pass should sample the updated volume 
 command graph. Choose the step inputs from the enclosing graph's execution parameters.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   gpuStepVolumetricFire,
   type GPUStepVolumetricFireProps,
@@ -113,7 +113,7 @@ advances the persistent volume, and lets the render pass sample the result. A sh
 one submission decision for the entire sequence.
 
 ```ts
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUGraphFrame} from '@luma.gl/graph/api';
 
 {
   using frame = new GPUGraphFrame(device.createCommandEncoder());

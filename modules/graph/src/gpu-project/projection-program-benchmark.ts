@@ -9,7 +9,7 @@ import {
   type GPUGraphDataView,
   type CompiledGPUCommandGraph
 } from '../gpu-core/gpu-command-graph';
-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorFormat} from '../api/data';
 import {
   addGeospatialPass,
   getGeospatialDispatchLayout,

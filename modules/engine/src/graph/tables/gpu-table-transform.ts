@@ -11,7 +11,7 @@ import {
   GPURecordBatch,
   GPUTable,
   getGPUDataBuffersForLayout
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 
 type TableTransformBufferMap = NonNullable<Parameters<BufferTransform['run']>[0]>['outputBuffers'];
 type TableTransformRunOptions = Parameters<BufferTransform['run']>[0];

@@ -6,7 +6,7 @@ import {graphDispose} from '../utils/graph-dispose';
 import {compiledOperationContracts} from './gpu-graph-declarations';
 import type {GPUGraphCompileOptions} from './gpu-result-selection';
 import {assert, type CommandEncoder, type Device} from '@luma.gl/core/api';
-import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
+import {CPUVector, GPUVector} from '../api/data';
 import {
   getTextureBindingInfo,
   type GPUGraphTextureBinding,

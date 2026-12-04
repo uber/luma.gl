@@ -8,7 +8,7 @@ import {Buffer, Texture} from '@luma.gl/core/api';
 import {makeGPUSplatData, SplatRenderer} from '@luma.gl/engine/splats';
 import {trainSplatScene} from '@luma.gl/engine/splats/training';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   addSphericalHarmonicTraining,
   copyAppearanceRows

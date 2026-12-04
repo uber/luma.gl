@@ -9,7 +9,7 @@ on:
       - 'modules/graph/src/gpu-core/**'
       - 'modules/core/src/**'
       - 'modules/graph/src/execution/**'
-      - 'modules/graph/src/gpu-data/**'
+      - 'modules/graph/src/api/**'
       - 'modules/graph/src/utils/**'
       - 'examples/experimental/physics-stress/matched-fixtures.ts'
       - 'test/devtools/physics-matched.node.spec.ts'

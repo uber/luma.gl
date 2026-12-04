@@ -9,7 +9,7 @@ import {Model} from '@luma.gl/engine/api';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {GPURenderInputs} from '../../src/gpu-core/gpu-render-inputs';
 import {type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {
   GPUMeshNormals,
   gpuMeshFaceNormals,

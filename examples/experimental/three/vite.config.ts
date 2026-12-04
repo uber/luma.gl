@@ -72,7 +72,7 @@ export default defineConfig(({mode}) => ({
       '@luma.gl/core/webgpu',
       '@luma.gl/engine/effects',
       '@luma.gl/engine',
-      '@luma.gl/graph/gpu-graph',
+      '@luma.gl/graph/api',
       '@luma.gl/shaders',
       '@luma.gl/three/interop',
       'three/webgpu',

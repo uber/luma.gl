@@ -6,8 +6,8 @@ import type {
   GPUCommandGraphInspectorSnapshot,
   GPUCommandGraphInspector,
   GPUResourcePreview
-} from '@luma.gl/graph/gpu-graph/diagnostics';
-import type {GPUCommandGraphResourceSummary} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api/diagnostics';
+import type {GPUCommandGraphResourceSummary} from '@luma.gl/graph/api';
 import {makeTexturePreviewCanvas} from './gpu-texture-preview';
 import {CompactDropdown} from './compact-dropdown';
 import {

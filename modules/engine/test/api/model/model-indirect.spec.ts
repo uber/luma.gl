@@ -5,8 +5,8 @@
 import {expect, it} from 'vitest';
 import {Buffer, Texture, type Device, type Framebuffer} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
-import {GPUCommandGraph, Kernel} from '@luma.gl/graph/gpu-graph';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUCommandGraph, Kernel, GPUData, GPUVector} from '@luma.gl/graph/api';
+
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const PIXEL_COUNT = 4;

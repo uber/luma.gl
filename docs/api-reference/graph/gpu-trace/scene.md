@@ -127,7 +127,7 @@ allocations while keeping logical graph-view lengths at zero.
 ## Usage
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUSceneDrawGeneration} from '@luma.gl/graph/gpu-scene';
 import {GPUTraceScene} from '@luma.gl/graph/gpu-trace';
 

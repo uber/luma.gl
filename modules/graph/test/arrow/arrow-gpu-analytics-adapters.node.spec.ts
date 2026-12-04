@@ -11,7 +11,7 @@ import {
 } from '@luma.gl/graph/arrow';
 import {resolveArrowPickInfo} from '@luma.gl/engine/arrow';
 import {Buffer, type BufferProps} from '@luma.gl/core/api';
-import {GPUData, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/api';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';

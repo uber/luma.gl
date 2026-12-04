@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {getGPUDataBufferProps} from '../../gpu-data/gpu-data-buffer-props';
+import {getGPUDataBufferProps} from '../../api/gpu-data-buffer-props';
 import {Device, type SignedDataType, type VertexFormat} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
@@ -14,7 +14,7 @@ import {
   type GPUVectorFormat,
   type ValueList,
   type VertexList
-} from '@luma.gl/graph/gpu-data';
+} from '../../api/data';
 import {
   Data,
   DataType,

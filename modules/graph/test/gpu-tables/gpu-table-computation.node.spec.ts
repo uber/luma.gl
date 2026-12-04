@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUTableComputation, GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUTableComputation, GPUData, GPUVector} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice, NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
 

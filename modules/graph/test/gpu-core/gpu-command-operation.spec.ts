@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import {type GPUVector, GPUGraph, cpuCallback, gpuCommand} from '@luma.gl/graph/api';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, cpuCallback, gpuCommand} from '@luma.gl/graph/gpu-graph';
+
 import {GPUScan} from '../../src/gpu-core/gpu-scan';
 
 test('named command ports compose CPU inputs, GPU primitives, and CPU consumers across runs', async ({

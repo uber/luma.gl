@@ -14,7 +14,7 @@ import {
 } from '@deck.gl/core';
 import {Buffer, type RenderPass} from '@luma.gl/core/api';
 import {GPUVectorModel} from '@luma.gl/engine/api';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import type {ProjectionCoordinates} from '@luma.gl/graph/gpu-project';
 import type {
   ProjectionRenderTransform,

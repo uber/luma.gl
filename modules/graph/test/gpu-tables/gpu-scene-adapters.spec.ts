@@ -21,7 +21,7 @@ import {
   GPUTable,
   makeGPUSceneFromCPUScene,
   makeGPUScenePartitionsFromGPUTable
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 
 const FIELD_LAYOUT = {
   objectId: ['uint32', 0],

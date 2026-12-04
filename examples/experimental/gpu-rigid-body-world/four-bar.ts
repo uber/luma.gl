@@ -12,7 +12,7 @@ import {
   type GPUArticulationLink,
   type GPURigidBody
 } from '@luma.gl/graph/gpu-physics';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import type {GPUCommandGraph} from '@luma.gl/graph/api';
 
 /** World and attachment coordinates in meters. */
 type Vector = [number, number, number];

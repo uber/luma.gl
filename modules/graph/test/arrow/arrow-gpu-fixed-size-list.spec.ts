@@ -25,7 +25,7 @@ import {
   GPUVector,
   makeGPUVectorFromCPUVector,
   type GPUVectorFormat
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice, NullDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 import {expectTypeOf} from 'vitest';

@@ -10,7 +10,7 @@ import {
   GPUTable,
   type GPUField,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
 import {
   gpuCommandGraphContribution,

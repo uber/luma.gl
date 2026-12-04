@@ -22,7 +22,7 @@ import {
   GPUTableComputation,
   GPURecordBatch,
   GPUTable
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import * as arrow from 'apache-arrow';
 import {
   COMPUTE_SHADER_LAYOUT,

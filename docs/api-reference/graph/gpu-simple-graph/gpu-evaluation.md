@@ -62,11 +62,11 @@ intermediate evaluator results. The evaluator owns the materialized result. Call
 
 ## GPU Graph package
 
-Graph-based submodules now belong to [`@luma.gl/graph`](/docs/api-reference/graph). Import graph subpaths from that package; GPU data primitives remain in `@luma.gl/graph/gpu-data`.
+Graph-based submodules now belong to [`@luma.gl/graph`](/docs/api-reference/graph). Import graph subpaths from that package; GPU data primitives remain in `@luma.gl/graph/api`.
 
 | Subpath | Reference |
 | --- | --- |
-| `gpu-data` | [GPU Data and GPUVector storage](/docs/api-reference/graph/gpu-data) |
+| `@luma.gl/graph/api` | [GPU Data and GPUVector storage](/docs/api-reference/graph/gpu-data) |
 | `gpu-graph` | [GPUCommandGraph execution scheduling](/docs/api-reference/experimental/gpu-core/gpu-command-graph) |
 | `gpu-core` | [Compute primitives, programs, and execution helpers](/docs/api-reference/experimental/gpu-core) |
 | `gpu-graph-algorithms` | [Graph analytics and layouts](/docs/api-reference/experimental/gpu-graph) |
@@ -88,7 +88,7 @@ It requires WebGPU; see the world references for supported shapes and limits.
 
 ## GPU Data Primitives
 
-The experimental `@luma.gl/graph/gpu-data` subpath provides Arrow-independent GPU storage
+The experimental `@luma.gl/graph/api` subpath provides Arrow-independent GPU storage
 primitives for compute and rendering. It is not re-exported from the `@luma.gl/graph/gpu-simple-graph` root in
 v9.4.
 
@@ -113,7 +113,7 @@ Runtime format strings describe GPU memory, including fixed-width formats such a
 normalized formats such as `unorm8x4`, and variable-length formats such as
 `vertex-list<float32x3>`. Shader compatibility is checked at adapter and model boundaries.
 
-[`@luma.gl/graph/gpu-data`](/docs/api-reference/experimental/gpu-tables) adds record
+[`@luma.gl/graph/api`](/docs/api-reference/experimental/gpu-tables) adds record
 batches, schemas, table bindings, computations, and planners above these primitives.
 [`@luma.gl/graph/arrow`](/docs/api-reference/arrow) converts Apache Arrow inputs to the shared GPU data
 objects; the GPU data types do not depend on Apache Arrow.

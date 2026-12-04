@@ -163,7 +163,7 @@ together.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device, {id: 'prefix-sum'});
@@ -209,7 +209,7 @@ application outcomes to the operations that compose them.
 | Capability | What it enables | Public surface |
 | --- | --- | --- |
 | **Declarative graph** | One schedule for GPU preparation, analysis, indirect drawing, and picking | `GPUCommandGraph` and graph contributors |
-| **Composable primitives** | Masks, scans, sorting, traversal, BVHs, binning, reductions, histograms, FFTs, picking, and readback | `GPU*` contributors from `@luma.gl/graph/gpu-graph` |
+| **Composable primitives** | Masks, scans, sorting, traversal, BVHs, binning, reductions, histograms, FFTs, picking, and readback | `GPU*` contributors from `@luma.gl/graph/api` |
 | **GPU-driven output** | Bounded counts, compacted IDs, and indirect commands without source-data readback | `GPUScan`, `GPUCompaction`, `DrawCommandBuffer` |
 | **Batch-preserving execution** | Ordered `GPUVector` chunks without silently repacking a dataset | `GPUGraphVectorView` and chunk-aware contributors |
 | **Conditional execution** | CPU-known work can be omitted and GPU-known empty work can resolve through indirect dispatch | CPU predicates and GPU indirect conditions |
@@ -267,7 +267,7 @@ Trace-domain algorithms are indexed from the
 - [GPU Graph Algorithms](/docs/api-reference/experimental/gpu-graph) provides graph-data analytics.
 - [GPU Raster](/docs/api-reference/experimental/gpu-raster) provides raster and field operations.
 - [GPU Dataframe](/docs/api-reference/experimental/gpu-dataframe) provides dataframe-style GPU analysis.
-- [`@luma.gl/graph/gpu-data`](/docs/api-reference/graph/gpu-data) defines Arrow-independent GPU data containers.
+- [`@luma.gl/graph/api`](/docs/api-reference/graph/gpu-data) defines Arrow-independent GPU data containers.
 
 ## Buffer and texture management
 

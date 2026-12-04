@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import {Buffer} from '@luma.gl/core/api';
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import {
   GPUCommandGraph,
   GPUGraphVectorView,
@@ -17,7 +17,7 @@ import {
   GPUCrossfilterSelection,
   type GPUCrossfilterScalarFormat
 } from '@luma.gl/graph/gpu-crossfilter';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

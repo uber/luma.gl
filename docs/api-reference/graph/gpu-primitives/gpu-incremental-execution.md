@@ -25,9 +25,9 @@ computed/reused/removed batches, submitted batch and merge commands, and persist
 ## Usage: streaming sum
 
 ```ts
-import {GPUIncrementalExecution} from '@luma.gl/graph/gpu-graph';
+import {GPUIncrementalExecution, type GPUData, type GPUVectorLike} from '@luma.gl/graph/api';
 import {GPUReduction} from '@luma.gl/graph/gpu-primitives';
-import type {GPUData, GPUVectorLike} from '@luma.gl/graph/gpu-data';
+
 
 // output is a caller-owned one-row GPUData<'uint32'>.
 const execution = new GPUIncrementalExecution<GPUVectorLike<'uint32'>, GPUData<'uint32'>>(

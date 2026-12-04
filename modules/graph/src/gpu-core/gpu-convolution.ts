@@ -6,7 +6,7 @@ import {type GPUCommandGraphNode} from './gpu-command-node';
 import type {Device} from '@luma.gl/core/api';
 import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
-import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorChunks} from '../api/data';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {

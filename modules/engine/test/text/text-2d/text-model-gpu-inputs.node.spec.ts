@@ -14,7 +14,7 @@ import {
   TEXT_DICTIONARY_GPU_INPUT_SCHEMA,
   TEXT_STORAGE_GPU_INPUT_SCHEMA
 } from '@luma.gl/engine/text/experimental';
-import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 
 it('2D text models declare flat source-mappable GPU inputs', () => {

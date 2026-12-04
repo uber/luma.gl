@@ -12,7 +12,7 @@ import {
   type VertexList,
   type GPUInputSchema,
   validateGPUInputVectors
-} from '@luma.gl/graph/gpu-data';
+} from '../../../../api/data';
 export type GPUPathStorageInputProps = {
   /** Variable-length Float32 XY, XYZ, or XYZM path coordinates, one GPU row per path. */
   paths: GPUVector<VertexList<'float32x2' | 'float32x3' | 'float32x4'>>;

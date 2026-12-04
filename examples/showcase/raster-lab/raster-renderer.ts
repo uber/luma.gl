@@ -4,7 +4,7 @@
 
 import {Buffer, type CanvasContext, type Device} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
-import type {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
+import type {DrawCommandBuffer} from '@luma.gl/graph/api';
 
 export type RasterLabDisplayMode = 'ndvi' | 'red' | 'near-infrared';
 export type RasterLabSmoothingMode = 'none' | 'gaussian' | 'box';

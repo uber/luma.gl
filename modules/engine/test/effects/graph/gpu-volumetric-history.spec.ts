@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, Texture, type TextureFormat} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/api';
 import {
   GPUCommandEffectOperation,
   clusteredVolumetricLighting,

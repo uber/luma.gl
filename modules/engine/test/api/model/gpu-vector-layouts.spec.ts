@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {GPUVectorModel} from '../../../src/api/index';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUConstant, GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUConstant, GPUData, GPUVector} from '@luma.gl/graph/api';
 import {GPUVectorBindings} from '../../../src/api/model/gpu-vector-bindings';
 
 for (const backend of ['webgl', 'webgpu'] as const) {

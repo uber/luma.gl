@@ -11,7 +11,7 @@ import {
   GPUTable,
   type GPUField,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {
   GPUGraphVectorView,
   type GPUCommandGraph,

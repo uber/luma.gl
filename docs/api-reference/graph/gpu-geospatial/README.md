@@ -30,7 +30,7 @@ and nearest-linestring APIs, grid index, and point query consume fixed-width fla
 objects in V1.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {GPUHaversineDistance} from '@luma.gl/graph/gpu-geospatial';
 
 const graph = new GPUCommandGraph(device);

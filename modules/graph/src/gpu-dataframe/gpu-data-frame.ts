@@ -24,7 +24,7 @@ import {
   type GPUSchema,
   type GPURecordBatchSourceInfo,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {
   GPUDataFrameQuery,
   type GPUDataFrameDerivedColumnFormat,

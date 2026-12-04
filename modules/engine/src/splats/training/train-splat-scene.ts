@@ -4,11 +4,11 @@
 
 import {adaptSplatTopology, type SplatAdaptationOptions} from './splat-topology';
 import {addSphericalHarmonicTraining, copyAppearanceRows} from './spherical-harmonic-training';
-import type {GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
-import type {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph/diagnostics';
+import {type GPUGraphBufferHandle, GPUCommandGraph} from '@luma.gl/graph/api';
+import type {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/api/diagnostics';
 import {trainingViews} from './training-order';
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
 import type {SparseReconstruction} from '@luma.gl/graph/gpu-sfm';
 import {addSparseTileCounts, addSparseTileScatter} from './sparse-tile-layout';
 import {addPerspectiveSplatTiles} from './differentiable-splat-projection';

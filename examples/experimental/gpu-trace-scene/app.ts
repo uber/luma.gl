@@ -11,8 +11,8 @@ import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GPUGraphDataView
-} from '@luma.gl/graph/gpu-graph';
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
+} from '@luma.gl/graph/api';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/api/diagnostics';
 import {GPUSceneResourceGroups} from '@luma.gl/graph/gpu-scene';
 import {
   GPUTraceInteraction,

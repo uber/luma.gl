@@ -14,7 +14,7 @@ import {
   type GPUVector,
   type GPUInputSchema,
   type GPUTable
-} from '@luma.gl/graph/gpu-data';
+} from '@luma.gl/graph/api';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import {

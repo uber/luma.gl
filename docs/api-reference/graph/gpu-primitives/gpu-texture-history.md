@@ -69,7 +69,7 @@ type GPUTextureHistoryProps<Format extends TextureFormat = TextureFormat> = {
 
 ```ts
 import {Texture} from '@luma.gl/core/api';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/api';
 
 const descriptor = {
   format: 'rgba16float' as const,

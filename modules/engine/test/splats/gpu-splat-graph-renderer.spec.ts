@@ -12,12 +12,11 @@ import {
   type SplatSource
 } from '@luma.gl/engine/splats';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUGraphFrame, GPUData, GPUVector} from '@luma.gl/graph/api';
 import {
   gpuCrossfilterSelection,
   type GPUCrossfilterSelectionResult
 } from '@luma.gl/graph/gpu-crossfilter';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws preserved WebGPU batches', async () => {
   const devices = await getTestDevices(['webgpu']);

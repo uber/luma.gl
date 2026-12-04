@@ -25,7 +25,7 @@ import {
   type GPUGraphFrame,
   type GPUCommandGraph,
   type GPUGraphTextureView
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import type {TemporalGraphHistory} from '../graph/temporal-graph-history';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import {DEFAULT_KERNEL_SHARPNESS, DEFAULT_RESPONSIVENESS} from './temporal-math';

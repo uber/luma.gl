@@ -10,7 +10,7 @@ import {
   GPUVectorEvaluator,
   interleave
 } from '@luma.gl/graph/gpu-simple-graph';
-import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/api';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
 import '../operations/fixtures';

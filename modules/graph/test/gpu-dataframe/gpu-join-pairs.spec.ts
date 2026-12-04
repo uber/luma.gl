@@ -7,7 +7,7 @@ import {Buffer} from '@luma.gl/core/api';
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUDataFrame, type GPUDataFrameJoinPairsContribution} from '@luma.gl/graph/gpu-dataframe';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {GPUVector} from '@luma.gl/graph/api';
 import * as arrow from 'apache-arrow';
 import {expect, test} from 'vitest';
 

@@ -11,7 +11,7 @@ import {
   GPUTable,
   type GPURecordBatchSourceInfo,
   type GPUField
-} from '@luma.gl/graph/gpu-data';
+} from '../../api/data';
 import {
   Data,
   DataType,

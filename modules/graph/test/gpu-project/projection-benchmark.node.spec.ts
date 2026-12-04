@@ -4,7 +4,7 @@
 
 import {readFileSync} from 'node:fs';
 
-import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
+import * as graphAuthoringModule from '@luma.gl/graph/api';
 import * as projectionModule from '@luma.gl/graph/gpu-project';
 import * as benchmarkModule from '@luma.gl/graph/gpu-project/benchmarks';
 import {

@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import {assert} from '@luma.gl/core/api';
-import {type GPUVector, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
+import {type GPUVector, type GPUTypeMap} from '../api/data';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {createTransientVectorView} from '../gpu-core/graph-data-view-utils';
 import {

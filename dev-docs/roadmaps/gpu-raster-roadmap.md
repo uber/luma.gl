@@ -245,7 +245,7 @@ flowchart LR
 The implementation belongs under `modules/graph/src/gpu-raster/` and is imported as:
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   GPURaster,
   GPURasterContours,

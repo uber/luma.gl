@@ -9,7 +9,7 @@ import {GPGPUDocsTabs} from '@site/src/components/docs/gpgpu-docs-tabs';
 <GPGPUDocsTabs active="operations" />
 
 This page describes the evaluator API. For logical operations added to `GPUGraph`, see
-[Graph operation definitions and contracts](../gpu-graph/gpu-operation.md); their lowering interface is separate from
+[Graph operation definitions and contracts](../api/gpu-operation.md); their lowering interface is separate from
 an evaluator `Operation` and its backend handlers.
 
 This page is the top-level API reference for the lazy operations exported by `@luma.gl/graph/gpu-simple-graph`.

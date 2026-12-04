@@ -21,7 +21,7 @@ import type {
 import {GPUGraphTextureViewRef, type GPUGraphTexture} from './gpu-graph-value';
 
 import {assert, Buffer, TextureView, type Device} from '@luma.gl/core/api';
-import {getGPUVectorFormatInfo, type GPUVectorInput} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo, type GPUVectorInput} from '../api/data';
 import type {GPUGraphVectorFormat} from './gpu-graph-value';
 import {type GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';
 import {

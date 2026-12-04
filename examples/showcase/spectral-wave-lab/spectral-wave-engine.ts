@@ -5,7 +5,7 @@
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine/api';
 import {GPUFFT2D, makeGPUFFT2DStats} from '@luma.gl/graph/gpu-primitives';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/api';
 
 const WORKGROUP_SIZE = 256;
 const TWO_PI = 2 * Math.PI;

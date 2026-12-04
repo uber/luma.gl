@@ -35,9 +35,7 @@ function countDocumentReferences(value: unknown, documentIdentifier: string): nu
 
 describe('GPU command graph feature documentation', () => {
   test('explains active physical overlap, writable aliases, and every graph command type', () => {
-    const documentation = readRepositoryText(
-      'docs/api-reference/graph/gpu-graph/gpu-command-graph.md'
-    );
+    const documentation = readRepositoryText('docs/api-reference/graph/api/gpu-command-graph.md');
 
     expect(documentation).toContain('Physical buffer overlap and writable aliases');
     expect(documentation).toContain('both are read-only');

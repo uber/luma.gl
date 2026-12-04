@@ -8,7 +8,7 @@ import {
   getGPUVectorWGSLLayout,
   type GPUVectorWGSLFormat as GPUExpressionNumericFormat,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution

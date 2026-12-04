@@ -11,7 +11,7 @@ import {
   type GPUCommandGraphContribution
 } from '../gpu-core/gpu-command-node';
 import {type GPUCommandGraph} from '../gpu-core/gpu-command-graph';
-import type {GPUTypeMap} from '@luma.gl/graph/gpu-data';
+import type {GPUTypeMap} from '../api/data';
 
 import {lowerGPUSQLTextPredicate} from './gpu-sql-text';
 import {GPU_SQL_TEXT_KEY} from './gpu-sql-text-key-metadata';

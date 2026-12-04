@@ -7,7 +7,7 @@ import {
   type GPUVectorWGSLFormat,
   type GPUField,
   getGPUVectorWGSLLayout
-} from '@luma.gl/graph/gpu-data';
+} from '../api/data';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {

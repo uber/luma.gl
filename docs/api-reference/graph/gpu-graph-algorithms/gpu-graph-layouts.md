@@ -190,7 +190,7 @@ assumes that the source columns, borrowed result vectors, layout state, and one-
 vectors already exist on the same WebGPU device:
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   GPUGraphAlgorithmsData,
   gpuBreadthFirstSearch,

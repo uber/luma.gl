@@ -11,7 +11,7 @@ import {
   type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUVirtualGeometrySelection} from '../../src/gpu-core/gpu-virtual-geometry-selection';
-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorFormat} from '@luma.gl/graph/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUVirtualGeometrySelection publishes a stable bounded indirect frontier', async () => {

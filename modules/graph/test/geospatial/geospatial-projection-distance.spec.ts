@@ -10,7 +10,7 @@ import {
   type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import type {GPUVectorFormat} from '@luma.gl/graph/api';
 import {
   GPUHaversineDistance,
   GPUPairwisePointDistance,

@@ -9,7 +9,7 @@ import type {FilterPluginProps} from '@luma.gl/shaders/plugins';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/api';
 import {filterPlugin} from '@luma.gl/shaders/plugins';
 import {GPUTableModel} from '@luma.gl/engine/tables';
-import {type GPUTable} from '@luma.gl/graph/gpu-data';
+import {type GPUTable} from '@luma.gl/graph/api';
 import type {ArrowFilteringTable} from './arrow-filtering-data';
 
 const FILTERING_SHADER_LAYOUT = {

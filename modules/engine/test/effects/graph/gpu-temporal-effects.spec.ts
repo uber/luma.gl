@@ -11,7 +11,7 @@ import {
   GPUGraphFrame,
   GPUGraphFrameHistory,
   GPUTextureHistory
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/api';
 import {
   GPUCommandEffectOperation,
   gpuEffects,

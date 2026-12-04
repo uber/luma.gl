@@ -50,7 +50,7 @@ Arrow FixedSizeList<Float32>[768]
 `GPUTable` preserves source batches and column ownership. `GraphEmbeddingMatrix` is only a
 non-owning, graph-specific description of those existing rows; it neither uploads values nor adds
 another lifetime to destroy. This keeps Apache Arrow in `@luma.gl/graph/arrow`, generic storage in
-`@luma.gl/graph/gpu-data` and `@luma.gl/graph/gpu-data`, and similarity algorithms in this optional subpath.
+`@luma.gl/graph/api`, and similarity algorithms in this optional subpath.
 
 ### Stable identifiers, logical rows, and validity serve different purposes
 
@@ -246,7 +246,7 @@ formats: a format such as `float32x768` does not exist. They are ordinary row-al
 columns whose canonical memory format describes a fixed number of scalar elements:
 
 ```ts
-import {GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/api';
 
 const embeddingChunk = new GPUData({
   buffer: embeddingBuffer,
@@ -339,7 +339,7 @@ execution, including any row-aligned validity, stable IDs, or selection masks. T
 uses the input chunks and their row strides directly.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph} from '@luma.gl/graph/api';
 import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
 
 const graph = new GPUGraph();
@@ -368,7 +368,7 @@ caller-owned encoding. Supply a GPU validity vector for nullable embedding colum
 ## Encode an exact nearest-neighbor search
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   GPUSimilaritySearch,
   importGPUEmbeddingTable
@@ -592,7 +592,7 @@ WebGPU device. The build graph can be destroyed after submission. Keep the embed
 index buffers alive while the search graph uses them.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {gpuCrossfilterSelection} from '@luma.gl/graph/gpu-crossfilter';
 import {importGPUIVFFlatIndex, gpuIVFFlatSearch} from '@luma.gl/graph/gpu-vector-search';
 import {column, literal, type GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';

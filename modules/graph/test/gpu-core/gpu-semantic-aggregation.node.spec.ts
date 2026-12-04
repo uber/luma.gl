@@ -4,7 +4,7 @@
 
 import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test} from 'vitest';
-import {GPUGraph, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph/api';
 import {resolveGPUGraphDeclarations} from '../../src/gpu-core/gpu-graph-declarations';
 
 function createProgram() {

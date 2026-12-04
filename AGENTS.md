@@ -65,8 +65,8 @@
 - Preserve custom geometry names. When writing glTF custom semantics, follow the glTF `_NAME` convention.
 
 ## GPU table API boundaries
-- `@luma.gl/graph/gpu-data` owns primitive GPU concepts: `GPUData`, `GPUDataView`, `GPUVector`, `GPUConstant`, and `GPUVectorFormat`.
-- `@luma.gl/graph/gpu-data` owns higher-level `GPURecordBatch`, `GPUTable`, `GPUSchema`, table bindings, computations, and generic planners.
+- `@luma.gl/graph/api` owns primitive GPU concepts: `GPUData`, `GPUDataView`, `GPUVector`, `GPUConstant`, and `GPUVectorFormat`.
+- `@luma.gl/graph/api` owns higher-level `GPURecordBatch`, `GPUTable`, `GPUSchema`, table bindings, computations, and generic planners.
 - `@luma.gl/engine/models` owns specialized path and polygon rendering models. GPU path expansion and input preparation remain in `@luma.gl/graph/gpu-models`.
 - `@luma.gl/engine/tables` owns TableTransform, table rendering models, and geometry adapters; `@luma.gl/engine/physics` owns scenegraph physics integration.
 - `@luma.gl/graph/gpu-simple-graph` and `@luma.gl/graph/gpu-simulation` should not depend on `apache-arrow`. Arrow conversion, upload, and readback helpers belong in `@luma.gl/graph/arrow`.
@@ -109,7 +109,7 @@
 - `@luma.gl/graph` owns Kernel and RenderKernel. Engine does not re-export these execution helpers; graph operations use them directly without model dependencies.
 - `@luma.gl/graph` exposes `GPUGraph` authoring, `GPUGraphCompiler`, and `GPUCommandGraph` execution infrastructure.
 - Graph-based algorithms and table processing use explicit `@luma.gl/graph/*` subpaths.
-- `@luma.gl/graph/gpu-data` owns shared storage; `@luma.gl/graph/gpu-simple-graph` owns evaluators and immediate operations.
+- `@luma.gl/graph/api` owns shared storage; `@luma.gl/graph/gpu-simple-graph` owns evaluators and immediate operations.
 
 - Package dependency direction is `engine → graph → core → shaders`. Graph must not import engine, including through public types or relative source paths.
 - Engine owns BufferTransform and TextureTransform; engine/tables owns TableTransform. SimpleGraph operations execute through RenderKernel without these adapters.

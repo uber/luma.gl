@@ -7,8 +7,10 @@ import {Buffer, type Device, type CommandEncoder} from '@luma.gl/core/api';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GPUCommandGraphEncoding
-} from '@luma.gl/graph/gpu-graph';
+  type GPUCommandGraphEncoding,
+  GPUData,
+  GPUVector
+} from '@luma.gl/graph/api';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,
@@ -26,7 +28,7 @@ import {
   type GPUPageRankResult,
   type GPUVertexDegreeResult
 } from '@luma.gl/graph/gpu-graph-algorithms';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+
 /** Caller-owned graph input preserving original edge partitions and vertex allocations. */
 export type GPUGraphDeckDataset = {
   /** Number of stable zero-based graph vertices. */

@@ -27,7 +27,7 @@ algorithm whose result is immediately needed on the CPU, a CPU graph library may
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   GPUGraphAlgorithmsData,
   gpuGraphTopology,
@@ -129,7 +129,7 @@ weak neighbors. The optimizer also needs reverse adjacency on directed graphs. T
 labels independently, pass them to `gpuModularity` with the original edge data.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/api';
 import {
   gpuGraphTopology, gpuCoreNumber, gpuLocalClusteringCoefficient,
   gpuOptimizeModularity, gpuModularity

@@ -21,7 +21,7 @@ import {
 import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector} from '@luma.gl/graph/api';
 import {
   compileProjectionProgram,
   gpuProjectCoordinates,
