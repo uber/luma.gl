@@ -3202,6 +3202,11 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     min-height: calc(var(--luma-control-size, 44px) - 2px) !important;
   }
 
+  /* Keep the expanded fixed panel positioned against the viewport. */
+  .luma-example-page [data-luma-example-header]:has([data-luma-info-box-collapsed="false"]) {
+    container-type: normal;
+  }
+
   .luma-example-page [data-luma-info-box-collapsed="false"] {
     position: fixed !important;
     top: calc(8px + env(safe-area-inset-top, 0px)) !important;
