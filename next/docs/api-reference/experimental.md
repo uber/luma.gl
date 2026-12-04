@@ -18,13 +18,13 @@ Use an experimental module when its current contract fits your application and y
 
 This explicitly activated example compares A-buffer, weighted-blended, and ordinary alpha blending on the same scene. It demonstrates how an experimental renderer can still compose with stable Engine models and Shaders passes.
 
-### Order-independent Transparency
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/a-buffer)Info
+Order-independent Transparency
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/a-buffer)
 
 ```
 // Loading source…

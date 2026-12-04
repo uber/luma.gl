@@ -152,15 +152,15 @@ Notes:
 
 Use copied sampling when the same shader must run on WebGL 2 and WebGPU. Use an external texture when the WebGPU shader accepts `texture_external` and the frame is consumed immediately. The example starts with a generated video; camera input is optional.
 
-### Video Texture
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/video-texture)Info
+Video Texture
 
 InfoSource
 
 Use camera
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/video-texture)
 
 ```
 // Loading source…

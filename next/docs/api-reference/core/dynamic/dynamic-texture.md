@@ -8,13 +8,13 @@ From v9.3
 
 This cubemap loads six faces asynchronously, generates mipmaps, and samples the result for both the room and the reflective object:
 
-### Texture Cube
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/cubemap)Info
+Texture Cube
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/cubemap)
 
 ```
 // Loading source…

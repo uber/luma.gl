@@ -8,15 +8,13 @@
 
 File loading, decompression, and glTF postprocessing belong to `@loaders.gl/scene/gltf`; animation primitives, geometry, and shader modules remain in their existing luma.gl packages.
 
-### glTF Asset Studio
-
-Physical materials · animated characters · standards-native glTF
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/asset-studio)Info
+glTF Asset StudioPhysical materials · animated characters · standards-native glTF
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/asset-studio)
 
 ```
 // Loading source…

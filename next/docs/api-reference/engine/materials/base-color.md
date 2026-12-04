@@ -2,13 +2,13 @@
 
 Base color sets the diffuse color of a dielectric and the reflected color of a metal, combining a factor, a texture, and vertex colors.
 
-### Base color
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Base color
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -75,4 +75,5 @@ See [Using PBR materials](https://luma.gl/next/docs/api-guide/engine/materials.m
 
 ## Remarks[​](#remarks "Direct link to Remarks")
 
+* The base-color texture’s alpha channel contributes to [opacity](https://luma.gl/next/docs/api-reference/engine/materials/opacity.md).
 * Core glTF supplies `pbrMetallicRoughness.baseColorFactor` and `baseColorTexture`. Vertex colors from `COLOR_0` multiply both.

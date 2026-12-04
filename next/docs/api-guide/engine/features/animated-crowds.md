@@ -2,15 +2,13 @@
 
 Render independently animated characters with shared GPU geometry and select mesh detail by projected screen size.
 
-### glTF Asset Studio
-
-Physical materials · animated characters · standards-native glTF
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/asset-studio)Info
+glTF Asset StudioPhysical materials · animated characters · standards-native glTF
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/asset-studio)
 
 ```
 // Loading source…

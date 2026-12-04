@@ -132,13 +132,13 @@ Blending mixes the source color and the target color:
 
 Use the interactive playground to compare blend operations, source and destination factors, blend constants, and separate color and alpha output.
 
-### Blending
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/blending)Info
+Blending
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/blending)
 
 ```
 // Loading source…

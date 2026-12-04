@@ -6,13 +6,13 @@
 
 The result is a reusable receiver-lighting contribution, not a replacement scene renderer. Add it to the receiver's ordinary direct, indirect, and emissive lighting, then keep the combined scene in an HDR target until bloom and tone mapping.
 
-### Spectral Caustics: Prism Cathedral
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/spectral-caustics)Info
+Spectral Caustics: Prism Cathedral
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/spectral-caustics)
 
 ```
 // Loading source…

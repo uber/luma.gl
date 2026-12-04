@@ -2,13 +2,13 @@
 
 Pull image samples toward a chosen focal point to suggest rapid zoom, radial motion, or a stylized optical rush. `zoomBlur` preserves the selected center while increasingly stretching detail farther away.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

@@ -18,13 +18,13 @@ ExperimentalSince v10
 
 The package explores a smaller compiler for web applications where download size matters. Note that the Slang project provides a fully featured [WebAssembly compiler](https://github.com/shader-slang/slang/blob/master/docs/building.md#webassembly-build) but its large bundle size can be a barrier for web applications. See the [bundle size comparison](#bundle-size) for measured sizes.
 
-### Slang Shaders
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/slang-shaders)Info
+Slang Shaders
 
 SettingsShadersInfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/slang-shaders)
 
 ```
 // Loading source…

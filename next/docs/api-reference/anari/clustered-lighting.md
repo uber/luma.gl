@@ -12,13 +12,13 @@ The first implementation intentionally keeps the contract small and composable:
 * one fullscreen shader-pass pipeline owns lighting;
 * later effects still consume the unchanged scene color, depth, normal, and velocity channels.
 
-### Deferred Rendering: Illumination Lab
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)Info
+Deferred Rendering: Illumination Lab
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
 
 ```
 // Loading source…

@@ -26,13 +26,13 @@ import {makeGPUGeometryFromArrow} from '@luma.gl/engine/arrow';
 
 The standalone private Arrow workspace package has been removed. These entries retain the existing conversion and renderer behavior; they do not introduce a new graph execution model. Application renderers can consume converted GPU vectors and geometries without depending on Arrow themselves.
 
-### GeoArrow
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/arrow/arrow-geoarrow)Info
+GeoArrow
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/arrow/arrow-geoarrow)
 
 ```
 // Loading source…
@@ -52,11 +52,11 @@ These live examples exercise luma.gl's Arrow path, polygon, and text conversion 
 
 PathsPolygonsText
 
-### Arrow Path Layer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/deck/arrow-path-layer/app.ts)Info
+Arrow Path Layer
 
 InfoSource
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/deck/arrow-path-layer/app.ts)
 
 ```
 // Loading source…

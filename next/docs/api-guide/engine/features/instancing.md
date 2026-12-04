@@ -2,13 +2,13 @@
 
 Instancing draws many placements of shared geometry with one draw per compatible primitive instead of duplicating models.
 
-### GPU instancing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+GPU instancing
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…

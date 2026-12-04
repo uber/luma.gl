@@ -2,13 +2,13 @@
 
 A lightmap stores the light arriving at a static surface. During rendering, the material samples the map with its lightmap UVs and uses the stored linear RGB irradiance to light the surface. Baking moves the cost of computing that light out of the rendering loop. The map can contain direct shadows, sky lighting, and color reflected from nearby surfaces.
 
-### Lightmaps
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Lightmaps
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -40,16 +40,20 @@ Bake static geometry and lighting that can stay fixed between frames. If you mov
 
 For code, see [Progressive lightmap baking](https://luma.gl/next/docs/api-reference/engine/lighting/lightmap-baker.md) for atlas preparation, accumulation, resource ownership and HDR readback.
 
-## Parameters[​](#parameters "Direct link to Parameters")
+## Material props[​](#material-props "Direct link to Material props")
 
-| Parameter             | Default         | Description                                 |
-| --------------------- | --------------- | ------------------------------------------- |
-| `pbr_lightmapSampler` | Required        | Baked linear RGB irradiance.                |
-| `lightmapIntensity`   | `1`             | Nonnegative irradiance multiplier.          |
-| `lightmapMapEnabled`  | `false`         | Indicates a bound lightmap.                 |
-| `lightmapUVSet`       | `0`             | Lightmap UV set.                            |
-| `lightmapUVTransform` | Identity matrix | Transform for lightmap UVs.                 |
-| `HAS_LIGHTMAP`        | `false`         | Compiles lightmap sampling into the shader. |
+| Prop                  | Default         | Description                        |
+| --------------------- | --------------- | ---------------------------------- |
+| `lightmapIntensity`   | `1`             | Nonnegative irradiance multiplier. |
+| `lightmapMapEnabled`  | `false`         | Indicates a bound lightmap.        |
+| `lightmapUVSet`       | `0`             | Lightmap UV set.                   |
+| `lightmapUVTransform` | Identity matrix | Transform for lightmap UVs.        |
+
+## Texture binding[​](#texture-binding "Direct link to Texture binding")
+
+| Binding               | Default  | Model define   | Description                  |
+| --------------------- | -------- | -------------- | ---------------------------- |
+| `pbr_lightmapSampler` | Required | `HAS_LIGHTMAP` | Baked linear RGB irradiance. |
 
 The lightmap supplies precomputed illumination; it does not create dynamic shadows or update when lights or geometry move. Keep the bake's lighting assumptions consistent with additional scene lights to avoid counting the same illumination twice.
 

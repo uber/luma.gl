@@ -2,13 +2,13 @@
 
 Integrate scene color along per-pixel motion vectors while reducing bleed across depth discontinuities. `motionBlur` produces directional shutter blur from the same depth and velocity attachments used by temporal reconstruction.
 
-### Advanced Effects: Visualization City
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)Info
+Advanced Effects: Visualization City
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)
 
 ```
 // Loading source…

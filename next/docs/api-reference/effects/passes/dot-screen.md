@@ -2,13 +2,13 @@
 
 Convert source-image luminance into a rotated monochrome dot pattern. `dotScreen` produces a graphic halftone treatment whose orientation, origin, and cell size remain fully adjustable.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

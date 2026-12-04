@@ -12,13 +12,13 @@ The motivating problem is that interactive trace controls change much more frequ
 
 Representative uses include service latency investigations, browser performance recordings, GPU capture timelines, build-system scheduling views, and scientific workflows with both hierarchical ownership and cross-process dependency edges.
 
-### GPU Scene Trace Explorer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)Info
+GPU Scene Trace Explorer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)
 
 ```
 // Loading source…

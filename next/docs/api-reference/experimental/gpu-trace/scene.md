@@ -12,13 +12,13 @@ The motivation is interactive trace exploration at a scale where rebuilding Java
 
 Useful consumers include distributed execution timelines, browser performance recordings, GPU capture visualizers, task schedulers, service dependency traces, and scientific workflows whose operations have both temporal ownership and explicit cross-process links.
 
-### GPU Scene Trace Explorer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)Info
+GPU Scene Trace Explorer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)
 
 ```
 // Loading source…

@@ -8,15 +8,15 @@ Anisotropic reflection stretches highlights along a surface direction, useful fo
 
 Environment lighting
 
-### Anisotropy
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Anisotropy
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareAnisotropy%2FglTF%2FCompareAnisotropy.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -83,9 +83,9 @@ The shared shader approximates directional highlights and image-based lighting r
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-| Field                   | Model define              | Description                                 |
-| ----------------------- | ------------------------- | ------------------------------------------- |
-| `pbr_anisotropySampler` | `HAS_ANISOTROPYMAP: true` | Texture resource for the `anisotropy` slot. |
+| Binding                 | Model define              | Description                                                   |
+| ----------------------- | ------------------------- | ------------------------------------------------------------- |
+| `pbr_anisotropySampler` | `HAS_ANISOTROPYMAP: true` | Linear RG encodes direction. Blue scales anisotropy strength. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

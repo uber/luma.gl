@@ -2,13 +2,13 @@
 
 Spread bright scene highlights into a controllable photographic glow. luma.gl provides a compact single-pass bloom effect, a composable HDR multiscale pipeline, and a separate WebGPU FFT convolution renderer for measured or generated optical point-spread functions.
 
-### Bloom
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/bloom)Info
+Bloom
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/bloom)
 
 ```
 // Loading source…

@@ -2,13 +2,13 @@
 
 Reduce jagged high-contrast image edges with Fast Approximate Anti-Aliasing. `fxaa` operates on a single completed color image, making it suitable when multisampling, scene motion vectors, or temporal history are unavailable.
 
-### Antialiasing Techniques
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/antialiasing)Info
+Antialiasing Techniques
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/antialiasing)
 
 ```
 // Loading source…

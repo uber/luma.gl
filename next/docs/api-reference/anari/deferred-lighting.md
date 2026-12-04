@@ -6,13 +6,13 @@
 
 The pass stays intentionally composable. It does not traverse a scene, own materials, or allocate the G-buffer. Applications choose their geometry, material packing, light animation, and the effect passes that run before or after the resolve.
 
-### Deferred Rendering: Illumination Lab
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)Info
+Deferred Rendering: Illumination Lab
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
 
 ```
 // Loading source…

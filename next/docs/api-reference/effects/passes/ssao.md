@@ -2,13 +2,13 @@
 
 Darken tight creases and nearby surface contacts using the current scene depth buffer. `ssaoEffect` evaluates screen-space ambient visibility, smooths it with a depth-aware bilateral blur, and composites the result into scene color.
 
-### Advanced Effects: Visualization City
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)Info
+Advanced Effects: Visualization City
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)
 
 ```
 // Loading source…

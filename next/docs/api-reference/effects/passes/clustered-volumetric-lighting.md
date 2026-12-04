@@ -2,13 +2,13 @@
 
 Integrate participating-media illumination from the same directional and clustered point lights used by scene shading. `clusteredVolumetricLighting` combines height fog, anisotropic scattering, depth-occluded light shafts, temporal reprojection, bilateral denoising, and Beer-Lambert extinction.
 
-### Deferred Rendering: Illumination Lab
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)Info
+Deferred Rendering: Illumination Lab
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
 
 ```
 // Loading source…

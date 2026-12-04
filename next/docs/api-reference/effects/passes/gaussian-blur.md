@@ -2,13 +2,13 @@
 
 Soften an image with a smooth, bell-shaped Gaussian kernel. `gaussianBlur` applies independent horizontal and vertical passes to approximate a two-dimensional photographic blur without a full two-dimensional sampling loop.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

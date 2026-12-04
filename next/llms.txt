@@ -433,7 +433,7 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Index of refraction](https://luma.gl/next/docs/api-reference/engine/materials/index-of-refraction.md): Index of refraction controls the optical contrast at a dielectric boundary and influences reflection and transmitted light.
 - [Iridescence](https://luma.gl/next/docs/api-reference/engine/materials/iridescence.md): Thin-film interference produces view-dependent colors, useful for coated glass, soap films, and decorative finishes.
 - [Lightmaps](https://luma.gl/next/docs/api-reference/engine/materials/lightmaps.md): A lightmap stores the light arriving at a static surface. During rendering, the
-- [Metallic](https://luma.gl/next/docs/api-reference/engine/materials/metallic.md): Metallic controls the transition between a dielectric surface, such as plastic, and a conductor, such as bare metal.
+- [Metallic](https://luma.gl/next/docs/api-reference/engine/materials/metallic.md): Metallic controls how the surface reflects light. At 0 it behaves like a dielectric such as plastic. At 1 it behaves like bare metal.
 - [Normal mapping](https://luma.gl/next/docs/api-reference/engine/materials/normal-mapping.md): A normal map changes the direction used for lighting to reveal fine surface detail while preserving the mesh silhouette.
 - [Ambient occlusion](https://luma.gl/next/docs/api-reference/engine/materials/occlusion.md): An occlusion texture darkens creases and cavities using precomputed visibility, adding local surface shading without additional geometry.
 - [Opacity and cutouts](https://luma.gl/next/docs/api-reference/engine/materials/opacity.md): Material alpha supports partially transparent surfaces and binary cutouts such as foliage, fences, and decals.

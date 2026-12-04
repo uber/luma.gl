@@ -11,13 +11,13 @@ The `GPUScene` adapters let two very different application models populate the s
 
 This distinction matters because CPU scene graphs and GPU tables have opposite strengths. A scene graph naturally owns hierarchy, lifecycle, and incremental edits. A table naturally owns columns, streaming batches, and GPU-resident data. Both can feed the same visibility, picking, spatial, and draw-generation contracts once they agree on the flat record at the boundary.
 
-### GPU Scene Graph Explorer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-scene-graph)Info
+GPU Scene Graph Explorer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-scene-graph)
 
 ```
 // Loading source…

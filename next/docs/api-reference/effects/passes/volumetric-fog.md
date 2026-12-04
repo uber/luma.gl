@@ -2,13 +2,13 @@
 
 Add depth-aware height fog, directional atmospheric scattering, and temporally stabilized haze. `volumetricFog` provides a compact participating-media treatment when a full scene-lighting integration is unnecessary.
 
-### Advanced Effects: Visualization City
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)Info
+Advanced Effects: Visualization City
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)
 
 ```
 // Loading source…

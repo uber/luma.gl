@@ -2,15 +2,15 @@
 
 Thin-wall scattering divides transmitted light between specular transmission and diffuse scattering at a surface. luma.gl implements an experimental thin-wall profile in its shared PBR shaders on WebGL2 and WebGPU.
 
-### Thin-wall scattering
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Thin-wall scattering
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F24871201ac46cf1c23882eda4562bfb993b88ff0%2FModels%2FScatterStrengthThin-Walled%2FglTF%2FScatterStrengthThinWalled.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -42,6 +42,8 @@ Enable `USE_MATERIAL_EXTENSIONS: true` and `HAS_MATERIAL_SCATTER: true` on a com
 The scattered energy exits through the forward and backward hemispheres in proportions `(1 + g) / 2` and `(1 - g) / 2`, where `g` is the scattering anisotropy. Scattering color is independent of base color.
 
 ## Remarks[​](#remarks "Direct link to Remarks")
+
+* Thin-wall scattering uses the alpha channel of the [diffuse transmission binding](https://luma.gl/next/docs/api-reference/engine/materials/diffuse-transmission.md#texture-bindings) to scale scattering strength.
 
 * This example uses zero thickness. For materials with thickness, luma.gl uses a [surface approximation](https://luma.gl/next/docs/api-reference/gltf/gltf-materials-scatter.md).
 

@@ -2,13 +2,13 @@
 
 Estimate horizon-based ambient visibility with temporally reprojected history and edge-aware spatial denoising. `gtao` can attenuate either the complete lit image or only a separately supplied ambient-light contribution.
 
-### Deferred Rendering: Illumination Lab
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)Info
+Deferred Rendering: Illumination Lab
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
 
 ```
 // Loading source…

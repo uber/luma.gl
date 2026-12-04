@@ -8,13 +8,13 @@
 
 In the live trace explorer, collapsing a process or excluding a classification can hide an operation that remains the endpoint of a dependency. Ancestor projection gives the renderer a visible canonical representative while preserving the hidden operation's original source identity.
 
-### GPU Scene Trace Explorer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)Info
+GPU Scene Trace Explorer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)
 
 ```
 // Loading source…

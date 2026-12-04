@@ -8,13 +8,13 @@
 
 The live trace viewer demonstrates the motivating interaction directly: collapsing a process retains one representative row, collapsing a thread retains its first lane, and later rows move into place through GPU-scanned offsets. The underlying source spans and their stable identities never move.
 
-### GPU Hierarchical Trace Viewer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-viewer)Info
+GPU Hierarchical Trace Viewer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-viewer)
 
 ```
 // Loading source…

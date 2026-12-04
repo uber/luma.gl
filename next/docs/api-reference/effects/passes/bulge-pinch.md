@@ -2,13 +2,13 @@
 
 Push image coordinates outward or pull them inward inside a circular region. `bulgePinch` simulates an adjustable local lens distortion without changing geometry or requiring scene depth.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

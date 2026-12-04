@@ -2,13 +2,13 @@
 
 Convert scene-linear high-dynamic-range lighting into display-ready color with an ACES-style filmic response. `toneMapping` compresses bright highlights, preserves source alpha, and exposes explicit controls for scene exposure and supported display luminance.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

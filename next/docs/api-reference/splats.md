@@ -10,15 +10,13 @@ Install it with `yarn add @luma.gl/engine`.
 
 Orbit two copies of a scanned cat figurine. On WebGPU, a moving glass pane passes between them. The viewer loads a 2 MB SPZ capture containing 105,128 splats. [CC0 model and attribution](https://github.com/raymondyfei/SharedTestModels/tree/92aec9410cd3cbc661d4c4e3c5e8c78157357988).
 
-### Gaussian Splats
-
-Moving glass and Gaussian splat compositing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/gaussian-splats)Info
+Gaussian SplatsMoving glass and Gaussian splat compositing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/gaussian-splats)
 
 ```
 // Loading source…

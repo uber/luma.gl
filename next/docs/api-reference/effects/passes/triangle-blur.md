@@ -2,13 +2,13 @@
 
 Blend neighboring pixels with a linearly weighted pyramid kernel. `triangleBlur` uses separable horizontal and vertical passes to produce an inexpensive, visibly soft image treatment.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

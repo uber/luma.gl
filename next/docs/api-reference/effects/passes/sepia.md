@@ -2,13 +2,13 @@
 
 Blend a warm, reddish-brown photographic treatment into the source image. `sepia` provides an adjustable archival look while retaining the underlying composition and brightness structure.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

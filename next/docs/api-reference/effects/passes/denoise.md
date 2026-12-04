@@ -2,13 +2,13 @@
 
 Reduce visible image grain while preserving local color boundaries. `denoise` applies a color-weighted 9-by-9 neighborhood filter in two fullscreen sampling passes.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

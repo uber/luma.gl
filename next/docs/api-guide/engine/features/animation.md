@@ -4,15 +4,13 @@ Animation combines clip playback, skeletal deformation, and morph targets to bri
 
 The **RobotExpressive** sample in the glTF Asset Studio demonstrates this capability. The embedded viewer opens that asset and retains the studio controls for exploring it.
 
-### glTF Asset Studio
-
-Physical materials · animated characters · standards-native glTF
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/asset-studio)Info
+glTF Asset StudioPhysical materials · animated characters · standards-native glTF
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/gltf/asset-studio)
 
 ```
 // Loading source…

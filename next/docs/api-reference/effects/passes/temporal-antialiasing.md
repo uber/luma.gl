@@ -2,13 +2,13 @@
 
 Accumulate jittered samples from successive frames while following scene motion and rejecting invalid history. `taa` combines velocity reprojection, depth validation, and neighborhood clamping to reduce spatial aliasing and temporal shimmer.
 
-### Advanced Effects: Visualization City
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)Info
+Advanced Effects: Visualization City
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)
 
 ```
 // Loading source…

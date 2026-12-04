@@ -2,15 +2,15 @@
 
 Material variants switch authored surface appearances while preserving the scene hierarchy and model identities.
 
-### Material variants
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Material variants
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FMaterialsVariantsShoe%2FglTF%2FMaterialsVariantsShoe.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…

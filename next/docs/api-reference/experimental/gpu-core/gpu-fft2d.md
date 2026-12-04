@@ -10,15 +10,13 @@ Contiguous batches use the existing 8-by-8 kernel with one transform per dispatc
 
 The live ocean below makes the transform's value tangible: GPU spectral coefficients evolve over time, inverse FFT passes reconstruct spatial displacement fields, and the renderer turns those fields into waves, normals, and whitecaps without reading intermediate results back to the CPU.
 
-### Tempest Ocean: Spectral Stormfront
-
-GPUFFT2D displacement · HDR whitecaps
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/tempest-ocean)Info
+Tempest Ocean: Spectral StormfrontGPUFFT2D displacement · HDR whitecaps
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/tempest-ocean)
 
 ```
 // Loading source…

@@ -2,13 +2,13 @@
 
 Rotate image samples around a configurable circular focal region. `swirl` creates a controllable vortex distortion whose angular displacement decreases away from the selected center.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

@@ -2,13 +2,13 @@
 
 Reveal object silhouettes and hard surface transitions by comparing nearby depth and normal values. `outlines` overlays a configurable edge color in one scene-aware fullscreen pass.
 
-### Advanced Effects: Visualization City
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)Info
+Advanced Effects: Visualization City
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)
 
 ```
 // Loading source…

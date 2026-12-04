@@ -2,13 +2,13 @@
 
 Add controllable monochrome grain to the current image. `noise` provides a simple tactile finishing effect for photographic grading, stylized presentation, and deliberately imperfect rendered imagery.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

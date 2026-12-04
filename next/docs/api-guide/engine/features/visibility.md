@@ -2,13 +2,13 @@
 
 Hide a scene subtree while preserving its hierarchy and resources for later reuse.
 
-### Scene visibility
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Scene visibility
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…

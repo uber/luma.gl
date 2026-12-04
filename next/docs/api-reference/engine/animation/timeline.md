@@ -4,13 +4,13 @@
 
 Manages an animation timeline, with multiple channels that can be running at different rates, durations, etc. Many methods (`play`, `pause`) assume that the `update` method is being called once per frame with a "global time". This automatically done for `AnimationLoop.timeline` object.
 
-### Animation
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/animation)Info
+Animation
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/animation)
 
 ```
 // Loading source…

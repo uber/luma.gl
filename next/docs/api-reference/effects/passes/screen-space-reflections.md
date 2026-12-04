@@ -2,13 +2,13 @@
 
 Reflect visible scene lighting from glossy and rough surfaces using depth, surface normals, roughness, and temporal reprojection. `ssr` traces reflection rays through the current frame and resolves them into a stabilized specular contribution.
 
-### Deferred Rendering: Illumination Lab
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)Info
+Deferred Rendering: Illumination Lab
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
 
 ```
 // Loading source…

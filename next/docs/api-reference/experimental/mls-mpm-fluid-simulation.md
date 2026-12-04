@@ -6,15 +6,13 @@
 
 The class owns its compute pipelines, atomic grid, uniforms, and double-buffered particle state. It records work into the application's `CommandEncoder` and never submits commands or reads data back. Applications can therefore encode simulation and storage-backed particle rendering in one frame command buffer.
 
-### Fluid Foundry: Liquid Metal Press
-
-GPU-resident MLS-MPM fluid
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/fluid-foundry)Info
+Fluid Foundry: Liquid Metal PressGPU-resident MLS-MPM fluid
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/fluid-foundry)
 
 ```
 // Loading source…

@@ -4,13 +4,13 @@ A fullscreen shader pass transforms a texture. In `@luma.gl/engine`, an `EffectD
 
 Choose an effect and adjust its parameters to see a shader pass update the source texture live:
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

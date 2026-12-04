@@ -2,13 +2,13 @@
 
 Continuously meter scene luminance and adapt camera exposure entirely on the GPU. `hdrAutoExposure` uses a center-weighted logarithmic luminance pyramid, persistent exposure history, and independent brightening and darkening response speeds.
 
-### Deferred Rendering: Illumination Lab
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)Info
+Deferred Rendering: Illumination Lab
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/deferred-rendering)
 
 ```
 // Loading source…

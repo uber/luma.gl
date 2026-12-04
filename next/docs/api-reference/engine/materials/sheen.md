@@ -2,15 +2,15 @@
 
 Sheen adds a soft grazing-angle response for fabric, velvet, and other surfaces with fine fibers.
 
-### Sheen
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Sheen
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareSheen%2FglTF%2FCompareSheen.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -73,10 +73,10 @@ const model = new Model(device, {
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-| Field                       | Model define                  | Description                                     |
-| --------------------------- | ----------------------------- | ----------------------------------------------- |
-| `pbr_sheenColorSampler`     | `HAS_SHEENCOLORMAP: true`     | Texture resource for the `sheenColor` slot.     |
-| `pbr_sheenRoughnessSampler` | `HAS_SHEENROUGHNESSMAP: true` | Texture resource for the `sheenRoughness` slot. |
+| Binding                     | Model define                  | Description                          |
+| --------------------------- | ----------------------------- | ------------------------------------ |
+| `pbr_sheenColorSampler`     | `HAS_SHEENCOLORMAP: true`     | sRGB color tints the sheen.          |
+| `pbr_sheenRoughnessSampler` | `HAS_SHEENROUGHNESSMAP: true` | Linear alpha scales sheen roughness. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

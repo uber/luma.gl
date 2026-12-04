@@ -2,13 +2,13 @@
 
 Rebuild an image as rotated, offset print-screen patterns for its individual color channels. `colorHalftone` creates a configurable full-color halftone treatment reminiscent of traditional printed imagery.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

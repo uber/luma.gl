@@ -8,15 +8,15 @@ Diffuse transmission lets light entering one side of a leaf or sheet of paper il
 
 Environment lighting
 
-### Diffuse transmission
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Diffuse transmission
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FDiffuseTransmissionPlant%2FglTF%2FDiffuseTransmissionPlant.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -81,10 +81,10 @@ For light scattering inside a solid, see [volume scattering](https://luma.gl/nex
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-| Field                                 | Model define                            | Description                                               |
-| ------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
-| `pbr_diffuseTransmissionSampler`      | `HAS_DIFFUSETRANSMISSIONMAP: true`      | Texture resource for the `diffuseTransmission` slot.      |
-| `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | Texture resource for the `diffuseTransmissionColor` slot. |
+| Binding                               | Model define                            | Description                               |
+| ------------------------------------- | --------------------------------------- | ----------------------------------------- |
+| `pbr_diffuseTransmissionSampler`      | `HAS_DIFFUSETRANSMISSIONMAP: true`      | Linear alpha scales diffuse transmission. |
+| `pbr_diffuseTransmissionColorSampler` | `HAS_DIFFUSETRANSMISSIONCOLORMAP: true` | sRGB color tints diffuse transmission.    |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

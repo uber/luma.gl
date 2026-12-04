@@ -2,13 +2,13 @@
 
 Extract image contours by comparing neighborhood frequencies at different blur widths. `edgeWork` transforms a source image into a high-contrast line-oriented treatment without requiring scene depth or surface normals.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

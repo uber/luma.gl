@@ -2,13 +2,13 @@
 
 Smooth noisy screen-space results without bleeding across foreground/background boundaries. `depthAwareBlurEffect` combines Gaussian spatial weights with scene-depth similarity in two separable bilateral-filter passes.
 
-### Advanced Effects: Visualization City
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)Info
+Advanced Effects: Visualization City
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/advanced-effects)
 
 ```
 // Loading source…

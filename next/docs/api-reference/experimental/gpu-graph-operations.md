@@ -16,15 +16,13 @@ This is an experimental, headless graph analytics API, not a graph database, vis
 
 The [interactive GPU Graph explorer](https://luma.gl/next/examples/experimental/gpu-graph-explorer) answers that question with a deterministic, genuinely resizable network. It opens with **1,024 vertices**, then lets you choose any of fourteen actual graph populations from **128 to 1,048,576 vertices**. The largest setting contains **1,048,576 real GPU-resident vertices and 2,097,343 original directed edges**; these are complete source relationships, not a small graph duplicated or multiplied for display. Four intentionally generated source groups contain important hubs, a bridge between the first two groups, and one isolated vertex, making both small and large versions interpretable.
 
-### GPU Graph Interactive Graph Explorer
-
-GPU-native topology, analytics, selection, and progressive force layout
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-graph-explorer)Info
+GPU Graph Interactive Graph ExplorerGPU-native topology, analytics, selection, and progressive force layout
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-graph-explorer)
 
 ```
 // Loading source…

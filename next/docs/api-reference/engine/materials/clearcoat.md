@@ -2,15 +2,15 @@
 
 Clearcoat adds a secondary glossy layer over a base surface, useful for varnish, lacquer, and automotive paint.
 
-### Clearcoat
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Clearcoat
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareClearcoat%2FglTF%2FCompareClearcoat.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -75,11 +75,11 @@ const model = new Model(device, {
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-| Field                           | Model define                      | Description                                         |
-| ------------------------------- | --------------------------------- | --------------------------------------------------- |
-| `pbr_clearcoatSampler`          | `HAS_CLEARCOATMAP: true`          | Texture resource for the `clearcoat` slot.          |
-| `pbr_clearcoatRoughnessSampler` | `HAS_CLEARCOATROUGHNESSMAP: true` | Texture resource for the `clearcoatRoughness` slot. |
-| `pbr_clearcoatNormalSampler`    | `HAS_CLEARCOATNORMALMAP: true`    | Texture resource for the `clearcoatNormal` slot.    |
+| Binding                         | Model define                      | Description                                            |
+| ------------------------------- | --------------------------------- | ------------------------------------------------------ |
+| `pbr_clearcoatSampler`          | `HAS_CLEARCOATMAP: true`          | Linear red scales clearcoat strength.                  |
+| `pbr_clearcoatRoughnessSampler` | `HAS_CLEARCOATROUGHNESSMAP: true` | Linear green scales clearcoat roughness.               |
+| `pbr_clearcoatNormalSampler`    | `HAS_CLEARCOATNORMALMAP: true`    | Linear RGB encodes the tangent-space clearcoat normal. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

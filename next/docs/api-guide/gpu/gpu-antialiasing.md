@@ -50,13 +50,13 @@ The best result is often a combination: correct device-pixel resolution, mipmapp
 
 The comparison below keeps the before side as the single-sample baseline and applies the selected technique on the after side. Drag the divider to inspect the transition. It intentionally uses techniques available through the portable luma.gl API. Canvas antialiasing, offscreen MSAA, and TAA are explained in later sections.
 
-### Antialiasing Techniques
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/antialiasing)Info
+Antialiasing Techniques
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/antialiasing)
 
 ```
 // Loading source…

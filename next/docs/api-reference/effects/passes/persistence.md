@@ -2,13 +2,13 @@
 
 Accumulate the current frame into a fading history texture to create luminous motion trails and long-exposure visualizations. `persistence` owns its history texture and exposes explicit reset controls.
 
-### Persistence
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/persistence)Info
+Persistence
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/persistence)
 
 ```
 // Loading source…

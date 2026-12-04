@@ -2,13 +2,13 @@
 
 Emphasize local image contrast as dark illustrated contours. `ink` produces a graphic, hand-drawn treatment directly from scene color without requiring depth, normals, or a separate object-identification buffer.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

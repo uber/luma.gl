@@ -10,13 +10,13 @@ The important separation is that WebGPU can decide which existing commands are a
 
 This is useful for map tiles that move between material buckets, simulation objects that change geometry, CAD scenes with distinct pipeline states, and table-backed features grouped by shared textures or vertex buffers. Visibility changes update GPU counts without rebuilding CPU-selected draw lists.
 
-### GPU Scene Graph Explorer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-scene-graph)Info
+GPU Scene Graph Explorer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-scene-graph)
 
 ```
 // Loading source…

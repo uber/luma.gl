@@ -2,13 +2,13 @@
 
 A bump map stores surface heights. Shaders use differences between neighboring heights to change how light falls on surfaces. Bump maps are typically used to increase 3D detail in a scene without adding excessively detailed geometry.
 
-### Bump mapping
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Bump mapping
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -62,16 +62,20 @@ const material = createPBRMaterial(device, {
 const model = createPBRModel(device, {geometry, material});
 ```
 
-## Parameters[​](#parameters "Direct link to Parameters")
+## Material props[​](#material-props "Direct link to Material props")
 
-| Parameter         | Default         | Description                                            |
-| ----------------- | --------------- | ------------------------------------------------------ |
-| `bumpMapEnabled`  | `false`         | Set automatically when a bump map is bound.            |
-| `pbr_bumpSampler` | Required        | Bump map with linear height values in the red channel. |
-| `bumpFactor`      | `1`             | Bump strength. Zero disables the effect.               |
-| `bumpUVSet`       | `0`             | UV set index (`0` or `1`).                             |
-| `bumpUVTransform` | Identity matrix | 3×3 transform for bump-map UVs.                        |
-| `HAS_BUMPMAP`     | `false`         | Compiles height sampling into the shader.              |
+| Prop              | Default         | Description                                 |
+| ----------------- | --------------- | ------------------------------------------- |
+| `bumpMapEnabled`  | `false`         | Set automatically when a bump map is bound. |
+| `bumpFactor`      | `1`             | Bump strength. Zero disables the effect.    |
+| `bumpUVSet`       | `0`             | UV set index (`0` or `1`).                  |
+| `bumpUVTransform` | Identity matrix | 3×3 transform for bump-map UVs.             |
+
+## Texture binding[​](#texture-binding "Direct link to Texture binding")
+
+| Binding           | Default  | Model define  | Description                                            |
+| ----------------- | -------- | ------------- | ------------------------------------------------------ |
+| `pbr_bumpSampler` | Required | `HAS_BUMPMAP` | Bump map with linear height values in the red channel. |
 
 ## Remarks[​](#remarks "Direct link to Remarks")
 

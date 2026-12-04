@@ -4,13 +4,13 @@
 
 From v9.4WebGPU supportedWebGL 2 not supported
 
-### Render Bundles
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/render-bundles)Info
+Render Bundles
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/render-bundles)
 
 ```
 // Loading source…

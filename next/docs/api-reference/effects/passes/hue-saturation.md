@@ -2,13 +2,13 @@
 
 Rotate the image palette and control overall color intensity without changing the basic image geometry. `hueSaturation` is useful for color grading, thematic recoloring, and reducing a scene to monochrome.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

@@ -2,13 +2,13 @@
 
 Keep a selected camera-space distance sharp while softening nearer and farther geometry. `depthOfField` reconstructs depth from the scene attachment and applies separable horizontal and vertical lens blur.
 
-### Depth of Field
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/dof)Info
+Depth of Field
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/dof)
 
 ```
 // Loading source…

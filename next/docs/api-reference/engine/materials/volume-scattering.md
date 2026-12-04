@@ -14,15 +14,15 @@ Sample model
 
 ScatterAnemone (https\://raw\.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ScatterAnemone/glTF/ScatterAnemone.gltf)
 
-### Volume Scattering
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Volume Scattering
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2Fe124e8d8d7330a5372bc2b4d00d39a4a9d7997ea%2FModels%2FScatterAnemone%2FglTF%2FScatterAnemone.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -66,15 +66,20 @@ material.setProps({
 });
 ```
 
-## Parameters[​](#parameters "Direct link to Parameters")
+## Material props[​](#material-props "Direct link to Material props")
 
-| Parameter                      | Default     | Description                              |
-| ------------------------------ | ----------- | ---------------------------------------- |
-| `multiscatterColorFactor`      | `[0, 0, 0]` | Linear scattering color.                 |
-| `pbr_multiscatterColorSampler` | Unbound     | Optional sRGB scattering color texture.  |
-| `scatterAnisotropy`            | `0`         | Directional preference, from −1 to 1.    |
-| `thicknessFactor`              | `0`         | Local material thickness.                |
-| `attenuationDistance`          | `1e9`       | Distance over which light is attenuated. |
+| Prop                      | Default     | Description                              |
+| ------------------------- | ----------- | ---------------------------------------- |
+| `multiscatterColorFactor` | `[0, 0, 0]` | Linear scattering color.                 |
+| `scatterAnisotropy`       | `0`         | Directional preference, from −1 to 1.    |
+| `thicknessFactor`         | `0`         | Local material thickness.                |
+| `attenuationDistance`     | `1e9`       | Distance over which light is attenuated. |
+
+## Texture binding[​](#texture-binding "Direct link to Texture binding")
+
+| Binding                        | Default | Description                             |
+| ------------------------------ | ------- | --------------------------------------- |
+| `pbr_multiscatterColorSampler` | Unbound | Optional sRGB scattering color texture. |
 
 `attenuationDistance` controls the optical distance over which scattering becomes significant, using the same units as thickness. Set it to a value comparable to `thicknessFactor`: the example uses `0.6` for both, giving a scattering probability of approximately `0.63` from `1 - exp(-thickness / attenuationDistance)`. The default distance of `1e9` makes volume scattering effectively invisible at this thickness. Increasing the distance weakens scattering for a fixed thickness; decreasing it strengthens scattering.
 

@@ -2,13 +2,13 @@
 
 Adjust subdued colors while protecting hues that are already strongly saturated. `vibrance` offers a more selective color-grade control than a uniform saturation adjustment.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

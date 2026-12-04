@@ -76,13 +76,13 @@ const sampler = device.createSampler(gl, {
 
 Use the interactive playground to compare wrapping, filtering, mipmaps, LOD clamps, anisotropy, and depth comparison sampling.
 
-### Texture Sampling
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/texture-sampling)Info
+Texture Sampling
 
 InfoSource
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/texture-sampling)
 
 ```
 // Loading source…

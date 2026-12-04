@@ -2,13 +2,13 @@
 
 Shape overall exposure and tonal separation with a compact, single-pass color adjustment. Use `brightnessContrast` for interactive image correction, restrained scene grading, or graphic high-contrast treatments.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…

@@ -2,15 +2,15 @@
 
 Specular reflection controls the strength and tint of dielectric highlights independently of the base diffuse color.
 
-### Specular reflection
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)Info
+Specular reflection
 
 InfoSource
 
 [Open in Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/?model=https%3A%2F%2Fraw.githubusercontent.com%2FKhronosGroup%2FglTF-Sample-Assets%2F723ffc6706725b618b8c14ceb82e3e6904b08a76%2FModels%2FCompareSpecular%2FglTF%2FCompareSpecular.gltf)
 
 Mobile
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/tutorials/hello-gltf)
 
 ```
 // Loading source…
@@ -75,10 +75,10 @@ const model = new Model(device, {
 
 ### Texture bindings[​](#texture-bindings "Direct link to Texture bindings")
 
-| Field                          | Model define                     | Description                                        |
-| ------------------------------ | -------------------------------- | -------------------------------------------------- |
-| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Texture resource for the `specularIntensity` slot. |
-| `pbr_specularColorSampler`     | `HAS_SPECULARCOLORMAP: true`     | Texture resource for the `specularColor` slot.     |
+| Binding                        | Model define                     | Description                             |
+| ------------------------------ | -------------------------------- | --------------------------------------- |
+| `pbr_specularIntensitySampler` | `HAS_SPECULARINTENSITYMAP: true` | Linear alpha scales specular intensity. |
+| `pbr_specularColorSampler`     | `HAS_SPECULARCOLORMAP: true`     | sRGB color tints specular reflection.   |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

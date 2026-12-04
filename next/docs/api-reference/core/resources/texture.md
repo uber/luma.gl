@@ -194,13 +194,13 @@ Note that the allowed combinations are very limited, especially in WebGPU.
 
 The example below uploads procedural volume data to a `3d` texture and samples through its depth:
 
-### Texture 3d
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/texture-3d)Info
+Texture 3d
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/api/texture-3d)
 
 ```
 // Loading source…

@@ -10,13 +10,13 @@ The motivating use case is a dense execution timeline whose visible rows move wh
 
 Click a span in the live trace explorer, collapse one of its neighboring processes, and click the updated row again. Picking follows the GPU-computed effective lane rather than the span's original uncompacted position, and hidden spans cannot steal the visible selection.
 
-### GPU Scene Trace Explorer
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)Info
+GPU Scene Trace Explorer
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-scene)
 
 ```
 // Loading source…

@@ -2,13 +2,13 @@
 
 Place an adjustable circular magnifying lens over the current image. `magnify` samples the source at a configurable zoom factor inside the lens while preserving the surrounding image and optionally drawing a border.
 
-### Effects: Image Processing
-
-[GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)Info
+Effects: Image Processing
 
 InfoSource
 
 Mobile quality
+
+[View on GitHub](https://github.com/visgl/luma.gl/tree/master/examples/showcase/postprocessing)
 
 ```
 // Loading source…
