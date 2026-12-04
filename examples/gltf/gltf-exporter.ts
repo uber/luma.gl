@@ -257,16 +257,21 @@ class GLTFExportWriter {
     return this.options.binary
       ? GLBWriter.encodeSync(
           {
+            type: 'glTF',
+            version: 2,
+            header: {byteOffset: 0, byteLength: 0, hasBinChunk: binary.byteLength > 0},
             json: document,
-            // loaders.gl alpha.4's GLB parser expects the legacy v2 BIN chunk to exist even when
-            // the JSON has no buffer definition. An empty chunk preserves the JSON contract.
-            buffers: [
-              {
-                arrayBuffer: binary.buffer as ArrayBuffer,
-                byteOffset: binary.byteOffset,
-                byteLength: binary.byteLength
-              }
-            ]
+            jsonChunkIndex: 0,
+            binChunks: binary.byteLength
+              ? [
+                  {
+                    chunkIndex: 1,
+                    arrayBuffer: binary.buffer as ArrayBuffer,
+                    byteOffset: binary.byteOffset,
+                    byteLength: binary.byteLength
+                  }
+                ]
+              : []
           },
           {}
         )
