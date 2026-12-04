@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Geometry} from '@luma.gl/engine/api';
-import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
+import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari/api';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
 import {describe, expect, test} from 'vitest';

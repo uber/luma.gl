@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {SlangModuleOptions} from '@luma.gl/slang';
+import type {SlangModuleOptions} from '@luma.gl/slang/api';
 
 export const MODULE_OPTIONS = {
   modules: {

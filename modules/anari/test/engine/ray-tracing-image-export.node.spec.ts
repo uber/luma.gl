@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {encodeRayTracingRadiancePFM, iterateRayTracingImageTiles} from '@luma.gl/anari';
+import {encodeRayTracingRadiancePFM, iterateRayTracingImageTiles} from '@luma.gl/anari/api';
 import {expect, it} from 'vitest';
 
 it('export interiors cover an odd image exactly once and halos stay within image bounds', () => {

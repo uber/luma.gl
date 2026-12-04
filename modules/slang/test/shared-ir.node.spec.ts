@@ -6,7 +6,7 @@ import {lowerSlangType} from '../src/slang-types';
 import {emitNumericType} from '../src/ir-types';
 import {lowerSlangInterface} from '../src/slang-interface';
 import {lowerSlangResource} from '../src/resources';
-import {transpileSlang} from '../src/index';
+import {transpileSlang} from '@luma.gl/slang/api';
 
 it('preserves rectangular Slang matrix representation across both targets', () => {
   const type = lowerSlangType({name: 'float2x3'});

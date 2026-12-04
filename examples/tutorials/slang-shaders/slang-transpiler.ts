@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {transpileSlang, transpileSlangWGSL, type SlangModuleOptions} from '@luma.gl/slang';
+import {transpileSlang, transpileSlangWGSL, type SlangModuleOptions} from '@luma.gl/slang/api';
 import {
   getSlangBindingNames,
   getSlangUniformBufferLayouts,

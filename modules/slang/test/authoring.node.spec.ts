@@ -8,7 +8,7 @@ import {
   packSlangUniforms,
   mapSlangDiagnostic,
   SlangTranspileError
-} from '@luma.gl/slang';
+} from '@luma.gl/slang/api';
 import {WgslReflect} from 'wgsl_reflect';
 import reference from './reference.json';
 import {LANGUAGE_SHADER, OUTPUT_RENDER_SHADER, UNIFORM_SHADER, UNIFORM_VALUES} from './fixtures';

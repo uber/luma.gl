@@ -1,4 +1,4 @@
-import type {ANARIVector3} from '@luma.gl/anari';
+import type {ANARIVector3} from '@luma.gl/anari/api';
 import {
   makeChartBaseline,
   makeChartMotionScene,

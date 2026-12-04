@@ -12,7 +12,7 @@ import {
   type RayTracingSceneRenderOptions,
   SceneRenderer,
   type SceneSurface
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it, vi} from 'vitest';

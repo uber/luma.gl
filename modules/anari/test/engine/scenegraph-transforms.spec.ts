@@ -15,7 +15,7 @@ import {
   type SceneRenderOptions,
   type PreparedScene,
   type ShadowShaderProps
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, test, vi} from 'vitest';
 

@@ -42,7 +42,7 @@ limit.
 ```ts
 import {Buffer} from '@luma.gl/core/api';
 import {EffectRenderer} from '@luma.gl/engine/api';
-import {deferredLightingEffect, GBuffer, makeDeferredPointLightBufferData, MAX_DEFERRED_POINT_LIGHTS} from '@luma.gl/anari';
+import {deferredLightingEffect, GBuffer, makeDeferredPointLightBufferData, MAX_DEFERRED_POINT_LIGHTS} from '@luma.gl/anari/api';
 
 const gBuffer = new GBuffer(device, {
   width,

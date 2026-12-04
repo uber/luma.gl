@@ -3,7 +3,7 @@
 
 import {expect, it} from 'vitest';
 import type {ShaderLayout} from '@luma.gl/core/api';
-import {packSlangUniforms, transpileSlang, transpileSlangWGSL} from '@luma.gl/slang';
+import {packSlangUniforms, transpileSlang, transpileSlangWGSL} from '@luma.gl/slang/api';
 import {
   getSlangBindingNames,
   getSlangShaderLayout,

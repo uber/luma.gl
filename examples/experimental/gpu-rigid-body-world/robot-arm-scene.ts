@@ -9,7 +9,7 @@ import {
   type ScenegraphNode,
   type ScenegraphTransformBinding
 } from '@luma.gl/engine/scenegraph';
-import {SceneRenderer, SceneMeshNode, type SceneMaterial} from '@luma.gl/anari';
+import {SceneRenderer, SceneMeshNode, type SceneMaterial} from '@luma.gl/anari/api';
 import type {GPURigidBody} from '@luma.gl/graph/gpu-physics';
 import {Matrix4} from '@math.gl/core/matrix';
 

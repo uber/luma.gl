@@ -25,7 +25,7 @@ import {
 } from '@luma.gl/engine/effects';
 import {ComparisonSplitter} from '@luma.gl/engine/api';
 import {contactShadows} from '@luma.gl/engine/lighting';
-import {GBuffer, shadow, ShadowMapRenderer, type ShadowShaderProps} from '@luma.gl/anari';
+import {GBuffer, shadow, ShadowMapRenderer, type ShadowShaderProps} from '@luma.gl/anari/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

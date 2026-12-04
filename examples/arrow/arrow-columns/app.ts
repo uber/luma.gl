@@ -5,7 +5,7 @@
 import {type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
 import {AnimationLoopTemplate, BackgroundTextureModel} from '@luma.gl/engine/api';
-import {ABufferRenderer, WBOITRenderer} from '@luma.gl/anari';
+import {ABufferRenderer, WBOITRenderer} from '@luma.gl/anari/api';
 import {ArrowColumnRenderer, formatActiveTimeBucket} from './arrow-column-renderer';
 import {ArrowColumnDataSource} from './arrow-column-data-source';
 import {makeArrowExamplePanelHostHtml} from '../arrow-example-panels';

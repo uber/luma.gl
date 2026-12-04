@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Texture, TextureFormatColor} from '@luma.gl/core/api';
-import {clusteredDeferredLighting} from '@luma.gl/anari';
+import {clusteredDeferredLighting} from '@luma.gl/anari/api';
 import type {EffectDefinition} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {NumberArray16} from '@math.gl/core/types';

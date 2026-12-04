@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-export {ANARIDevice} from './anari-device';
+export {ANARIDevice} from '../anari-device';
 export {
   ANARIArray,
   ANARICamera,
@@ -17,8 +17,8 @@ export {
   ANARISampler,
   ANARISurface,
   ANARIWorld
-} from './anari-objects';
-export type {ANARIRendererRuntime, ANARIRendererRuntimeFactory} from './anari-renderer-runtime';
+} from '../anari-objects';
+export type {ANARIRendererRuntime, ANARIRendererRuntimeFactory} from '../anari-renderer-runtime';
 export type {
   ANARIArrayData,
   ANARIArrayParameters,
@@ -56,7 +56,7 @@ export type {
   ANARIVector3,
   ANARIVector4,
   ANARIWorldParameters
-} from './anari-types';
+} from '../anari-types';
 export type {
   ANARIAnimationClipDescription,
   ANARIAnimationInterpolation,
@@ -68,7 +68,7 @@ export type {
   ANARIAnimationTargetType,
   ANARIAnimationTextureTransform,
   ANARIAnimationTrackDescription
-} from './animation-types';
+} from '../animation-types';
 
 export {
   type CreatePBRModelOptions,
@@ -218,12 +218,12 @@ export {
   type RayTracingImageTile,
   type RayTracingRadianceTile,
   type RayTracingImageTileRegion
-} from './renderers';
+} from '../renderers';
 
-export {SceneMeshNode, type SceneMeshNodeProps} from './engine/scene-mesh-node';
+export {SceneMeshNode, type SceneMeshNodeProps} from '../engine/scene-mesh-node';
 
-export {ScenegraphSurfaces} from './engine/scenegraph-surfaces';
-export {makeANARIWorldFromScenegraph, makeScenegraphFromANARIWorld} from './scenegraph-conversion';
-export type {ANARIScenegraphSnapshot} from './scenegraph-conversion';
+export {ScenegraphSurfaces} from '../engine/scenegraph-surfaces';
+export {makeANARIWorldFromScenegraph, makeScenegraphFromANARIWorld} from '../scenegraph-conversion';
+export type {ANARIScenegraphSnapshot} from '../scenegraph-conversion';
 
-export type {RayTracingScenegraphRenderOptions} from './engine/ray-tracing-scene-renderer';
+export type {RayTracingScenegraphRenderOptions} from '../engine/ray-tracing-scene-renderer';

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, test} from 'vitest';
-import {makeDeferredPointLightBufferData} from '@luma.gl/anari';
+import {makeDeferredPointLightBufferData} from '@luma.gl/anari/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   LIGHTSTORM_GRID_SPACING,

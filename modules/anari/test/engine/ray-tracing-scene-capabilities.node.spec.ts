@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {getRayTracingSceneCapabilities} from '@luma.gl/anari';
+import {getRayTracingSceneCapabilities} from '@luma.gl/anari/api';
 import {expect, it} from 'vitest';
 
 it('reports implemented software tracing separately from planned material transport', () => {

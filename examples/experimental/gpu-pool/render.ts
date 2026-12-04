@@ -10,7 +10,7 @@ import {
   type Geometry
 } from '@luma.gl/engine/api';
 import {GroupNode} from '@luma.gl/engine/scenegraph';
-import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari';
+import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari/api';
 import {Matrix4, Quaternion} from '@math.gl/core/matrix';
 import type {GPUSphereBodyState} from '@luma.gl/graph/gpu-physics';
 import {BALL_RADIUS, POCKETS, TABLE_PLANES} from './table';

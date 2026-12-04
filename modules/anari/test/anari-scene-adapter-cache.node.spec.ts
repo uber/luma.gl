@@ -15,7 +15,7 @@ import {
   type ANARIRenderer,
   type ANARISurface,
   type ANARIWorld
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
 import {describe, expect, test} from 'vitest';

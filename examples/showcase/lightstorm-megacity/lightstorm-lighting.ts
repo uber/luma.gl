@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {DeferredPointLight} from '@luma.gl/anari';
+import type {DeferredPointLight} from '@luma.gl/anari/api';
 import type {Matrix4} from '@math.gl/core/matrix';
 import {LIGHTSTORM_GRID_SPACING} from './lightstorm-data';
 

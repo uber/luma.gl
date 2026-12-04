@@ -14,6 +14,7 @@ const distributionDirectory = new URL('../modules/core/dist/', import.meta.url);
 await writeCommonJSModules(distributionDirectory);
 await writeCommonJSModules(new URL('../modules/shaders/dist/', import.meta.url));
 await writeCommonJSModules(new URL('../modules/anari/dist/', import.meta.url));
+await writeCommonJSModules(new URL('../modules/slang/dist/', import.meta.url));
 
 await writeCommonJSModules(new URL('../modules/graph/dist/', import.meta.url));
 await writeCommonJSModules(new URL('../modules/engine/dist/', import.meta.url));
@@ -107,7 +108,16 @@ process.stdout.write('Verified expression operation exports in ESM and CommonJS.
 
 // Public renderer facades and experimental aggregates preserve constructor identity.
 const anariDistributionDirectory = new URL('../modules/anari/dist/', import.meta.url);
-const anariApi = require(fileURLToPath(new URL('index.cjs', anariDistributionDirectory)));
+const anariApi = require('@luma.gl/anari/api');
+const anariEsm = await import('@luma.gl/anari/api');
+for (const entry of [anariApi, anariEsm]) assert.equal(typeof entry.ANARIDevice, 'function');
+const slangApi = require('@luma.gl/slang/api');
+const slangEsm = await import('@luma.gl/slang/api');
+for (const entry of [slangApi, slangEsm]) assert.equal(typeof entry.transpileSlang, 'function');
+for (const specifier of ['@luma.gl/anari', '@luma.gl/slang']) {
+  assert.throws(() => require.resolve(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+  await assert.rejects(import(specifier), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+}
 for (const entryPoint of ['forward', 'deferred', 'raytrace', 'raymarch']) {
   const facade = require(fileURLToPath(new URL(`${entryPoint}.cjs`, anariDistributionDirectory)));
   for (const [name, value] of Object.entries(facade)) {
@@ -236,7 +246,7 @@ const textFontsEsm = await import('@luma.gl/engine/text/fonts');
 const textGeometryEsm = await import('@luma.gl/engine/text/3d');
 const textExperimentalEsm = await import('@luma.gl/engine/text/experimental');
 assert.equal(textEsm.buildSdfFontAtlas, textFontsEsm.buildSdfFontAtlas);
-assert(textGeometryEsm.TextGeometry.prototype instanceof engineEsm.Geometry);
+assert(textGeometryEsm.Text3DGeometry.prototype instanceof engineEsm.Geometry);
 assert(textExperimentalEsm.TextStorageModel.prototype instanceof engineEsm.Model);
 const text2dApi = require('@luma.gl/engine/text/2d');
 const text2dEsm = await import('@luma.gl/engine/text/2d');
@@ -245,10 +255,10 @@ assert.equal(typeof text2dEsm.TextRenderer, 'function');
 assert(!('TextRenderer' in textApi));
 assert(!('TextRenderer' in textEsm));
 assert.equal(textApi.buildSdfFontAtlas, textFontsApi.buildSdfFontAtlas);
-assert(textGeometryApi.TextGeometry.prototype instanceof engineApi.Geometry);
+assert(textGeometryApi.Text3DGeometry.prototype instanceof engineApi.Geometry);
 assert(textExperimentalApi.TextStorageModel.prototype instanceof engineApi.Model);
 assert(!('TextRenderer' in engineApi));
-assert(!('TextGeometry' in engineApi));
+assert(!('Text3DGeometry' in engineApi));
 process.stdout.write('Verified optional text subpaths and engine constructor identity.\n');
 
 // Effects are optional definitions sharing shader-pass identity with both module formats.
@@ -391,7 +401,7 @@ process.stdout.write('Verified optional lighting subpath identities.\n');
 for (const loadPackage of [require, name => import(name)]) {
   const materials = await loadPackage('@luma.gl/engine/materials');
   const previousEntries = await Promise.all(
-    ['@luma.gl/engine', '@luma.gl/engine/api', '@luma.gl/engine/lighting', '@luma.gl/anari'].map(loadPackage)
+    ['@luma.gl/engine', '@luma.gl/engine/api', '@luma.gl/engine/lighting', '@luma.gl/anari/api'].map(loadPackage)
   );
   for (const name of ['Material', 'MaterialFactory', 'createPBRMaterial', 'createPBRMaterialFactory', 'getPBRMaterialMapUniforms']) {
     assert.equal(typeof materials[name], 'function');

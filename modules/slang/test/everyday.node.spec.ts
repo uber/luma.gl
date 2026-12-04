@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {transpileSlang, transpileSlangWGSL, SlangTranspileError} from '@luma.gl/slang';
+import {transpileSlang, transpileSlangWGSL, SlangTranspileError} from '@luma.gl/slang/api';
 import {EVERYDAY_SHADER} from './everyday-fixtures';
 
 it.each([

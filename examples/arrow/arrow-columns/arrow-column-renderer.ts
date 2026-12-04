@@ -24,7 +24,7 @@ import {
   type WBOITShaderModuleProps,
   wboit,
   wboitPlugin
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {
   getGPUVectorBuffer,
   getGPUVectorData,

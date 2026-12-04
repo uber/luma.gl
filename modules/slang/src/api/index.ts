@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {parseSlangProgram} from './modules';
-import {lowerSlangOperation} from './slang-operations';
-import {lowerSlangInterface} from './slang-interface';
-import {ShaderEmitter} from './emitter';
+import {parseSlangProgram} from '../modules';
+import {lowerSlangOperation} from '../slang-operations';
+import {lowerSlangInterface} from '../slang-interface';
+import {ShaderEmitter} from '../emitter';
 import type {
   SlangTranspileOptions,
   SlangTranspileResult,
   SlangWGSLProgramOptions,
   SlangWGSLProgramResult
-} from './types';
-import {mapSlangSource} from './source-map';
-import {SlangTranspileError} from './diagnostics';
+} from '../types';
+import {mapSlangSource} from '../source-map';
+import {SlangTranspileError} from '../diagnostics';
 
 export type {
   SlangModuleRegistry,
@@ -33,11 +33,11 @@ export type {
   SlangResourceBinding,
   SlangWGSLProgramOptions,
   SlangWGSLProgramResult
-} from './types';
-export type {SlangDiagnostic} from './diagnostics';
-export {packSlangUniforms} from './layout';
-export {mapSlangDiagnostic} from './source-map';
-export {SlangTranspileError} from './diagnostics';
+} from '../types';
+export type {SlangDiagnostic} from '../diagnostics';
+export {packSlangUniforms} from '../layout';
+export {mapSlangDiagnostic} from '../source-map';
+export {SlangTranspileError} from '../diagnostics';
 
 /** Transpile Slang source and application-owned registry modules in TypeScript, without native or WASM dependencies. */
 export function transpileSlang(

@@ -12,7 +12,7 @@ import {
   makeDeferredPointLightBufferData,
   MAX_CLUSTERED_POINT_LIGHTS,
   type DeferredPointLight
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 

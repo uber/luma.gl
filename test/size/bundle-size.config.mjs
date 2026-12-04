@@ -62,7 +62,7 @@ export const BUNDLE_SIZE_FIXTURES = [
   {
     name: 'slang',
     label: '`@luma.gl/slang` compiler (optional)',
-    entry: 'modules/slang/src/index.ts',
+    entry: 'modules/slang/src/api/index.ts',
     external: [],
     // WGSL ordering and typed operation emission add ~0.5 KB gzip; frontends stay separate.
     maximum: {minified: 113_500, gzip: 32_400, brotli: 28_700},

@@ -9,7 +9,7 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
 
 `@luma.gl/anari/schemas` exposes optional Zod schemas for the experimental retained-scene JSON
 format and generates a JSON Schema suitable for Monaco, VS Code, and other schema-aware editors.
-It is separate from the ordinary `@luma.gl/anari` entry point, so applications that only render
+It is separate from the `@luma.gl/anari/api` entry point, so applications that only render
 scenes do not load Zod.
 
 :::caution[Experimental scene format]

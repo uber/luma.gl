@@ -10,7 +10,7 @@ export {
   type TextLayoutOptions,
   type TypefaceFontData
 } from './font';
-export {TextGeometry, type TextGeometryOptions} from './text-geometry';
+export {Text3DGeometry, type Text3DGeometryOptions} from './text-3d-geometry';
 export {extrudeShapes, type ExtrudeOptions, type ExtrudedAttributes} from './extrude';
 export {
   buildText3DGlyphAtlas,

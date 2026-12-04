@@ -67,7 +67,7 @@ it('ANARI owns rendering implementations behind its declarative facade', () => {
     new URL('anari-ray-tracing-runtime.ts', sourceDirectory),
     'utf8'
   );
-  const publicSource = readFileSync(new URL('index.ts', sourceDirectory), 'utf8');
+  const publicSource = readFileSync(new URL('api/index.ts', sourceDirectory), 'utf8');
   expect(
     Boolean(adapterSource.includes('pbrMaterial') && adapterSource.includes("'@luma.gl/shaders'")),
     'material translation uses the canonical shaders PBR implementation'

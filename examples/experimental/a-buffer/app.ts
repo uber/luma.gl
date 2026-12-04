@@ -28,7 +28,7 @@ import {
   type WBOITShaderModuleProps,
   wboit,
   wboitPlugin
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type SettingsChangeDescriptor, type SettingsSchema} from '@deck.gl-community/panels';

@@ -14,7 +14,7 @@ import {
   SceneMeshNode,
   type SceneMaterial,
   PBREnvironmentGenerator
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import type {SpotLight} from '@luma.gl/shaders/modules';
 import type {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import {Matrix4} from '@math.gl/core/matrix';

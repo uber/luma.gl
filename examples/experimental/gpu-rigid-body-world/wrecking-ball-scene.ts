@@ -15,7 +15,7 @@ import {
   SceneMeshNode,
   type SceneMaterial,
   type SceneEnvironment
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import type {GPURigidBodyWorld, GPURigidBody} from '@luma.gl/graph/gpu-physics';
 import {Matrix4} from '@math.gl/core/matrix';
 import {createLabEnvironment} from './lab-material';

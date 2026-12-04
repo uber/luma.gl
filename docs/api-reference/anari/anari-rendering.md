@@ -128,7 +128,7 @@ implements that feature. Registered custom renderers define their own support.
 
 Backend availability does not guarantee every device, texture format, imported asset, or
 material extension is supported. The ray runtime exposes
-`getRayTracingSceneCapabilities(device)` from `@luma.gl/anari` for implementation
+`getRayTracingSceneCapabilities(device)` from `@luma.gl/anari/api` for implementation
 support; it does not report per-scene capacity or allocations. Frame query support belongs
 to the runtime that last rendered the frame.
 
@@ -323,7 +323,7 @@ aspect to preserve proportions. Without an explicit aspect, the projection uses
 the requested output dimensions.
 
 ```ts
-import {encodeRayTracingImagePNG} from '@luma.gl/anari';
+import {encodeRayTracingImagePNG} from '@luma.gl/anari/api';
 
 const options = {width: 1920, height: 1080, tileSize: 512, frames: 16};
 const png = await encodeRayTracingImagePNG(
@@ -497,7 +497,7 @@ type ANARIRendererSubtype =
   | (string & Record<never, never>);
 ```
 
-All parameter interfaces, object classes, subtype aliases, object metadata, and frame statistics are exported from `@luma.gl/anari`.
+All parameter interfaces, object classes, subtype aliases, object metadata, and frame statistics are exported from `@luma.gl/anari/api`.
 
 
 ### Sampling and quality

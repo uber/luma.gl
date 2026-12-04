@@ -13,7 +13,7 @@ import {
   aBufferResolveEffect,
   getABufferSlicePlan,
   getABufferSupport
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('aBuffer plugin exposes the WGSL module only', () => {

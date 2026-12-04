@@ -8,7 +8,7 @@ import {
   exportRayTracingRadiance,
   RayTracingSceneRenderer,
   type RayTracingSceneRenderOptions
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it, vi} from 'vitest';

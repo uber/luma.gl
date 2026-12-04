@@ -3,7 +3,7 @@
 
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
-import {DepthTextureCopy} from '@luma.gl/anari';
+import {DepthTextureCopy} from '@luma.gl/anari/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {expect, it, vi} from 'vitest';
 

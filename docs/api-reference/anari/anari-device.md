@@ -12,7 +12,7 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
 ```ts
 import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 
 const graphicsDevice = await luma.createDevice({
   adapters: [webgpuAdapter],

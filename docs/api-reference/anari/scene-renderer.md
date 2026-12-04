@@ -22,7 +22,7 @@ For a scene built from shared geometry and PBR descriptions, pass the root direc
 ```ts
 import {CubeGeometry} from '@luma.gl/engine/api';
 import {GroupNode} from '@luma.gl/engine/scenegraph';
-import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
+import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari/api';
 
 const scene = new GroupNode({children: [new SceneMeshNode({
   id: 'box', geometry: new CubeGeometry(),
@@ -127,7 +127,7 @@ producer; the controller detaches its source when destroyed.
 
 ```ts
 import {Geometry} from '@luma.gl/engine/api';
-import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
+import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari/api';
 import {Matrix4} from '@math.gl/core/matrix';
 
 const geometry = new Geometry({
@@ -344,7 +344,7 @@ output-encoding contract while keeping its retained radiance history in linear H
 `SceneEnvironment` accepts caller-owned, already-prepared environment resources:
 
 ```ts
-import type {SceneEnvironment} from '@luma.gl/anari';
+import type {SceneEnvironment} from '@luma.gl/anari/api';
 
 const environment: SceneEnvironment = {
   diffuseTexture: diffuseIrradianceCubemap,
@@ -367,7 +367,7 @@ Generate all three textures from an equirectangular source with the shared exper
 environment pipeline:
 
 ```ts
-import {PBREnvironmentGenerator} from '@luma.gl/anari';
+import {PBREnvironmentGenerator} from '@luma.gl/anari/api';
 
 const generator = new PBREnvironmentGenerator(device);
 const generatedEnvironment = generator.prepare({
@@ -493,7 +493,7 @@ when the adapter changes the geometry in a way that requires new GPU geometry.
 The same canonical shaders can also be composed below the scene-descriptor layer:
 
 ```ts
-import {createPBRModel, getPBRGeometryDefines, getPBRTextureDefines} from '@luma.gl/anari';
+import {createPBRModel, getPBRGeometryDefines, getPBRTextureDefines} from '@luma.gl/anari/api';
 import {createPBRMaterial, createPBRMaterialFactory, getPBRMaterialMapUniforms} from '@luma.gl/engine/materials';
 
 const materialFactory = createPBRMaterialFactory(device);
@@ -570,7 +570,7 @@ argument uses `RayTracingSceneRenderOptions`; its camera projection must describ
 the complete output image, including its aspect ratio.
 
 ```ts
-import {exportRayTracingImage} from '@luma.gl/anari';
+import {exportRayTracingImage} from '@luma.gl/anari/api';
 
 for await (const tile of exportRayTracingImage(device, sceneOptions, {
   width: 4096,

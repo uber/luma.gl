@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {DepthTextureCopy} from '@luma.gl/anari';
-import {ANARIDevice} from '@luma.gl/anari';
+import {DepthTextureCopy} from '@luma.gl/anari/api';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {expect, it, vi} from 'vitest';
 import {makeChartMotionScene} from '../../../examples/anari/scenes/chart-baseline';

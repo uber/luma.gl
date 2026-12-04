@@ -3,7 +3,7 @@
 
 import type {Device} from '@luma.gl/core/api';
 import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/api/diagnostics';
-import type {SceneRenderStatistics} from '@luma.gl/anari';
+import type {SceneRenderStatistics} from '@luma.gl/anari/api';
 
 /** Calibrates the live ray work budget from completed timestamp measurements. */
 export class RayBatchBudget {

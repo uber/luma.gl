@@ -9,7 +9,7 @@ import {
   type ScenegraphNode,
   type ScenegraphTransformBinding
 } from '@luma.gl/engine/scenegraph';
-import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari';
+import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari/api';
 import type {
   GPURigidBodyShape,
   GPURigidBodyWorld,

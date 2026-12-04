@@ -12,7 +12,7 @@ import {
   deferredAmbientLighting,
   makeDeferredPointLightBufferData,
   MAX_DEFERRED_POINT_LIGHTS
-} from '@luma.gl/anari';
+} from '@luma.gl/anari/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('deferred lighting packs fixed-size point-light records', () => {

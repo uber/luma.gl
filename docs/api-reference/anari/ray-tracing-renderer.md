@@ -23,7 +23,7 @@ frame.setParameter('renderer', renderer).commitParameters();
 ```
 
 `raytrace` requires WebGPU. The ANARI adapter translates committed scene objects into descriptors
-for the shared `RayTracingSceneRenderer` in `@luma.gl/anari`. Its GPU compute graph derives
+for the shared `RayTracingSceneRenderer` in `@luma.gl/anari/api`. Its GPU compute graph derives
 world-space object bounds, Morton-sorts active object/instance leaves into an explicit retained
 permutation, builds and refits a graph-owned complete-binary TLAS, and traverses that hierarchy for
 nearest-hit rays and early-exit hard shadows. Transform-only animation gathers updated bounds

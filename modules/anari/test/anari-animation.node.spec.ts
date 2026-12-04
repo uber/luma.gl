@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
-import * as coreANARI from '@luma.gl/anari';
-import {type ANARIAnimationSceneDescription, ANARIDevice} from '@luma.gl/anari';
+import * as coreANARI from '@luma.gl/anari/api';
+import {type ANARIAnimationSceneDescription, ANARIDevice} from '@luma.gl/anari/api';
 import {
   makeANARIAnimationClipsFromGLTF,
   makeANARIAnimationDataFromGLTF,

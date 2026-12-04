@@ -4,7 +4,7 @@
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine/api';
-import {packSlangUniforms, transpileSlang} from '@luma.gl/slang';
+import {packSlangUniforms, transpileSlang} from '@luma.gl/slang/api';
 import {
   getSlangBindingNames,
   getSlangShaderLayout,

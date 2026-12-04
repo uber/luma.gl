@@ -53,7 +53,7 @@ it('slang#combined frontends share compiler code and remain within their bundle 
   const result = await build({
     stdin: {
       contents:
-        "export * from './modules/slang/src/index.ts'; export * from './modules/slang/src/wgsl.ts';",
+        "export * from './modules/slang/src/api/index.ts'; export * from './modules/slang/src/wgsl.ts';",
       resolveDir: process.cwd()
     },
     bundle: true,

@@ -48,7 +48,7 @@ resources before dispatch.
 
 ```typescript
 import {Buffer} from '@luma.gl/core/api';
-import {transpileSlang, packSlangUniforms} from '@luma.gl/slang';
+import {transpileSlang, packSlangUniforms} from '@luma.gl/slang/api';
 import {
   getSlangShaderLayout,
   getSlangBindingNames,

@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine/api';
-import {ABufferRenderer, aBuffer, aBufferPlugin, aBufferResolveEffect} from '@luma.gl/anari';
+import {ABufferRenderer, aBuffer, aBufferPlugin, aBufferResolveEffect} from '@luma.gl/anari/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const SHADER_STAGE_FRAGMENT = 0x2;

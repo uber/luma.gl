@@ -1,4 +1,4 @@
-import {ANARIDevice} from '@luma.gl/anari';
+import {ANARIDevice} from '@luma.gl/anari/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 import {ANARISceneAdapter, makeSceneMaterial} from '../src/anari-scene-adapter';

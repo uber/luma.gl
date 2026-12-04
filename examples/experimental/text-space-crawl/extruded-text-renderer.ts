@@ -5,14 +5,14 @@
 import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core/api';
 import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
-import {TextGeometry, type TextGeometryOptions} from '@luma.gl/engine/text/3d';
+import {Text3DGeometry, type Text3DGeometryOptions} from '@luma.gl/engine/text/3d';
 import {
   IDENTITY_MATRIX,
   type TextSpaceCrawlRenderer,
   type TextSpaceCrawlUniforms
 } from './crawl-renderer';
 
-export type ExtrudedTextRendererProps = TextGeometryOptions & {
+export type ExtrudedTextRendererProps = Text3DGeometryOptions & {
   textRows: readonly string[];
 };
 
@@ -144,7 +144,7 @@ const app: ShaderModule<TextSpaceCrawlUniforms, TextSpaceCrawlUniforms> = {
   }
 };
 
-/** Conventional extruded text renderer backed by one TextGeometry. */
+/** Conventional extruded text renderer backed by one Text3DGeometry. */
 export class ExtrudedTextRenderer implements TextSpaceCrawlRenderer {
   readonly bounds;
   readonly glyphWorldScale = 1;
@@ -153,7 +153,7 @@ export class ExtrudedTextRenderer implements TextSpaceCrawlRenderer {
 
   constructor(device: Device, props: ExtrudedTextRendererProps) {
     const {textRows, ...geometryOptions} = props;
-    const geometry = new TextGeometry(textRows.join('\n'), {
+    const geometry = new Text3DGeometry(textRows.join('\n'), {
       ...geometryOptions,
       align: 'center'
     });

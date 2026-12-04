@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {ANARIDevice, type ANARIGeometry, ANARIGroup, type ANARIInstance} from '@luma.gl/anari';
+import {ANARIDevice, type ANARIGeometry, ANARIGroup, type ANARIInstance} from '@luma.gl/anari/api';
 import {ANARISceneSchema} from '@luma.gl/anari/schemas';
 import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';

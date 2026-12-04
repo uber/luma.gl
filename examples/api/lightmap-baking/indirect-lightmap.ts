@@ -3,7 +3,7 @@
 import {Texture, type Device, type RenderPass} from '@luma.gl/core/api';
 import {ClipSpace, type Geometry} from '@luma.gl/engine/api';
 import type {LightmapAtlas} from '@luma.gl/engine/lighting';
-import {RayTracingSceneRenderer, ScenegraphSurfaces} from '@luma.gl/anari';
+import {RayTracingSceneRenderer, ScenegraphSurfaces} from '@luma.gl/anari/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import type {Light} from '@luma.gl/shaders/modules';
 import type {BakeTile} from './bake-tiles';

@@ -28,7 +28,7 @@ engine geometry; a material describes appearance rather than a custom shader.
 ```ts
 import {CubeGeometry} from '@luma.gl/engine/api';
 import {GroupNode} from '@luma.gl/engine/scenegraph';
-import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
+import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari/api';
 import {PhysicsController} from '@luma.gl/engine/physics';
 import {Matrix4} from '@math.gl/core/matrix';
 
