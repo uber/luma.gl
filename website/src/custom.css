@@ -2991,10 +2991,14 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
 [data-luma-example-stats-widget][data-luma-example-stats-collapsed="true"] {
   border-radius: 5px !important;
   box-shadow: none !important;
-  padding: 4px 7px !important;
+  padding: 0 !important;
 }
 
 [data-luma-example-stats-widget][data-luma-example-stats-collapsed="true"] > [role="button"] {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 7px;
   font-size: 10px !important;
   letter-spacing: 0 !important;
   white-space: nowrap;
