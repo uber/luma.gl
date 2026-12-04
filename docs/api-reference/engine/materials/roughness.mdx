@@ -39,5 +39,5 @@ material.setProps({
 
 ## Remarks
 
-- Roughness and [metallic](./metallic.mdx) share this texture binding. A packed occlusion map can reuse the same image through the separate occlusion binding.
+- ORM stands for Occlusion, Roughness, Metallic. One image packs them into red, green, and blue. The occlusion binding and the shared roughness–[metallic](./metallic.mdx) binding can point to that same image.
 - Core glTF supplies `roughnessFactor` and the optional `metallicRoughnessTexture` through `pbrMetallicRoughness`.
