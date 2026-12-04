@@ -3190,8 +3190,12 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
   }
 
   .luma-example-page [data-luma-info-box-collapsed="true"] {
-    padding: 6px 8px !important;
+    padding: 0 8px !important;
     border-radius: 7px !important;
+  }
+
+  .luma-example-page [data-luma-info-box-collapsed="true"] [data-luma-example-info-toggle] {
+    min-height: calc(var(--luma-control-size, 44px) - 2px) !important;
   }
 
   .luma-example-page [data-luma-info-box-collapsed="false"] {
@@ -3214,7 +3218,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
 
   .luma-example-page [data-luma-example-title] {
     overflow: hidden;
-    font-size: 12px !important;
+    font-size: 14px !important;
     line-height: 24px !important;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -430,7 +430,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
                 style={{
                   display: 'block',
                   color: `var(--luma-example-text-muted, ${theme.textMuted})`,
-                  fontSize: 12,
+                  fontSize: 13,
                   lineHeight: 1.4,
                   marginTop: 5
                 }}

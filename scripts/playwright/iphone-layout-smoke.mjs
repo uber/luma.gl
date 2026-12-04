@@ -273,6 +273,10 @@ try {
               assert(triggerBounds && fullscreenBounds);
               assert.equal(triggerBounds.width, fullscreenBounds.width);
               assert.equal(triggerBounds.height, fullscreenBounds.height);
+              const collapsedInfo = example.locator('[data-luma-info-box-collapsed="true"]');
+              const infoBounds = await collapsedInfo.boundingBox();
+              assert(infoBounds);
+              assert.equal(infoBounds.height, fullscreenBounds.height);
               await trigger.tap();
               const menu = example.getByRole('menu', {name: 'Graphics backend options'});
               const originalType = await menu
