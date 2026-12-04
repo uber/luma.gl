@@ -3187,7 +3187,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
     color: #334155;
   }
 
-  [data-luma-example-page] [data-info-box-appearance] {
+  [data-luma-example-page] [data-luma-info-box-collapsed="true"] {
     flex: 1 1 auto;
     width: auto !important;
     min-width: 0 !important;
@@ -3205,11 +3205,10 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
   .luma-example-page [data-luma-info-box-collapsed="false"] {
     position: fixed !important;
     top: calc(8px + env(safe-area-inset-top, 0px)) !important;
-    right: calc(8px + env(safe-area-inset-right, 0px)) !important;
+    right: auto !important;
     left: calc(8px + env(safe-area-inset-left, 0px)) !important;
     z-index: 30 !important;
-    width: auto !important;
-    max-width: none !important;
+    width: min(340px, 85dvw) !important;
     max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
@@ -4510,7 +4509,7 @@ html[data-theme="dark"] .markdown .luma-onboarding {
 }
 
 @container (max-width: 960px) {
-  .docs-embedded-example [data-info-box-appearance] {
+  .docs-embedded-example [data-luma-info-box-collapsed="true"] {
     flex: 1 1 auto;
     width: auto !important;
     min-width: 0 !important;

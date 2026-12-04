@@ -11,7 +11,7 @@ import {applyExampleTheme, EXAMPLE_THEME_TOKENS} from './example-theme';
 import {MOBILE_EXAMPLE_MEDIA_QUERY} from './example-support';
 
 const GITHUB_TREE = 'https://github.com/visgl/luma.gl/tree/master';
-const INFO_BOX_DEFAULT_WIDTH = 420;
+const INFO_BOX_DEFAULT_WIDTH = 340;
 const INFO_BOX_MIN_WIDTH = 280;
 const INFO_BOX_MIN_HEIGHT = 160;
 const INFO_BOX_VIEWPORT_RIGHT_MARGIN = 20;
@@ -20,7 +20,7 @@ const INFO_BOX_KEYBOARD_RESIZE_STEP = 10;
 const INFO_BOX_LARGE_KEYBOARD_RESIZE_STEP = 30;
 const INFO_BOX_BASE_STYLE: CSSProperties = {
   boxSizing: 'border-box',
-  width: 420,
+  width: INFO_BOX_DEFAULT_WIDTH,
   minWidth: 0,
   maxWidth: '100%',
   overflow: 'hidden',
