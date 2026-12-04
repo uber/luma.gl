@@ -20,9 +20,9 @@ import type {
   ShaderProps,
   // Sampler,
   SamplerProps,
-  CreateTextureProps,
+  TextureProps,
   ExternalTextureProps,
-  CreateFramebufferProps,
+  FramebufferProps,
   // RenderPipeline,
   RenderPipelineProps,
   SharedRenderPipeline,
@@ -339,7 +339,7 @@ export class WebGLDevice extends Device {
     return new WEBGLBuffer(this, newProps);
   }
 
-  createTexture(props: CreateTextureProps): WEBGLTexture {
+  createTexture(props: TextureProps): WEBGLTexture {
     this._assertContext();
     return createOwnedTexture(props, resolved => new WEBGLTexture(this, resolved));
   }
@@ -365,7 +365,7 @@ export class WebGLDevice extends Device {
     }
   }
 
-  createFramebuffer(props: CreateFramebufferProps): WEBGLFramebuffer {
+  createFramebuffer(props: FramebufferProps): WEBGLFramebuffer {
     return createOwnedFramebuffer(props, resolved => new WEBGLFramebuffer(this, resolved));
   }
 

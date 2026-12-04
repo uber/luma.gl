@@ -4,7 +4,6 @@
 
 import type {
   TextureProps,
-  CreateTextureProps,
   TextureView,
   Device,
   TextureFormat,
@@ -45,10 +44,7 @@ import type {TextureBindingLayout, TextureBindingSource} from './texture-binding
 /**
  * Properties for a dynamic texture
  */
-export type DynamicTextureProps = Omit<
-  CreateTextureProps,
-  'data' | 'mipLevels' | 'width' | 'height'
-> &
+export type DynamicTextureProps = Omit<TextureProps, 'data' | 'mipLevels' | 'width' | 'height'> &
   TextureDataAsyncProps & {
     /** Generate mipmaps after creating textures and setting data */
     mipmaps?: boolean;
@@ -211,7 +207,7 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
         format: resolvedFormat,
         mipLevels: 1, // temporary; updated below
         data: undefined
-      } satisfies CreateTextureProps;
+      } satisfies TextureProps;
 
       if (this.device.isTextureFormatCompressed(resolvedFormat) && !userProvidedUsage) {
         baseTextureProps.usage = Texture.SAMPLE | Texture.COPY_DST;
@@ -239,7 +235,7 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
           ? maxMips
           : Math.max(1, Math.min(maxMips, this.props.mipLevels ?? 1));
 
-      const finalTextureProps: CreateTextureProps = {...baseTextureProps, mipLevels: desired};
+      const finalTextureProps: TextureProps = {...baseTextureProps, mipLevels: desired};
 
       this._texture = this.device.createTexture(finalTextureProps);
       this._sampler = this.texture.sampler;

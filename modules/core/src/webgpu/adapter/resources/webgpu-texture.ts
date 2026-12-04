@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {ResolvedTextureProps} from '../../../api/adapter/resources/texture';
 import {
-  type TextureProps,
   type TextureViewProps,
   type CopyElementImageOptions,
   type CopyExternalImageOptions,
@@ -34,7 +34,7 @@ export class WebGPUTexture extends Texture {
   view: WebGPUTextureView;
   private _allocatedByteLength: number = 0;
 
-  constructor(device: WebGPUDevice, props: TextureProps) {
+  constructor(device: WebGPUDevice, props: ResolvedTextureProps) {
     // WebGPU buffer copies use 256-byte row alignment. queue.writeTexture() can use tightly packed rows.
     super(device, props, {byteAlignment: 256});
     this.device = device;
@@ -468,7 +468,7 @@ export class WebGPUTexture extends Texture {
    * Rebinds this handle-backed texture wrapper to the current per-frame canvas texture
    * without allocating a new luma.gl Texture or TextureView wrapper.
    */
-  _reinitialize(handle: GPUTexture, props?: Partial<TextureProps>): void {
+  _reinitialize(handle: GPUTexture, props?: Partial<ResolvedTextureProps>): void {
     const nextWidth = props?.width ?? handle.width ?? this.width;
     const nextHeight = props?.height ?? handle.height ?? this.height;
     const nextDepth = props?.depth ?? this.depth;

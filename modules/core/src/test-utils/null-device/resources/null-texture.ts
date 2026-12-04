@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {ResolvedTextureProps} from '../../../api/adapter/resources/texture';
 import {
-  type TextureProps,
   type TextureViewProps,
   type CopyElementImageOptions,
   type CopyExternalImageOptions,
@@ -24,7 +24,7 @@ export class NullTexture extends Texture {
   sampler: NullSampler;
   view: NullTextureView;
 
-  constructor(device: NullDevice, props: TextureProps) {
+  constructor(device: NullDevice, props: ResolvedTextureProps) {
     super(device, props);
 
     this.device = device;

@@ -61,7 +61,10 @@ At inputs that accept `ResourceInput<T>`, a bare handle is the usual way to shar
 | `newOwner.takeOwnershipOf(resource)` | The new owner, even if the resource had a previous owner. |
 | `owner.releaseOwnershipOf(resource)` | The caller resumes responsibility for this direct child. |
 
-The texture and framebuffer factories support `owner` on creation. Framebuffer texture
+Use `owner` in `TextureProps` or `FramebufferProps` to assign the initial owner.
+After creation, call `newOwner.takeOwnershipOf(resource)` to move it or
+`currentOwner.releaseOwnershipOf(resource)` to return cleanup responsibility to the caller.
+Framebuffer texture
 attachments, texture samplers and pre-uploaded Model geometry accept ownership descriptors.
 Check the parameter type at other API boundaries.
 

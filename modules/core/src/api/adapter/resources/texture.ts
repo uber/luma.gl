@@ -189,6 +189,8 @@ const BASE_DIMENSIONS = {
 
 /** Texture properties */
 export type TextureProps = DeviceResourceProps & {
+  /** Resource that owns the result after successful creation. */
+  owner?: Resource;
   /** @deprecated Use DynamicTexture to create textures with data. */
   data?: ExternalImage | TypedArray | null;
   /** Dimension of this texture. Defaults to '2d' */
@@ -209,9 +211,14 @@ export type TextureProps = DeviceResourceProps & {
   samples?: number;
 
   /** Sampler (or SamplerProps) for the default sampler for this texture. Used if no sampler provided. Note that other samplers can still be used. */
-  sampler?: Sampler | SamplerProps;
+  sampler?: ResourceInput<Sampler> | SamplerProps;
   /** Props for the default TextureView for this texture. Note that other views can still be created and used. */
   view?: TextureViewProps;
+};
+
+/** @internal Backend inputs after resolving ownership descriptors. */
+export type ResolvedTextureProps = Omit<TextureProps, 'owner' | 'sampler'> & {
+  sampler?: Sampler | SamplerProps;
 };
 
 /**
@@ -219,7 +226,7 @@ export type TextureProps = DeviceResourceProps & {
  * Texture Object
  * https://gpuweb.github.io/gpuweb/#gputexture
  */
-export abstract class Texture extends DeviceResource<TextureProps> {
+export abstract class Texture extends DeviceResource<ResolvedTextureProps> {
   /** The texture can be bound for use as a sampled texture in a shader */
   static SAMPLE = 0x04;
   /** The texture can be bound for use as a storage texture in a shader */
@@ -276,7 +283,11 @@ export abstract class Texture extends DeviceResource<TextureProps> {
   }
 
   /** Do not use directly. Create with device.createTexture() */
-  constructor(device: Device, props: TextureProps, backendProps?: {byteAlignment?: number}) {
+  constructor(
+    device: Device,
+    props: ResolvedTextureProps,
+    backendProps?: {byteAlignment?: number}
+  ) {
     props = Texture.normalizeProps(device, props);
     super(device, props, Texture.defaultProps);
     this.dimension = this.props.dimension;
@@ -459,7 +470,10 @@ export abstract class Texture extends DeviceResource<TextureProps> {
   // HELPERS
 
   /** Ensure we have integer coordinates */
-  protected static normalizeProps(device: Device, props: TextureProps): TextureProps {
+  protected static normalizeProps(
+    device: Device,
+    props: ResolvedTextureProps
+  ): ResolvedTextureProps {
     const newProps = {...props};
 
     // Ensure we have integer coordinates
@@ -475,7 +489,7 @@ export abstract class Texture extends DeviceResource<TextureProps> {
 
   /** Initialize texture with supplied props */
   // eslint-disable-next-line max-statements
-  _initializeData(data: TextureProps['data']): void {
+  _initializeData(data: ResolvedTextureProps['data']): void {
     // Store opts for accessors
 
     if (this.device.isExternalImage(data)) {
@@ -728,7 +742,7 @@ export abstract class Texture extends DeviceResource<TextureProps> {
     return result;
   }
 
-  static override defaultProps: Required<TextureProps> = {
+  static override defaultProps: Required<ResolvedTextureProps> = {
     ...DeviceResource.defaultProps,
     data: null,
     dimension: '2d',
@@ -808,9 +822,3 @@ export abstract class Texture extends DeviceResource<TextureProps> {
     aspect: 'all'
   };
 }
-
-/** Input accepted by Device.createTexture(). */
-export type CreateTextureProps = Omit<TextureProps, 'sampler'> & {
-  owner?: Resource;
-  sampler?: ResourceInput<Sampler> | SamplerProps;
-};

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {ResolvedFramebufferProps} from './resources/framebuffer';
+import type {ResolvedTextureProps} from './resources/texture';
 import {
   assert,
   Resource,
@@ -14,9 +16,7 @@ import {
   type TextureProps,
   type TextureFormatColor,
   type TextureFormatDepthStencil,
-  type FramebufferProps,
-  type CreateTextureProps,
-  type CreateFramebufferProps
+  type FramebufferProps
 } from '../index';
 
 /** Resolve resource inputs before mutating ownership, then publish the completed resource. */
@@ -41,8 +41,8 @@ function createWithResourceInputs<T extends Resource, P>(
 }
 
 export function createOwnedTexture<T extends Texture>(
-  props: CreateTextureProps,
-  create: (props: TextureProps) => T
+  props: TextureProps,
+  create: (props: ResolvedTextureProps) => T
 ): T {
   const {owner, sampler, ...rest} = props;
   const claims = new Set<Resource>();
@@ -54,8 +54,8 @@ export function createOwnedTexture<T extends Texture>(
 }
 
 export function createOwnedFramebuffer<T extends Framebuffer>(
-  props: CreateFramebufferProps,
-  create: (props: FramebufferProps) => T
+  props: FramebufferProps,
+  create: (props: ResolvedFramebufferProps) => T
 ): T {
   const {owner, colorAttachments, depthStencilAttachment, ...rest} = props;
   const claims = new Set<Resource>();

@@ -15,19 +15,30 @@ import {TextureView} from './texture-view';
 import {log} from '../../utils/log';
 
 export type FramebufferProps = DeviceResourceProps & {
+  /** Resource that owns the result after successful creation. */
+  owner?: Resource;
   width?: number;
   height?: number;
   /** Sample count for automatically allocated offscreen render storage. */
   samples?: 1 | 4;
+  colorAttachments?: (TextureView | ResourceInput<Texture> | TextureFormatColor)[];
+  depthStencilAttachment?: TextureView | ResourceInput<Texture> | TextureFormatDepthStencil | null;
+};
+
+/** @internal Backend inputs after resolving ownership descriptors. */
+export type ResolvedFramebufferProps = Omit<
+  FramebufferProps,
+  'owner' | 'colorAttachments' | 'depthStencilAttachment'
+> & {
   colorAttachments?: (TextureView | Texture | TextureFormatColor)[];
-  depthStencilAttachment?: (TextureView | Texture | TextureFormatDepthStencil) | null;
+  depthStencilAttachment?: TextureView | Texture | TextureFormatDepthStencil | null;
 };
 
 /**
  * Create new textures with correct size for all attachments.
  * @note resize() destroys existing textures (if size has changed).
  */
-export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
+export abstract class Framebuffer extends DeviceResource<ResolvedFramebufferProps> {
   override get [Symbol.toStringTag](): string {
     return 'Framebuffer';
   }
@@ -41,7 +52,7 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
   /** Depth-stencil attachment, if provided */
   abstract depthStencilAttachment: TextureView | null;
 
-  constructor(device: Device, props: FramebufferProps = {}) {
+  constructor(device: Device, props: ResolvedFramebufferProps = {}) {
     super(device, props, Framebuffer.defaultProps);
     this.width = this.props.width;
     this.height = this.props.height;
@@ -220,7 +231,7 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
   /** Implementation is expected to update any underlying binding (WebGL framebuffer attachment) */
   protected abstract updateAttachments(): void;
 
-  static override defaultProps: Required<FramebufferProps> = {
+  static override defaultProps: Required<ResolvedFramebufferProps> = {
     ...DeviceResource.defaultProps,
     width: 1,
     height: 1,
@@ -229,16 +240,6 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
     depthStencilAttachment: null // 'depth24plus-stencil8'
   };
 }
-
-/** Input accepted by Device.createFramebuffer(). */
-export type CreateFramebufferProps = Omit<
-  FramebufferProps,
-  'colorAttachments' | 'depthStencilAttachment'
-> & {
-  owner?: Resource;
-  colorAttachments?: (ResourceInput<Texture> | TextureView | TextureFormatColor)[];
-  depthStencilAttachment?: ResourceInput<Texture> | TextureView | TextureFormatDepthStencil | null;
-};
 
 function cloneAttachment(
   texture: Texture,

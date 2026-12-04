@@ -13,9 +13,9 @@ import type {
   BufferProps,
   ShaderProps,
   SamplerProps,
-  CreateTextureProps,
+  TextureProps,
   ExternalTextureProps,
-  CreateFramebufferProps,
+  FramebufferProps,
   RenderPipelineProps,
   RenderBundleEncoderProps,
   ComputePipeline,
@@ -108,7 +108,7 @@ export class NullDevice extends Device {
     return new NullRenderPass(this, {});
   }
 
-  createTexture(props: CreateTextureProps): NullTexture {
+  createTexture(props: TextureProps): NullTexture {
     return createOwnedTexture(props, resolved => new NullTexture(this, resolved));
   }
 
@@ -124,7 +124,7 @@ export class NullDevice extends Device {
     return new NullShader(this, props);
   }
 
-  createFramebuffer(props: CreateFramebufferProps): NullFramebuffer {
+  createFramebuffer(props: FramebufferProps): NullFramebuffer {
     return createOwnedFramebuffer(props, resolved => new NullFramebuffer(this, resolved));
   }
 

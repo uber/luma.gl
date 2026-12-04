@@ -4,9 +4,9 @@
 
 // @ts-nocheck
 
+import type {ResolvedTextureProps} from '../../../api/adapter/resources/texture';
 import {
   type Device,
-  type TextureProps,
   type TextureViewProps,
   type CopyElementImageOptions,
   type CopyExternalImageOptions,
@@ -87,7 +87,7 @@ export class WEBGLTexture extends Texture {
   /** Cache key for the currently attached readback subresource `${mipLevel}:${layer}`. */
   _framebufferAttachmentKey: string | null = null;
 
-  constructor(device: Device, props: TextureProps) {
+  constructor(device: Device, props: ResolvedTextureProps) {
     // const byteAlignment = this._getRowByteAlignment(props.format, props.width);
     super(device, props, {byteAlignment: 1});
 
