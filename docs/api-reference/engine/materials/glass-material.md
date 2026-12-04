@@ -11,22 +11,46 @@ import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-
 It combines captured scene-color transmission, Schlick Fresnel reflection, chromatic dispersion,
 Beer-Lambert absorption, and roughness-dependent highlights.
 
+<figure className="material-example">
+<ClientOnlyLiveExample>
+  <PacketSprayingExample title="Glass material" embedded showStats={false} />
+</ClientOnlyLiveExample>
+<figcaption>The glass bends the network geometry visible through it.</figcaption>
+</figure>
+
+## Configuration
+
 ```ts
-import {glassMaterial, glassMaterialPlugin, glassTransmission, glassTransmissionPlugin, opticalLighting, type GlassMaterialBindings, type GlassMaterialProps, type GlassMaterialUniforms} from '@luma.gl/engine/materials';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
+import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/materials';
+
+const shaderInputs = new ShaderInputs({glassMaterial});
+
+shaderInputs.setProps({
+  glassMaterial: {
+    viewportSize: [width, height],
+    sceneColorTexture,
+    indexOfRefraction: 1.5,
+    thickness: 1
+  }
+});
+
+const model = new Model(device, {
+  source: glassShader,
+  plugins: [glassMaterialPlugin],
+  shaderInputs,
+  geometry
+});
 ```
 
-## Example
+## Parameters
 
-<ClientOnlyLiveExample activationLabel="Run the glass and reflection example">
-  <PacketSprayingExample embedded showStats={false} />
-</ClientOnlyLiveExample>
+<div id="material-parameter-table">
 
-## Properties
-
-| Property | Type | Default | Description |
+| Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `viewportSize` | `[number, number]` | `[1, 1]` | Scene-color texture dimensions in physical pixels. |
-| `sceneColorTexture` | `Texture` | Required for rendering. | Opaque scene color captured before translucent geometry. |
+| `sceneColorTexture` | `Texture` | Required | Opaque scene color captured before translucent geometry. |
 | `indexOfRefraction` | `number` | `1.48` | Optical refraction index; ordinary glass is approximately `1.5`. |
 | `roughness` | `number` | `0.14` | Surface roughness between zero and one. |
 | `dispersion` | `number` | `0.33` | Wavelength-dependent refraction using the glTF `20 / Abbe number` convention; `0.33` approximates crown glass. |
@@ -39,6 +63,8 @@ import {glassMaterial, glassMaterialPlugin, glassTransmission, glassTransmission
 | `internalReflectionStrength` | `number` | `0.42` | Internal environment-bounce multiplier. |
 | `transmissionStrength` | `number` | `1` | Fraction of non-reflected scene light transmitted through the material; shading clamps this value between zero and one. |
 
+</div>
+
 Transmission and reflection share an energy budget derived from `indexOfRefraction`, matching
 the dielectric Fresnel model used by the canonical PBR material. A clearcoat consumes part of
 that budget before the underlying surface is shaded. Red and blue refraction rays use their own
@@ -46,7 +72,7 @@ indices of refraction from `KHR_materials_dispersion`; the green channel retains
 authored index. Screen-space normal derivatives widen subpixel GGX highlights to avoid unstable
 white glints on both WebGL and WebGPU.
 
-## Shader Helper
+## Shader helper
 
 ```wgsl
 fn glassMaterial_getColor(
@@ -68,18 +94,18 @@ Bind `opticalPointLights` through `ShaderInputs` with up to `MAX_OPTICAL_POINT_L
 light positions, colors, radii, and intensities. The original `glassMaterial_getColor(...)`
 remains available for scenes without dynamic local lights.
 
-## Rasterized Volume Extension
+## Volume transmission
 
 Install `glassTransmissionPlugin` to add depth-aware, two-surface transmission without changing
 existing `glassMaterial_getColor(...)` consumers.
 
-| Property | Type | Default | Description |
+| Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `viewportSize` | `[number, number]` | `[1, 1]` | Dimensions shared by the scene and backface textures. |
 | `depthRange` | `[number, number]` | `[0.1, 100]` | Near and far perspective clip planes. |
-| `sceneDepthTexture` | `Texture` | Required for rendering. | Sampleable opaque-scene depth attachment. |
-| `backfaceTexture` | `Texture` | Required for rendering. | Encoded world-space backface normals and depth. |
-| `environmentTexture` | `Texture` | Required for rendering. | Equirectangular studio or HDR environment. |
+| `sceneDepthTexture` | `Texture` | Required | Sampleable opaque-scene depth attachment. |
+| `backfaceTexture` | `Texture` | Required | Encoded world-space backface normals and depth. |
+| `environmentTexture` | `Texture` | Required | Equirectangular studio or HDR environment. |
 | `environmentIntensity` | `number` | `1` | Environment reflection multiplier. |
 | `environmentMipLevels` | `number` | `1` | Number of initialized environment-probe mip levels available for roughness-selected reflection. |
 | `environmentPrefilterStrength` | `number` | `0` | Opt-in roughness-to-mip multiplier; zero preserves legacy bounded environment filtering. |
@@ -118,34 +144,11 @@ cameraPosition)` and add its RGB result to the receiver's existing material colo
 `MAX_OPTICAL_CAUSTIC_LENSES` entries are uploaded, and each entry specifies a world-space
 `position`, `radius`, `color`, and optional `intensity`.
 
-## Usage
+## Remarks
 
-```ts
-import {Model, ShaderInputs} from '@luma.gl/engine/api';
-import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/materials';
-
-const shaderInputs = new ShaderInputs({glassMaterial});
-
-shaderInputs.setProps({
-  glassMaterial: {
-    viewportSize: [width, height],
-    sceneColorTexture,
-    indexOfRefraction: 1.5,
-    thickness: 1
-  }
-});
-
-const model = new Model(device, {
-  source: glassShader,
-  plugins: [glassMaterialPlugin],
-  shaderInputs,
-  geometry
-});
-```
-
-Capture scene color into a separate texture before drawing glass. Sampling the active render
+- Capture scene color into a separate texture before drawing glass. Sampling the active render
 attachment creates an invalid feedback loop on WebGPU.
 
-For OIT composition and quality limitations, see
+- For OIT composition and quality limitations, see
 [Transparency](/docs/api-guide/shaders/transparency) and
 [Glass Effects](/docs/api-guide/shaders/glass-effects).

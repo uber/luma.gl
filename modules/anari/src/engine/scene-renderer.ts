@@ -22,7 +22,7 @@ import {
   ShaderInputs,
   updateMorphTargetBuffers
 } from '@luma.gl/engine/api';
-import {GroupNode, type ScenegraphNode} from '@luma.gl/engine/scenegraph';
+import {compareSceneDrawOrder, GroupNode, type ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {
   type Light,
   PBR_TONE_MAP_MODE,
@@ -684,17 +684,7 @@ export class SceneRenderer {
       }
     }
 
-    preparedSurfaces.sort((firstSurface, secondSurface) => {
-      const firstIsTransparent = firstSurface.alphaMode === 'BLEND';
-      const secondIsTransparent = secondSurface.alphaMode === 'BLEND';
-      if (firstIsTransparent !== secondIsTransparent) {
-        return firstIsTransparent ? 1 : -1;
-      }
-      if (!firstIsTransparent && firstSurface.transmissive !== secondSurface.transmissive) {
-        return firstSurface.transmissive ? 1 : -1;
-      }
-      return firstIsTransparent ? secondSurface.depth - firstSurface.depth : 0;
-    });
+    preparedSurfaces.sort(compareSceneDrawOrder);
 
     return {
       surfaces: preparedSurfaces,

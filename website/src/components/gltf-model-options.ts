@@ -7,22 +7,22 @@ const SAMPLE_ASSET_ROOT =
 
 export type GLTFModelSource =
   | {modelUrl: string; models?: never}
-  | {models: readonly string[]; modelUrl?: never};
+  | {models: readonly (string | GLTFModelOption)[]; modelUrl?: never};
 
 export type GLTFModelOption = {name: string; url: string};
 
 /** Limit the viewer to the page's explicit model subset; never fetch the full catalog. */
 export function getGLTFModelOptions(
-  models: readonly string[] = [],
+  models: readonly (string | GLTFModelOption)[] = [],
   modelUrl?: string
 ): GLTFModelOption[] {
   if (modelUrl) {
     return [{name: 'glTF model', url: modelUrl}];
   }
-  return Array.from(new Set(models), name => ({
+  return Array.from(new Set(models), name => typeof name === 'string' ? ({
     name,
     url: `${SAMPLE_ASSET_ROOT}/${name}/glTF/${name}.gltf`
-  }));
+  }) : name);
 }
 
 /** A changed subset must not retain a previously selected, unrelated model. */

@@ -546,6 +546,7 @@ function parseMaterial(
 
 function applyAlphaBlendParameters(parsedMaterial: ParsedPBRMaterial): void {
   parsedMaterial.parameters.blend = true;
+  parsedMaterial.parameters.depthWriteEnabled = false;
   parsedMaterial.parameters.blendColorOperation = 'add';
   parsedMaterial.parameters.blendColorSrcFactor = 'src-alpha';
   parsedMaterial.parameters.blendColorDstFactor = 'one-minus-src-alpha';
@@ -554,6 +555,7 @@ function applyAlphaBlendParameters(parsedMaterial: ParsedPBRMaterial): void {
   parsedMaterial.parameters.blendAlphaDstFactor = 'one-minus-src-alpha';
 
   parsedMaterial.glParameters['blend'] = true;
+  parsedMaterial.glParameters['depthMask'] = false;
   parsedMaterial.glParameters['blendEquation'] = GLEnum.FUNC_ADD;
   parsedMaterial.glParameters['blendFunc'] = [
     GLEnum.SRC_ALPHA,
@@ -701,8 +703,6 @@ function parseMaterialExtensions(
   );
   const scatter = extensions.KHR_materials_scatter;
   if (scatter && extensions.KHR_materials_transmission) {
-    // Initial thin-wall profile: volumetric transport requires separate integration.
-    assert(!extensions.KHR_materials_volume?.thicknessFactor);
     if (scatter.scatterStrengthTexture) {
       // Scatter excludes diffuse transmission, so its alpha sampler can serve strength without a new slot.
       parseDiffuseTransmissionExtension(

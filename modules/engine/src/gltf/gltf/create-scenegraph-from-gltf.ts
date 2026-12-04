@@ -12,6 +12,10 @@ import {
   JointController,
   BillboardController
 } from '@luma.gl/engine/scenegraph';
+import {
+  makeEmptyScenegraphBounds,
+  expandScenegraphBounds
+} from '../../scenegraph/scenegraph-bounds';
 import {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 import {Light} from '@luma.gl/shaders';
 import {parseGLTF, type ParseGLTFOptions} from '../parsers/parse-gltf';
@@ -267,9 +271,25 @@ export function createScenegraphsFromGLTF(
   });
   const variants = new MaterialVariants(parseGLTFMaterialVariants(gltf, scenes));
   const extensionSupport = getGLTFExtensionSupport(gltf, device);
+  const skins = new SkinController(parseGLTFSkins({device, gltf, scenes, gltfNodeIndexToNodeMap}));
+  // Accessor bounds are in bind space. Bound the initial pose conservatively:
+  // each weighted vertex lies inside the union's AABB for normalized skin weights.
+  for (const binding of skins.bindings) {
+    for (const primitive of binding.models) {
+      if (!primitive.bounds || !binding.joints.length) continue;
+      const posedBounds = makeEmptyScenegraphBounds();
+      for (let index = 0; index < binding.joints.length; index++) {
+        expandScenegraphBounds(
+          posedBounds,
+          primitive.bounds,
+          binding.jointMatrices.subarray(index * 16, index * 16 + 16)
+        );
+      }
+      primitive.bounds = posedBounds;
+    }
+  }
   const sceneBounds = scenes.map(scene => getScenegraphBounds(scene.getBounds()));
   const modelBounds = getCombinedScenegraphBounds(sceneBounds);
-  const skins = new SkinController(parseGLTFSkins({device, gltf, scenes, gltfNodeIndexToNodeMap}));
   animator.setUpdateHandler(() => {
     skins.update();
     if (lightBindings.length) refreshLights();

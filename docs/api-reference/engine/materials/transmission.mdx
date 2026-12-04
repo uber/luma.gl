@@ -1,17 +1,17 @@
 ---
-title: Transmission, volume, and dispersion
-description: Transparent materials transmit light through a surface; thickness, absorption, and wavelength separation describe glass and colored volumes.
+title: Transmission
+description: Transmission lets light pass through a surface while the surface still reflects its surroundings.
 ---
 
 import {GLTFModelExample} from '@site/src/examples';
 
-# Transmission, volume, and dispersion
+# Transmission
 
-Transparent materials transmit light through a surface; thickness, absorption, and wavelength separation describe glass and colored volumes.
+Transmission lets light pass through a surface while the surface still reflects its surroundings.
 
 <figure className="material-example">
-<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareTransmission/glTF/CompareTransmission.gltf" title="Transmission" embedded showStats={false} />
-<figcaption>Look through the surfaces to compare how much of the background is visible.</figcaption>
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/CompareTransmission/glTF/CompareTransmission.gltf" title="Transmission" embedded showEnvironmentLighting showStats={false} />
+<figcaption>The left sphere uses alpha blending. The right sphere transmits the checkerboard and reflects the studio lights.</figcaption>
 </figure>
 
 ## Configuration
@@ -24,11 +24,7 @@ const material: PBRMaterial = createPBRMaterial(device, {
   uniforms: {
     metallicRoughnessValues: [0, 0.05],
     transmissionFactor: 1,
-    ior: 1.5,
-    thicknessFactor: 0.5,
-    attenuationColor: [0.8, 0.95, 1],
-    attenuationDistance: 2,
-    dispersion: 0.1
+    ior: 1.5
   }
 });
 
@@ -42,7 +38,7 @@ const model = new Model(device, {
 
 The inline viewer captures opaque scene color before drawing transmissive surfaces. Thin glass shows the background in place. A volume with nonzero thickness displaces the background according to its IOR.
 
-See the focused guides for [volume absorption](/docs/api-reference/engine/materials/volume) and [dispersion](/docs/api-reference/engine/materials/dispersion) for separate reference tables and curated sample subsets.
+For thick glass, see [volume absorption](/docs/api-reference/engine/materials/volume) and [dispersion](/docs/api-reference/engine/materials/dispersion).
 
 ## Parameters
 
@@ -53,10 +49,6 @@ See the focused guides for [volume absorption](/docs/api-reference/engine/materi
 | `transmissionFactor` | `0` | Fraction of light transmitted through the surface, in the range 0–1. |
 | `transmissionMapEnabled` | `false` | Enables transmission texture sampling. |
 | `ior` | `1.5` | Index of refraction of the dielectric material. |
-| `thicknessFactor` | `0` | Volume thickness scale in model-space units. |
-| `attenuationColor` | `[1, 1, 1]` | RGB transmittance color at the attenuation distance. |
-| `attenuationDistance` | `1e9` | Distance through the volume associated with the attenuation color. |
-| `dispersion` | `0` | Chromatic transmission spread, expressed as 20 divided by the Abbe number. |
 
 </div>
 
@@ -65,7 +57,6 @@ See the focused guides for [volume absorption](/docs/api-reference/engine/materi
 | Field | Model define | Description |
 | --- | --- | --- |
 | `pbr_transmissionSampler` | `HAS_TRANSMISSIONMAP: true` | Texture resource for the `transmission` slot. |
-| `pbr_thicknessSampler` | `HAS_THICKNESSMAP: true` | Texture resource for the `thickness` slot. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 
@@ -73,4 +64,4 @@ See [Using PBR materials](/docs/api-guide/engine/materials#using-pbr-materials) 
 
 ## Remarks
 
-- [`KHR_materials_transmission`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_transmission) supplies the transmission factor and texture. [`KHR_materials_volume`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_volume) adds thickness and absorption, and [`KHR_materials_dispersion`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_dispersion) adds wavelength-dependent refraction.
+- [`KHR_materials_transmission`](/docs/api-reference/gltf/gltf-extensions#KHR_materials_transmission) supplies the transmission factor and texture.

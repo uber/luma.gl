@@ -17,6 +17,7 @@ import {
 } from './react-luma';
 import type {Device} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import type {GLTFScenegraphs} from '@luma.gl/engine/gltf';
 import {getGLTFModelOptions, selectGLTFModelOption, type GLTFModelSource} from './components/gltf-model-options';
 
@@ -940,8 +941,15 @@ export const GLTFModelExample: React.FC<
     animate?: boolean;
     materialVariant?: string;
     showVariants?: boolean;
+    showEnvironmentLighting?: boolean;
+    lighting?: import('@luma.gl/shaders/modules').LightingProps;
   }
-> = ({modelUrl: sourceModelUrl, models, title = 'glTF model', animate = false, materialVariant, showVariants, ...props}) => {
+> = ({modelUrl: sourceModelUrl, models, title = 'glTF model', animate = false, materialVariant, showVariants, showEnvironmentLighting = false, lighting, ...props}) => {
+  const [environmentLighting, setEnvironmentLighting] = useState(true);
+  const lightingRef = useRef(lighting);
+  useEffect(() => {
+    lightingRef.current = lighting;
+  }, [lighting]);
   const embedded = props.embedded;
   const modelOptions = useMemo(() => getGLTFModelOptions(models, sourceModelUrl), [models, sourceModelUrl]);
   const [selectedModelUrl, setSelectedModelUrl] = useState('');
@@ -966,6 +974,19 @@ export const GLTFModelExample: React.FC<
     setSelectedVariant(materialVariant || '');
   }, [materialVariant, scenegraphs]);
 
+  useEffect(() => {
+    if (!showEnvironmentLighting || !scenegraphs) return;
+    const materials = new Set(scenegraphs.materials);
+    for (const scene of scenegraphs.scenes) {
+      scene.traverse(node => {
+        if (node instanceof ModelNode && node.model.material) materials.add(node.model.material);
+      });
+    }
+    for (const material of materials) {
+      material.setProps({pbrMaterial: {IBLenabled: environmentLighting}});
+    }
+  }, [scenegraphs, showEnvironmentLighting, environmentLighting, selectedVariant, materialVariant]);
+
   const loadModelTemplate = useMemo(
     () => async () => {
       const {default: GLTFViewer} = await loadHelloGLTFApp();
@@ -977,10 +998,17 @@ export const GLTFModelExample: React.FC<
               modelUrl,
               animate,
               comparisonView: embedded,
+              studioLighting: showEnvironmentLighting,
+              get lighting() {
+                return lightingRef.current;
+              },
               createLoadingModel: Spinner ? device => new Spinner(device) : undefined,
-              loaderOptions: embedded && window.matchMedia('(pointer: coarse)').matches
-                ? {gltf: {streamGLB: true, maxTextureDimension: 1024}}
-                : undefined,
+              loaderOptions: {gltf: {
+                // The material shader applies authored transforms on the original UV set.
+                excludeExtensions: ['KHR_texture_transform'],
+                ...(embedded && window.matchMedia('(pointer: coarse)').matches
+                  ? {streamGLB: true, maxTextureDimension: 1024} : {})
+              }},
               onLoad: loadedScenegraphs => setLoadedModel({modelUrl, scenegraphs: loadedScenegraphs}),
               onUnload: unloadedScenegraphs =>
                 setLoadedModel(current =>
@@ -991,7 +1019,7 @@ export const GLTFModelExample: React.FC<
         }
       };
     },
-    [modelUrl, animate, embedded]
+    [modelUrl, animate, embedded, showEnvironmentLighting]
   );
 
   if (!selectedModel) {
@@ -1000,6 +1028,12 @@ export const GLTFModelExample: React.FC<
 
   return (
     <>
+      {showEnvironmentLighting && (
+        <label className="margin-bottom--sm">
+          <input type="checkbox" checked={environmentLighting} onChange={event => setEnvironmentLighting(event.target.checked)} />{' '}
+          Environment lighting
+        </label>
+      )}
       {modelOptions.length > 1 ? (
         <div className="margin-bottom--sm">
           <label>

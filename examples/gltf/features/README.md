@@ -25,4 +25,4 @@ The area-light preset loads The Modern Living Room by Wig42 (CC BY 3.0), with co
 
 ### Scatter reference
 
-Use `?feature=scatter` for the upstream Scatter Strength Thin-Walled asset, pinned to KhronosGroup/glTF-Sample-Assets revision 24871201ac46cf1c23882eda4562bfb993b88ff0. The Model, Info, and Attributions tabs separate selection, explanation, and CC BY 4.0 credits. This exercises real scalar and secondary-UV textured scatter strength. Volumetric mode is not implemented.
+Use `?feature=scatter` for the upstream Scatter Strength Thin-Walled asset, pinned to KhronosGroup/glTF-Sample-Assets revision 24871201ac46cf1c23882eda4562bfb993b88ff0. The Model, Info, and Attributions tabs separate selection, explanation, and CC BY 4.0 credits. This exercises real scalar and secondary-UV textured scatter strength. The volume scattering material page demonstrates the thickness-aware raster approximation.

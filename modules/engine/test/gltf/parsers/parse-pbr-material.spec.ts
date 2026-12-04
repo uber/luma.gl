@@ -77,6 +77,13 @@ function captureWarnings(runTestCase: () => void): string[] {
   return warnings;
 }
 
+it('gltf#alpha-blended materials test depth without writing it', () => {
+  const material = parsePBRMaterial(device, {alphaMode: 'BLEND'}, {}, {});
+  expect(material.parameters.blend).toBe(true);
+  expect(material.parameters.depthWriteEnabled).toBe(false);
+  expect(material.glParameters.depthMask).toBe(false);
+});
+
 it('gltf#parsePBRMaterial enables core material maps and factors', () => {
   const parsedMaterial = parsePBRMaterial(
     device,

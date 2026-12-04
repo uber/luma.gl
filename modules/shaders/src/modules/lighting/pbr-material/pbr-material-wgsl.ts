@@ -1205,7 +1205,7 @@ fn calculateAnisotropicLightColor(
     roughnessProduct * pbrInfo.NdotH
   );
   let distributionFactor = roughnessProduct /
-    max(dot(distributionVector, distributionVector), 0.000001);
+    max(dot(distributionVector, distributionVector), 1.0e-20);
   let distribution = roughnessProduct * distributionFactor * distributionFactor / M_PI;
   let viewMask = pbrInfo.NdotL * length(vec3f(
     tangentRoughness * dot(anisotropyTangent, pbrInfo.v),
@@ -1665,23 +1665,23 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
     let originalTransmission = transmission;
     var scatterReflection = 0.0;
 #ifdef HAS_MATERIAL_SCATTER
-    if (thickness <= 0.0) {
-      var strength = clamp(pbrMaterial.scatterStrengthFactor, 0.0, 1.0);
+    // The draft permits the two-hemisphere approximation for volumes. Keep the
+    // sampled thickness for attenuation of the scattered and refracted light.
+    var strength = clamp(pbrMaterial.scatterStrengthFactor, 0.0, 1.0);
 #ifdef HAS_DIFFUSETRANSMISSIONMAP
-      if (pbrMaterial.diffuseTransmissionMapEnabled != 0) {
-        strength *= textureSample(
-        pbr_diffuseTransmissionSampler,
-        pbr_diffuseTransmissionSamplerSampler,
-        diffuseTransmissionUV
-      ).a;
-      }
-#endif
-      let anisotropy = pbrMaterial.scatterAnisotropy;
-      scatterReflection = originalTransmission * strength * (1.0 - anisotropy) * 0.5;
-      diffuseTransmission = originalTransmission * strength * (1.0 + anisotropy) * 0.5;
-      diffuseTransmissionColor = multiscatterColor;
-      transmission *= 1.0 - strength;
+    if (pbrMaterial.diffuseTransmissionMapEnabled != 0) {
+      strength *= textureSample(
+      pbr_diffuseTransmissionSampler,
+      pbr_diffuseTransmissionSamplerSampler,
+      diffuseTransmissionUV
+    ).a;
     }
+#endif
+    let anisotropy = pbrMaterial.scatterAnisotropy;
+    scatterReflection = originalTransmission * strength * (1.0 - anisotropy) * 0.5;
+    diffuseTransmission = originalTransmission * strength * (1.0 + anisotropy) * 0.5;
+    diffuseTransmissionColor = multiscatterColor;
+    transmission *= 1.0 - strength;
 #endif
 
     var clearcoatFactor = pbrMaterial.clearcoatFactor;
@@ -1744,11 +1744,7 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
     }
     #endif
     iridescence = clamp(iridescence, 0.0, 1.0);
-    var iridescenceThickness = mix(
-      pbrMaterial.iridescenceThicknessRange.x,
-      pbrMaterial.iridescenceThicknessRange.y,
-      0.5
-    );
+    var iridescenceThickness = pbrMaterial.iridescenceThicknessRange.y;
     #ifdef HAS_IRIDESCENCETHICKNESSMAP
     iridescenceThickness = mix(
       pbrMaterial.iridescenceThicknessRange.x,
@@ -1804,7 +1800,8 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
     diffuseColor = (baseColor.rgb * (1.0 - metallic) * (1.0 - originalTransmission) +
       multiscatterColor * scatterReflection) * (vec3f(1.0) - dielectricSpecularF0);
 #endif
-    var specularColor = mix(dielectricSpecularF0, baseColor.rgb, metallic);
+    let metallicReflectance = getIridescenceTint(iridescence, iridescenceThickness, NdotV, baseColor.rgb);
+    var specularColor = mix(dielectricSpecularF0, metallicReflectance, metallic);
 
     let clearcoatViewFresnel = dielectricSchlick(
       0.04,
@@ -1851,6 +1848,7 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
     #ifdef USE_LIGHTS
     // Apply ambient light
     PBRInfo_setAmbientLight(&pbrInfo);
+    // A uniform ambient light has no half-vector for a directional anisotropic highlight.
     color += calculateMaterialLightColor(
       pbrInfo,
       lighting.ambientColor * pbr_ambientVisibility,
@@ -1860,7 +1858,7 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
       sheenColor,
       sheenRoughness,
       anisotropyTangent,
-      anisotropyStrength
+      0.0
     );
 
     // Apply directional light

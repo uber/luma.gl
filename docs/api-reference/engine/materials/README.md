@@ -17,4 +17,4 @@ The optical plugins implement [refractive glass](./glass-material.md) and [refle
 | Layered and directional response | [Clearcoat](./clearcoat.mdx), [sheen](./sheen.mdx), [anisotropy](./anisotropy.mdx), [iridescence](./iridescence.mdx) |
 | Transmission and volumes | [Transmission](./transmission.mdx), [thickness and attenuation](./volume.mdx), [dispersion](./dispersion.mdx) |
 | Translucency and scattering | [Diffuse transmission](./diffuse-transmission.mdx), [volume scattering](./volume-scattering.mdx), [thin-wall scattering](./thin-wall-scattering.mdx) |
-| Texture inputs and lighting | [Coordinates and transforms](./texture-coordinates.mdx), [lightmaps](./lightmaps.mdx), [environment lighting](/docs/api-reference/anari/pbr-environment) |
+| Texture inputs and lighting | [Texture transforms](./texture-coordinates.mdx), [lightmaps](./lightmaps.mdx), [environment lighting](/docs/api-reference/anari/pbr-environment) |

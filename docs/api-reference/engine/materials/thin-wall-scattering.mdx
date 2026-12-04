@@ -1,4 +1,4 @@
-import {GLTFFeatureExample} from '@site/src/examples';
+import {GLTFModelExample} from '@site/src/examples';
 
 # Thin-Wall Scattering
 
@@ -7,7 +7,7 @@ scattering at a surface. luma.gl implements an experimental thin-wall profile in
 PBR shaders on WebGL2 and WebGPU.
 
 <figure className="material-example">
-<GLTFFeatureExample feature="scatter" embedded showStats={false} />
+<GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/24871201ac46cf1c23882eda4562bfb993b88ff0/Models/ScatterStrengthThin-Walled/glTF/ScatterStrengthThinWalled.gltf" title="Thin-wall scattering" embedded showStats={false} />
 <figcaption>Compare the labeled samples as transmission and scatter strength vary.</figcaption>
 </figure>
 
@@ -38,5 +38,7 @@ independent of base color.
 
 ## Remarks
 
-- This profile requires zero volume thickness.
-- luma.gl supports the thin-wall profile of the draft [`KHR_materials_scatter`](/docs/api-reference/gltf/gltf-materials-scatter) extension. Strict loading rejects assets that require the extension.
+- This example uses zero thickness. For materials with thickness, luma.gl uses a [surface approximation](/docs/api-reference/gltf/gltf-materials-scatter).
+- Strict loading rejects assets that require the draft `KHR_materials_scatter` extension.
+
+- [Scatter Strength Thin-Walled](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/24871201ac46cf1c23882eda4562bfb993b88ff0/Models/ScatterStrengthThin-Walled) by Chris Rydalch, André Mazzone, Thomas Anagnostou, and Eric Chadwick ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
