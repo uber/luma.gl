@@ -53,9 +53,9 @@ The shared shader approximates directional highlights and image-based lighting r
 
 ### Texture bindings
 
-| Field | Model define | Description |
+| Binding | Model define | Description |
 | --- | --- | --- |
-| `pbr_anisotropySampler` | `HAS_ANISOTROPYMAP: true` | Texture resource for the `anisotropy` slot. |
+| `pbr_anisotropySampler` | `HAS_ANISOTROPYMAP: true` | Linear RG encodes direction. Blue scales anisotropy strength. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

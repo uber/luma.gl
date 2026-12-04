@@ -2,7 +2,7 @@ import {GLTFModelExample} from '@site/src/examples';
 
 # Metallic
 
-Metallic controls the transition between a dielectric surface, such as plastic, and a conductor, such as bare metal.
+Metallic controls how the surface reflects light. At 0 it behaves like a dielectric such as plastic. At 1 it behaves like bare metal.
 
 <figure className="material-example">
 <GLTFModelExample modelUrl="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/723ffc6706725b618b8c14ceb82e3e6904b08a76/Models/MetalRoughSpheres/glTF/MetalRoughSpheres.gltf" title="Metallic" embedded showStats={false} />
@@ -21,17 +21,24 @@ material.setProps({
 });
 ```
 
-## Parameters
+## Material props
 
 <div id="material-parameter-table">
 
-| Parameter | Default | Description |
+| Prop | Default | Description |
 | --- | --- | --- |
 | `metallicRoughnessValues` | `[1, 1]` | First component sets metallic from 0 to 1. |
-| `pbr_metallicRoughnessSampler` | Unbound | Optional linear texture. Its blue channel multiplies the factor. |
 
 </div>
 
+## Texture binding
+
+| Binding | Default | Description |
+| --- | --- | --- |
+| `pbr_metallicRoughnessSampler` | Unbound | Optional linear texture. Blue scales metalness, green scales roughness. Red and alpha are ignored. |
+
 ## Remarks
 
+- A dielectric is an electrical insulator, such as plastic, glass, or ceramic. Its base color mainly sets the diffuse color. For bare metal, base color tints the reflection.
+- [Occlusion](./occlusion.mdx) and metallic–[roughness](./roughness.mdx) bindings can share one ORM (Occlusion, Roughness, Metallic) texture.
 - Core glTF supplies `metallicFactor` and the optional `metallicRoughnessTexture` through `pbrMetallicRoughness`.

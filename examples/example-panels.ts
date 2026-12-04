@@ -22,7 +22,7 @@ import {
   type TabbedPanelProps
 } from '@deck.gl-community/panels';
 import {Fragment, h, render} from 'preact';
-import {useEffect, useState} from 'preact/hooks';
+import {useEffect, useRef, useState} from 'preact/hooks';
 import {applyExampleTheme, clearExampleTheme, EXAMPLE_THEME_TOKENS} from './example-theme';
 
 const EXAMPLE_PANEL_HOST_ID = 'example-panel-host';
@@ -227,6 +227,16 @@ function ExampleSourcePanelContent({
   sourcePaths?: readonly string[];
 }) {
   const [sourceResult, setSourceResult] = useState<ExampleSourceResult>({});
+  const sourcePanelRef = useRef<HTMLDivElement>(null);
+  const [sourceUrl, setSourceUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSourceUrl(
+      sourcePanelRef.current
+        ?.closest('[data-example-source-url]')
+        ?.getAttribute('data-example-source-url') ?? null
+    );
+  }, []);
 
   useEffect(() => {
     const sourcePaths = explicitSourcePaths ?? getCurrentExampleSourcePaths();
@@ -249,44 +259,50 @@ function ExampleSourcePanelContent({
     return () => abortController.abort();
   }, [explicitSourcePaths]);
 
-  if (sourceResult.error) {
-    return h(
-      'p',
-      {
-        role: 'alert',
-        style: {
-          margin: 0,
-          padding: '10px 12px',
-          borderLeft: '3px solid #f87171',
-          borderRadius: '0 6px 6px 0',
-          background: 'var(--luma-example-surface-raised, rgba(15, 23, 42, 0.72))',
-          color: 'var(--luma-example-text, rgb(226, 232, 240))',
-          font: '12px/1.5 ui-sans-serif, system-ui, sans-serif'
-        }
-      },
-      sourceResult.error
-    );
-  }
-
+  const content = sourceResult.error
+    ? h(
+        'p',
+        {
+          role: 'alert',
+          style: {
+            margin: 0,
+            padding: '10px 12px',
+            borderLeft: '3px solid #f87171',
+            borderRadius: '0 6px 6px 0',
+            background: 'var(--luma-example-surface-raised, rgba(15, 23, 42, 0.72))',
+            color: 'var(--luma-example-text, rgb(226, 232, 240))',
+            font: '12px/1.5 ui-sans-serif, system-ui, sans-serif'
+          }
+        },
+        sourceResult.error
+      )
+    : h(
+        'pre',
+        {
+          'data-example-source-viewer': '',
+          style: {
+            margin: 0,
+            padding: '13px 14px',
+            maxWidth: '100%',
+            overflow: 'auto',
+            border: '1px solid var(--luma-example-border, rgba(148, 163, 184, 0.24))',
+            borderRadius: '8px',
+            background: 'var(--luma-example-surface, rgb(8, 15, 27))',
+            color: 'var(--luma-example-text, rgb(226, 232, 240))',
+            font: '12px/1.45 ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word'
+          }
+        },
+        h('code', {}, sourceResult.source ?? '// Loading source…')
+      );
   return h(
-    'pre',
-    {
-      'data-example-source-viewer': '',
-      style: {
-        margin: 0,
-        padding: '13px 14px',
-        maxWidth: '100%',
-        overflow: 'auto',
-        border: '1px solid var(--luma-example-border, rgba(148, 163, 184, 0.24))',
-        borderRadius: '8px',
-        background: 'var(--luma-example-surface, rgb(8, 15, 27))',
-        color: 'var(--luma-example-text, rgb(226, 232, 240))',
-        font: '12px/1.45 ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace',
-        whiteSpace: 'pre-wrap',
-        wordBreak: 'break-word'
-      }
-    },
-    h('code', {}, sourceResult.source ?? '// Loading source…')
+    'div',
+    {ref: sourcePanelRef},
+    sourceUrl
+      ? h('a', {href: sourceUrl, target: '_blank', rel: 'noreferrer'}, 'View on GitHub')
+      : null,
+    content
   );
 }
 
