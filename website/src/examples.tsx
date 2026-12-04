@@ -17,6 +17,7 @@ import {
 } from './react-luma';
 import type {Device} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import type {GLTFScenegraphs} from '@luma.gl/engine/gltf';
 import {getGLTFModelOptions, selectGLTFModelOption, type GLTFModelSource} from './components/gltf-model-options';
 
@@ -958,14 +959,6 @@ export const GLTFModelExample: React.FC<
   const scenegraphs = loadedModel?.modelUrl === modelUrl ? loadedModel.scenegraphs : null;
 
   useEffect(() => {
-    if (showEnvironmentLighting && scenegraphs) {
-      for (const material of scenegraphs.materials) {
-        material.setProps({pbrMaterial: {IBLenabled: environmentLighting}});
-      }
-    }
-  }, [scenegraphs, showEnvironmentLighting, environmentLighting]);
-
-  useEffect(() => {
     if (!scenegraphs) {
       return;
     }
@@ -976,6 +969,19 @@ export const GLTFModelExample: React.FC<
     }
     setSelectedVariant(materialVariant || '');
   }, [materialVariant, scenegraphs]);
+
+  useEffect(() => {
+    if (!showEnvironmentLighting || !scenegraphs) return;
+    const materials = new Set(scenegraphs.materials);
+    for (const scene of scenegraphs.scenes) {
+      scene.traverse(node => {
+        if (node instanceof ModelNode && node.model.material) materials.add(node.model.material);
+      });
+    }
+    for (const material of materials) {
+      material.setProps({pbrMaterial: {IBLenabled: environmentLighting}});
+    }
+  }, [scenegraphs, showEnvironmentLighting, environmentLighting, selectedVariant, materialVariant]);
 
   const loadModelTemplate = useMemo(
     () => async () => {

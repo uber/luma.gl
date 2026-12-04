@@ -154,7 +154,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         // A front view collapses horizontal or side-facing sheets to a line.
         if (Math.min(sizeX, sizeY) < 0.01 * Math.min(Math.max(sizeX, sizeY), sizeZ)) {
           if (sizeX < sizeY) comparisonYaw = Math.PI / 2;
-          else comparisonPitch = Math.PI / 3;
+          else comparisonPitch = MAX_CAMERA_TILT;
         }
         const projectedWidth = comparisonYaw ? sizeZ : sizeX;
         const projectedHeight =
@@ -162,9 +162,10 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         // Fit the front face of the bounds, including on narrow portrait canvases.
         const frontDistance =
           Math.max(projectedWidth / aspect, projectedHeight) / (2 * Math.tan(Math.PI / 8));
-        distance =
-          (comparisonYaw ? sizeX : sizeZ * Math.cos(comparisonPitch)) / 2 +
-          Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
+        const projectedDepth = comparisonYaw
+          ? sizeX
+          : sizeY * Math.sin(comparisonPitch) + sizeZ * Math.cos(comparisonPitch);
+        distance = projectedDepth / 2 + Math.max(frontDistance, this.sceneRadius * 0.05, 0.025);
       }
       this.orbitControls.setProps({
         ...(this.viewerOptions.comparisonView ? {pitch: comparisonPitch, yaw: comparisonYaw} : {}),
