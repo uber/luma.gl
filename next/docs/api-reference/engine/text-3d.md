@@ -3,13 +3,13 @@
 3D text geometry helpers are exposed from the dedicated `@luma.gl/engine/text/3d` entry point.
 
 ```
-import {TextGeometry, parseFont} from '@luma.gl/engine/text/3d'
+import {TextGeometry, parseFont} from '@luma.gl/engine/text/3d';
 
-import helvetiker from './fonts/helvetiker_regular.typeface.json'
+import {helvetiker} from '@luma.gl/engine/text/fonts';
 
 
 
-const font = parseFont(helvetiker)
+const font = parseFont(helvetiker);
 
 const geometry = new TextGeometry('Hello luma.gl', {
 
@@ -31,7 +31,7 @@ const geometry = new TextGeometry('Hello luma.gl', {
 
   bevelSegments: 2
 
-})
+});
 ```
 
 The resulting `TextGeometry` exposes position, normal, and UV attributes ready for consumption by luma.gl models.

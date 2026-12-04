@@ -25,7 +25,7 @@ import {
   parseGLTFPhysics,
   makeGLTFPhysicsMeshResolver,
   type GLTFPhysicsDescription
-} from '@luma.gl/engine/gltf-physics';
+} from '@luma.gl/engine/gltf/physics';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/api';
 import {ScenegraphPhysicsMotion, type ScenegraphPhysicsPublication} from '@luma.gl/engine/physics';
 import {type GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';

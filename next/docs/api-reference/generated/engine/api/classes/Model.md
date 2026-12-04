@@ -11,6 +11,7 @@ Rendering model with geometry adaptation and material bindings.
 ## Extended by[​](#extended-by "Direct link to Extended by")
 
 * [`ClipSpace`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ClipSpace.md)
+* [`GPUTableModel`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUTableModel.md)
 
 ## Constructors[​](#constructors "Direct link to Constructors")
 

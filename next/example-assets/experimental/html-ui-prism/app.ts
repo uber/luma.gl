@@ -6,7 +6,7 @@ import type {NumberArray, VariableShaderType} from '@luma.gl/core/api';
 import {UniformStore} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
 import {AnimationLoopTemplate, Model, PlaneGeometry} from '@luma.gl/engine/api';
-import {HTMLTexture} from '@luma.gl/engine/experimental-textures';
+import {HTMLTexture} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   type Panel,

@@ -1,8 +1,10 @@
 # Upgrading
 
-## Engine controls, materials, and WebXR imports[​](#engine-controls-materials-and-webxr-imports "Direct link to Engine controls, materials, and WebXR imports")
+## Engine imports[​](#engine-imports "Direct link to Engine imports")
 
-Replace the Engine subpaths `/experimental-controls`, `/experimental-materials`, and `/experimental-webxr` with `/controls`, `/materials`, and `/webxr`, respectively.
+Import controls, HTML textures, packed-pixel decoders, and GPU table adapters from `@luma.gl/engine/api`. This replaces `/experimental-controls`, `/controls`, `/experimental-textures`, and `/tables`.
+
+Use `@luma.gl/engine/gltf/physics` in place of `@luma.gl/engine/gltf-physics`. Replace `/experimental-materials` with `/materials` and `/experimental-webxr` with `/webxr`.
 
 Import `Material`, `MaterialFactory`, the PBR material factories, and their types from `@luma.gl/engine/materials`. This replaces their previous imports from the Engine root, `@luma.gl/engine/api`, `@luma.gl/engine/lighting`, and `@luma.gl/anari`.
 
@@ -32,7 +34,7 @@ Update the luma.gl packages together and regenerate your lockfile. Most v9 appli
 
 Use the [package index](https://luma.gl/next/docs/packages.md) to find APIs formerly imported from `@luma.gl/experimental`. Scene rendering moved into `@luma.gl/anari`.
 
-If you used the earlier engine text entry points, change `@luma.gl/engine/text-3d` to `@luma.gl/engine/text/3d`, `@luma.gl/engine/text-fonts` to `@luma.gl/engine/text/fonts`, and `@luma.gl/engine/text-experimental` to `@luma.gl/engine/text/experimental`. Move `TextRenderer`, `GPUTextResources`, and their GPU data and prop types from `@luma.gl/engine/text` to `@luma.gl/engine/text/2d`. Font preparation and layout stay at `@luma.gl/engine/text`. The hyphenated fonts path remains available for compatibility with deck.gl.
+If you used the earlier engine text entry points, change `@luma.gl/engine/text-3d` to `@luma.gl/engine/text/3d`, `@luma.gl/engine/text-fonts` to `@luma.gl/engine/text/fonts`, and `@luma.gl/engine/text-experimental` to `@luma.gl/engine/text/experimental`. Move `TextRenderer`, `GPUTextResources`, and their GPU data and prop types from `@luma.gl/engine/text` to `@luma.gl/engine/text/2d`. Font preparation and layout stay at `@luma.gl/engine/text`.
 
 ### Migrate fullscreen effects[​](#migrate-fullscreen-effects "Direct link to Migrate fullscreen effects")
 

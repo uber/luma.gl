@@ -8,6 +8,10 @@ Manages a WebGL program (pipeline) for buffer→buffer transforms.
 
 Only works under WebGL2.
 
+## Extended by[​](#extended-by "Direct link to Extended by")
+
+* [`TableTransform`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TableTransform.md)
+
 ## Constructors[​](#constructors "Direct link to Constructors")
 
 ### Constructor[​](#constructor "Direct link to Constructor")

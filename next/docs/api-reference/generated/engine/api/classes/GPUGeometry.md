@@ -6,6 +6,10 @@ GPU-backed geometry container.
 
 `GPUGeometry` owns already-created vertex and index buffers plus the `bufferLayout` metadata needed to bind those buffers to shader attributes.
 
+## Extended by[​](#extended-by "Direct link to Extended by")
+
+* [`GPUTableGeometry`](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUTableGeometry.md)
+
 ## Constructors[​](#constructors "Direct link to Constructors")
 
 ### Constructor[​](#constructor "Direct link to Constructor")

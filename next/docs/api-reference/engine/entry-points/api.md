@@ -22,4 +22,10 @@ function drawFrame(device: Device, model: Model) {
 }
 ```
 
-The same entry point provides geometry, animation, picking, and compute utilities. Use [`@luma.gl/engine/scenegraph`](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md) to arrange models in a hierarchy. The [Engine guide](https://luma.gl/next/docs/api-guide/engine/engine) shows how these pieces fit together. Import optional features such as lighting, glTF loading, and text rendering from their [Engine subpaths](https://luma.gl/next/docs/api-reference/engine.md).
+The same entry point provides geometry, animation, picking, and compute utilities. Use [`@luma.gl/engine/scenegraph`](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md) to arrange models in a hierarchy. Import optional features such as lighting, glTF loading, and text rendering from their [Engine subpaths](https://luma.gl/next/docs/api-reference/engine.md).
+
+Use `OrbitControls` for 3D cameras, `FlatController` and `RectangleSelectController` for flat views, and [ComparisonSplitter](https://luma.gl/next/docs/api-reference/engine/controls/comparison-splitter.md) for a before-and-after view.
+
+Use [HTMLTexture](https://luma.gl/next/docs/api-guide/gpu/html-in-canvas.md) to copy browser-rendered DOM content to a GPU texture. `RGBADecoder` encodes and decodes packed pixel formats.
+
+Use [TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md) to transform GPU table columns, and `GPUTableModel` and `GPUTableGeometry` to draw tables.

@@ -87,7 +87,7 @@ Use each world's control methods instead of writing buffers when possible. Direc
 
 ## Examples and qualification[​](#examples-and-qualification "Direct link to Examples and qualification")
 
-Sphere World, Pool and Rigid Body Lab use procedural scenes. The glTF Physics example tests authored semantics through the separate `@luma.gl/engine/gltf-physics` adapter. Its supported draft profile and render integration limitations are documented in the [adapter reference](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/gltf/physics/README.md).
+Sphere World, Pool and Rigid Body Lab use procedural scenes. The glTF Physics example tests authored semantics through the separate `@luma.gl/engine/gltf/physics` adapter. Its supported draft profile and render integration limitations are documented in the [adapter reference](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/gltf/physics/README.md).
 
 [Qualification tooling](https://github.com/visgl/luma.gl/blob/master/scripts/physics/README.md) separates schema/import evidence, numerical behavior, capacity and performance. A successful import, finite poses or zero overflow alone is not proof of accuracy.
 

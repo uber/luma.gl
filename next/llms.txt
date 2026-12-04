@@ -386,18 +386,14 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [Computation](https://luma.gl/next/docs/api-reference/engine/compute/computation.md): WebGPU supported
 - [Swap](https://luma.gl/next/docs/api-reference/engine/compute/swap.md): Swap is a small double-buffering helper for pairs of GPU resources.
 - [TextureTransform](https://luma.gl/next/docs/api-reference/engine/compute/texture-transform.md): TextureTransform is the engine helper for texture-to-texture transform passes.
-- [@luma.gl/engine/controls](https://luma.gl/next/docs/api-reference/engine/controls.md): Use the comparison splitter, flat-view controls, and rectangle selection.
 - [ComparisonSplitter](https://luma.gl/next/docs/api-reference/engine/controls/comparison-splitter.md): ComparisonSplitter provides a reusable, accessible divider for comparing two views of the same
 - [DynamicBuffer](https://luma.gl/next/docs/api-reference/engine/dynamic-buffer.md): This resource convenience is now documented under Graph dynamic resources. The engine compatibility export remains available.
 - [DynamicTexture](https://luma.gl/next/docs/api-reference/engine/dynamic-texture.md): This resource convenience is now documented under Graph dynamic resources. The engine compatibility export remains available.
 - [@luma.gl/engine/api](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md): Use Engine to build and draw models on a luma.gl device. A Model brings geometry, shader inputs, and pipeline state together. Keep the model across frames and draw it into a render pass when the scene changes.
 - [@luma.gl/engine/arrow](https://luma.gl/next/docs/api-reference/engine/entry-points/arrow.md): Adapt Arrow data for engine rendering.
-- [@luma.gl/engine/experimental-textures](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-textures.md): Work with HTML textures and packed pixel data.
-- [@luma.gl/engine/gltf-physics](https://luma.gl/next/docs/api-reference/engine/entry-points/gltf-physics.md): Attach physics bodies and colliders to glTF scenes.
 - [@luma.gl/engine/lighting](https://luma.gl/next/docs/api-reference/engine/entry-points/lighting.md): Use reusable lighting and environment bindings.
 - [@luma.gl/engine/physics](https://luma.gl/next/docs/api-reference/engine/entry-points/physics.md): Connect scenegraphs to physics simulation.
 - [@luma.gl/engine/scenegraph](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md): A scenegraph arranges objects in a hierarchy. A group applies its transform to its descendants. A model node places an Engine model in that hierarchy. Traverse the group to visit its leaves with their accumulated world transforms.
-- [@luma.gl/engine/tables](https://luma.gl/next/docs/api-reference/engine/entry-points/tables.md): Render and transform data from GPU tables.
 - [@luma.gl/engine/text/3d](https://luma.gl/next/docs/api-reference/engine/entry-points/text-3d.md): Build three-dimensional text geometry.
 - [@luma.gl/engine/text/experimental](https://luma.gl/next/docs/api-reference/engine/entry-points/text-experimental.md): Use this entry point to integrate a custom renderer or benchmark a specific text rendering strategy.
 - [@luma.gl/engine/text/fonts](https://luma.gl/next/docs/api-reference/engine/entry-points/text-fonts.md): Import the bundled helvetiker typeface here. Font atlas builders and glyph utilities are also available here for compatibility. Their primary entry point is @luma.gl/engine/text.
@@ -840,6 +836,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: BackgroundTextureModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/BackgroundTextureModel.md): Defined in88
 - [Class: BufferTransform](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/BufferTransform.md): Defined in47
 - [Class: ClipSpace](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ClipSpace.md): Defined in67
+- [Class: ComparisonSplitter](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ComparisonSplitter.md): Defined in31
 - [Class: Computation](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Computation.md): Defined in81
 - [Class: ConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ConeGeometry.md): Defined in132
 - [Class: CubeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/CubeGeometry.md): Defined in43
@@ -848,10 +845,14 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicBuffer.md): Defined in45
 - [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicTexture.md): Defined in37
 - [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/EffectRenderer.md): Defined in331
+- [Class: FlatController](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/FlatController.md): Defined in50
 - [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Geometry.md): Defined in20
 - [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUGeometry.md): Defined in39
+- [Class: GPUTableGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUTableGeometry.md): Defined in30
+- [Class: GPUTableModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUTableModel.md): Defined in86
 - [Class: GPUVectorGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUVectorGeometry.md): Defined in19
 - [Class: GPUVectorModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUVectorModel.md): Defined in216
+- [Class: HTMLTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/HTMLTexture.md): Defined in44
 - [Class: IcoSphereGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/IcoSphereGeometry.md): Defined in99
 - [Class: Interactivity](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Interactivity.md): Defined in128
 - [Class: KeyFrames<T>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/KeyFrames.md): Defined in9
@@ -862,6 +863,8 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: PickingManager](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/PickingManager.md): Defined in105
 - [Class: PlaneGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/PlaneGeometry.md): Defined in156
 - [Class: PointLightModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/PointLightModel.md): Defined in21
+- [Class: RectangleSelectController](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/RectangleSelectController.md): Defined in268
+- [Class: RGBADecoder](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/RGBADecoder.md): Defined in36
 - [Class: RingGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/RingGeometry.md): Defined in25
 - [Class: ScenegraphAnimator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ScenegraphAnimator.md): Defined in13
 - [Class: ScenegraphGPUAnimationResources](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ScenegraphGPUAnimationResources.md): Defined in22
@@ -871,6 +874,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: Swap<T>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Swap.md): Defined in14
 - [Class: SwapBuffers](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/SwapBuffers.md): Defined in121
 - [Class: SwapFramebuffers](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/SwapFramebuffers.md): Defined in43
+- [Class: TableTransform](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TableTransform.md): Defined in65
 - [Class: TextureTransform](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TextureTransform.md): Defined in47
 - [Class: Timeline](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Timeline.md): Defined in41
 - [Class: TorusGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TorusGeometry.md): Defined in27
@@ -940,6 +944,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: BufferBindingSource](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BufferBindingSource.md): BufferBindingSource = Buffer \| DynamicBuffer
 - [Type Alias: BufferTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BufferTransformProps.md): BufferTransformProps = Omit\ & object
 - [Type Alias: ClipSpaceProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ClipSpaceProps.md): ClipSpaceProps = Omit\ & object
+- [Type Alias: ComparisonSplitterProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ComparisonSplitterProps.md): ComparisonSplitterProps = object
 - [Type Alias: ComputationProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ComputationProps.md): ComputationProps = Omit\ & object
 - [Type Alias: ConeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ConeGeometryProps.md): ConeGeometryProps = Omit\ & object
 - [Type Alias: ConfigurableEffectDefinition<Options, TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ConfigurableEffectDefinition.md): ConfigurableEffectDefinition\ = \{ name EffectDefinition\; \} \| EffectDefinition\ & object
@@ -955,10 +960,17 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: EffectRendererProps<Options>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectRendererProps.md): EffectRendererProps\ = object
 - [Type Alias: EffectRenderOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectRenderOptions.md): EffectRenderOptions = object
 - [Type Alias: EffectResource](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectResource.md): EffectResource = object
+- [Type Alias: FlatControllerPick](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/FlatControllerPick.md): FlatControllerPick = object
+- [Type Alias: FlatControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/FlatControllerProps.md): FlatControllerProps = object
+- [Type Alias: FlatViewState](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/FlatViewState.md): FlatViewState = object
 - [Type Alias: GeometryAttribute](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GeometryAttribute.md): GeometryAttribute = object
 - [Type Alias: GeometryAttributeInput](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GeometryAttributeInput.md): GeometryAttributeInput = GeometryAttribute \| TypedArray
 - [Type Alias: GeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GeometryProps.md): GeometryProps = MathGeometryProps & object
 - [Type Alias: GPUGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUGeometryProps.md): GPUGeometryProps = object
+- [Type Alias: GPUTableGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUTableGeometryProps.md): GPUTableGeometryProps = object
+- [Type Alias: GPUTableModelCount](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUTableModelCount.md): GPUTableModelCount = "instance" \| "vertex" \| "none"
+- [Type Alias: GPUTableModelDrawBatchesOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUTableModelDrawBatchesOptions.md): GPUTableModelDrawBatchesOptions = object
+- [Type Alias: GPUTableModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUTableModelProps.md): GPUTableModelProps = ModelProps & object
 - [Type Alias: GPUVectorBatchStructureInput](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorBatchStructureInput.md): GPUVectorBatchStructureInput = \{ data number; \} \| \{ isConstant: true; \}
 - [Type Alias: GPUVectorGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorGeometryProps.md): GPUVectorGeometryProps = object
 - [Type Alias: GPUVectorModelAttributes](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelAttributes.md): GPUVectorModelAttributes = Readonly\\>
@@ -970,6 +982,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: GPUVectorModelInput<Data>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelInput.md): GPUVectorModelInput\ = object
 - [Type Alias: GPUVectorModelInputs](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelInputs.md): GPUVectorModelInputs = Record\
 - [Type Alias: GPUVectorModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelProps.md): GPUVectorModelProps = Omit\ & object
+- [Type Alias: HTMLTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/HTMLTextureProps.md): HTMLTextureProps = Pick\ & object
 - [Type Alias: IcoSphereGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/IcoSphereGeometryProps.md): IcoSphereGeometryProps = PrimitiveGeometryProps & object
 - [Type Alias: InteractivityDefinition](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityDefinition.md): InteractivityDefinition = object
 - [Type Alias: InteractivityGraph](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityGraph.md): InteractivityGraph = object
@@ -1001,6 +1014,8 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: PickingTooltip](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickingTooltip.md): PickingTooltip = string \| null
 - [Type Alias: PlaneGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PlaneGeometryProps.md): PlaneGeometryProps = object
 - [Type Alias: PointLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PointLightModelProps.md): PointLightModelProps = BaseLightModelProps & object
+- [Type Alias: RectangleSelectControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/RectangleSelectControllerProps.md): RectangleSelectControllerProps = object
+- [Type Alias: RectangleSelection](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/RectangleSelection.md): RectangleSelection = FlatViewState & object
 - [Type Alias: ResolvedPickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ResolvedPickingBackend.md): ResolvedPickingBackend = ResolvedPickingMode
 - [Type Alias: ResolvedPickingMode](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ResolvedPickingMode.md): ResolvedPickingMode = Exclude\
 - [Type Alias: RingGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/RingGeometryProps.md): RingGeometryProps = object
@@ -1019,6 +1034,9 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: SpotLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/SpotLightModelProps.md): SpotLightModelProps = BaseLightModelProps & object
 - [Type Alias: StrokeGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/StrokeGeometryOptions.md): StrokeGeometryOptions = object
 - [Type Alias: StrokePosition](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/StrokePosition.md): StrokePosition = readonly \[number, number, number?\]
+- [Type Alias: TableTransformBatchOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TableTransformBatchOptions.md): TableTransformBatchOptions = RenderPassProps & object
+- [Type Alias: TableTransformOutputCopyMap](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TableTransformOutputCopyMap.md): TableTransformOutputCopyMap = Record\
+- [Type Alias: TableTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TableTransformProps.md): TableTransformProps = Omit\ & object
 - [Type Alias: TemplateAnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TemplateAnimationLoop.md): TemplateAnimationLoop = AnimationLoop & object
 - [Type Alias: Texture1DData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/Texture1DData.md): Texture1DData = TextureSliceData
 - [Type Alias: Texture2DData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/Texture2DData.md): Texture2DData = TextureSliceData
@@ -1028,6 +1046,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: TextureCubeArrayData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureCubeArrayData.md): TextureCubeArrayData = Record\[]
 - [Type Alias: TextureCubeData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureCubeData.md): TextureCubeData = Record\
 - [Type Alias: TextureCubeFace](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureCubeFace.md): TextureCubeFace = "+X" \| "-X" \| "+Y" \| "-Y" \| "+Z" \| "-Z"
+- [Type Alias: TextureFormatPacked](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureFormatPacked.md): TextureFormatPacked = "rgba4unorm-webgl" \| "rgb565unorm-webgl" \| "rgb5a1unorm-webgl" \| "rgb10a2unorm" \| "rgb10a2uint" \| "rgb9e5ufloat" \| "rg11b10ufloat"
 - [Type Alias: TextureImageData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureImageData.md): TextureImageData = object
 - [Type Alias: TextureTransformAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureTransformAnimationTarget.md): TextureTransformAnimationTarget = object
 - [Type Alias: TextureTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureTransformProps.md): TextureTransformProps = Omit\ & object
@@ -1041,6 +1060,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Variable: legacyColorPicking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/legacyColorPicking.md): const legacyColorPicking: object = shadersPicking
 - [Variable: picking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/picking.md): const picking: object
 - [Variable: resolvePickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/resolvePickingBackend.md): const resolvePickingBackend: (deviceType, mode, indexPickingSupported) => ResolvedPickingMode = resolvePickingMode
+- [Variable: TEXTURE_FORMAT_PIXEL_DECODERS](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/TEXTURE_FORMAT_PIXEL_DECODERS.md): const TEXTURE\_FORMAT\_PIXEL\_DECODERS: Record\
 - [materials](https://luma.gl/next/docs/api-reference/generated/engine/materials.md): Classes
 - [Class: Material<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/Material.md): Defined in84
 - [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/materials/classes/MaterialFactory.md): Defined in67
@@ -1390,6 +1410,7 @@ Load and render standards-first glTF scenes, materials, extensions, animation, c
 - [glTF Material Conversion](https://luma.gl/next/docs/api-reference/gltf/gltf-materials.md): @luma.gl/engine/gltf translates source glTF material and lighting data into the existing
 - [KHR_materials_scatter](https://luma.gl/next/docs/api-reference/gltf/gltf-materials-scatter.md): The pinned draft has an surface scattering approximation in the canonical PBR material shaders on WebGL2 and WebGPU.
 - [Native glTF Extensions](https://luma.gl/next/docs/api-reference/gltf/gltf-native-extensions.md): glTF extensions should describe what an asset actually does, not merely which JSON properties
+- [@luma.gl/engine/gltf/physics](https://luma.gl/next/docs/api-reference/gltf/physics.md): Attach physics bodies and colliders to glTF scenes.
 - [postProcessGLTF](https://luma.gl/next/docs/api-reference/gltf/post-process-gltf.md): postProcessGLTF(source GLTFPostprocessed synchronously prepares decoded
 
 #### graph
@@ -1634,9 +1655,9 @@ Plain-language definitions for the GPU, rendering, shader, and command-graph ter
 
 ### upgrade-guide
 
-Engine controls, materials, and WebXR imports
+Engine imports
 
-- [Upgrading](https://luma.gl/next/docs/upgrade-guide.md): Engine controls, materials, and WebXR imports
+- [Upgrading](https://luma.gl/next/docs/upgrade-guide.md): Engine imports
 
 ### whats-new
 

@@ -3,7 +3,7 @@
 `TableTransform` executes WebGL transform feedback over GPU table batches. It consumes a generic `GPUTable`, merges the table attribute layouts into the underlying `BufferTransform`, accepts already-created `GPUVector` inputs, and can run one preserved GPU batch at a time. Use `makeGPUTableFromArrowTable()` before construction when the source data starts as an Arrow table:
 
 ```
-import {TableTransform} from '@luma.gl/engine/tables';
+import {TableTransform} from '@luma.gl/engine/api';
 
 
 
@@ -33,7 +33,7 @@ transform.dispatchBatches({
 For a compute-like update path, pass `inputVectors` plus `copyOutputToInputVectors`. `outputs` is inferred from the copy map when it is omitted:
 
 ```
-import {TableTransform} from '@luma.gl/engine/tables';
+import {TableTransform} from '@luma.gl/engine/api';
 
 
 
@@ -73,4 +73,4 @@ Relevant public types:
 | `TableTransformProps`        | Construction props, including `table`, `inputVectors`, `copyOutputToInputVectors`, and `tableCount`. |
 | `TableTransformBatchOptions` | `dispatchBatches()` options, including fixed or per-batch `outputBuffers`.                           |
 
-The class and its `TableTransformProps`, `TableTransformBatchOptions`, and `TableTransformOutputCopyMap` types are owned by `@luma.gl/engine/tables`. Table data and schema types remain in `@luma.gl/graph/api`.
+The class and its `TableTransformProps`, `TableTransformBatchOptions`, and `TableTransformOutputCopyMap` types are owned by `@luma.gl/engine/api`. Table data and schema types remain in `@luma.gl/graph/api`.

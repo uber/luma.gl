@@ -38,4 +38,4 @@ This subpath is experimental in 9.4 and is installed with its containing package
 npm install @luma.gl/graph
 ```
 
-`TableTransform` is owned by [`@luma.gl/engine/tables`](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md), alongside the table model and geometry adapters.
+`TableTransform` is owned by [`@luma.gl/engine/api`](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md), alongside the table model and geometry adapters.

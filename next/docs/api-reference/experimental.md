@@ -8,7 +8,7 @@
 
 Experimental APIsWebGPU features available
 
-Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Engine exposes [controls](https://luma.gl/next/docs/api-reference/engine/controls.md), [materials](https://luma.gl/next/docs/api-reference/engine/materials.md), [WebXR](https://luma.gl/next/docs/api-reference/engine/webxr.md), and `@luma.gl/engine/experimental-textures`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
+Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Engine exposes [controls](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md), [materials](https://luma.gl/next/docs/api-reference/engine/materials.md), [WebXR](https://luma.gl/next/docs/api-reference/engine/webxr.md), and [HTML textures](https://luma.gl/next/docs/api-guide/gpu/html-in-canvas.md). Simulation code lives under `@luma.gl/graph/gpu-simulation`.
 
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 

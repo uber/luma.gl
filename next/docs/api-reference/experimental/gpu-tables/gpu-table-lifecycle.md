@@ -153,7 +153,7 @@ For preserved indexed batches, call `drawBatches(renderPass)`. Each batch keeps 
 
 ### `TableTransform`[​](#tabletransform "Direct link to tabletransform")
 
-[TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md) is the WebGL transform-feedback adapter in `@luma.gl/engine/tables`. It consumes graph tables and primitive GPU vectors without changing their ownership or batch structure. Import it from engine; graph does not re-export it.
+[TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md) is the WebGL transform-feedback adapter in `@luma.gl/engine/api`. It consumes graph tables and primitive GPU vectors without changing their ownership or batch structure. Import it from engine; graph does not re-export it.
 
 ### `GPUTableComputation`[​](#gputablecomputation "Direct link to gputablecomputation")
 

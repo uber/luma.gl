@@ -28,7 +28,7 @@ s
 
 Scroll to move the page
 
-The glTF runtime is an optional engine subpath; it is not loaded by the engine root. Use `@luma.gl/engine/gltf-physics` for its physics integration.
+The glTF runtime is an optional engine subpath; it is not loaded by the engine root. Use `@luma.gl/engine/gltf/physics` for its physics integration.
 
 ## Installation[​](#installation "Direct link to Installation")
 
@@ -294,10 +294,12 @@ See [glTF asset interchange](https://luma.gl/next/docs/api-reference/gltf/gltf-i
 
 ## Experimental physics import[​](#experimental-physics-import "Direct link to Experimental physics import")
 
-The optional `@luma.gl/engine/gltf-physics` entry point provides `parseGLTFPhysics(rawJSON)` and `createGLTFPhysicsWorld(description)`. Install the optional `@luma.gl/graph` peer when using it. The importer implements a pinned sphere/box subset of the unratified rigid-body and implicit-shape drafts, with explicit per-asset capability issues. It supports compound ownership, authored mass properties, kinematics, material policies and filtering. This adapter creates a bounded WebGPU simulation; render scenegraph synchronization and automatic animation/behavior integration are later increments. Ordinary scenegraph loading does not start physics.
+The optional `@luma.gl/engine/gltf/physics` entry point provides `parseGLTFPhysics(rawJSON)` and `createGLTFPhysicsWorld(description)`. Install the optional `@luma.gl/graph` peer when using it. The importer implements a pinned sphere/box subset of the unratified rigid-body and implicit-shape drafts, with explicit per-asset capability issues. It supports compound ownership, authored mass properties, kinematics, material policies and filtering. This adapter creates a bounded WebGPU simulation; render scenegraph synchronization and automatic animation/behavior integration are later increments. Ordinary scenegraph loading does not start physics.
 
 ## Explore material properties[​](#explore-material-properties "Direct link to Explore material properties")
 
 The [Engine materials reference](https://luma.gl/next/docs/api-reference/engine/materials.md) pairs each property with a live sample and describes its glTF mapping.
 
 See [`postProcessGLTF`](https://luma.gl/next/docs/api-reference/gltf/post-process-gltf.md) for the input/output contract, resolved types, resource ownership, and migration from loaders.gl.
+
+Use [glTF Physics](https://luma.gl/next/docs/api-reference/gltf/physics.md) from `@luma.gl/engine/gltf/physics` to load or export draft glTF physics data.

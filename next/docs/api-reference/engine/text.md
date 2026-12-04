@@ -1,6 +1,6 @@
 # @luma.gl/engine/text
 
-Use `@luma.gl/engine/text` for GPU-independent font preparation, text measurement, and glyph layout. Import `TextRenderer` and `GPUTextResources` from `@luma.gl/engine/text/2d` to draw atlas-backed text. Use [`@luma.gl/engine/text/3d`](https://luma.gl/next/docs/api-reference/engine/text-3d.md) for extruded geometry and `@luma.gl/engine/text/experimental` for low-level GPU models.
+Use `@luma.gl/engine/text` for GPU-independent font preparation, text measurement, and glyph layout. Import `TextRenderer` and `GPUTextResources` from `@luma.gl/engine/text/2d` to draw atlas-backed text. Use [`@luma.gl/engine/text/3d`](https://luma.gl/next/docs/api-reference/engine/text-3d.md) for extruded geometry and [`@luma.gl/engine/text/experimental`](https://luma.gl/next/docs/api-reference/engine/entry-points/text-experimental.md) for low-level GPU models.
 
 ## Font Atlases[​](#font-atlases "Direct link to Font Atlases")
 
@@ -26,7 +26,7 @@ import {
 } from '@luma.gl/engine/text';
 ```
 
-The text root has no GPU runtime dependency. The bundled Helvetiker typeface is available from `@luma.gl/engine/text/fonts`, which also preserves earlier font utility imports.
+The text root has no GPU runtime dependency. The bundled Helvetiker typeface is available from [`@luma.gl/engine/text/fonts`](https://luma.gl/next/docs/api-reference/engine/entry-points/text-fonts.md).
 
 * `buildBitmapFontAtlas()` measures and rasterizes a browser font into a bitmap atlas.
 * `buildSdfFontAtlas()` uses the same measurement and packing path, but rasterizes glyphs as signed distance fields and records the required threshold and smoothing settings.
@@ -93,6 +93,12 @@ Font data has its own license, separate from the MIT implementation. The example
 `FontAtlas` contains CPU-side pages and metrics. `GPUTextResources` owns their device-specific texture upload and can be shared by any number of prepared batches and renderers. Each `GPUTextData` owns one source batch's generated buffers while borrowing the shared resources.
 
 ```
+import {GPUTextResources, TextRenderer} from '@luma.gl/engine/text/2d';
+
+import {makeGPUTextDataFromArrow} from '@luma.gl/engine/arrow';
+
+
+
 const resources = new GPUTextResources(device, {fontAtlas});
 
 const data = makeGPUTextDataFromArrow(device, {...textProps, resources});
