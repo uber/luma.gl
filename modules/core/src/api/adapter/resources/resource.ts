@@ -176,34 +176,3 @@ export abstract class Resource {
     }
   }
 }
-
-/** Resolve resource inputs before mutating ownership, then publish the completed resource. */
-export function createWithResourceInputs<T extends Resource>(
-  owner: Resource | undefined,
-  prepare: (resolve: <R extends Resource>(input: ResourceInput<R>) => R) => () => T
-): T {
-  const claims = new Set<Resource>();
-  let accepted = false;
-  let result: T | undefined;
-  function resolve<R extends Resource>(input: ResourceInput<R>): R {
-    if (input instanceof Resource) return input;
-    if (input.borrow) return input.borrow;
-    const child = input.own!;
-    assert(!child.owner && !child.destroyed);
-    claims.add(child);
-    return child;
-  }
-  try {
-    assert(!owner?.destroyed);
-    const create = prepare(resolve);
-    accepted = true;
-    result = create();
-    for (const child of claims) result.takeOwnershipOf(child);
-    owner?.takeOwnershipOf(result);
-    return result;
-  } catch (error) {
-    result?.destroy();
-    if (accepted) for (const child of claims) if (!child.owner) child.destroy();
-    throw error;
-  }
-}

@@ -278,3 +278,18 @@ it('borrows samplers, claims on same-handle assignment, and clones without inher
   texture.destroy();
   expect(sampler.destroyed).toBe(true);
 });
+
+it('cleans up cloned attachments when the destination owner is unavailable', () => {
+  using device = new NullDevice({});
+  using texture = device.createTexture({width: 1, height: 1});
+  using source = device.createFramebuffer({colorAttachments: [texture]});
+  // The null backend does not populate native attachment views.
+  source.colorAttachments = [texture.view];
+  const owner = new TestResource();
+  owner.destroy();
+  const counts = device.statsManager.getStats('GPU Resource Counts').get('Resources Active');
+  const before = counts.count;
+  expect(() => source.clone({owner})).toThrow();
+  expect(counts.count).toBe(before);
+  expect(source.colorAttachments[0].texture.destroyed).toBe(false);
+});

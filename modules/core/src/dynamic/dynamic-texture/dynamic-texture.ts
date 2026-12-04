@@ -101,7 +101,7 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
   updateTimestamp: number;
 
   private resolveReady: (t: Texture) => void = () => {};
-  private rejectReady: (error: Error) => void = () => {};
+  private rejectReady?: (error: Error) => void;
 
   get texture(): Texture {
     if (!this._texture) throw new Error('Texture not initialized yet');
@@ -163,7 +163,7 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
       //     : {};
 
       const propsWithSyncData = await this._loadAllData(originalPropsWithAsyncData);
-      this._checkNotDestroyed();
+      if (this.destroyed) return;
       const subresources = propsWithSyncData.data
         ? getTextureSubresources({
             ...propsWithSyncData,
@@ -266,13 +266,18 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
       log.info(1, `${this} created`)();
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
-      this.rejectReady(err);
+      this.rejectReady?.(err);
+      this.rejectReady = undefined;
       this.destroy();
     }
   }
 
   protected override onDestroy(): void {
-    if (!this.isReady) this.rejectReady(new Error('DynamicTexture destroyed before ready'));
+    if (!this.isReady && this.rejectReady) {
+      // Disposal is expected even when nobody observes readiness.
+      void this.ready.catch(() => {});
+      this.rejectReady(new Error('DynamicTexture destroyed before ready'));
+    }
     if (this._texture) {
       this._texture.destroy();
       this._texture = null;
@@ -496,12 +501,6 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
     const syncData = await awaitAllPromises(props.data);
     const dimension = (props.dimension ?? '2d') as TextureDataProps['dimension'];
     return {dimension, data: syncData ?? null} as TextureDataProps;
-  }
-
-  private _checkNotDestroyed() {
-    if (this.destroyed) {
-      log.warn(`${this} already destroyed`);
-    }
   }
 
   private _checkReady() {

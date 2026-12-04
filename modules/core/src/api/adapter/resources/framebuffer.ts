@@ -7,7 +7,7 @@ import type {
   TextureFormatDepthStencil,
   TextureFormat
 } from '../../../shadertypes/texture-types/texture-formats';
-import {Resource, type ResourceInput, createWithResourceInputs} from './resource';
+import type {Resource, ResourceInput} from './resource';
 import type {Device} from '../device';
 import {DeviceResource, DeviceResourceProps} from './device-resource';
 import {Texture} from './texture';
@@ -70,38 +70,39 @@ export abstract class Framebuffer extends DeviceResource<FramebufferProps> {
    * Create a copy of this framebuffer with new attached textures, with same props but of the specified size.
    * @note Does not copy contents of the attached textures.
    */
-  clone(size?: {width?: number; height?: number; owner?: Resource}): Framebuffer {
-    const colorAttachments = this.colorAttachments.map(colorAttachment =>
-      colorAttachment.texture.clone(size && {width: size.width, height: size.height})
-    );
-
-    // Backend-owned storage may have no texture view. Preserve the requested format so
-    // the new framebuffer can allocate its own storage.
-    const depthStencilAttachment =
-      this.props.samples === 4
-        ? this.props.depthStencilAttachment
-        : (this.depthStencilAttachment?.texture.clone(
-            size && {width: size.width, height: size.height}
-          ) ??
-          (typeof this.props.depthStencilAttachment === 'string'
-            ? this.props.depthStencilAttachment
-            : null));
-
-    const framebuffer = this.device.createFramebuffer({
-      ...this.props,
-      width: this.width,
-      height: this.height,
-      ...size,
-      colorAttachments,
-      depthStencilAttachment
-    });
-    for (const texture of colorAttachments) {
-      framebuffer.attachResource(texture);
+  clone({
+    width = this.width,
+    height = this.height,
+    owner
+  }: {
+    width?: number;
+    height?: number;
+    owner?: Resource;
+  } = {}): Framebuffer {
+    const copies: Texture[] = [];
+    function copy(texture: Texture) {
+      const clone = texture.clone({width, height});
+      copies.push(clone);
+      return {own: clone};
     }
-    if (depthStencilAttachment instanceof Texture) {
-      framebuffer.attachResource(depthStencilAttachment);
+    try {
+      const colorAttachments = this.colorAttachments.map(view => copy(view.texture));
+      const depthStencilAttachment =
+        this.props.samples !== 4 && this.depthStencilAttachment
+          ? copy(this.depthStencilAttachment.texture)
+          : this.props.depthStencilAttachment;
+      return this.device.createFramebuffer({
+        ...this.props,
+        width,
+        height,
+        owner,
+        colorAttachments,
+        depthStencilAttachment
+      });
+    } catch (error) {
+      for (const texture of copies) texture.destroy();
+      throw error;
     }
-    return framebuffer;
   }
 
   /**
@@ -240,24 +241,3 @@ export type CreateFramebufferProps = Omit<
   colorAttachments?: (ResourceInput<Texture> | TextureView | TextureFormatColor)[];
   depthStencilAttachment?: ResourceInput<Texture> | TextureView | TextureFormatDepthStencil | null;
 };
-
-export function createOwnedFramebuffer<T extends Framebuffer>(
-  props: CreateFramebufferProps,
-  create: (props: FramebufferProps) => T
-): T {
-  const {owner, colorAttachments, depthStencilAttachment, ...rest} = props;
-  return createWithResourceInputs(owner, resolve => {
-    const normalize = <F extends string>(attachment: ResourceInput<Texture> | TextureView | F) =>
-      typeof attachment === 'string' || attachment instanceof TextureView
-        ? attachment
-        : resolve<Texture>(attachment);
-    const resolvedProps = {
-      ...rest,
-      ...(colorAttachments && {colorAttachments: colorAttachments.map(value => normalize(value))}),
-      ...(depthStencilAttachment !== undefined && {
-        depthStencilAttachment: depthStencilAttachment && normalize(depthStencilAttachment)
-      })
-    };
-    return () => create(resolvedProps);
-  });
-}

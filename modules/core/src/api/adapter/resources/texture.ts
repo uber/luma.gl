@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type TypedArray} from '@math.gl/core/types';
-import {Resource, type ResourceInput, createWithResourceInputs} from './resource';
+import type {Resource, ResourceInput} from './resource';
 import {type Device} from '../device';
 import {
   type TextureFormat,
@@ -813,19 +813,3 @@ export type CreateTextureProps = Omit<TextureProps, 'sampler'> & {
   owner?: Resource;
   sampler?: ResourceInput<Sampler> | SamplerProps;
 };
-
-export function createOwnedTexture<T extends Texture>(
-  props: CreateTextureProps,
-  create: (props: TextureProps) => T
-): T {
-  const {owner, sampler, ...rest} = props;
-  return createWithResourceInputs(owner, resolve => {
-    const resolvedProps = {
-      ...rest,
-      ...(sampler && {
-        sampler: 'borrow' in sampler || 'own' in sampler ? resolve<Sampler>(sampler) : sampler
-      })
-    };
-    return () => create(resolvedProps);
-  });
-}

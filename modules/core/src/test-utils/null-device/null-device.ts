@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {createOwnedTexture} from '../../api/adapter/resources/texture';
-import {createOwnedFramebuffer} from '../../api/adapter/resources/framebuffer';
+import {createOwnedTexture, createOwnedFramebuffer} from '../../api/adapter/create-owned-resources';
 import type {
   DeviceProps,
   CanvasContextProps,

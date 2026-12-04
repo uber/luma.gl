@@ -20,6 +20,19 @@ function createTestLabel(
   return `[${method}][${format}][${dimension}] ${detail}`;
 }
 
+it('can dispose pending textures with or without a ready observer', async () => {
+  const device = await getNullTestDevice();
+  const props = {width: 1, height: 1};
+  const observed = new DynamicTexture(device, props);
+  const ignored = new DynamicTexture(device, props);
+  observed.destroy();
+  ignored.destroy();
+  await expect(observed.ready).rejects.toThrow('destroyed before ready');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(observed.isReady).toBe(false);
+  expect(ignored.isReady).toBe(false);
+});
+
 it('DynamicTexture#readAsync', async () => {
   const device = await getWebGLTestDevice();
   const data = new Uint8Array([1, 2, 3, 4]);

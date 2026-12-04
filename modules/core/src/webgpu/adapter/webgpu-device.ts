@@ -5,8 +5,7 @@
 // biome-ignore format: preserve layout
 // / <reference types="@webgpu/types" />
 
-import {createOwnedTexture} from '../../api/adapter/resources/texture';
-import {createOwnedFramebuffer} from '../../api/adapter/resources/framebuffer';
+import {createOwnedTexture, createOwnedFramebuffer} from '../../api/adapter/create-owned-resources';
 import {GPUClockCorrelator} from './helpers/gpu-clock-correlator';
 import type {
   Bindings,
