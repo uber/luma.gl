@@ -171,8 +171,9 @@ export function parseGLTF(
   const gltfNodeIndexToNodeMap = new Map<number, GroupNode>();
   const gltfNodeIdToNodeMap = new Map<string, GroupNode>();
   // Step 1/2: Generate a GroupNode for each gltf node. (1:1 mapping).
-  const assignedMorphMeshes = new Set<string>();
-  const assignedMeshes = new Set<string>();
+  // A mesh is claimed once a node attaches its prebuilt group from gltfMeshIdToNodeMap. Instanced
+  // and lightmapped nodes take their own copies, so they leave the prebuilt group to a later node.
+  const claimedMeshIds = new Set<string>();
   const independentlySkinnedMeshes = new Set<string>();
   gltf.nodes.forEach((gltfNode, idx) => {
     const newNode = createNodeForGLTFNode(device, gltfNode, combinedOptions);
@@ -215,11 +216,13 @@ export function parseGLTF(
       const hasMorphTargets = sourceMesh.primitives.some(primitive =>
         Boolean(primitive.targets?.length)
       );
+      const meshClaimed = claimedMeshIds.has(sourceMesh.id);
+      // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
+      // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
+      // Published transforms are WebGPU only, so this also covers them. Morph weights live in the
+      // models, so a morphed mesh needs a model per node on every device.
       const mesh =
-        nodeLightmap ||
-        instancing ||
-        (combinedOptions.publishedTransforms && assignedMeshes.has(sourceMesh.id)) ||
-        (hasMorphTargets && assignedMorphMeshes.has(sourceMesh.id))
+        nodeLightmap || instancing || ((device.type === 'webgpu' || hasMorphTargets) && meshClaimed)
           ? createNodeForGLTFMesh(
               device,
               sourceMesh,
@@ -236,7 +239,7 @@ export function parseGLTF(
       const node = gltfNodeIndexToNodeMap.get(idx)!;
       const sharedMesh = gltfMeshIdToNodeMap.get(sourceMesh.id);
       const needsIndependentSkin =
-        assignedMeshes.has(sourceMesh.id) &&
+        meshClaimed &&
         (combinedOptions.scenegraphGPUAnimation ||
           gltfNode.skin !== undefined ||
           independentlySkinnedMeshes.has(sourceMesh.id));
@@ -252,12 +255,13 @@ export function parseGLTF(
           : mesh;
       node.add(ownedMesh);
       node.userData['gltfMesh'] = ownedMesh;
-      assignedMeshes.add(sourceMesh.id);
+      if (ownedMesh === sharedMesh) {
+        claimedMeshIds.add(sourceMesh.id);
+      }
       if (gltfNode.skin !== undefined) {
         independentlySkinnedMeshes.add(sourceMesh.id);
       }
       if (hasMorphTargets) {
-        assignedMorphMeshes.add(sourceMesh.id);
         const targetCount =
           sourceMesh.primitives.find(primitive => primitive.targets?.length)?.targets?.length || 0;
         const weights =
