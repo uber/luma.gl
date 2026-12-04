@@ -496,13 +496,28 @@ fn getTBN(uv: vec2f) -> mat3x3f
   let pos_dy: vec3f = dpdy(fragmentInputs.pbr_vPosition);
   let tex_dx: vec3f = dpdx(vec3f(uv, 0.0));
   let tex_dy: vec3f = dpdy(vec3f(uv, 0.0));
-  var t: vec3f = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / (tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y);
+  let uvDeterminant: f32 = tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y;
+  // Texture coordinates that do not vary across the pixel give no tangent direction, and the
+  // division would be 0 / 0. Constant or collapsed UVs and a missing TEXCOORD_0 all do this.
+  // Use the screen-space x direction instead, as the Khronos sample renderer does, so the
+  // normal stays finite.
+  var t: vec3f = pos_dx;
+  if (uvDeterminant != 0.0) {
+    t = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / uvDeterminant;
+  }
 
   var ng: vec3f = cross(pos_dy, pos_dx);
 #ifdef HAS_NORMALS
   ng = normalize(fragmentInputs.pbr_vNormal);
 #endif
-  t = normalize(t - ng * dot(ng, t));
+  t = t - ng * dot(ng, t);
+  // The fallback derivative can be parallel to an authored shading normal. Rounding then leaves a
+  // tiny residual instead of zero, so compare it with the derivative it was projected from.
+  if (uvDeterminant == 0.0 && dot(t, t) <= 1.0e-6 * dot(pos_dx, pos_dx)) {
+    let axis = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(ng.x) < 0.5);
+    t = cross(ng, axis);
+  }
+  t = normalize(t);
   var b: vec3f = normalize(cross(ng, t));
   var tbn: mat3x3f = mat3x3f(t, b, ng);
 #ifdef HAS_TANGENTS
