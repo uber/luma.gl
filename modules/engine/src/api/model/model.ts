@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {Resource} from '@luma.gl/core/api';
 import type {Geometry} from '@math.gl/geometry/primitives';
 import type {
   ResourceInput,
@@ -191,13 +192,13 @@ export class Model extends GPUVectorModel {
 }
 
 function resolveGeometry(input: ModelProps['geometry'], recipient?: Model) {
-  if (input && 'own' in input && input.own) {
-    if (input.own.owner && input.own.owner !== recipient) throw new Error('Geometry already owned');
-    return {sourceGeometry: input.own, own: true};
-  }
-  if (input && 'borrow' in input) return {sourceGeometry: input.borrow, own: false};
-  return {
-    sourceGeometry: input as Geometry | GPUGeometry | GPUVectorGeometry | null | undefined,
-    own: Boolean(input && !(input instanceof GPUGeometry) && !(input instanceof GPUVectorGeometry))
-  };
+  const {value: sourceGeometry, claim} = Resource.inspectInput<
+    GPUGeometry,
+    Geometry | GPUVectorGeometry | null | undefined
+  >(input, recipient);
+  const uploadsGeometry =
+    sourceGeometry &&
+    !(sourceGeometry instanceof GPUGeometry) &&
+    !(sourceGeometry instanceof GPUVectorGeometry);
+  return {sourceGeometry, own: Boolean(claim || uploadsGeometry)};
 }

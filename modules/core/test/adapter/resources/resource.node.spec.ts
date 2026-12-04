@@ -293,3 +293,19 @@ it('cleans up cloned attachments when the destination owner is unavailable', () 
   expect(counts.count).toBe(before);
   expect(source.colorAttachments[0].texture.destroyed).toBe(false);
 });
+
+it('resolves borrowed inputs and validates ownership before committing a claim', () => {
+  using owner = new TestResource();
+  using other = new TestResource();
+  const child = new TestResource();
+  expect(Resource.inspectInput({own: child})).toEqual({value: child, claim: child});
+  expect(child.owner).toBeNull();
+  expect(owner.resolveInput({own: child})).toBe(child);
+  expect(owner.resolveInput({own: child})).toBe(child);
+  expect(other.resolveInput({borrow: child})).toBe(child);
+  expect(other.resolveInput(child)).toBe(child);
+  expect(() => other.resolveInput({own: child})).toThrow();
+  expect(child.owner).toBe(owner);
+  child.destroy();
+  expect(() => owner.resolveInput({own: child})).toThrow();
+});

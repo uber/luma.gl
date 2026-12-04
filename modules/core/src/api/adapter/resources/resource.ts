@@ -34,6 +34,30 @@ export abstract class Resource {
     return this._state === 'destroyed';
   }
 
+  /** Validate an input without changing ownership, for constructors that commit claims together. */
+  static inspectInput<R extends Resource, P = never>(
+    input: ResourceInput<R> | P,
+    recipient?: Resource
+  ): {value: R | P; claim?: R} {
+    if (input && typeof input === 'object' && !(input instanceof Resource)) {
+      if ('own' in input && input.own) {
+        const child = input.own;
+        // An ownership descriptor cannot reparent a resource.
+        assert(!child.destroyed && (!child.owner || child.owner === recipient));
+        return {value: child, claim: child};
+      }
+      if ('borrow' in input) return {value: input.borrow!};
+    }
+    return {value: input as R | P};
+  }
+
+  /** Resolve a supplied input and take responsibility for an explicit ownership claim. */
+  resolveInput<R extends Resource, P = never>(input: ResourceInput<R> | P): R | P {
+    const {value, claim} = Resource.inspectInput<R, P>(input, this);
+    if (claim) this.takeOwnershipOf(claim);
+    return value;
+  }
+
   /** Move a live child into this resource's lifetime. */
   takeOwnershipOf<T extends Resource>(child: T): T {
     child.transferOwnershipTo(this);

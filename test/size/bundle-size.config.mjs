@@ -93,8 +93,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Resource ownership adds 1,592 B minified / 445 B gzip / 347 B Brotli versus the PR base.
     // Null-adapter fallback measures 105,356 B minified and 29,723 B gzip.
     // Explicit resource management adds scoped teardown and device queue draining.
-    // Owner-side methods, sampler claims and clone cleanup add 312 B minified / 133 B gzip.
-    maximum: {minified: 106_925, gzip: 30_250, brotli: 26_500},
+    // Shared ownership validation, owner-side methods and clone cleanup add 496 B minified / 201 B gzip.
+    maximum: {minified: 107_075, gzip: 30_310, brotli: 26_550},
     targetGzip: 24_000
   },
   {
@@ -108,8 +108,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Clip control, depth clamp and polygon offset clamp together measure 142,944 B / 40,366 B gzip.
     // Per-face stencil operations and scoped stencil clears.
     // Spelling the external import as @luma.gl/core/api adds 100 B minified and 8 B gzip.
-    // Checked factory inputs add 909 B minified / 341 B gzip.
-    maximum: {minified: 115_325, gzip: 34_400, brotli: 30_025},
+    // Backend factory inputs use portable ownership validation and add 730 B minified / 278 B gzip.
+    maximum: {minified: 115_175, gzip: 34_340, brotli: 29_975},
     targetGzip: 30_000
   },
   {

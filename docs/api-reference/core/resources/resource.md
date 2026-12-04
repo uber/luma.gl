@@ -17,6 +17,18 @@ for device-backed resources.
 
 ## Methods
 
+### `resolveInput(input)`
+
+Returns the supplied resource or options. A bare value or `{borrow: child}` keeps its existing
+ownership. With `{own: child}`, the receiver takes ownership before returning the child. The
+claim throws if the child has been destroyed or belongs to a different owner.
+
+### `Resource.inspectInput(input, recipient?)`
+
+Returns the unwrapped `value` and, for a valid `{own: child}`, a `claim` containing the child.
+Use this in factories that need to validate several inputs before taking ownership of any of
+them. Pass the intended recipient when an existing child of that recipient may be supplied again.
+
 ### `takeOwnershipOf<T extends Resource>(child: T): T`
 
 Moves a live child from its previous owner to this resource and returns the child.

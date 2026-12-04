@@ -5,12 +5,15 @@
 import {
   assert,
   Resource,
-  TextureView,
+  type TextureView,
   type ResourceInput,
   type Texture,
   type Sampler,
+  type SamplerProps,
   type Framebuffer,
   type TextureProps,
+  type TextureFormatColor,
+  type TextureFormatDepthStencil,
   type FramebufferProps,
   type CreateTextureProps,
   type CreateFramebufferProps
@@ -45,12 +48,7 @@ export function createOwnedTexture<T extends Texture>(
   const claims = new Set<Resource>();
   const resolvedProps = {
     ...rest,
-    ...(sampler && {
-      sampler:
-        'borrow' in sampler || 'own' in sampler
-          ? resolveResourceInput<Sampler>(sampler, claims)
-          : sampler
-    })
+    ...(sampler && {sampler: collectClaim<Sampler, SamplerProps>(sampler, claims)})
   };
   return createWithResourceInputs(owner, claims, resolvedProps, create);
 }
@@ -64,33 +62,27 @@ export function createOwnedFramebuffer<T extends Framebuffer>(
   const resolvedProps = {
     ...rest,
     ...(colorAttachments && {
-      colorAttachments: colorAttachments.map(value => resolveAttachment(value, claims))
+      colorAttachments: colorAttachments.map(value =>
+        collectClaim<Texture, TextureView | TextureFormatColor>(value, claims)
+      )
     }),
     ...(depthStencilAttachment !== undefined && {
       depthStencilAttachment:
-        depthStencilAttachment && resolveAttachment(depthStencilAttachment, claims)
+        depthStencilAttachment &&
+        collectClaim<Texture, TextureView | TextureFormatDepthStencil>(
+          depthStencilAttachment,
+          claims
+        )
     })
   };
   return createWithResourceInputs(owner, claims, resolvedProps, create);
 }
 
-function resolveResourceInput<R extends Resource>(
-  input: ResourceInput<R>,
+function collectClaim<R extends Resource, P>(
+  input: ResourceInput<R> | P,
   claims: Set<Resource>
-): R {
-  if (input instanceof Resource) return input;
-  if (input.borrow) return input.borrow;
-  const child = input.own!;
-  assert(!child.owner && !child.destroyed);
-  claims.add(child);
-  return child;
-}
-
-function resolveAttachment<F extends string>(
-  attachment: ResourceInput<Texture> | TextureView | F,
-  claims: Set<Resource>
-) {
-  return typeof attachment === 'string' || attachment instanceof TextureView
-    ? attachment
-    : resolveResourceInput<Texture>(attachment, claims);
+): R | P {
+  const {value, claim} = Resource.inspectInput<R, P>(input);
+  if (claim) claims.add(claim);
+  return value;
 }
