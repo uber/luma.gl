@@ -3222,7 +3222,7 @@ body:has(.docs-embedded-example[data-luma-example-immersive="true"]) {
 
   [data-luma-example-page] [data-luma-example-title] {
     overflow: hidden;
-    font-size: 14px !important;
+    font-size: 16px !important;
     line-height: 24px !important;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -4501,11 +4501,15 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   text-align: center;
 }
 
+[data-luma-example-page] [data-luma-example-header] {
+  container-type: inline-size;
+}
+
 .docs-embedded-example [data-luma-example-header] {
   padding-right: 64px !important;
 }
 
-@media (min-width: 701px) and (max-width: 996px) {
+@container (max-width: 960px) {
   .docs-embedded-example [data-info-box-appearance] {
     flex: 1 1 auto;
     width: auto !important;
@@ -4527,7 +4531,7 @@ html[data-theme="dark"] .markdown .luma-onboarding {
 
   .docs-embedded-example [data-luma-example-title] {
     overflow: hidden;
-    font-size: 14px !important;
+    font-size: 16px !important;
     line-height: 24px !important;
     text-overflow: ellipsis;
     white-space: nowrap;

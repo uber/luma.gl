@@ -415,7 +415,7 @@ export function InfoBoxView(props: InfoBoxViewProps) {
                 data-luma-example-title=""
                 style={{
                   display: 'block',
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: 600,
                   letterSpacing: '-0.022em',
                   lineHeight: 1.3

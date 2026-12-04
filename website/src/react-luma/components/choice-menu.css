@@ -18,7 +18,6 @@
   min-height: 44px;
   border: 1px solid var(--luma-example-border, rgba(148, 163, 184, 0.24));
   border-radius: 9px;
-  padding: 6px 11px;
   background: var(--luma-example-surface, rgba(8, 15, 27, 0.94));
   color: var(--luma-example-accent, #7dd3fc);
   box-shadow: var(--luma-example-shadow, 0 8px 22px rgba(0, 0, 0, 0.2));
@@ -102,29 +101,43 @@
   background: var(--luma-example-accent, #38bdf8);
 }
 
-[data-luma-backend-compact-label] {
-  display: none;
+[data-luma-backend-trigger] {
+  box-sizing: border-box;
+  width: var(--choice-menu-trigger-width, auto);
+  height: var(--choice-menu-trigger-height, auto);
+  justify-content: var(--choice-menu-trigger-alignment, flex-start);
+  padding: var(--choice-menu-trigger-padding, 6px 11px);
 }
 
-@media (max-width: 996px), (max-height: 500px) and (pointer: coarse) {
-  [data-luma-backend-trigger] {
-    box-sizing: border-box;
-    width: var(--luma-control-size, 44px);
-    height: var(--luma-control-size, 44px);
-    min-height: 0;
-    justify-content: center;
-    border-radius: 7px;
-    padding: 0;
-  }
+[data-luma-backend-trigger] :is([data-luma-backend-label], [data-luma-backend-badge], [data-luma-backend-caret]) {
+  display: var(--choice-menu-wide-label, inline);
+}
 
-  [data-luma-backend-trigger] :is([data-luma-backend-label], [data-luma-backend-badge], [data-luma-backend-caret]) {
-    display: none;
-  }
+[data-luma-backend-compact-label] {
+  display: var(--choice-menu-compact-label, none);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1;
+}
 
-  [data-luma-backend-compact-label] {
-    display: grid;
-    text-align: center;
-    font-size: 11px;
-    line-height: 1;
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  [data-luma-backend-dropdown] {
+    --choice-menu-trigger-width: var(--luma-control-size, 44px);
+    --choice-menu-trigger-height: var(--luma-control-size, 44px);
+    --choice-menu-trigger-alignment: center;
+    --choice-menu-trigger-padding: 0;
+    --choice-menu-wide-label: none;
+    --choice-menu-compact-label: grid;
+  }
+}
+
+@container (max-width: 960px) {
+  [data-luma-backend-dropdown] {
+    --choice-menu-trigger-width: var(--luma-control-size, 44px);
+    --choice-menu-trigger-height: var(--luma-control-size, 44px);
+    --choice-menu-trigger-alignment: center;
+    --choice-menu-trigger-padding: 0;
+    --choice-menu-wide-label: none;
+    --choice-menu-compact-label: grid;
   }
 }
