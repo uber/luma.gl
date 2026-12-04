@@ -1,5 +1,20 @@
 # Upgrading
 
+## Borrowed GPU geometry and buffers
+
+`Model` now borrows a supplied `GPUGeometry`, both at construction and in
+`setGeometry()`. Use `geometry: {own: geometry}` or `model.setGeometry({own: geometry})`
+when the model should destroy it. For a shared geometry, destroy it after the last model
+finishes. A model that uploads CPU geometry still owns the upload.
+
+`GPUGeometry` now borrows supplied vertex and index buffers. To retain the old cleanup
+behavior, use `attributes: {positions: {own: positions}}` and `indices: {own: indices}`.
+`GPUTableGeometry` also borrows a bare index buffer. The `ownsTable` option continues to control table storage.
+Buffers allocated by `makeGPUGeometry(device, cpuGeometry)` are still owned by the result.
+
+The null backend now uses supplied sampler handles directly. A dynamic texture owns samplers
+it creates from sampler settings and retains its current sampler across resize.
+
 ## Engine controls, materials, and WebXR imports
 
 Replace the Engine subpaths `/experimental-controls`, `/experimental-materials`, and

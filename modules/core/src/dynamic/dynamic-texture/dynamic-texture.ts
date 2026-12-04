@@ -10,7 +10,7 @@ import type {
   TextureReadOptions
 } from '../../api/index';
 
-import {Buffer, Texture, Resource, Sampler, log} from '../../api/index';
+import {Buffer, Texture, Resource, type Sampler, log} from '../../api/index';
 
 import {uid} from '../../api/utils/uid';
 import {
@@ -84,7 +84,6 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
 
   /** Created resources */
   private _texture: Texture | null = null;
-  private explicitSampler = false;
   private _sampler: Sampler | null = null;
   private _view: TextureView | null = null;
 
@@ -140,9 +139,6 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
     const originalPropsWithAsyncData = props;
     this.props = {...DynamicTexture.defaultProps, id, ...props, data: null};
     this.id = this.props.id;
-    this.explicitSampler = Boolean(
-      props.sampler && ('borrow' in props.sampler || 'own' in props.sampler)
-    );
 
     this.ready = new Promise<Texture>((resolve, reject) => {
       this.resolveReady = resolve;
@@ -302,16 +298,8 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
   /** Set sampler or create one from props */
   setSampler(sampler: Parameters<Texture['setSampler']>[0] = {}): void {
     this._checkReady();
-    if ('own' in sampler || 'borrow' in sampler) {
-      this.texture.setSampler(sampler);
-      this._sampler = this.texture.sampler;
-      this.explicitSampler = true;
-    } else {
-      const resolved = sampler instanceof Sampler ? sampler : this.device.createSampler(sampler);
-      this.texture.setSampler(resolved);
-      this._sampler = resolved;
-      this.explicitSampler = false;
-    }
+    this.texture.setSampler(sampler);
+    this._sampler = this.texture.sampler;
     this._touchGeneration();
   }
 
@@ -380,10 +368,8 @@ export class DynamicTexture extends Resource implements TextureBindingSource {
     }
     const prev = this.texture;
     this._texture = prev.clone(size);
-    if (this.explicitSampler || prev.sampler?._firstParentPending !== undefined) {
-      this.texture.setSampler({borrow: prev.sampler});
-      if (prev.sampler.owner === prev) this.texture.takeOwnershipOf(prev.sampler);
-    }
+    this.texture.setSampler(prev.sampler);
+    if (prev.sampler.owner === prev) this.texture.takeOwnershipOf(prev.sampler);
     this._sampler = this.texture.sampler;
     this._view = this.texture.view;
 

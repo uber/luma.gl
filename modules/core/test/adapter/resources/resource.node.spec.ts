@@ -310,12 +310,12 @@ it('resolves borrowed inputs and validates ownership before committing a claim',
   expect(() => owner.resolveInput({own: child})).toThrow();
 });
 
-it('preserves legacy null sampler inputs while honoring explicit borrows', () => {
+it('borrows bare and explicitly borrowed null samplers', () => {
   using device = new NullDevice({});
   using sampler = device.createSampler({});
   using texture = device.createTexture({width: 1, height: 1, sampler});
   const original = texture.sampler;
-  expect(original).not.toBe(sampler);
+  expect(original).toBe(sampler);
   texture.setSampler(sampler);
   expect(texture.sampler).toBe(original);
   texture.setSampler({borrow: sampler});

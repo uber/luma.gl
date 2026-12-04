@@ -34,7 +34,7 @@ export type GPUGeometryProps = {
 /**
  * GPU-backed geometry container.
  *
- * `GPUGeometry` destroys bare vertex and index buffers. Use explicit ownership descriptors to control their lifetime. It retains the `bufferLayout` metadata
+ * `GPUGeometry` borrows bare vertex and index buffers. Use explicit ownership descriptors to control their lifetime. It retains the `bufferLayout` metadata
  * needed to bind those buffers to shader attributes.
  */
 export class GPUGeometry extends Resource {
@@ -59,18 +59,16 @@ export class GPUGeometry extends Resource {
   /** GPU vertex buffers, keyed by buffer layout name. */
   readonly attributes: Record<string, Buffer>;
 
-  private readonly legacyBuffers = new Map<Buffer, Resource>();
-
   /** Creates GPU-backed geometry from existing buffers. */
   constructor(props: GPUGeometryProps) {
     super();
     this.id = props.id || uid('geometry');
     this.topology = props.topology;
     const claims = new Set<Buffer>();
-    this.indices = props.indices ? resolveBuffer(props.indices, claims, this.legacyBuffers) : null;
+    this.indices = props.indices ? resolveBuffer(props.indices, claims) : null;
     this.attributes = {};
     for (const [name, input] of Object.entries(props.attributes)) {
-      this.attributes[name] = resolveBuffer(input, claims, this.legacyBuffers);
+      this.attributes[name] = resolveBuffer(input, claims);
     }
 
     this.vertexCount = props.vertexCount;
@@ -84,16 +82,8 @@ export class GPUGeometry extends Resource {
     }
     props.owner?.takeOwnershipOf(this);
     for (const buffer of claims) {
-      this.legacyBuffers.delete(buffer);
       this.takeOwnershipOf(buffer);
     }
-  }
-
-  protected override onDestroy(): void {
-    for (const [buffer, originalOwner] of this.legacyBuffers) {
-      if (buffer.owner === originalOwner) buffer.destroy();
-    }
-    this.legacyBuffers.clear();
   }
 
   /** Returns the draw vertex count. */
@@ -206,13 +196,8 @@ export function getAttributeBuffersFromGeometry(
   }
 }
 
-function resolveBuffer(
-  input: ResourceInput<Buffer>,
-  claims: Set<Buffer>,
-  legacyBuffers: Map<Buffer, Resource>
-): Buffer {
+function resolveBuffer(input: ResourceInput<Buffer>, claims: Set<Buffer>): Buffer {
   const {value, claim} = Resource.inspectInput(input);
-  if (claim || (input instanceof Buffer && !input.owner)) claims.add(value);
-  if (input instanceof Buffer && input.owner) legacyBuffers.set(input, input.owner);
+  if (claim) claims.add(claim);
   return value;
 }

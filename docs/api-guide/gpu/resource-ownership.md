@@ -56,7 +56,7 @@ Use explicit descriptors to choose a lifetime independently of the bare-input de
 
 | Input | Who destroys the supplied resource? |
 | --- | --- |
-| `resource` | The existing API contract applies. Models destroy supplied GPU geometry, and GPU geometries destroy supplied vertex and index buffers. |
+| `resource` | Its existing owner, or the caller if it has no owner. |
 | `{borrow: resource}` | Its existing owner, or the caller if it has no owner. |
 | `{own: resource}` | The recipient. Supply an unowned resource when making a new claim. |
 | `newOwner.takeOwnershipOf(resource)` | The new owner, even if the resource had a previous owner. |
@@ -99,8 +99,8 @@ Pass the same `GPUGeometry` to each model. Each model can keep its own draw stat
 Keep the geometry alive through the last draw that uses it.
 
 ```typescript
-const first = new Model(device, {...modelProps, geometry: {borrow: geometry}});
-const second = new Model(device, {...modelProps, geometry: {borrow: geometry}});
+const first = new Model(device, {...modelProps, geometry});
+const second = new Model(device, {...modelProps, geometry});
 first.destroy();
 second.destroy();
 geometry.destroy(); // The caller owned this pre-uploaded geometry.

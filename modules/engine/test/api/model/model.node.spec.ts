@@ -361,9 +361,9 @@ it('shares uploaded geometry between models and requires explicit transfer from 
   expect(geometry.indices?.destroyed).toBe(true);
 });
 
-it('destroys bare GPU geometry and buffers while respecting explicit buffer descriptors', () => {
+it('borrows bare GPU geometry and buffers while respecting explicit buffer descriptors', () => {
   using device = makeWebGPUDevice();
-  const bare = device.createBuffer({byteLength: 12});
+  using bare = device.createBuffer({byteLength: 12});
   using borrowed = device.createBuffer({byteLength: 12});
   const owned = device.createBuffer({byteLength: 12});
   const geometry = new GPUGeometry({
@@ -372,12 +372,12 @@ it('destroys bare GPU geometry and buffers while respecting explicit buffer desc
     bufferLayout: [],
     attributes: {bare, borrowed: {borrow: borrowed}, owned: {own: owned}}
   });
-  const uploaded = makeGPUGeometry(device, new CubeGeometry());
+  using uploaded = makeGPUGeometry(device, new CubeGeometry());
   const model = new Model(device, {source: WGSL_SOURCE, geometry: uploaded});
   model.destroy();
-  expect(uploaded.destroyed).toBe(true);
+  expect(uploaded.destroyed).toBe(false);
   geometry.destroy();
-  expect(bare.destroyed).toBe(true);
+  expect(bare.destroyed).toBe(false);
   expect(owned.destroyed).toBe(true);
   expect(borrowed.destroyed).toBe(false);
 });

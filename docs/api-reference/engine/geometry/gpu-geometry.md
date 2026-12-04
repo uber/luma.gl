@@ -42,7 +42,7 @@ export type GPUGeometryProps = {
 };
 ```
 
-Bare input buffers retain their historical lifetime: destroying the geometry destroys them.
+Bare input buffers are borrowed. Keep them alive while the geometry uses them.
 Use `{borrow: buffer}` to share a buffer or `{own: buffer}` to register an unowned buffer
 as a child. Both forms apply to indices and each individual attribute.
 
