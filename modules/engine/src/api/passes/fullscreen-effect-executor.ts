@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {RenderPassParameters} from '@luma.gl/core/api';
 import type {
   Binding,
   BindingDeclaration,
   CommandEncoder,
   ComputePass,
+  DeviceResource,
   TextureFormat,
   TextureFormatColor,
   TextureView
@@ -115,6 +117,10 @@ export class FullscreenEffectExecutor {
   passRenderers: PassRenderer[];
   swapFramebuffers: SwapFramebuffers;
   textureModel: BackgroundTextureModel;
+  /** Targets referenced by each unfinished encoder or command buffer. */
+  private readonly encodedTargets = new Map<CommandEncoder, Set<DeviceResource>>();
+  /** Number of unfinished command streams using a target and whether resize replaced it. */
+  private readonly targetUses = new Map<DeviceResource, {count: number; retired: boolean}>();
 
   constructor(device: Device, props: FullscreenEffectExecutorProps) {
     this.device = device;
@@ -166,9 +172,15 @@ export class FullscreenEffectExecutor {
 
   resize(size?: [width: number, height: number]): void {
     size ||= this.device.getCanvasContext().getDrawingBufferSize();
-    this.swapFramebuffers.resize({width: size[0], height: size[1]});
+    /** Release a replaced allocation after its last recorded use. */
+    const retire = (target: DeviceResource) => {
+      const use = this.targetUses.get(target);
+      if (use) use.retired = true;
+      else target.destroy();
+    };
+    this.swapFramebuffers.resize({width: size[0], height: size[1]}, retire);
     for (const passRenderer of this.passRenderers) {
-      passRenderer.resize(size);
+      passRenderer.resize(size, retire);
     }
   }
 
@@ -205,17 +217,21 @@ export class FullscreenEffectExecutor {
   drawOutput(
     commandEncoder: CommandEncoder,
     outputTexture: Texture,
-    target: Framebuffer | null
+    target: Framebuffer | null,
+    parameters?: RenderPassParameters
   ): void {
     const framebuffer =
       target ??
       this.device.getDefaultCanvasContext().getCurrentFramebuffer({depthStencilFormat: false});
     // Prepare fullscreen presentation bindings before opening the render pass so WebGPU
     // uploads stay on the parent command encoder rather than the active render pass encoder.
-    this.textureModel.setProps({backgroundTexture: outputTexture});
+    const width = parameters?.viewport?.[2] ?? framebuffer.width;
+    const height = parameters?.viewport?.[3] ?? framebuffer.height;
+    this.textureModel.setProps({backgroundTexture: outputTexture}, [width, height]);
     this.textureModel.predraw(commandEncoder);
     const renderPass = commandEncoder.beginRenderPass({
       id: 'fullscreen-effect-executor-to-screen',
+      ...(parameters && {parameters, clearColor: false, clearStencil: false}),
       framebuffer,
       clearDepth: false
     });
@@ -223,6 +239,50 @@ export class FullscreenEffectExecutor {
       this.textureModel.draw(renderPass);
     } finally {
       renderPass.end();
+    }
+  }
+
+  /** Keep the current attachments alive for every WebGPU command stream that uses them. */
+  private trackTargetUses(commandEncoder: CommandEncoder): void {
+    if (!commandEncoder.onRelease) return;
+    let targets = this.encodedTargets.get(commandEncoder);
+    if (!targets) {
+      targets = new Set();
+      this.encodedTargets.set(commandEncoder, targets);
+      commandEncoder.onRelease(() => this.releaseTargetUses(commandEncoder));
+    }
+
+    const {current, next} = this.swapFramebuffers;
+    const resources: (DeviceResource | undefined)[] = [current, next];
+    for (const passRenderer of this.passRenderers) {
+      for (const target of Object.values(passRenderer.renderTargets)) {
+        resources.push(
+          target.framebuffer,
+          target.texture,
+          target.historyFramebuffer,
+          target.historyTexture
+        );
+      }
+    }
+    for (const resource of resources) {
+      if (!resource || targets.has(resource)) continue;
+      targets.add(resource);
+      const use = this.targetUses.get(resource);
+      if (use) use.count++;
+      else this.targetUses.set(resource, {count: 1, retired: false});
+    }
+  }
+
+  /** Release only allocations that no unfinished command stream still references. */
+  private releaseTargetUses(commandEncoder: CommandEncoder): void {
+    const targets = this.encodedTargets.get(commandEncoder);
+    this.encodedTargets.delete(commandEncoder);
+    for (const target of targets ?? []) {
+      const use = this.targetUses.get(target)!;
+      if (--use.count === 0) {
+        this.targetUses.delete(target);
+        if (use.retired) target.destroy();
+      }
     }
   }
 
@@ -262,14 +322,19 @@ export class FullscreenEffectExecutor {
       this.resetHistory();
     }
 
+    this.trackTargetUses(commandEncoder);
+
     // Seed the first shared framebuffer with the original source. This normalizes the starting
     // point for later passes so `previous` always refers to a drawing-buffer-sized texture.
-    this.textureModel.setProps({backgroundTexture: originalTexture});
+    const sourceFramebuffer = getSeedFramebuffer(this.swapFramebuffers, originalTexture);
+    this.textureModel.setProps({backgroundTexture: originalTexture}, [
+      sourceFramebuffer.width,
+      sourceFramebuffer.height
+    ]);
     // The seed draw updates fullscreen bind groups, so it must be prepared before the
     // render pass begins to avoid command-encoder locking errors on WebGPU.
     this.textureModel.predraw(commandEncoder);
 
-    const sourceFramebuffer = getSeedFramebuffer(this.swapFramebuffers, originalTexture);
     const seedRenderPass = commandEncoder.beginRenderPass({
       id: 'fullscreen-effect-executor-seed-source',
       framebuffer: sourceFramebuffer,
@@ -414,8 +479,8 @@ class PassRenderer {
     destroyManagedRenderTargets(this.renderTargets);
   }
 
-  resize(size: [width: number, height: number]) {
-    resizeManagedRenderTargets(this.device, this.renderTargets, size);
+  resize(size: [width: number, height: number], retire: (target: DeviceResource) => void) {
+    resizeManagedRenderTargets(this.device, this.renderTargets, size, retire);
   }
 
   runComputeOptimization(options: {
@@ -475,7 +540,10 @@ class PassRenderer {
         clearColor: [0, 0, 0, 0] as [number, number, number, number]
       };
       if (initialize === 'original') {
-        textureModel.setProps({backgroundTexture: originalTexture});
+        textureModel.setProps({backgroundTexture: originalTexture}, [
+          historyFramebuffer.width,
+          historyFramebuffer.height
+        ]);
         textureModel.predraw(commandEncoder);
         const renderPass = commandEncoder.beginRenderPass({
           id: `${renderTarget.name}-initialize-history`,
@@ -1049,7 +1117,8 @@ function destroyManagedRenderTargets(renderTargets: Record<string, ManagedRender
 function resizeManagedRenderTargets(
   device: Device,
   renderTargets: Record<string, ManagedRenderTarget>,
-  size: [width: number, height: number]
+  size: [width: number, height: number],
+  retire: (target: DeviceResource) => void
 ): void {
   for (const renderTarget of new Set(Object.values(renderTargets))) {
     const targetSize = getRenderTargetSize(size, renderTarget.spec.scale);
@@ -1060,10 +1129,10 @@ function resizeManagedRenderTargets(
       continue;
     }
 
-    renderTarget.framebuffer.destroy();
-    renderTarget.texture.destroy();
-    renderTarget.historyFramebuffer?.destroy();
-    renderTarget.historyTexture?.destroy();
+    retire(renderTarget.framebuffer);
+    retire(renderTarget.texture);
+    if (renderTarget.historyFramebuffer) retire(renderTarget.historyFramebuffer);
+    if (renderTarget.historyTexture) retire(renderTarget.historyTexture);
     const replacement = createManagedRenderTarget(
       device,
       renderTarget.name,

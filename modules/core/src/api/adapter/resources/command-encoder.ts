@@ -179,6 +179,9 @@ export abstract class CommandEncoder extends DeviceResource<CommandEncoderProps>
    */
   abstract finish(): CommandBuffer;
 
+  /** @internal Registers cleanup when recorded work is submitted or discarded. */
+  onRelease?(callback: () => void): void;
+
   /** Create a RenderPass using the default CommandEncoder */
   abstract beginRenderPass(props?: RenderPassProps): RenderPass;
 

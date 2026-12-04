@@ -16,6 +16,9 @@ export class WebGPUCommandBuffer extends CommandBuffer {
   timestampSnapshots: WebGPUTimestampSnapshot[];
   transientUploadBuffers: WebGPUBuffer[];
 
+  /** Cleanup for resources referenced by this command stream. */
+  private releaseCallbacks: (() => void)[];
+
   constructor(commandEncoder: WebGPUCommandEncoder, props: DeviceResourceProps) {
     super(commandEncoder.device, props);
     this.device = commandEncoder.device;
@@ -27,9 +30,12 @@ export class WebGPUCommandBuffer extends CommandBuffer {
       commandEncoder.handle.finish({
         label: props?.id || 'unnamed-command-buffer'
       });
+    this.releaseCallbacks = commandEncoder.takeReleaseCallbacks();
   }
 
   protected override destroyHandle(): void {
+    for (const callback of this.releaseCallbacks) callback();
+    this.releaseCallbacks = [];
     for (const snapshot of this.timestampSnapshots) snapshot.destroy();
     this.timestampSnapshots = [];
     for (const uploadBuffer of this.transientUploadBuffers) {

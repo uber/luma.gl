@@ -120,12 +120,15 @@ export class BackgroundTextureModel extends ClipSpace {
   }
 
   /** Update the background texture */
-  setProps(props: Partial<BackgroundTextureModelProps>): void {
+  setProps(
+    props: Partial<BackgroundTextureModelProps>,
+    targetSize?: readonly [number, number]
+  ): void {
     const {backgroundTexture} = props;
     if (props.flipY !== undefined) {
       this.flipY = props.flipY;
       if (this.backgroundTexture) {
-        this.updateScale(this.backgroundTexture);
+        this.updateScale(this.backgroundTexture, targetSize);
       }
     }
 
@@ -138,11 +141,11 @@ export class BackgroundTextureModel extends ClipSpace {
             ? backgroundTexture.texture
             : backgroundTexture;
         this.backgroundTexture = texture;
-        this.updateScale(texture);
+        this.updateScale(texture, targetSize);
       } else {
         backgroundTexture.ready.then(texture => {
           this.backgroundTexture = texture;
-          this.updateScale(texture);
+          this.updateScale(texture, targetSize);
         });
       }
     }
@@ -153,13 +156,14 @@ export class BackgroundTextureModel extends ClipSpace {
     super.predraw(commandEncoder);
   }
 
-  updateScale(texture: Texture): void {
+  updateScale(texture: Texture, targetSize?: readonly [number, number]): void {
     if (!texture) {
       // Initial scale to avoid rendering issues before texture is loaded
       this.shaderInputs.setProps({background: {scale: [1, 1], flipY: 0}});
       return;
     }
-    const [screenWidth, screenHeight] = this.device.getCanvasContext().getDrawingBufferSize();
+    const [screenWidth, screenHeight] =
+      targetSize ?? this.device.getCanvasContext().getDrawingBufferSize();
 
     const textureWidth = texture.width;
     const textureHeight = texture.height;

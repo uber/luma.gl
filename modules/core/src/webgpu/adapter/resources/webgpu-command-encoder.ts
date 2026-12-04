@@ -56,7 +56,23 @@ export class WebGPUCommandEncoder extends CommandEncoder {
     this.handle.label = this.props.id;
   }
 
+  /** Cleanup for resources referenced by this command stream. */
+  private releaseCallbacks: (() => void)[] = [];
+
+  /** Runs on encoder discard or transfers to the finished buffer for submission or discard. */
+  override onRelease(callback: () => void): void {
+    this.releaseCallbacks.push(callback);
+  }
+
+  /** @internal Transfers cleanup to the finished command buffer. */
+  takeReleaseCallbacks(): (() => void)[] {
+    const callbacks = this.releaseCallbacks;
+    this.releaseCallbacks = [];
+    return callbacks;
+  }
+
   protected override destroyHandle(): void {
+    for (const callback of this.takeReleaseCallbacks()) callback();
     for (const uploadBuffer of this._transientUploadBuffers) {
       uploadBuffer.destroy();
     }
