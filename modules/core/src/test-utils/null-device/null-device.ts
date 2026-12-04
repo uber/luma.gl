@@ -109,7 +109,10 @@ export class NullDevice extends Device {
   }
 
   createTexture(props: TextureProps): NullTexture {
-    return createOwnedTexture(props, resolved => new NullTexture(this, resolved));
+    const explicitSampler = Boolean(
+      props.sampler && ('borrow' in props.sampler || 'own' in props.sampler)
+    );
+    return createOwnedTexture(props, resolved => new NullTexture(this, resolved, explicitSampler));
   }
 
   createExternalTexture(_props: ExternalTextureProps): never {

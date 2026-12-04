@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import type {Device} from '@luma.gl/core/api';
-import {Model, CubeGeometry, makeGPUGeometry} from '@luma.gl/engine/api';
+import {Buffer, type Device} from '@luma.gl/core/api';
+import {Model, CubeGeometry, GPUGeometry, makeGPUGeometry} from '@luma.gl/engine/api';
 import {GLSLShaderAssembler, WGSLShaderAssembler, type ShaderAssembler} from '@luma.gl/shaders';
 import {NullDevice} from '@luma.gl/core/test-utils';
 
@@ -348,7 +348,7 @@ function makeWebGPUDevice(): Device {
 it('shares uploaded geometry between models and requires explicit transfer from its owner', () => {
   using device = makeWebGPUDevice();
   const geometry = makeGPUGeometry(device, new CubeGeometry());
-  const first = new Model(device, {source: WGSL_SOURCE, geometry});
+  const first = new Model(device, {source: WGSL_SOURCE, geometry: {borrow: geometry}});
   const second = new Model(device, {source: WGSL_SOURCE, geometry: {borrow: geometry}});
   first.setGeometry({own: geometry});
   expect(geometry.owner).toBe(first);
@@ -359,4 +359,54 @@ it('shares uploaded geometry between models and requires explicit transfer from 
   second.destroy();
   expect(geometry.destroyed).toBe(true);
   expect(geometry.indices?.destroyed).toBe(true);
+});
+
+it('destroys bare GPU geometry and buffers while respecting explicit buffer descriptors', () => {
+  using device = makeWebGPUDevice();
+  const bare = device.createBuffer({byteLength: 12});
+  using borrowed = device.createBuffer({byteLength: 12});
+  const owned = device.createBuffer({byteLength: 12});
+  const geometry = new GPUGeometry({
+    topology: 'triangle-list',
+    vertexCount: 0,
+    bufferLayout: [],
+    attributes: {bare, borrowed: {borrow: borrowed}, owned: {own: owned}}
+  });
+  const model = new Model(device, {source: WGSL_SOURCE, geometry});
+  model.destroy();
+  expect(geometry.destroyed).toBe(true);
+  expect(bare.destroyed).toBe(true);
+  expect(owned.destroyed).toBe(true);
+  expect(borrowed.destroyed).toBe(false);
+});
+
+it('validates all index and attribute claims before adopting any buffer', () => {
+  using device = makeWebGPUDevice();
+  using indices = device.createBuffer({byteLength: 4, usage: Buffer.INDEX});
+  using attribute = device.createBuffer({byteLength: 12});
+  const props = {topology: 'triangle-list', vertexCount: 0} as const;
+  using first = new GPUGeometry({
+    ...props,
+    bufferLayout: [],
+    attributes: {attribute: {own: attribute}}
+  });
+  expect(
+    () =>
+      new GPUGeometry({
+        ...props,
+        bufferLayout: [],
+        indices: {own: indices},
+        attributes: {attribute: {own: attribute}}
+      })
+  ).toThrow();
+  expect(indices.owner).toBeNull();
+  using second = new GPUGeometry({
+    ...props,
+    bufferLayout: [],
+    indices: {own: indices},
+    attributes: {attribute: {borrow: attribute}}
+  });
+  expect(second.indices).toBe(indices);
+  expect(indices.owner).toBe(second);
+  expect(attribute.owner).toBe(first);
 });

@@ -24,7 +24,7 @@ export class NullTexture extends Texture {
   sampler: NullSampler;
   view: NullTextureView;
 
-  constructor(device: NullDevice, props: ResolvedTextureProps) {
+  constructor(device: NullDevice, props: ResolvedTextureProps, explicitSampler = false) {
     super(device, props);
 
     this.device = device;
@@ -33,7 +33,7 @@ export class NullTexture extends Texture {
     // this.setImageData(props);
 
     this.sampler =
-      props.sampler instanceof NullSampler
+      explicitSampler && props.sampler instanceof NullSampler
         ? props.sampler
         : new NullSampler(this.device, this.props.sampler);
 
@@ -54,6 +54,11 @@ export class NullTexture extends Texture {
 
   createView(props: TextureViewProps): NullTextureView {
     return new NullTextureView(this.device, {...props, texture: this});
+  }
+
+  override setSampler(input: Parameters<Texture['setSampler']>[0]): void {
+    // The null backend historically ignores ordinary sampler updates.
+    if ('own' in input || 'borrow' in input) super.setSampler(input);
   }
 
   copyExternalImage(options: CopyExternalImageOptions): {width: number; height: number} {

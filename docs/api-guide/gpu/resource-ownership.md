@@ -52,11 +52,12 @@ const framebuffer = device.createFramebuffer({owner: targets, colorAttachments: 
 
 ## Choose who destroys a supplied resource
 
-At inputs that accept `ResourceInput<T>`, a bare handle is the usual way to share a resource.
+Use explicit descriptors to choose a lifetime independently of the bare-input default.
 
 | Input | Who destroys the supplied resource? |
 | --- | --- |
-| `resource` or `{borrow: resource}` | Its existing owner, or the caller if it has no owner. |
+| `resource` | The existing API contract applies. Models destroy supplied GPU geometry, and GPU geometries destroy supplied vertex and index buffers. |
+| `{borrow: resource}` | Its existing owner, or the caller if it has no owner. |
 | `{own: resource}` | The recipient. Supply an unowned resource when making a new claim. |
 | `newOwner.takeOwnershipOf(resource)` | The new owner, even if the resource had a previous owner. |
 | `owner.releaseOwnershipOf(resource)` | The caller resumes responsibility for this direct child. |
@@ -65,7 +66,7 @@ Use `owner` in `TextureProps` or `FramebufferProps` to assign the initial owner.
 After creation, call `newOwner.takeOwnershipOf(resource)` to move it or
 `currentOwner.releaseOwnershipOf(resource)` to return cleanup responsibility to the caller.
 Framebuffer texture
-attachments, texture samplers and pre-uploaded Model geometry accept ownership descriptors.
+attachments, texture samplers and pre-uploaded Model geometry, and GPU geometry vertex and index buffers accept ownership descriptors.
 Check the parameter type at other API boundaries.
 
 ```typescript
@@ -82,8 +83,8 @@ Pass the same `GPUGeometry` to each model. Each model can keep its own draw stat
 Keep the geometry alive through the last draw that uses it.
 
 ```typescript
-const first = new Model(device, {...modelProps, geometry});
-const second = new Model(device, {...modelProps, geometry});
+const first = new Model(device, {...modelProps, geometry: {borrow: geometry}});
+const second = new Model(device, {...modelProps, geometry: {borrow: geometry}});
 first.destroy();
 second.destroy();
 geometry.destroy(); // The caller owned this pre-uploaded geometry.

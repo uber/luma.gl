@@ -32,14 +32,19 @@ const gpuGeometry = new GPUGeometry({
 
 ```ts
 export type GPUGeometryProps = {
+  owner?: Resource;
   id?: string;
   topology: 'point-list' | 'line-list' | 'line-strip' | 'triangle-list' | 'triangle-strip';
   vertexCount: number;
   bufferLayout: BufferLayout[];
-  indices?: Buffer | null;
-  attributes: Record<string, Buffer>;
+  indices?: ResourceInput<Buffer> | null;
+  attributes: Record<string, ResourceInput<Buffer>>;
 };
 ```
+
+Bare input buffers retain their historical lifetime: destroying the geometry destroys them.
+Use `{borrow: buffer}` to share a buffer or `{own: buffer}` to register an unowned buffer
+as a child. Both forms apply to indices and each individual attribute.
 
 ## Properties
 

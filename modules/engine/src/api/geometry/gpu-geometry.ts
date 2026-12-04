@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {PrimitiveTopology, BufferLayout} from '@luma.gl/core/api';
+import type {PrimitiveTopology, BufferLayout, ResourceInput} from '@luma.gl/core/api';
 import {Device, Buffer, Resource} from '@luma.gl/core/api';
 import type {Geometry} from '@math.gl/geometry/primitives';
 import {getBufferLayoutFromGeometryAttributes, getGeometryShaderAttributeName} from './geometry';
@@ -25,16 +25,16 @@ export type GPUGeometryProps = {
   bufferLayout: BufferLayout[];
 
   /** Optional GPU index buffer. */
-  indices?: Buffer | null;
+  indices?: ResourceInput<Buffer> | null;
 
   /** GPU vertex buffers, keyed by buffer layout name. */
-  attributes: Record<string, Buffer>;
+  attributes: Record<string, ResourceInput<Buffer>>;
 };
 
 /**
  * GPU-backed geometry container.
  *
- * `GPUGeometry` borrows supplied vertex and index buffers plus the `bufferLayout` metadata
+ * `GPUGeometry` destroys bare vertex and index buffers. Use explicit ownership descriptors to control their lifetime. It retains the `bufferLayout` metadata
  * needed to bind those buffers to shader attributes.
  */
 export class GPUGeometry extends Resource {
@@ -59,13 +59,19 @@ export class GPUGeometry extends Resource {
   /** GPU vertex buffers, keyed by buffer layout name. */
   readonly attributes: Record<string, Buffer>;
 
+  private readonly legacyBuffers = new Set<Buffer>();
+
   /** Creates GPU-backed geometry from existing buffers. */
   constructor(props: GPUGeometryProps) {
     super();
     this.id = props.id || uid('geometry');
     this.topology = props.topology;
-    this.indices = props.indices || null;
-    this.attributes = props.attributes;
+    const claims = new Set<Buffer>();
+    this.indices = props.indices ? resolveBuffer(props.indices, claims, this.legacyBuffers) : null;
+    this.attributes = {};
+    for (const [name, input] of Object.entries(props.attributes)) {
+      this.attributes[name] = resolveBuffer(input, claims, this.legacyBuffers);
+    }
 
     this.vertexCount = props.vertexCount;
 
@@ -77,6 +83,15 @@ export class GPUGeometry extends Resource {
       }
     }
     props.owner?.takeOwnershipOf(this);
+    for (const buffer of claims) {
+      this.legacyBuffers.delete(buffer);
+      this.takeOwnershipOf(buffer);
+    }
+  }
+
+  protected override onDestroy(): void {
+    for (const buffer of this.legacyBuffers) buffer.destroy();
+    this.legacyBuffers.clear();
   }
 
   /** Returns the draw vertex count. */
@@ -132,12 +147,12 @@ export function makeGPUGeometry(
       topology: sourceGeometry.topology || 'triangle-list',
       bufferLayout: uploaded.bufferLayout,
       vertexCount: sourceGeometry.vertexCount,
-      indices,
-      attributes
+      owner: options.owner,
+      indices: indices && {own: indices},
+      attributes: Object.fromEntries(
+        Object.entries(attributes).map(([name, buffer]) => [name, {own: buffer}])
+      )
     });
-    for (const buffer of Object.values(attributes)) result.takeOwnershipOf(buffer);
-    if (indices) result.takeOwnershipOf(indices);
-    options.owner?.takeOwnershipOf(result);
     return result;
   } catch (error) {
     indices?.destroy();
@@ -187,4 +202,15 @@ export function getAttributeBuffersFromGeometry(
     for (const buffer of Object.values(attributes)) buffer.destroy();
     throw error;
   }
+}
+
+function resolveBuffer(
+  input: ResourceInput<Buffer>,
+  claims: Set<Buffer>,
+  legacyBuffers: Set<Buffer>
+): Buffer {
+  const {value, claim} = Resource.inspectInput(input);
+  if (claim) claims.add(claim);
+  if (input instanceof Buffer) legacyBuffers.add(input);
+  return value;
 }

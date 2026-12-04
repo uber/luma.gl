@@ -5,7 +5,7 @@
 import {assert} from '../../utils/assert';
 import {DISPOSE_SYMBOL} from '../../utils/disposal-symbols';
 
-/** A supplied resource is borrowed unless its recipient explicitly claims it. */
+/** Explicit descriptors select ownership independently of the receiving API’s bare-input default. */
 export type ResourceInput<T extends Resource> =
   | T
   | {readonly borrow: T; readonly own?: never}
