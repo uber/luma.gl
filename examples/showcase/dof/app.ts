@@ -15,7 +15,7 @@ import type {
   TextureFormatDepthStencil
 } from '@luma.gl/core/api';
 import {Framebuffer, Texture} from '@luma.gl/core/api';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,

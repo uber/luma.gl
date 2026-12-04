@@ -218,6 +218,7 @@ describe('experimental GPU module naming', () => {
       }
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
         const [parent, nested] = subpath.slice(2).split('/');
+        if (parent === '_internal') continue;
         const section = sections?.find(
           (item): item is DocumentationCategory =>
             typeof item !== 'string' && item.label.replace(/ 🧪$/, '') === '/' + parent

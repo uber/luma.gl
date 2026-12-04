@@ -249,7 +249,7 @@ registering CPU handlers for another device type.
 
 ## Dynamic resource compatibility
 
-Import `DynamicBuffer` and `DynamicTexture` from `@luma.gl/core/dynamic`. Graph accepts these resources, but core owns their implementation. Graph preserves the dynamic resource exports with the same class identity.
+Import `DynamicBuffer` and `DynamicTexture` from `@luma.gl/graph/api`. Graph owns both implementations. Existing engine exports refer to the same classes.
 
 ## Execution kernels
 

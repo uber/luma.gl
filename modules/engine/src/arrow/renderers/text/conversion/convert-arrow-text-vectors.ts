@@ -17,7 +17,7 @@ import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 import {getRequiredArrowGPUVectorDataType} from '@luma.gl/graph/arrow/adapters';
 import {isNumericArrowType, type NumericArrowType} from '@luma.gl/graph/arrow';
-import {DynamicBuffer, DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicBuffer, DynamicTexture} from '@luma.gl/graph/api';
 import {
   Data,
   DataType,

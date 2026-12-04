@@ -146,21 +146,21 @@ process.stdout.write('Verified CommonJS execution primitive identity.\n');
 await import('./verify-package-layering.mjs');
 
 // Optional resource conveniences preserve identity across all compatibility exports.
-const dynamicApi = require('../modules/core/dist/dynamic/index.cjs');
-const [coreEsm, dynamicEsm, engineEsm, executionEsm] = await Promise.all([
+const [coreEsm, engineEsm, executionEsm] = await Promise.all([
   import('../modules/core/dist/index.js'),
-  import('../modules/core/dist/dynamic/index.js'),
   import('../modules/engine/dist/index.js'),
   graphEsm
 ]);
 for (const name of ['DynamicBuffer', 'DynamicTexture']) {
-  assert.equal(typeof dynamicApi[name], 'function');
-  assert.equal(dynamicApi[name], engineApi[name]);
-  assert.equal(dynamicEsm[name], engineEsm[name]);
+  assert.equal(typeof graphApi[name], 'function');
+  assert.equal(graphApi[name], engineApi[name]);
+  assert.equal(executionEsm[name], engineEsm[name]);
   assert(!(name in coreApi));
   assert(!(name in coreEsm));
 }
-process.stdout.write('Verified optional dynamic resource identity in ESM and CommonJS.\n');
+assert.throws(() => require('@luma.gl/core/dynamic'), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+await assert.rejects(import('@luma.gl/core/dynamic'), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+process.stdout.write('Verified graph dynamic resource identity in ESM and CommonJS.\n');
 
 // Shader-module conveniences remain engine-owned in both module formats.
 for (const name of ['Computation', 'ShaderInputs']) {

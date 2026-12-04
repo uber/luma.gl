@@ -5,7 +5,7 @@
 import type {ModelDrawOptions} from '../../../api/model/gpu-vector-model';
 import {type Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
 import type {ModelProps} from '@luma.gl/engine/api';
-import type {DynamicTexture} from '@luma.gl/core/dynamic';
+import type {DynamicTexture} from '@luma.gl/graph/api';
 import {getGPUDataBuffersForLayout, getGPUDataByteOffsetsForLayout} from '@luma.gl/graph/api';
 import {GPUTableModel, type GPUTableModelProps} from '@luma.gl/engine/tables';
 import type {TextGlyphLayout} from '../model-utils/gpu-text-types';

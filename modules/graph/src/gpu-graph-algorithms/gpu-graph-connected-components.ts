@@ -9,7 +9,7 @@ import {
 } from '../gpu-core/gpu-operation-definition';
 import {assert, type Buffer} from '@luma.gl/core/api';
 import {gpuCommand, type GPUCommandOperation} from '../gpu-core/gpu-command-operation';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '../api/dynamic-resources/index';
 import type {GPUData, GPUVector} from '../api/data';
 import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {

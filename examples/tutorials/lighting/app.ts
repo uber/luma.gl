@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import type {AnimationProps} from '@luma.gl/engine/api';
 import type {ModelNode} from '@luma.gl/engine/scenegraph';
 import {AnimationLoopTemplate, CubeGeometry, loadImageBitmap} from '@luma.gl/engine/api';

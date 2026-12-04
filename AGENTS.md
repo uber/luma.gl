@@ -113,7 +113,7 @@
 
 - Package dependency direction is `engine → graph → core → shaders`. Graph must not import engine, including through public types or relative source paths.
 - Engine owns BufferTransform and TextureTransform; engine/tables owns TableTransform. SimpleGraph operations execute through RenderKernel without these adapters.
-- Engine owns GPUVectorModel, GPUVectorGeometry, and their vector binding and batching helpers. Engine also owns Computation, ShaderInputs, and their shader-module and uniform/binding helpers. Graph owns shared execution primitives. `@luma.gl/core/dynamic` owns DynamicBuffer, DynamicTexture, and their supporting resource types; core must not depend on graph or engine. Engine may provide compatibility exports but must not duplicate these implementations.
+- Engine owns GPUVectorModel, GPUVectorGeometry, and their vector binding and batching helpers. Engine also owns Computation, ShaderInputs, and their shader-module and uniform/binding helpers. Graph owns shared execution primitives. `@luma.gl/graph/api` owns DynamicBuffer, DynamicTexture, and their supporting resource types; core must not depend on graph or engine. Engine may provide compatibility exports but must not duplicate these implementations.
 - Shared graph effect execution must use graph execution primitives, not engine rendering models. Run `yarn test-package-layering` after building to verify this boundary.
 
 - Engine's `/splats` entry owns splat data, rendering, picking, residency, and existing graph-backed

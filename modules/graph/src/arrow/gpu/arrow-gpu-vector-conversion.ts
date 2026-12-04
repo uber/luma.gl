@@ -4,7 +4,7 @@
 
 import {Buffer, type Device} from '@luma.gl/core/api';
 import {getGPUDataBufferProps} from '../../api/gpu-data-buffer-props';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '../../api/dynamic-resources/index';
 import {
   GPUData,
   GPUVector,

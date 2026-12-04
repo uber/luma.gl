@@ -9,4 +9,4 @@ export {
   isTextureBindingSource,
   isTextureBindingLayout,
   getTextureBindingLayout
-} from '@luma.gl/core/dynamic';
+} from '@luma.gl/graph/_internal/dynamic-resources';

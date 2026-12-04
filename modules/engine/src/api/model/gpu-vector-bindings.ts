@@ -12,7 +12,7 @@ import {
   type VertexFormat
 } from '@luma.gl/core/api';
 import {validateGPUVectorBatchStructure} from '../utils/gpu-vector-batch-structure';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import type {GPUVectorModelInput} from './gpu-vector-model-batches';
 
 /** One raw typed constant, structurally implemented by GPUConstant. */

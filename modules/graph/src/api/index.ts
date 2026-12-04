@@ -321,3 +321,10 @@ export type {
   GPUGraphLoopOptions,
   GPUGraphScopeOptions
 } from '../gpu-core/gpu-graph-scope';
+
+export {
+  DynamicBuffer,
+  type DynamicBufferProps,
+  DynamicTexture,
+  type DynamicTextureProps
+} from './dynamic-resources/index';

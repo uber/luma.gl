@@ -16,4 +16,4 @@ export {
   resolveBufferBindingSource,
   resolveDynamicBufferRangeBinding,
   resolveBufferRangeBinding
-} from '@luma.gl/core/dynamic';
+} from '../../api/dynamic-resources/index';

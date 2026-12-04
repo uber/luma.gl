@@ -11,7 +11,7 @@ import {
   type ShaderLayout
 } from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 import {
   GPUData,
   GPUVector,

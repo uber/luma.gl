@@ -4,7 +4,11 @@
 
 import type {Binding, BindingsByGroup, Device} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
-import type {DynamicBuffer, DynamicBufferRange, TextureBindingSource} from '@luma.gl/core/dynamic';
+import type {DynamicBuffer} from '@luma.gl/graph/api';
+import type {
+  DynamicBufferRange,
+  TextureBindingSource
+} from '@luma.gl/graph/_internal/dynamic-resources';
 import {ShaderInputs} from '../api/shader-inputs';
 import type {Material, MaterialProps} from './material';
 import {Material as MaterialClass} from './material';

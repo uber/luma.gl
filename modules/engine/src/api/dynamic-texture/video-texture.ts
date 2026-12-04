@@ -11,7 +11,10 @@ import type {
 } from '@luma.gl/core/api';
 import {Texture, assert} from '@luma.gl/core/api';
 import {uid} from '../utils/uid';
-import type {TextureBindingLayout, TextureBindingSource} from '@luma.gl/core/dynamic';
+import type {
+  TextureBindingLayout,
+  TextureBindingSource
+} from '@luma.gl/graph/_internal/dynamic-resources';
 
 /** Properties for a live video binding source. */
 export type VideoTextureProps = Pick<DeviceResourceProps, 'id'> & {

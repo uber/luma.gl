@@ -10,7 +10,7 @@ import {
   type BufferLayout,
   type BufferProps
 } from '@luma.gl/core/api';
-import {DynamicBuffer, type DynamicBufferProps} from '@luma.gl/core/dynamic';
+import {DynamicBuffer, type DynamicBufferProps} from './dynamic-resources/index';
 import {GPUData} from './gpu-data';
 import type {GPUVectorLike} from './gpu-vector-like';
 import {getGPUVectorChunks} from './gpu-vector-chunks';

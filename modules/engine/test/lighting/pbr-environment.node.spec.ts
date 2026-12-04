@@ -3,7 +3,7 @@
 
 import {expect, test} from 'vitest';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
-import {DynamicTexture} from '@luma.gl/core/dynamic';
+import {DynamicTexture} from '@luma.gl/graph/api';
 import {getPBREnvironmentBindings, getPBREnvironmentUniforms} from '@luma.gl/engine/lighting';
 import {resolveLoadedPBREnvironment} from '@luma.gl/engine/gltf';
 

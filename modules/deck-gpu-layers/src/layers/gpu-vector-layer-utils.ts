@@ -12,7 +12,7 @@ import {
 } from '@luma.gl/graph/api';
 
 import {getGPUVectorModelBatches} from '@luma.gl/engine/api';
-import {DynamicBuffer} from '@luma.gl/core/dynamic';
+import {DynamicBuffer} from '@luma.gl/graph/api';
 
 /** One physical, row-aligned set of GPUVector chunks rendered as a model draw batch. */
 export type GPUVectorLayerBatch = {

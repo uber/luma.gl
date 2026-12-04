@@ -22,7 +22,7 @@ import type {
   TextureFormat,
   TextureView
 } from '@luma.gl/core/api';
-import type {DynamicBuffer, DynamicTexture} from '@luma.gl/core/dynamic';
+import type {DynamicBuffer, DynamicTexture} from '../api/dynamic-resources/index';
 import type {GPUVectorFormat} from '../api/data';
 
 /** Internal identity shared by graph-owned handles without importing the graph implementation. */
