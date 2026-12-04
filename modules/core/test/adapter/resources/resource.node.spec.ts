@@ -241,3 +241,134 @@ it.each([
   expect(parent.ownedResources).toEqual([]);
   expect(() => parent.destroy()).not.toThrow();
 });
+
+it('keeps framebuffer claims atomic and requires explicit reparenting', () => {
+  using device = new NullDevice({});
+  using asset = new TestResource();
+  const shared = device.createTexture({width: 1, height: 1, owner: asset});
+  const scratch = device.createTexture({width: 1, height: 1});
+  expect(() =>
+    device.createFramebuffer({colorAttachments: [{own: scratch}, {own: shared}]})
+  ).toThrow();
+  expect(shared.owner).toBe(asset);
+  expect(scratch.owner).toBeNull();
+  const framebuffer = device.createFramebuffer({
+    colorAttachments: [{borrow: shared}, {own: scratch}]
+  });
+  expect(scratch.owner).toBe(framebuffer);
+  framebuffer.takeOwnershipOf(shared);
+  expect(() => asset.releaseOwnershipOf(shared)).toThrow();
+  framebuffer.releaseOwnershipOf(shared);
+  framebuffer.destroy();
+  expect(scratch.destroyed).toBe(true);
+  expect(shared.destroyed).toBe(false);
+  shared.destroy();
+});
+
+it('borrows samplers, claims on same-handle assignment, and clones without inheriting ownership', () => {
+  using device = new NullDevice({});
+  using asset = new TestResource();
+  const sampler = device.createSampler({});
+  const texture = device.createTexture({width: 1, height: 1, owner: asset, sampler});
+  expect(sampler.owner).toBeNull();
+  texture.setSampler({own: sampler});
+  expect(sampler.owner).toBe(texture);
+  using clone = texture.clone();
+  expect(clone.owner).toBeNull();
+  texture.destroy();
+  expect(sampler.destroyed).toBe(true);
+});
+
+it('cleans up cloned attachments when the destination owner is unavailable', () => {
+  using device = new NullDevice({});
+  using texture = device.createTexture({width: 1, height: 1});
+  using source = device.createFramebuffer({colorAttachments: [texture]});
+  // The null backend does not populate native attachment views.
+  source.colorAttachments = [texture.view];
+  const owner = new TestResource();
+  owner.destroy();
+  const counts = device.statsManager.getStats('GPU Resource Counts').get('Resources Active');
+  const before = counts.count;
+  expect(() => source.clone({owner})).toThrow();
+  expect(counts.count).toBe(before);
+  expect(source.colorAttachments[0].texture.destroyed).toBe(false);
+});
+
+it('resolves borrowed inputs and validates ownership before committing a claim', () => {
+  using owner = new TestResource();
+  using other = new TestResource();
+  const child = new TestResource();
+  expect(Resource.inspectInput({own: child})).toEqual({value: child, claim: child});
+  expect(child.owner).toBeNull();
+  expect(owner.resolveInput({own: child})).toBe(child);
+  expect(owner.resolveInput({own: child})).toBe(child);
+  expect(other.resolveInput({borrow: child})).toBe(child);
+  expect(other.resolveInput(child)).toBe(child);
+  expect(() => other.resolveInput({own: child})).toThrow();
+  expect(child.owner).toBe(owner);
+  child.destroy();
+  expect(() => owner.resolveInput({own: child})).toThrow();
+});
+
+it('preserves legacy null sampler inputs while honoring explicit borrows', () => {
+  using device = new NullDevice({});
+  using sampler = device.createSampler({});
+  using texture = device.createTexture({width: 1, height: 1, sampler});
+  const original = texture.sampler;
+  expect(original).not.toBe(sampler);
+  texture.setSampler(sampler);
+  expect(texture.sampler).toBe(original);
+  texture.setSampler({borrow: sampler});
+  expect(texture.sampler).toBe(sampler);
+  expect(sampler.owner).toBeNull();
+});
+
+it.each([
+  'create',
+  'set'
+] as const)('only the first successful %s attachment owns a deferred sampler', method => {
+  using device = new NullDevice({});
+  using sampler = device.createSampler({owner: 'first-parent', minFilter: 'linear'});
+  using observer = device.createTexture({width: 1, height: 1, sampler: {borrow: sampler}});
+  expect(observer.sampler).toBe(sampler);
+  expect(sampler.owner).toBeNull();
+
+  // Attaching would form a cycle: the proposed texture is already owned by the sampler.
+  expect(() => device.createTexture({width: 1, height: 1, owner: sampler, sampler})).toThrow();
+  using rejected = device.createTexture({width: 1, height: 1, owner: sampler});
+  const previous = rejected.sampler;
+  expect(() => rejected.setSampler(sampler)).toThrow();
+  expect(rejected.sampler).toBe(previous);
+  expect(previous.destroyed).toBe(false);
+  expect(sampler.destroyed).toBe(false);
+  expect(sampler.owner).toBeNull();
+
+  using first = device.createTexture({
+    width: 1,
+    height: 1,
+    sampler: method === 'create' ? sampler : undefined
+  });
+  if (method === 'set') first.setSampler(sampler);
+  using second = device.createTexture({width: 1, height: 1, sampler});
+  second.setSampler(sampler);
+  expect(first.sampler).toBe(sampler);
+  expect(second.sampler).toBe(sampler);
+  expect(sampler.owner).toBe(first);
+  second.destroy();
+  expect(sampler.destroyed).toBe(false);
+  first.destroy();
+  expect(sampler.destroyed).toBe(true);
+});
+
+it('release does not rearm first-parent ownership, including after an explicit transfer', () => {
+  using device = new NullDevice({});
+  using first = new TestResource();
+  using direct = device.createSampler({owner: first});
+  expect(direct.owner).toBe(first);
+  using sampler = device.createSampler({owner: 'first-parent'});
+  first.takeOwnershipOf(sampler);
+  first.releaseOwnershipOf(sampler);
+  using second = device.createTexture({width: 1, height: 1, sampler});
+  expect(second.sampler).toBe(sampler);
+  expect(sampler.owner).toBeNull();
+});

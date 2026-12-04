@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createOwnedTexture, createOwnedFramebuffer} from '../../api/adapter/create-owned-resources';
 import type {TypedArray} from '@math.gl/core/types';
 import type {
   DeviceProps,
@@ -340,7 +341,7 @@ export class WebGLDevice extends Device {
 
   createTexture(props: TextureProps): WEBGLTexture {
     this._assertContext();
-    return new WEBGLTexture(this, props);
+    return createOwnedTexture(props, resolved => new WEBGLTexture(this, resolved));
   }
 
   createExternalTexture(_props: ExternalTextureProps): never {
@@ -349,7 +350,7 @@ export class WebGLDevice extends Device {
 
   createSampler(props: SamplerProps): WEBGLSampler {
     this._assertContext();
-    return new WEBGLSampler(this, props);
+    return new WEBGLSampler(this, props)._initializeOwner(props.owner);
   }
 
   createShader(props: ShaderProps): WEBGLShader {
@@ -365,7 +366,7 @@ export class WebGLDevice extends Device {
   }
 
   createFramebuffer(props: FramebufferProps): WEBGLFramebuffer {
-    return new WEBGLFramebuffer(this, props);
+    return createOwnedFramebuffer(props, resolved => new WEBGLFramebuffer(this, resolved));
   }
 
   createVertexArray(props: VertexArrayProps): VertexArray {

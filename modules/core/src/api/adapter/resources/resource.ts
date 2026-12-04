@@ -5,8 +5,20 @@
 import {assert} from '../../utils/assert';
 import {DISPOSE_SYMBOL} from '../../utils/disposal-symbols';
 
+/** Explicit descriptors select ownership independently of the receiving API’s bare-input default. */
+export type ResourceInput<T extends Resource> =
+  | T
+  | {readonly borrow: T; readonly own?: never}
+  | {readonly own: T; readonly borrow?: never};
+
 /** A device-independent lifetime with exclusive ownership and deterministic cleanup. */
 export abstract class Resource {
+  /** @internal Undefined for ordinary resources, true until the first claim, then false. */
+  private firstParentPending?: boolean;
+  /** @internal Whether this resource was created with a deferred ownership claim. */
+  get _firstParentPending(): boolean | undefined {
+    return this.firstParentPending;
+  }
   private _owner: Resource | null = null;
   private readonly _ownedResources = new Set<Resource>();
   private _state: 'live' | 'destroying' | 'destroyed' = 'live';
@@ -16,6 +28,20 @@ export abstract class Resource {
   /** The resource responsible for destroying this resource, or null for caller-managed lifetime. */
   get owner(): Resource | null {
     return this._owner;
+  }
+
+  /** @internal Publish a fully constructed resource with its initial ownership policy. */
+  _initializeOwner(owner: Resource | 'first-parent' | undefined): this {
+    if (owner === 'first-parent') this.firstParentPending = true;
+    else if (owner) {
+      try {
+        owner.takeOwnershipOf(this);
+      } catch (error) {
+        this.destroy();
+        throw error;
+      }
+    }
+    return this;
   }
 
   /** A snapshot of this resource's children. Mutating the snapshot cannot change ownership. */
@@ -28,8 +54,57 @@ export abstract class Resource {
     return this._state === 'destroyed';
   }
 
+  /** Validate an input without changing ownership, for constructors that commit claims together. */
+  static inspectInput<R extends Resource, P = never>(
+    input: ResourceInput<R> | P,
+    recipient?: Resource
+  ): {value: R | P; claim?: R} {
+    if (input && typeof input === 'object' && !(input instanceof Resource)) {
+      if ('own' in input && input.own) {
+        const child = input.own;
+        // An ownership descriptor cannot reparent a resource.
+        assert(!child.destroyed && (!child.owner || child.owner === recipient));
+        return {value: child, claim: child};
+      }
+      if ('borrow' in input) return {value: input.borrow!};
+    }
+    return {value: input as R | P};
+  }
+
+  /** Resolve a supplied input and take responsibility for an explicit ownership claim. */
+  resolveInput<R extends Resource, P = never>(input: ResourceInput<R> | P): R | P {
+    const {value, claim} = Resource.inspectInput<R, P>(input, this);
+    if (claim) this.takeOwnershipOf(claim);
+    return value;
+  }
+
+  /** Move a live child into this resource's lifetime. */
+  takeOwnershipOf<T extends Resource>(child: T): T {
+    child.transferOwnershipTo(this);
+    return child;
+  }
+
+  /** Return a direct child to caller-managed lifetime. */
+  releaseOwnershipOf<T extends Resource>(child: T): T {
+    assert(child.owner === this);
+    child.transferOwnershipTo(null);
+    return child;
+  }
+
   /** Transfer exclusive ownership, or return lifetime responsibility to the caller with null. */
   transferOwnershipTo(owner: Resource | null): this {
+    this._validateOwner(owner);
+    if (owner !== this._owner) {
+      this._owner?._ownedResources.delete(this);
+      if (owner && this._firstParentPending) this.firstParentPending = false;
+      this._owner = owner;
+      owner?._ownedResources.add(this);
+    }
+    return this;
+  }
+
+  /** @internal Validate a proposed ownership change before changing a binding. */
+  _validateOwner(owner: Resource | null): void {
     // Neither endpoint, nor the previous owner, may be tearing down its ownership tree.
     assert(this._state === 'live' && !this._destroyingOwnedResources);
     assert(!this._owner || this._owner.canChangeOwnership());
@@ -38,12 +113,6 @@ export abstract class Resource {
       // Ownership must remain acyclic, including rejecting self-ownership.
       assert(ancestor !== this);
     }
-    if (owner !== this._owner) {
-      this._owner?._ownedResources.delete(this);
-      this._owner = owner;
-      owner?._ownedResources.add(this);
-    }
-    return this;
   }
 
   /** Destroy the resource when leaving a using scope. */

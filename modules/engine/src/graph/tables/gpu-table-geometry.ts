@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type PrimitiveTopology} from '@luma.gl/core/api';
+import {Buffer, type ResourceInput, type PrimitiveTopology} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUGeometry} from '../../api/index';
 import {GPUTable} from '@luma.gl/graph/gpu-data';
@@ -14,7 +14,7 @@ export type GPUTableGeometryProps = {
   /** Determines how vertices are assembled into primitives. */
   topology: PrimitiveTopology;
   /** Optional GPU index buffer. Indexed geometry requires `vertexCount`. */
-  indices?: Buffer | null;
+  indices?: ResourceInput<Buffer> | null;
   /** Explicit draw vertex/index count. Defaults to `table.numRows` for non-indexed geometry. */
   vertexCount?: number;
   /** Whether geometry destruction also destroys the supplied table. */
@@ -31,7 +31,6 @@ export class GPUTableGeometry extends GPUGeometry {
   /** Backing table whose GPU buffers are exposed as geometry vertex buffers. */
   readonly table: GPUTable;
   private ownsTableStorage: boolean;
-  private destroyed = false;
 
   constructor(props: GPUTableGeometryProps) {
     const {table, topology, indices = null, ownsTable = false} = props;
@@ -47,7 +46,9 @@ export class GPUTableGeometry extends GPUGeometry {
       topology,
       indices,
       vertexCount: props.vertexCount ?? table.numRows,
-      attributes,
+      attributes: Object.fromEntries(
+        Object.entries(attributes).map(([name, buffer]) => [name, {borrow: buffer}])
+      ),
       bufferLayout: table.bufferLayout
     });
     this.table = table;
@@ -55,16 +56,12 @@ export class GPUTableGeometry extends GPUGeometry {
   }
 
   /** Destroys owned indices and optionally the borrowed table storage. */
-  override destroy(): void {
-    if (this.destroyed) {
-      return;
-    }
-    this.indices?.destroy();
+  protected override onDestroy(): void {
+    super.onDestroy();
     if (this.ownsTableStorage) {
       this.table.destroy();
       this.ownsTableStorage = false;
     }
-    this.destroyed = true;
   }
 }
 

@@ -4,12 +4,10 @@
 
 // @ts-nocheck
 
+import type {ResolvedTextureProps} from '../../../api/adapter/resources/texture';
 import {
   type Device,
-  type TextureProps,
   type TextureViewProps,
-  type Sampler,
-  type SamplerProps,
   type CopyElementImageOptions,
   type CopyExternalImageOptions,
   type TextureReadOptions,
@@ -89,7 +87,7 @@ export class WEBGLTexture extends Texture {
   /** Cache key for the currently attached readback subresource `${mipLevel}:${layer}`. */
   _framebufferAttachmentKey: string | null = null;
 
-  constructor(device: Device, props: TextureProps) {
+  constructor(device: Device, props: ResolvedTextureProps) {
     // const byteAlignment = this._getRowByteAlignment(props.format, props.width);
     super(device, props, {byteAlignment: 1});
 
@@ -151,7 +149,9 @@ export class WEBGLTexture extends Texture {
 
     if (!this.isHandleBorrowed) {
       // Set texture sampler parameters
-      this.setSampler(this.props.sampler);
+      // The factory commits deferred ownership only after the default view is ready.
+      const sampler = this.props.sampler;
+      this.setSampler(sampler instanceof WEBGLSampler ? {borrow: sampler} : sampler);
     }
     // @ts-ignore TODO - fix types
     this.view = new WEBGLTextureView(this.device, {...this.props, texture: this});
@@ -178,25 +178,26 @@ export class WEBGLTexture extends Texture {
     return new WEBGLTextureView(this.device, {...props, texture: this});
   }
 
-  override clone(size?: {width: number; height: number}): Texture {
+  override clone(size?: Parameters<Texture['clone']>[0]): Texture {
     // Texture.clone({width, height}) is luma.gl's resize path. A borrowed handle keeps the
     // externally provided dimensions, so a resized wrapper would lie about the sampled texture.
     if (
       this.isHandleBorrowed &&
       size &&
-      (size.width !== this.width || size.height !== this.height)
+      ((size.width ?? this.width) !== this.width || (size.height ?? this.height) !== this.height)
     ) {
       throw new Error(`Cannot resize borrowed read-only ${this}`);
     }
     return super.clone(size);
   }
 
-  override setSampler(sampler: Sampler | SamplerProps = {}): void {
+  override setSampler(sampler: Parameters<Texture['setSampler']>[0] = {}): void {
     this._assertWritable('set sampler parameters on');
     super.setSampler(sampler);
-    // Apply sampler parameters to texture
-    const parameters = convertSamplerParametersToWebGL(this.sampler.props);
-    this._setSamplerParameters(parameters);
+  }
+
+  protected override applySampler(sampler: WEBGLSampler): void {
+    this._setSamplerParameters(convertSamplerParametersToWebGL(sampler.props));
   }
 
   copyExternalImage(options_: CopyExternalImageOptions): {width: number; height: number} {

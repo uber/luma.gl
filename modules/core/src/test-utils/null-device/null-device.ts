@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createOwnedTexture, createOwnedFramebuffer} from '../../api/adapter/create-owned-resources';
 import type {
   DeviceProps,
   CanvasContextProps,
@@ -108,7 +109,13 @@ export class NullDevice extends Device {
   }
 
   createTexture(props: TextureProps): NullTexture {
-    return new NullTexture(this, props);
+    const explicitSampler = Boolean(
+      props.sampler &&
+        ('borrow' in props.sampler ||
+          'own' in props.sampler ||
+          (props.sampler instanceof NullSampler && props.sampler._firstParentPending !== undefined))
+    );
+    return createOwnedTexture(props, resolved => new NullTexture(this, resolved, explicitSampler));
   }
 
   createExternalTexture(_props: ExternalTextureProps): never {
@@ -116,7 +123,7 @@ export class NullDevice extends Device {
   }
 
   createSampler(props: SamplerProps): NullSampler {
-    return new NullSampler(this, props);
+    return new NullSampler(this, props)._initializeOwner(props.owner);
   }
 
   createShader(props: ShaderProps): NullShader {
@@ -124,7 +131,7 @@ export class NullDevice extends Device {
   }
 
   createFramebuffer(props: FramebufferProps): NullFramebuffer {
-    return new NullFramebuffer(this, props);
+    return createOwnedFramebuffer(props, resolved => new NullFramebuffer(this, resolved));
   }
 
   createVertexArray(props: VertexArrayProps): VertexArray {

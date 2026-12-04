@@ -5,6 +5,7 @@
 // biome-ignore format: preserve layout
 // / <reference types="@webgpu/types" />
 
+import {createOwnedTexture, createOwnedFramebuffer} from '../../api/adapter/create-owned-resources';
 import {GPUClockCorrelator} from './helpers/gpu-clock-correlator';
 import type {
   Bindings,
@@ -238,7 +239,7 @@ export class WebGPUDevice extends Device {
   }
 
   createTexture(props: TextureProps): WebGPUTexture {
-    return new WebGPUTexture(this, props);
+    return createOwnedTexture(props, resolved => new WebGPUTexture(this, resolved));
   }
 
   createExternalTexture(props: ExternalTextureProps): WebGPUExternalTexture {
@@ -250,7 +251,7 @@ export class WebGPUDevice extends Device {
   }
 
   createSampler(props: SamplerProps): WebGPUSampler {
-    return new WebGPUSampler(this, props as WebGPUSamplerProps);
+    return new WebGPUSampler(this, props as WebGPUSamplerProps)._initializeOwner(props.owner);
   }
 
   getDefaultSampler(): WebGPUSampler {
@@ -271,7 +272,7 @@ export class WebGPUDevice extends Device {
   }
 
   createFramebuffer(props: FramebufferProps): WebGPUFramebuffer {
-    return new WebGPUFramebuffer(this, props);
+    return createOwnedFramebuffer(props, resolved => new WebGPUFramebuffer(this, resolved));
   }
 
   createComputePipeline(props: ComputePipelineProps): WebGPUComputePipeline {

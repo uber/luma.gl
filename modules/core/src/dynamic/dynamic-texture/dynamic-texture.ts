@@ -4,14 +4,13 @@
 
 import type {
   TextureProps,
-  SamplerProps,
   TextureView,
   Device,
   TextureFormat,
   TextureReadOptions
 } from '../../api/index';
 
-import {Buffer, Texture, Sampler, log} from '../../api/index';
+import {Buffer, Texture, Resource, Sampler, log} from '../../api/index';
 
 import {uid} from '../../api/utils/uid';
 import {
@@ -76,7 +75,7 @@ export type DynamicTextureProps = Omit<TextureProps, 'data' | 'mipLevels' | 'wid
  * The `DynamicTexture` class allows luma.gl to provide some support for working with textures
  * without accumulating excessive complexity in the core Texture class which is designed as an immutable nature of GPU resource.
  */
-export class DynamicTexture implements TextureBindingSource {
+export class DynamicTexture extends Resource implements TextureBindingSource {
   readonly device: Device;
   readonly id: string;
 
@@ -85,20 +84,21 @@ export class DynamicTexture implements TextureBindingSource {
 
   /** Created resources */
   private _texture: Texture | null = null;
+  private explicitSampler = false;
   private _sampler: Sampler | null = null;
   private _view: TextureView | null = null;
 
   /** Ready when GPU texture has been created and data (if any) uploaded */
   readonly ready: Promise<Texture>;
   isReady = false;
-  destroyed = false;
+
   /** Monotonic version that increments whenever texture, view, or sampler identity changes. */
   generation = 0;
   /** Last update timestamp for texture content, readiness, or identity changes. */
   updateTimestamp: number;
 
   private resolveReady: (t: Texture) => void = () => {};
-  private rejectReady: (error: Error) => void = () => {};
+  private rejectReady?: (error: Error) => void;
 
   get texture(): Texture {
     if (!this._texture) throw new Error('Texture not initialized yet');
@@ -116,7 +116,7 @@ export class DynamicTexture implements TextureBindingSource {
   get [Symbol.toStringTag]() {
     return 'DynamicTexture';
   }
-  toString(): string {
+  override toString(): string {
     const width = this._texture?.width ?? this.props.width ?? '?';
     const height = this._texture?.height ?? this.props.height ?? '?';
     return `DynamicTexture:"${this.id}":${width}x${height}px:(${this.isReady ? 'ready' : 'loading...'})`;
@@ -132,6 +132,7 @@ export class DynamicTexture implements TextureBindingSource {
   }
 
   constructor(device: Device, props: DynamicTextureProps) {
+    super();
     this.device = device;
 
     const id = uid('dynamic-texture');
@@ -139,6 +140,9 @@ export class DynamicTexture implements TextureBindingSource {
     const originalPropsWithAsyncData = props;
     this.props = {...DynamicTexture.defaultProps, id, ...props, data: null};
     this.id = this.props.id;
+    this.explicitSampler = Boolean(
+      props.sampler && ('borrow' in props.sampler || 'own' in props.sampler)
+    );
 
     this.ready = new Promise<Texture>((resolve, reject) => {
       this.resolveReady = resolve;
@@ -159,7 +163,7 @@ export class DynamicTexture implements TextureBindingSource {
       //     : {};
 
       const propsWithSyncData = await this._loadAllData(originalPropsWithAsyncData);
-      this._checkNotDestroyed();
+      if (this.destroyed) return;
       const subresources = propsWithSyncData.data
         ? getTextureSubresources({
             ...propsWithSyncData,
@@ -202,6 +206,7 @@ export class DynamicTexture implements TextureBindingSource {
       // Create a minimal TextureProps and validate via `satisfies`
       const baseTextureProps = {
         ...this.props,
+        owner: undefined,
         ...size,
         format: resolvedFormat,
         mipLevels: 1, // temporary; updated below
@@ -254,17 +259,25 @@ export class DynamicTexture implements TextureBindingSource {
         this.generateMipmaps();
       }
 
+      originalPropsWithAsyncData.owner?.takeOwnershipOf(this);
       this.isReady = true;
       this.resolveReady(this.texture);
 
       log.info(1, `${this} created`)();
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
-      this.rejectReady(err);
+      this.rejectReady?.(err);
+      this.rejectReady = undefined;
+      this.destroy();
     }
   }
 
-  destroy(): void {
+  protected override onDestroy(): void {
+    if (!this.isReady && this.rejectReady) {
+      // Disposal is expected even when nobody observes readiness.
+      void this.ready.catch(() => {});
+      this.rejectReady(new Error('DynamicTexture destroyed before ready'));
+    }
     if (this._texture) {
       this._texture.destroy();
       this._texture = null;
@@ -272,7 +285,6 @@ export class DynamicTexture implements TextureBindingSource {
       this._view = null;
     }
     this.isReady = false;
-    this.destroyed = true;
   }
 
   generateMipmaps(): void {
@@ -288,11 +300,18 @@ export class DynamicTexture implements TextureBindingSource {
   }
 
   /** Set sampler or create one from props */
-  setSampler(sampler: Sampler | SamplerProps = {}): void {
+  setSampler(sampler: Parameters<Texture['setSampler']>[0] = {}): void {
     this._checkReady();
-    const s = sampler instanceof Sampler ? sampler : this.device.createSampler(sampler);
-    this.texture.setSampler(s);
-    this._sampler = s;
+    if ('own' in sampler || 'borrow' in sampler) {
+      this.texture.setSampler(sampler);
+      this._sampler = this.texture.sampler;
+      this.explicitSampler = true;
+    } else {
+      const resolved = sampler instanceof Sampler ? sampler : this.device.createSampler(sampler);
+      this.texture.setSampler(resolved);
+      this._sampler = resolved;
+      this.explicitSampler = false;
+    }
     this._touchGeneration();
   }
 
@@ -361,6 +380,10 @@ export class DynamicTexture implements TextureBindingSource {
     }
     const prev = this.texture;
     this._texture = prev.clone(size);
+    if (this.explicitSampler || prev.sampler?._firstParentPending !== undefined) {
+      this.texture.setSampler({borrow: prev.sampler});
+      if (prev.sampler.owner === prev) this.texture.takeOwnershipOf(prev.sampler);
+    }
     this._sampler = this.texture.sampler;
     this._view = this.texture.view;
 
@@ -490,12 +513,6 @@ export class DynamicTexture implements TextureBindingSource {
     return {dimension, data: syncData ?? null} as TextureDataProps;
   }
 
-  private _checkNotDestroyed() {
-    if (this.destroyed) {
-      log.warn(`${this} already destroyed`);
-    }
-  }
-
   private _checkReady() {
     if (!this.isReady) {
       log.warn(`${this} Cannot perform this operation before ready`);
@@ -513,6 +530,7 @@ export class DynamicTexture implements TextureBindingSource {
 
   static defaultProps: Required<DynamicTextureProps> = {
     ...Texture.defaultProps,
+    owner: undefined!,
     dimension: '2d',
     data: null,
     mipmaps: false

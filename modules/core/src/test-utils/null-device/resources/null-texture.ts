@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {ResolvedTextureProps} from '../../../api/adapter/resources/texture';
 import {
-  type TextureProps,
   type TextureViewProps,
   type CopyElementImageOptions,
   type CopyExternalImageOptions,
   type CopyImageDataOptions,
   type TextureReadOptions,
   type TextureWriteOptions,
-  type Sampler,
-  type SamplerProps,
   Buffer,
+  Sampler,
   Texture
 } from '@luma.gl/core/api';
 import {NullDevice} from '../null-device';
@@ -26,7 +25,7 @@ export class NullTexture extends Texture {
   sampler: NullSampler;
   view: NullTextureView;
 
-  constructor(device: NullDevice, props: TextureProps) {
+  constructor(device: NullDevice, props: ResolvedTextureProps, explicitSampler = false) {
     super(device, props);
 
     this.device = device;
@@ -34,11 +33,13 @@ export class NullTexture extends Texture {
     // const data = props.data;
     // this.setImageData(props);
 
-    if (props.sampler) {
-      this.setSampler(props.sampler);
-    }
-
-    this.sampler = new NullSampler(this.device, this.props.sampler);
+    this.sampler =
+      explicitSampler && props.sampler instanceof NullSampler
+        ? props.sampler
+        : new NullSampler(
+            this.device,
+            this.props.sampler instanceof Sampler ? this.props.sampler.props : this.props.sampler
+          );
 
     this.view = new NullTextureView(this.device, {
       ...props,
@@ -47,7 +48,7 @@ export class NullTexture extends Texture {
       arrayLayerCount: 1
     });
 
-    this.sampler.transferOwnershipTo(this);
+    if (this.sampler !== props.sampler) this.takeOwnershipOf(this.sampler);
     this.view.transferOwnershipTo(this);
 
     this.trackAllocatedMemory(this.getAllocatedByteLength(), 'Texture');
@@ -59,16 +60,22 @@ export class NullTexture extends Texture {
     return new NullTextureView(this.device, {...props, texture: this});
   }
 
+  override setSampler(input: Parameters<Texture['setSampler']>[0]): void {
+    // The null backend historically ignores ordinary sampler updates.
+    if (
+      'own' in input ||
+      'borrow' in input ||
+      (input instanceof NullSampler && input._firstParentPending !== undefined)
+    )
+      super.setSampler(input);
+  }
+
   copyExternalImage(options: CopyExternalImageOptions): {width: number; height: number} {
     return {width: this.width, height: this.height};
   }
 
   copyElementImage(options: CopyElementImageOptions): {width: number; height: number} {
     return {width: options.width, height: options.height};
-  }
-
-  override setSampler(sampler?: Sampler | SamplerProps): void {
-    // ignore
   }
 
   override copyImageData(options: CopyImageDataOptions): void {

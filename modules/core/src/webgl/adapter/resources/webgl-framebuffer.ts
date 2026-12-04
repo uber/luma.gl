@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {FramebufferProps} from '../../../api/index';
+import type {ResolvedFramebufferProps} from '../../../api/adapter/resources/framebuffer';
 import {Framebuffer} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 import {assert} from '../../../api/utils/assert';
@@ -37,7 +37,7 @@ export class WEBGLFramebuffer extends Framebuffer {
     return this.stencilRenderbuffer !== null;
   }
 
-  constructor(device: WebGLDevice, props: FramebufferProps) {
+  constructor(device: WebGLDevice, props: ResolvedFramebufferProps) {
     super(device, props);
 
     // WebGL default framebuffer handle is null

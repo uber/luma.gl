@@ -178,7 +178,7 @@ renderPass.end();
 | `shaderInputs?` | `ShaderInputs` | Pre-created shader input manager. |
 | `bindings?` | `Record<string, Binding \| DynamicBuffer \| DynamicBufferRange \| TextureBindingSource>` | Textures, samplers, uniform buffers, dynamic buffers, and texture binding sources such as `DynamicTexture` and `VideoTexture`. |
 | `parameters?` | `RenderPipelineParameters` | Pipeline parameters baked into the model's pipeline. |
-| `geometry?` | `GPUVectorGeometry \| Geometry \| GPUGeometry \| null` | Geometry source for attributes and indices. |
+| `geometry?` | `GPUVectorGeometry \| Geometry \| ResourceInput<GPUGeometry> \| null` | Geometry source for attributes and indices. |
 | `isInstanced?` | `boolean` | Optional override for instancing. |
 | `instanceCount?` | `number` | Number of instances to draw. |
 | `vertexCount?` | `number` | Number of vertices to draw. For indexed models, this is used as the index count when `indexCount` is not provided, including an explicit value of `0`. |
@@ -311,9 +311,9 @@ model's regular counts. Each indirect draw supports a single physical vector bat
 Inside a command graph render node, declare the record as an `indirect` buffer read and pass
 the resolved buffer to `model.drawIndirect(renderPass, getBuffer(record), byteOffset)`.
 
-### `setGeometry(geometry: GPUVectorGeometry | Geometry | GPUGeometry | null): void`
+### `setGeometry(geometry: GPUVectorGeometry | Geometry | ResourceInput<GPUGeometry> | null): void`
 
-Replaces the geometry source.
+Replaces the geometry source. A bare pre-uploaded geometry retains its historical lifetime: the model destroys it on replacement or teardown. Pass `{borrow: geometry}` for shared storage, or `{own: geometry}` to explicitly claim it.
 
 ### `setTopology(topology: PrimitiveTopology): void`
 

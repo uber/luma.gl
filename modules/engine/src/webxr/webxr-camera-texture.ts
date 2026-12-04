@@ -8,18 +8,9 @@ import type {TextureBindingLayout, TextureBindingSource} from '../api/index';
 import type {WebXRRawCameraBinding} from './webxr-types';
 
 /** Experimental v10 properties for a raw WebXR camera texture source. */
-export type WebXRCameraTextureProps = Omit<
+export type WebXRCameraTextureProps = Pick<
   TextureProps,
-  | 'data'
-  | '_isHandleBorrowed'
-  | 'dimension'
-  | 'width'
-  | 'height'
-  | 'depth'
-  | 'samples'
-  | 'mipLevels'
-  | 'handle'
-  | 'sampler'
+  'id' | 'format' | 'usage' | 'view' | 'userData'
 >;
 
 type ResolvedWebXRCameraTextureProps = Required<WebXRCameraTextureProps>;
