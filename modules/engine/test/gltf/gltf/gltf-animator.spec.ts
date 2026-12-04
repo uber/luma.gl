@@ -219,10 +219,10 @@ it('gltf#GLTFAnimator updates material animation channels and preserves sibling 
   void 0;
 });
 
-it('gltf#GLTFAnimator updates texture-transform animation channels with delta matrices', () => {
-  const material = makeMockMaterial({
-    normalUVTransform: [1, 0, 0, 0, 1, 0, 0, 0, 1]
-  });
+it('gltf#GLTFAnimator writes the current texture transform from the authored base', () => {
+  // The material parser applies the authored offset, rotation of 0.5 and scale to the raw UVs.
+  const authoredMatrix = [1.755165, -0.958851, 0, 1.438277, 2.632748, 0, 0.25, 0.5, 1];
+  const material = makeMockMaterial({normalUVTransform: authoredMatrix});
   const animator = new GLTFAnimator({
     animations: [
       {
@@ -234,14 +234,14 @@ it('gltf#GLTFAnimator updates texture-transform animation channels with delta ma
             textureSlot: 'normal',
             path: 'rotation',
             baseTransform: {
-              offset: [0, 0],
+              offset: [0.25, 0.5],
               rotation: 0.5,
-              scale: [1, 1]
+              scale: [2, 3]
             },
             sampler: {
-              input: [0, 1],
+              input: [0, 1, 2],
               interpolation: 'LINEAR',
-              output: [[0.5], [1.5]]
+              output: [[0.5], [1.5], [0.5]]
             },
             targetMaterialIndex: 0
           }
@@ -251,14 +251,21 @@ it('gltf#GLTFAnimator updates texture-transform animation channels with delta ma
     gltfNodeIdToNodeMap: new Map(),
     materials: [material as any]
   });
+  const getUVTransform = () =>
+    material.shaderInputs
+      .getUniformValues()
+      .pbrMaterial.normalUVTransform.map((value: number) => Number(value.toFixed(6)));
 
-  animator.setTime(500);
+  animator.setTime(0);
+  expect(getUVTransform(), 'a first key equal to the authored rotation keeps the matrix').toEqual(
+    authoredMatrix
+  );
 
-  const uniforms = material.shaderInputs.getUniformValues().pbrMaterial;
+  animator.setTime(1000);
   expect(
-    uniforms.normalUVTransform.map((value: number) => Number(value.toFixed(6))),
-    'texture-transform animation writes the current transform delta relative to the baked base transform'
-  ).toEqual([0.877583, 0.479426, 0, -0.479426, 0.877583, 0, 0, 0, 1]);
+    getUVTransform(),
+    'a later key replaces the rotation and keeps the authored offset and scale'
+  ).toEqual([0.141474, -1.99499, 0, 2.992485, 0.212212, 0, 0.25, 0.5, 1]);
 
   void 0;
 });

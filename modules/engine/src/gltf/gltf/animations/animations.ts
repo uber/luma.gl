@@ -83,7 +83,7 @@ export type GLTFMaterialAnimationChannel = {
   component?: number;
 };
 
-/** Parsed glTF animation channel that targets a runtime texture-transform delta. */
+/** Parsed glTF animation channel that targets a runtime texture transform. */
 export type GLTFTextureTransformAnimationChannel = {
   /** Channel target kind. */
   type: 'textureTransform';
@@ -99,7 +99,10 @@ export type GLTFTextureTransformAnimationChannel = {
   path: import('../../pbr/texture-transform').PBRTextureTransformPath;
   /** Component index when animating a single offset or scale element. */
   component?: number;
-  /** Static source transform baked by loaders.gl before runtime animation. */
+  /**
+   * The `KHR_texture_transform` of the texture info, which the animation starts from. It is the
+   * identity when the loader baked the transform into the UVs and removed it from the texture info.
+   */
   baseTransform: import('../../pbr/texture-transform').PBRTextureTransform;
 };
 

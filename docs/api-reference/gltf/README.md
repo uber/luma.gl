@@ -110,6 +110,23 @@ loaders.gl also has a legacy CPU `KHR_texture_transform` preprocessing path. lum
 shader-side per-material transforms because animated pointers and independent texture slots are
 render-time concerns; an authored transform must not be applied twice across those layers.
 
+luma.gl applies the transform that a texture info carries, and the loader decides whether the
+texture info still carries one:
+
+- Unbaked. Load with `gltf: {excludeExtensions: ['KHR_texture_transform']}`. The texture info
+  keeps its transform and the UVs stay as authored. luma.gl applies the authored matrix, and each
+  `KHR_animation_pointer` update applies the matrix of the whole current transform. A key equal to
+  the authored value renders the same as the static material.
+- Baked. This is the `GLTFLoader` default. The loader writes the transformed UVs to a new UV set,
+  points `texCoord` at it, and removes the transform from the texture info. luma.gl applies the
+  identity matrix. An animated transform starts from the identity and applies on top of the baked
+  UVs, so it matches the source only when the authored transform is the identity. Load unbaked to
+  animate any other transform.
+
+loaders.gl 5.0.4 and later bake rotations in the direction of `getTextureTransformMatrix()`.
+Earlier versions turned them the opposite way. See
+[visgl/loaders.gl#4694](https://github.com/visgl/loaders.gl/pull/4694).
+
 ## `postProcessGLTF()` and document types
 
 ```ts

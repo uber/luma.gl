@@ -527,7 +527,10 @@ it('gltf#parseGLTFAnimations parses supported KHR_animation_pointer texture-tran
     expect(channel.textureSlot, 'texture slot is resolved').toBe('normal');
     expect(channel.path, 'texture transform path is resolved').toBe('rotation');
     expect(channel.component, 'rotation does not set a component').toBe(undefined);
-    expect(channel.baseTransform, 'base transform is captured for runtime delta math').toEqual({
+    expect(
+      channel.baseTransform,
+      'the authored transform is the starting state of the animation'
+    ).toEqual({
       offset: [0.25, 0.5],
       rotation: 0.2,
       scale: [1.5, 0.75]
