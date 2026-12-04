@@ -59,6 +59,10 @@ describe('compact example graphics backend selection', () => {
     expect(html).toContain('data-luma-backend-trigger=""');
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(
+      'data-luma-backend-compact-label="" aria-hidden="true"><span>Web</span><span>GPU</span>'
+    );
+    expect(html).not.toContain('data-luma-backend-indicator');
     expect(html).toContain('data-luma-backend-badge=""');
     expect(html).toContain('data-luma-device-tabs=""');
     expect(html).toContain('data-luma-device-menu=""');

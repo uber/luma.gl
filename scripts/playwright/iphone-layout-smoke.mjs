@@ -267,6 +267,12 @@ try {
             }
             if (route.endsWith('/hello-triangle')) {
               const trigger = example.locator('[data-luma-backend-trigger]');
+              const fullscreen = example.locator('[data-luma-example-fullscreen-toggle]');
+              const triggerBounds = await trigger.boundingBox();
+              const fullscreenBounds = await fullscreen.boundingBox();
+              assert(triggerBounds && fullscreenBounds);
+              assert.equal(triggerBounds.width, fullscreenBounds.width);
+              assert.equal(triggerBounds.height, fullscreenBounds.height);
               await trigger.tap();
               const menu = example.getByRole('menu', {name: 'Graphics backend options'});
               const originalType = await menu
