@@ -946,6 +946,10 @@ export const GLTFModelExample: React.FC<
   }
 > = ({modelUrl: sourceModelUrl, models, title = 'glTF model', animate = false, materialVariant, showVariants, showEnvironmentLighting = false, lighting, ...props}) => {
   const [environmentLighting, setEnvironmentLighting] = useState(true);
+  const lightingRef = useRef(lighting);
+  useEffect(() => {
+    lightingRef.current = lighting;
+  }, [lighting]);
   const embedded = props.embedded;
   const modelOptions = useMemo(() => getGLTFModelOptions(models, sourceModelUrl), [models, sourceModelUrl]);
   const [selectedModelUrl, setSelectedModelUrl] = useState('');
@@ -995,7 +999,9 @@ export const GLTFModelExample: React.FC<
               animate,
               comparisonView: embedded,
               studioLighting: showEnvironmentLighting,
-              lighting,
+              get lighting() {
+                return lightingRef.current;
+              },
               createLoadingModel: Spinner ? device => new Spinner(device) : undefined,
               loaderOptions: {gltf: {
                 // The material shader applies authored transforms on the original UV set.
@@ -1013,7 +1019,7 @@ export const GLTFModelExample: React.FC<
         }
       };
     },
-    [modelUrl, animate, embedded, showEnvironmentLighting, lighting]
+    [modelUrl, animate, embedded, showEnvironmentLighting]
   );
 
   if (!selectedModel) {
