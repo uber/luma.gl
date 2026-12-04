@@ -50,10 +50,10 @@ const model = new Model(device, {
 
 ### Texture bindings
 
-| Field | Model define | Description |
+| Binding | Model define | Description |
 | --- | --- | --- |
-| `pbr_sheenColorSampler` | `HAS_SHEENCOLORMAP: true` | Texture resource for the `sheenColor` slot. |
-| `pbr_sheenRoughnessSampler` | `HAS_SHEENROUGHNESSMAP: true` | Texture resource for the `sheenRoughness` slot. |
+| `pbr_sheenColorSampler` | `HAS_SHEENCOLORMAP: true` | sRGB color tints the sheen. |
+| `pbr_sheenRoughnessSampler` | `HAS_SHEENROUGHNESSMAP: true` | Linear alpha scales sheen roughness. |
 
 Enable `USE_MATERIAL_EXTENSIONS` on custom models. The glTF importer enables it automatically.
 

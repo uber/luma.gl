@@ -25,7 +25,7 @@
   backdrop-filter: blur(14px) saturate(145%);
   -webkit-backdrop-filter: blur(14px) saturate(145%);
   color-scheme: dark;
-  font: 12px/1.4 system-ui, sans-serif;
+  font: 13px/1.45 system-ui, sans-serif;
   scrollbar-width: thin;
   scrollbar-color: #617a8e transparent;
 }

@@ -28,19 +28,24 @@ material.setProps({
 });
 ```
 
-## Parameters
+## Material props
 
 <div id="material-parameter-table">
 
-| Parameter | Default | Description |
+| Prop | Default | Description |
 | --- | --- | --- |
 | `multiscatterColorFactor` | `[0, 0, 0]` | Linear scattering color. |
-| `pbr_multiscatterColorSampler` | Unbound | Optional sRGB scattering color texture. |
 | `scatterAnisotropy` | `0` | Directional preference, from −1 to 1. |
 | `thicknessFactor` | `0` | Local material thickness. |
 | `attenuationDistance` | `1e9` | Distance over which light is attenuated. |
 
 </div>
+
+## Texture binding
+
+| Binding | Default | Description |
+| --- | --- | --- |
+| `pbr_multiscatterColorSampler` | Unbound | Optional sRGB scattering color texture. |
 
 `attenuationDistance` controls the optical distance over which scattering becomes significant,
 using the same units as thickness. Set it to a value comparable to `thicknessFactor`: the
